@@ -1,7 +1,7 @@
 package com.glyphdraft.core
 
 /**
- * Keeps the user's own API key of each online reader between runs, apart from the settings. The calls do I/O, so they
+ * Keeps the user's own API key of each [OnlineReader] between runs, apart from the settings. The calls do I/O, so they
  * suspend. A key is never logged and never part of a failure message.
  */
 interface ApiKeyStore {

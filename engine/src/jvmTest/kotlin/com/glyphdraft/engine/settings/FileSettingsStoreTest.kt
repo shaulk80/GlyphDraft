@@ -31,6 +31,7 @@ class FileSettingsStoreTest {
                     Settings(ThemeMode.System, Language.Russian),
                     Settings(ThemeMode.System, null, Language.English),
                     Settings(ThemeMode.Dark, Language.Hebrew, Language.Russian),
+                    Settings(onlineReader = "anthropic"),
                 )
 
             for (settings in cases) {
@@ -51,6 +52,9 @@ class FileSettingsStoreTest {
                     "theme=Light\ndefaultLanguage=\\uZZZZ\n" to Settings(),
                     "defaultTarget=ru\n" to Settings(defaultTarget = Language.Russian),
                     "defaultLanguage=he\ndefaultTarget=xx\n" to Settings(defaultLanguage = Language.Hebrew),
+                    "onlineReader=anthropic\n" to Settings(onlineReader = "anthropic"),
+                    // A reader of another version: the image stays on the device.
+                    "theme=Dark\nonlineReader=someone-else\n" to Settings(ThemeMode.Dark),
                 )
 
             for ((content, expected) in cases) {

@@ -11,6 +11,7 @@ import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Script
 import com.glyphdraft.core.installedPacks
 import com.glyphdraft.engine.language.TextScripts
+import com.glyphdraft.engine.language.languageOf
 import com.glyphdraft.engine.layout.PageLayout
 import com.glyphdraft.engine.layout.PageText
 import com.glyphdraft.engine.models.ModelManifest
@@ -192,20 +193,11 @@ class OnDeviceOcrEngine(
 
     /**
      * The language of [text] among the languages of all [installed] packs, not only of the pack that read it: the
-     * `eslav` recognizer reads English as well as the `latin` one and may win the probe on an English page. When the
-     * detector cannot tell (no marker words), the first installed language written in the script of the text; failing
-     * that, the first language of the [pack] that read it.
+     * `eslav` recognizer reads English as well as the `latin` one and may win the probe on an English page. When
+     * neither the words nor the script tell, the first language of the [pack] that read it.
      */
-    private suspend fun languageOf(text: String, pack: ModelPack, installed: List<ModelPack>): Language {
-        val languages = installed.flatMap { it.languages }.distinct()
-        val guess = languageDetector.detect(text, languages.toSet())
-        if (guess != null) {
-            return guess.language
-        }
-
-        val script = TextScripts.profile(text).dominant
-        return languages.firstOrNull { it.script == script } ?: pack.languages.first()
-    }
+    private suspend fun languageOf(text: String, pack: ModelPack, installed: List<ModelPack>): Language =
+        languageDetector.languageOf(text, installed.flatMap { it.languages }.distinct(), otherwise = pack.languages.first())
 
     private inline fun <T> nonBlank(text: PageText, onText: (PageText) -> Outcome<T>): Outcome<T> {
         if (text.text.isBlank()) {

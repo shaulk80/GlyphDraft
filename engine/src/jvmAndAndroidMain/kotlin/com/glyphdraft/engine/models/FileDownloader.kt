@@ -1,14 +1,11 @@
 package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.engine.net.isUnreachable
 import java.io.IOException
 import java.io.InputStream
-import java.net.ConnectException
 import java.net.HttpURLConnection
-import java.net.NoRouteToHostException
-import java.net.SocketTimeoutException
 import java.net.URI
-import java.net.UnknownHostException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
@@ -145,12 +142,13 @@ class FileDownloader(
         return Outcome.Success(Unit)
     }
 
-    private fun describe(e: IOException, file: ModelFile): String =
-        when (e) {
-            is UnknownHostException, is NoRouteToHostException, is SocketTimeoutException, is ConnectException ->
-                "Cannot reach the download server. Check the network connection and try again."
-            else -> "Downloading ${file.path} failed: ${e.message}"
+    private fun describe(e: IOException, file: ModelFile): String {
+        if (e.isUnreachable()) {
+            return "Cannot reach the download server. Check the network connection and try again."
         }
+
+        return "Downloading ${file.path} failed: ${e.message}"
+    }
 
     companion object {
         const val PARTIAL_SUFFIX = ".part"

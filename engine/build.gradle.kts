@@ -33,6 +33,9 @@ kotlin {
     tasks.withType<Test>().configureEach {
         inputs.property("networkTests", providers.environmentVariable("GLYPHDRAFT_NETWORK_TESTS").orElse(""))
         inputs.property("modelsDirectory", providers.environmentVariable("GLYPHDRAFT_MODELS_DIR").orElse(""))
+        // RealAnthropicReadTest (paid calls); the API key itself is not an input.
+        inputs.property("onlineTests", providers.environmentVariable("GLYPHDRAFT_ONLINE_TESTS").orElse(""))
+        inputs.property("onlinePages", providers.environmentVariable("GLYPHDRAFT_ONLINE_PAGES").orElse(""))
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     }
     // HandwritingBaselineTest writes its table here (scripts/build.ps1 prints it). Declared as an output, so that a run

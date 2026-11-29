@@ -9,6 +9,8 @@ data class Settings(
     val defaultLanguage: Language? = null,
     /** Language to translate into after reading; null means "do not translate". */
     val defaultTarget: Language? = null,
+    /** [OnlineReader.id] of the service that reads images; null means they are read on the device. */
+    val onlineReader: String? = null,
 )
 
 /**

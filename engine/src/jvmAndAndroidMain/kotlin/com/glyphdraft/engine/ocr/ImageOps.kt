@@ -25,6 +25,54 @@ object ImageOps {
     }
 
     /**
+     * [source] with its longer side brought down to [longSide], each new pixel the mean of the pixels it covers, which
+     * keeps thin pen strokes that [resize] would break up. The same image when its longer side is not larger.
+     */
+    fun shrink(source: PixelImage, longSide: Int): PixelImage {
+        val scale = longSide.toDouble() / max(source.width, source.height)
+        if (scale >= 1) {
+            return source
+        }
+
+        val width = max(1, (source.width * scale).roundToInt())
+        val height = max(1, (source.height * scale).roundToInt())
+        val pixels = IntArray(width * height)
+        for (y in 0 until height) {
+            val rows = covered(y, height, source.height)
+            for (x in 0 until width) {
+                pixels[y * width + x] = mean(source, covered(x, width, source.width), rows)
+            }
+        }
+
+        return PixelImage(width, height, pixels)
+    }
+
+    /** The old positions that the new position [index] of [count] stands for, out of [sourceCount]; at least one. */
+    private fun covered(index: Int, count: Int, sourceCount: Int): IntRange {
+        val first = (index.toLong() * sourceCount / count).toInt()
+        val end = ((index + 1L) * sourceCount / count).toInt()
+        return first until max(first + 1, end)
+    }
+
+    private fun mean(image: PixelImage, columns: IntRange, rows: IntRange): Int {
+        var red = 0
+        var green = 0
+        var blue = 0
+        for (y in rows) {
+            for (x in columns) {
+                val index = y * image.width + x
+                red += image.red(index)
+                green += image.green(index)
+                blue += image.blue(index)
+            }
+        }
+
+        val count = (columns.last - columns.first + 1) * (rows.last - rows.first + 1)
+        val half = count / 2
+        return (((red + half) / count) shl 16) or (((green + half) / count) shl 8) or ((blue + half) / count)
+    }
+
+    /**
      * Cuts the oriented [box] out of [source] and turns it upright: the result is `length` by `thickness` pixels and
      * its rows run along the text. Parts of the box outside the image are white.
      */

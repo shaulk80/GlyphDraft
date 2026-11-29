@@ -85,17 +85,13 @@ private class PageMeasures(lines: List<PlacedLine>) {
     fun breakBetween(line: PlacedLine, next: PlacedLine, inParagraph: Boolean): LineBreak =
         when {
             isBlockGap(next.center - line.center) -> LineBreak.BLOCK
-            LIST_MARK.containsMatchIn(next.text) -> LineBreak.LINE
-            startsWithDash(line.text) && startsWithDash(next.text) -> LineBreak.LINE
-            line.text.last() in COLONS -> LineBreak.LINE
+            LineBreakRules.keepsBreak(line.text, next.text) -> LineBreak.LINE
             SentenceSplitter.isSentenceEnd(line.text, next.text) -> wrapIf(inParagraph && hadNoRoomFor(line, next))
             next.text.first().isLowerCase() -> LineBreak.WRAP
             else -> wrapIf(hadNoRoomFor(line, next))
         }
 
     private fun wrapIf(wrapped: Boolean): LineBreak = if (wrapped) LineBreak.WRAP else LineBreak.LINE
-
-    private fun startsWithDash(text: String): Boolean = text.first() in DASHES
 
     /** A [pitch] of zero or less is the step to the next column. */
     private fun isBlockGap(pitch: Double): Boolean {
@@ -113,17 +109,7 @@ private class PageMeasures(lines: List<PlacedLine>) {
         }
 
         val characterWidth = (next.end - next.start) / next.text.length
-        return line.end + charactersNeededFor(next.text) * characterWidth > margin
-    }
-
-    /** The room the beginning of [text] takes after a line: its first word and a space; two characters without spaces. */
-    private fun charactersNeededFor(text: String): Int {
-        if (CjkText.isCjk(text.first())) {
-            // Two, because punctuation rules move one more character to the next line.
-            return CJK_CHARACTERS
-        }
-
-        return text.substringBefore(' ').length + 1
+        return line.end + LineBreakRules.charactersNeededFor(next.text) * characterWidth > margin
     }
 
     private fun quantile(values: List<Double>, fraction: Double): Double? {
@@ -142,12 +128,5 @@ private class PageMeasures(lines: List<PlacedLine>) {
         const val ALWAYS_A_GAP = 2.8
         const val GAP_OVER_USUAL = 1.5
         const val MIN_WRAPPED_LENGTH = 12
-
-        const val CJK_CHARACTERS = 2
-        const val COLONS = ":："
-        const val DASHES = "-–—"
-
-        /** A bullet, or a dash, asterisk or number of up to two digits that is followed by a space. */
-        val LIST_MARK = Regex("""^(?:[•‣▪●・]|(?:[-–—·*]|\d{1,2}[.)])\s)""")
     }
 }

@@ -1,0 +1,63 @@
+package com.glyphdraft.core
+
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class SelectableOcrEngineTest {
+    private val image = ImageInput("page.png", byteArrayOf(1))
+    private val calls = ArrayList<String>()
+
+    @Test
+    fun theChosenEngineReadsAndNoOtherOne() =
+        runTest {
+            val cases =
+                listOf(
+                    Triple(null, Outcome.Success("device"), listOf("device")),
+                    Triple("first", Outcome.Success("first"), listOf("first")),
+                    // A failure is reported as it is: the device does not read instead.
+                    Triple("failing", Outcome.Failure("failing"), listOf("failing")),
+                    Triple("unknown", Outcome.Failure("The online reader \"unknown\" is not part of this version."), emptyList()),
+                )
+
+            for ((chosen, expected, called) in cases) {
+                calls.clear()
+                val online = mapOf("first" to NamedEngine("first"), "failing" to NamedEngine("failing", fails = true))
+                val engine = SelectableOcrEngine(NamedEngine("device"), online) { chosen }
+
+                val outcome = engine.recognize(image, Language.German)
+
+                val actual =
+                    when (outcome) {
+                        is Outcome.Success -> Outcome.Success(outcome.value.text)
+                        is Outcome.Failure -> outcome
+                    }
+                assertEquals(expected, actual, "chosen $chosen")
+                assertEquals(called, calls, "chosen $chosen")
+            }
+        }
+
+    @Test
+    fun theChoiceIsAskedOnEveryCall() =
+        runTest {
+            var chosen: String? = null
+            val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to NamedEngine("first"))) { chosen }
+
+            engine.recognize(image, null)
+            chosen = "first"
+            engine.recognize(image, null)
+
+            assertEquals(listOf("device", "first"), calls)
+        }
+
+    private inner class NamedEngine(private val name: String, private val fails: Boolean = false) : OcrEngine {
+        override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> {
+            calls.add(name)
+            if (fails) {
+                return Outcome.Failure(name)
+            }
+
+            return Outcome.Success(RecognitionResult(name, Language.English, detected = true))
+        }
+    }
+}

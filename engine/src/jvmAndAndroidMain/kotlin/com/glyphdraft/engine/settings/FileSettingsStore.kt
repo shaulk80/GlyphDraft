@@ -1,11 +1,13 @@
 package com.glyphdraft.engine.settings
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.online.OnlineReaderList
 import java.nio.file.Path
 import java.util.Properties
 import kotlinx.coroutines.CoroutineDispatcher
@@ -15,13 +17,15 @@ import kotlinx.coroutines.withContext
 /**
  * [Settings] as a small properties file in the data folder (`settings.properties`). Unknown keys and values are
  * ignored so that a file from another version still loads; a language code that [languages] does not know counts as
- * "auto-detect". A failed save leaves the previous settings intact ([PropertiesFile]).
+ * "auto-detect", and an online reader that [readers] does not hold as reading on the device. A failed save leaves the
+ * previous settings intact ([PropertiesFile]).
  */
 class FileSettingsStore(
     private val file: Path,
     private val languages: List<Language>,
     private val log: FileLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val readers: List<OnlineReader> = OnlineReaderList.all,
 ) : SettingsStore {
     private val properties = PropertiesFile(file)
 
@@ -59,10 +63,12 @@ class FileSettingsStore(
 
     private fun parse(stored: Properties): Settings {
         val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
+        val reader = stored.getProperty(ONLINE_READER)?.trim()
         return Settings(
             theme = theme,
             defaultLanguage = language(stored, DEFAULT_LANGUAGE),
             defaultTarget = language(stored, DEFAULT_TARGET),
+            onlineReader = readers.firstOrNull { it.id == reader }?.id,
         )
     }
 
@@ -76,6 +82,7 @@ class FileSettingsStore(
         stored.setProperty(THEME, settings.theme.name)
         settings.defaultLanguage?.let { stored.setProperty(DEFAULT_LANGUAGE, it.code) }
         settings.defaultTarget?.let { stored.setProperty(DEFAULT_TARGET, it.code) }
+        settings.onlineReader?.let { stored.setProperty(ONLINE_READER, it) }
         return stored
     }
 
@@ -83,5 +90,6 @@ class FileSettingsStore(
         const val THEME = "theme"
         const val DEFAULT_LANGUAGE = "defaultLanguage"
         const val DEFAULT_TARGET = "defaultTarget"
+        const val ONLINE_READER = "onlineReader"
     }
 }
