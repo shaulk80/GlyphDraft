@@ -7,6 +7,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.ModelManifest
+import com.glyphdraft.engine.ocr.handwriting.HandwritingPages
 import java.awt.Color
 import java.awt.RenderingHints
 import java.awt.image.BufferedImage
@@ -198,6 +199,42 @@ class FixtureEngineTest {
     }
 
     private class Wrong(val name: String, val language: Language?, val expectLow: Boolean, val withoutRussian: Boolean = false)
+
+    /**
+     * Auto-detect on the handwriting fixtures (#64). A page of a language the device reads has to come back as that
+     * language, without a warning. Handwritten Hebrew cannot be told from the page yet; it must at least come back
+     * marked as low quality.
+     */
+    @Test
+    fun autoDetectOnHandwritingFindsTheLanguageOrDoubtsTheReading() {
+        val packs = setOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV, ModelManifest.HEBREW)
+        val catalog = TestModels.catalogWith("FixtureEngineTest", packs)
+        if (catalog == null) {
+            return
+        }
+
+        val problems = ArrayList<String>()
+        val paddle = PaddleReader(PaddleModels(catalog))
+        OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector(), TesseractHebrewReader(catalog)).use { engine ->
+            for (page in HandwritingPages.load()) {
+                val outcome = runBlocking { engine.recognize(ImageInput(page.image.name, page.image.readBytes()), null) }
+                if (outcome is Outcome.Failure) {
+                    problems.add("${page.name}: ${outcome.message}")
+                    continue
+                }
+
+                val result = (outcome as Outcome.Success).value
+                println("${page.name}: ${result.language.code}${if (result.lowQuality) ", marked low quality" else ""}")
+                val found = result.language == page.language && !result.lowQuality
+                val doubted = page.language == Language.Hebrew && result.lowQuality
+                if (!found && !doubted) {
+                    problems.add("${page.name}: read as ${result.language.code}, low quality ${result.lowQuality}")
+                }
+            }
+        }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
 
     private fun fixtureImage(name: String): ImageInput = ImageInput("$name.png", File(TestModels.fixtures, "$name.png").readBytes())
 

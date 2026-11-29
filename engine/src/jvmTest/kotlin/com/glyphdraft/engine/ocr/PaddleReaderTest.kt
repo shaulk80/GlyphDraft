@@ -1,5 +1,7 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -24,10 +26,56 @@ class PaddleReaderTest {
             for ((confidences, expected) in cases) {
                 val recognizers = confidences.associate { (id, confidence) -> id to FakeRecognizer(id, confidence) }
                 val reader = PaddleReader(FakeModelSource(FakeDetector(emptyList()), recognizers))
-                val best = reader.chooseBest(image, rows, confidences.map { it.first })
-                assertEquals(Outcome.Success(expected), best, "confidences: $confidences")
+                val best = reader.chooseBest(image, rows, confidences.map { pack(it.first) })
+                assertEquals(Outcome.Success(pack(expected)), best, "confidences: $confidences")
             }
         }
+
+    /** The recognizers' confidences do not compare, but a script that only one pack serves tells which one can read (#64). */
+    @Test
+    fun aPackThatReadsAScriptOnlyItServesWinsOverConfidence() =
+        runTest {
+            val latin = pack("latin", Language.English, Language.Chinese)
+            val russian = pack("russian", Language.Russian)
+
+            class Case(val name: String, val latinRead: Pair<String, Float>, val russianRead: Pair<String, Float>, val expected: ModelPack)
+
+            val cases =
+                listOf(
+                    Case("Cyrillic from the Russian pack", "Bcem npuBem" to 0.83f, "Всем привет" to 0.53f, russian),
+                    Case("Latin letters say nothing", "Hello there" to 0.99f, "Hello there" to 0.97f, latin),
+                    Case("Latin letters say nothing, whoever is surer", "Hello there" to 0.90f, "Hello there" to 0.91f, russian),
+                    // Each probe line gives one Cyrillic letter, two in all.
+                    Case("too few letters to count", "Hello" to 0.9f, "в 12:30" to 0.5f, latin),
+                    Case("a mixed page that is mostly Cyrillic", "Hello, , !" to 0.9f, "Hello, добро пожаловать" to 0.8f, russian),
+                    Case("both read a script of their own", "今天天气很好" to 1.0f, "Всем привет" to 0.4f, latin),
+                    Case("both read a script of their own, the other way round", "今天天气很好" to 0.3f, "Всем привет" to 0.4f, russian),
+                )
+
+            for (case in cases) {
+                val recognizers =
+                    mapOf(
+                        latin.id to FakeRecognizer(case.latinRead.first, case.latinRead.second),
+                        russian.id to FakeRecognizer(case.russianRead.first, case.russianRead.second),
+                    )
+                val reader = PaddleReader(FakeModelSource(FakeDetector(emptyList()), recognizers))
+
+                assertEquals(Outcome.Success(case.expected), reader.chooseBest(image, rows, listOf(latin, russian)), case.name)
+            }
+        }
+
+    @Test
+    fun aScriptThatTwoPacksServeIsDecidedByConfidence() =
+        runTest {
+            val russian = pack("russian", Language.Russian)
+            val other = pack("other", Language.Russian)
+            val recognizers = mapOf(russian.id to FakeRecognizer("Всем привет", 0.5f), other.id to FakeRecognizer("Всем привет", 0.6f))
+            val reader = PaddleReader(FakeModelSource(FakeDetector(emptyList()), recognizers))
+
+            assertEquals(Outcome.Success(other), reader.chooseBest(image, rows, listOf(russian, other)))
+        }
+
+    private fun pack(id: String, vararg languages: Language): ModelPack = ModelPack(id, id, languages.toSet(), 1)
 
     @Test
     fun probesOnlyTheTwoLongestLinesAndOpensOnlyWhatItNeeds() =
@@ -35,7 +83,7 @@ class PaddleReaderTest {
             val recognizers = mapOf("a" to FakeRecognizer("a", 0.5f), "b" to FakeRecognizer("b", 0.6f), "unused" to FakeRecognizer("unused", 0.9f))
             val source = FakeModelSource(FakeDetector(emptyList()), recognizers)
 
-            PaddleReader(source).chooseBest(image, rows, listOf("a", "b"))
+            PaddleReader(source).chooseBest(image, rows, listOf(pack("a"), pack("b")))
 
             assertEquals(listOf("a", "b"), source.opened)
             assertEquals(listOf(300, 200), recognizers.getValue("a").widths)
@@ -48,7 +96,7 @@ class PaddleReaderTest {
             val recognizer = FakeRecognizer("a", 0.5f)
             val source = FakeModelSource(FakeDetector(emptyList()), mapOf("a" to recognizer))
 
-            assertEquals(Outcome.Success("a"), PaddleReader(source).chooseBest(image, rows, listOf("a")))
+            assertEquals(Outcome.Success(pack("a")), PaddleReader(source).chooseBest(image, rows, listOf(pack("a"))))
             assertEquals(emptyList(), recognizer.widths)
         }
 
@@ -77,6 +125,6 @@ class PaddleReaderTest {
             val reader = PaddleReader(FakeModelSource(FakeDetector(emptyList()), emptyMap()))
 
             assertIs<Outcome.Failure>(reader.read(image, rows, "missing"))
-            assertIs<Outcome.Failure>(reader.chooseBest(image, rows, listOf("missing", "other")))
+            assertIs<Outcome.Failure>(reader.chooseBest(image, rows, listOf(pack("missing"), pack("other"))))
         }
 }

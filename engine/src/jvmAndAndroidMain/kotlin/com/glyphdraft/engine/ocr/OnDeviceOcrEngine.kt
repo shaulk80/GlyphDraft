@@ -23,8 +23,8 @@ import kotlinx.coroutines.withContext
  * - With a language: the installed pack that serves it reads the image (Hebrew through [hebrew], the rest through
  *   [paddle]).
  * - Without: if Hebrew is installed, [HebrewReader.probe] runs first and a confidence of [HEBREW_PROBE_THRESHOLD] or
- *   more, with a text that is written in Hebrew, means Hebrew. Otherwise the text is detected once, every installed PP-OCRv5 pack reads the two longest lines
- *   ([PaddleReader.chooseBest]) and the best reads the whole page. The language is then told from the text by
+ *   more, with a text that is written in Hebrew, means Hebrew. Otherwise the text is detected once, every installed
+ *   PP-OCR pack reads the two longest lines ([PaddleReader.chooseBest]) and the best reads the whole page. The language is then told from the text by
  *   [languageDetector], among all installed languages.
  *
  * The apps build it in the composition root (task 8); [close] releases the models.
@@ -135,9 +135,9 @@ class OnDeviceOcrEngine(
         }
 
         val best =
-            when (val chosen = paddle.chooseBest(page, rows, packs.map { it.id })) {
+            when (val chosen = paddle.chooseBest(page, rows, packs)) {
                 is Outcome.Failure -> return chosen
-                is Outcome.Success -> packs.first { it.id == chosen.value }
+                is Outcome.Success -> chosen.value
             }
 
         return when (val read = readRows(page, rows, best)) {
@@ -167,7 +167,7 @@ class OnDeviceOcrEngine(
         when (val read = paddle.read(page, rows, pack.id)) {
             is Outcome.Failure -> read
             is Outcome.Success -> {
-                val lowQuality = ReadQuality.isLowPaddleReading(rows.flatten(), read.value.text)
+                val lowQuality = ReadQuality.isLowPaddleReading(rows.flatten(), read.value.text, read.value.confidence, pack.id)
                 val text = PageLayout.compose(read.value.placedLines())
                 nonBlank(text) { Outcome.Success(TextRead(it, lowQuality)) }
             }
