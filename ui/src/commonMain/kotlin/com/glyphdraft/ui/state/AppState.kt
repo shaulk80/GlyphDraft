@@ -4,6 +4,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
@@ -60,6 +61,12 @@ data class AppState(
     val packs: List<ModelPack> = emptyList(),
     val installedPackIds: Set<String> = emptySet(),
     val installPrompt: InstallPrompt? = null,
+    /** The online readers the user can choose, in the order the UI shows them. */
+    val onlineReaders: List<OnlineReader> = emptyList(),
+    /** The stored API key of each reader, by id; no entry until it was looked up. */
+    val keys: Map<String, KeyStatus> = emptyMap(),
+    /** Set while the user is asked whether images may be sent to this reader. */
+    val consentPrompt: OnlineReader? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
@@ -75,9 +82,18 @@ data class AppState(
 
     fun isInstalled(pack: ModelPack): Boolean = pack.id in installedPackIds
 
-    /** The name in the pickers; a language that needs a download first says so. */
+    /** True when images are read by an online service, so they leave the device. */
+    val readsOnline: Boolean get() = settings.onlineReader != null
+
+    /** The online reader that reads the images; null when they are read on the device. */
+    val chosenReader: OnlineReader? get() = onlineReaders.firstOrNull { it.id == settings.onlineReader }
+
+    /** The chosen online reader as long as the user has not agreed to send images to it. */
+    val readerWithoutConsent: OnlineReader? get() = chosenReader?.takeIf { it.id !in settings.onlineConsents }
+
+    /** The name in the pickers; a language that needs a download before it can be read says so. */
     fun labelOf(language: Language): String {
-        val usable = packs.any { isInstalled(it) && language in it.languages }
+        val usable = readsOnline || packs.any { isInstalled(it) && language in it.languages }
         if (usable) {
             return language.displayName
         }
@@ -87,9 +103,12 @@ data class AppState(
 
     val busy: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
 
-    val canRecognize: Boolean get() = image != null && !busy && installPrompt == null
+    /** True while a dialog waits for the user's answer; nothing else starts then. */
+    val asking: Boolean get() = installPrompt != null || consentPrompt != null
 
-    val canTranslate: Boolean get() = result != null && target != null && !busy && installPrompt == null
+    val canRecognize: Boolean get() = image != null && !busy && !asking
+
+    val canTranslate: Boolean get() = result != null && target != null && !busy && !asking
 
     /** True when the system Back key has something to do: cancel a running download or recognition, close a dialog, or go back a screen. */
     val handlesBack: Boolean
@@ -97,6 +116,6 @@ data class AppState(
             activity == Activity.Recognizing ||
                 activity == Activity.Translating ||
                 activity == Activity.Installing ||
-                installPrompt != null ||
+                asking ||
                 backStack.size > 1
 }

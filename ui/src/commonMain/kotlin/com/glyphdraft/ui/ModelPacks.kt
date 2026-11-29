@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AfterInstall
 import com.glyphdraft.ui.state.AppState
@@ -43,7 +44,7 @@ fun InstallDialog(state: AppState, controller: AppController) {
     AlertDialog(
         onDismissRequest = controller::dismissInstall,
         title = { Text(titleOf(prompt)) },
-        text = { InstallDialogBody(prompt) },
+        text = { InstallDialogBody(prompt, state.chosenReader) },
         confirmButton = {
             if (!prompt.running) {
                 TextButton(onClick = controller::confirmInstall) { Text(if (prompt.error == null) "Download" else "Retry") }
@@ -77,8 +78,17 @@ private fun offerOf(prompt: InstallPrompt): String {
     return "Reading $languages needs $models: $size, downloaded once."
 }
 
+/** What the download means for privacy and the network; with an [onlineReader] chosen, images do leave the device. */
+internal fun afterwardsNote(onlineReader: OnlineReader?): String {
+    if (onlineReader == null) {
+        return "Afterwards it works offline. Images never leave this device."
+    }
+
+    return "Afterwards these models work offline. Images are still sent to ${onlineReader.name} to be read, as chosen in Settings."
+}
+
 @Composable
-private fun InstallDialogBody(prompt: InstallPrompt) {
+private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             prompt.error != null -> Text(prompt.error)
@@ -92,7 +102,7 @@ private fun InstallDialogBody(prompt: InstallPrompt) {
                 if (prompt.packs.any { it.experimental }) {
                     Text("Part of this translation is experimental: the quality is lower.")
                 }
-                Text("Afterwards it works offline. Images never leave this device.")
+                Text(afterwardsNote(onlineReader))
             }
         }
     }

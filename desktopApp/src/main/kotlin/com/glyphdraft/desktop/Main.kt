@@ -12,8 +12,11 @@ import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.OnnxNativeLibraries
 import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
+import com.glyphdraft.engine.keys.OwnerOnlyKeyProtection
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.ocr.AwtImageDecoder
+import com.glyphdraft.engine.online.AwtJpegEncoder
+import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.state.AppController
@@ -37,7 +40,14 @@ fun main() {
     runEngineSelfTest(log)
 
     // The models are opened on first use, so building the engine costs nothing at start.
-    val engine = OnDeviceEngine(dataDirectory.resolve("models"), AwtImageDecoder())
+    val decoder = AwtImageDecoder()
+    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder)
+    val onDevice = LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) }
+    // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
+    val online =
+        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, reading ->
+            LoggingOcrEngine(reading, reader.id) { message, cause -> logOutcome(log, message, cause) }
+        }
     removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)
     application {
@@ -55,7 +65,7 @@ fun main() {
                     val chooser = FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log)
                     AppController(
                         scope,
-                        LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) },
+                        onDevice,
                         engine.translator,
                         DesktopImagePicker(chooser, log),
                         DesktopTextSaver(chooser, log),
@@ -66,6 +76,7 @@ fun main() {
                             engine.catalog.knownLanguages().toList(),
                             log,
                         ),
+                        online,
                     )
                 }
             App(controller, version)

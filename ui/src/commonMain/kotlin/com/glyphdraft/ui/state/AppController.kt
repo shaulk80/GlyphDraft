@@ -7,8 +7,10 @@ import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.SelectableOcrEngine
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.ThemeMode
@@ -26,20 +28,28 @@ import kotlinx.coroutines.sync.withLock
 /**
  * Holds the screen state and runs the user's actions. Not tied to any UI framework or lifecycle library.
  * Call it from one thread (the UI thread); [scope] decides where the work runs, the engines are suspending.
+ *
+ * [onDevice] reads unless the settings name one of the [online] readers. The choice is taken from the state, so that it
+ * is what the screen shows even when it could not be saved.
  */
 class AppController(
     private val scope: CoroutineScope,
-    private val engine: OcrEngine,
+    onDevice: OcrEngine,
     private val translator: Translator,
     private val picker: ImagePicker,
     private val saver: TextSaver,
     catalog: ModelCatalog,
     installer: ModelInstaller,
     private val settingsStore: SettingsStore,
+    online: OnlineReading = OnlineReading.None,
 ) {
     private val mutableState =
-        MutableStateFlow(AppState(packs = catalog.packs, installedPackIds = catalog.installedPackIds.value))
+        MutableStateFlow(
+            AppState(packs = catalog.packs, installedPackIds = catalog.installedPackIds.value, onlineReaders = online.readers),
+        )
+    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.settings.onlineReader }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
+    private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val saveLock = Mutex()
     private var workJob: Job? = null
 
@@ -75,8 +85,9 @@ class AppController(
     }
 
     /**
-     * Reads the chosen image, then translates the text when a target is chosen. When the models for the language are
-     * not installed, offers the download first.
+     * Reads the chosen image, then translates the text when a target is chosen. Reading on the device offers the
+     * download of the models for the language first when they are not installed; reading online needs none, but asks for
+     * the user's consent before the first image is sent to a reader.
      */
     fun recognize() {
         val image = state.value.image
@@ -84,13 +95,32 @@ class AppController(
             return
         }
 
-        val needed = installFlow.packsNeededFor(state.value.language)
+        val needed = if (state.value.readsOnline) emptyList() else installFlow.packsNeededFor(state.value.language)
         if (needed.isNotEmpty()) {
             installFlow.offer(needed, AfterInstall.Recognize)
             return
         }
 
         workJob = launchExclusive(Activity.Recognizing) { read(image) }
+    }
+
+    /** The user agreed that images are sent to the reader that was asked about; the reading goes on. */
+    fun confirmConsent() {
+        val reader = state.value.consentPrompt
+        if (reader == null) {
+            return
+        }
+
+        mutableState.update {
+            it.copy(consentPrompt = null, settings = it.settings.copy(onlineConsents = it.settings.onlineConsents + reader.id))
+        }
+        persistSettings()
+        recognize()
+    }
+
+    /** The user did not agree: nothing is sent, and the next reading asks again. */
+    fun dismissConsent() {
+        mutableState.update { it.copy(consentPrompt = null) }
     }
 
     /**
@@ -109,7 +139,7 @@ class AppController(
 
     /** Offers the download of [pack] from the settings screen; nothing is recognised afterwards. */
     fun requestInstall(pack: ModelPack) {
-        if (state.value.busy || state.value.installPrompt != null || state.value.isInstalled(pack)) {
+        if (state.value.busy || state.value.asking || state.value.isInstalled(pack)) {
             return
         }
 
@@ -204,6 +234,36 @@ class AppController(
 
     fun openSettings() {
         navigateTo(Screen.Settings)
+        lookUpChosenKey()
+    }
+
+    /** Reads images with the online reader [readerId] from now on; null reads them on the device. */
+    fun chooseReader(readerId: String?) {
+        mutableState.update { it.copy(settings = it.settings.copy(onlineReader = readerId)) }
+        persistSettings()
+        lookUpChosenKey()
+    }
+
+    /** Stores the API key of [readerId]; [onSaved] runs once it is stored, so that the screen can drop what was typed. */
+    fun saveApiKey(readerId: String, key: String, onSaved: () -> Unit) {
+        scope.launch {
+            when (val outcome = keyFlow.save(readerId, key)) {
+                is Outcome.Success -> {
+                    onSaved()
+                    showNotice("API key saved.", isError = false)
+                }
+                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            }
+        }
+    }
+
+    fun removeApiKey(readerId: String) {
+        scope.launch {
+            when (val outcome = keyFlow.remove(readerId)) {
+                is Outcome.Success -> showNotice("API key removed.", isError = false)
+                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            }
+        }
     }
 
     /** Pops one screen; Home stays. Ignored while busy so a running action never finishes on a screen the user left. */
@@ -224,6 +284,7 @@ class AppController(
     fun handleBack() {
         when {
             state.value.installPrompt != null -> dismissInstall()
+            state.value.consentPrompt != null -> dismissConsent()
             state.value.activity == Activity.Recognizing || state.value.activity == Activity.Translating -> cancelRecognition()
             else -> back()
         }
@@ -280,6 +341,13 @@ class AppController(
     }
 
     private suspend fun read(image: ImageInput) {
+        // The one gate before an image can leave the device. Nothing suspends between it and the engine's choice of reader.
+        val unasked = state.value.readerWithoutConsent
+        if (unasked != null) {
+            mutableState.update { it.copy(consentPrompt = unasked) }
+            return
+        }
+
         when (val outcome = engine.recognize(image, state.value.language)) {
             is Outcome.Success -> readSucceeded(outcome.value)
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
@@ -317,6 +385,13 @@ class AppController(
         when (val outcome = translator.translate(result.runningText, result.language, target)) {
             is Outcome.Success -> mutableState.update { it.copy(translation = outcome.value) }
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
+        }
+    }
+
+    private fun lookUpChosenKey() {
+        val readerId = state.value.settings.onlineReader
+        if (readerId != null) {
+            scope.launch { keyFlow.lookUp(readerId) }
         }
     }
 

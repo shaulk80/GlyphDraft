@@ -10,10 +10,12 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.core.ThemeMode
 
-/** Theme, default language and translation, the language models and where recognition runs. */
+/** Where images are read, the theme, the default language and translation, and the language models. */
 @Composable
 fun SettingsScreen(state: AppState, controller: AppController, version: String) {
     CenteredColumn {
+        // First, because it decides whether images leave the device.
+        ReadingSection(state, controller)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             for (mode in ThemeMode.entries) {
@@ -31,10 +33,6 @@ fun SettingsScreen(state: AppState, controller: AppController, version: String) 
         }
         DefaultTargetSection(state, controller)
         ModelPackSection(state, controller)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Engine", style = MaterialTheme.typography.titleMedium)
-            Text("On this device. Images are never uploaded; only the language models are downloaded, once.")
-        }
         CreditsSection(state)
         Text("GlyphDraft $version", style = MaterialTheme.typography.bodySmall)
     }
