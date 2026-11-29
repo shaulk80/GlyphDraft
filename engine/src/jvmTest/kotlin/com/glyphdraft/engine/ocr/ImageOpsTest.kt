@@ -10,6 +10,36 @@ class ImageOpsTest {
     private fun green(image: PixelImage, x: Int, y: Int) = image.green(y * image.width + x)
 
     @Test
+    fun shrinkBringsTheLongerSideDownAndLeavesSmallImagesAlone() {
+        val cases =
+            listOf(
+                Triple(100 to 40, 50, 50 to 20),
+                Triple(40 to 100, 50, 20 to 50),
+                Triple(4000 to 3000, 2048, 2048 to 1536),
+                Triple(1000 to 1, 10, 10 to 1),
+                Triple(50 to 20, 50, 50 to 20),
+                Triple(10 to 5, 50, 10 to 5),
+            )
+
+        for ((size, longSide, expected) in cases) {
+            val shrunk = ImageOps.shrink(TestImages.solid(size.first, size.second, 0x336699), longSide)
+
+            assertEquals(expected, shrunk.width to shrunk.height, "$size to $longSide")
+            assertEquals(setOf(0x336699), shrunk.pixels.toSet(), "$size to $longSide")
+        }
+    }
+
+    @Test
+    fun shrinkAveragesThePixelsThatItCovers() {
+        // A black line one pixel wide on white must not vanish.
+        val image = PixelImage(8, 2, IntArray(16) { if (it % 8 == 1) 0x000000 else PixelImage.WHITE })
+
+        val shrunk = ImageOps.shrink(image, 2)
+
+        assertContentEquals(intArrayOf(0xBFBFBF, PixelImage.WHITE), shrunk.pixels)
+    }
+
+    @Test
     fun resizeToTheSameSizeKeepsEveryPixel() {
         val image = TestImages.gradient(12, 9)
 
