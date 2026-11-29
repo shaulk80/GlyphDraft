@@ -6,12 +6,16 @@ import com.glyphdraft.engine.ocr.handwriting.HandwritingScore
 import com.glyphdraft.engine.ocr.handwriting.LetterCase
 import java.io.File
 
-/** One fixture page: its image, language, the group its figure is reported in and how a reading of it is scored. */
+/**
+ * One fixture page: its image, language, the group its figure is reported in, the text on it and how a reading of it is
+ * scored.
+ */
 class Page(
     val name: String,
     val language: Language,
     val group: String,
     val image: File,
+    val expected: String,
     val errorRate: (String) -> Double,
 )
 
@@ -36,7 +40,7 @@ object Pages {
             val (name, code, source) = cells
             val letterCase = LetterCase.valueOf(cells.last().uppercase())
             val expected = File(folder, "$name.txt").readText(Charsets.UTF_8)
-            pageOf(name, code, source, File(folder, "$name.jpg")) { HandwritingScore.errorRate(expected, it, letterCase) }
+            pageOf(name, code, source, File(folder, "$name.jpg"), expected) { HandwritingScore.errorRate(expected, it, letterCase) }
         }
     }
 
@@ -45,13 +49,20 @@ object Pages {
         rows(File(folder, "manifest.tsv")).mapNotNull { cells ->
             val (name, code) = cells
             val expected = File(folder, "$name.txt").readText(Charsets.UTF_8)
-            pageOf(name, code, "printed", File(folder, "$name.png")) { Cer.of(expected, it) }
+            pageOf(name, code, "printed", File(folder, "$name.png"), expected) { Cer.of(expected, it) }
         }
 
-    private fun pageOf(name: String, code: String, group: String, image: File, errorRate: (String) -> Double): Page? {
+    private fun pageOf(
+        name: String,
+        code: String,
+        group: String,
+        image: File,
+        expected: String,
+        errorRate: (String) -> Double,
+    ): Page? {
         val language = Language.Supported.firstOrNull { it.code == code } ?: return null
 
-        return Page(name, language, group, image, errorRate)
+        return Page(name, language, group, image, expected, errorRate)
     }
 
     private fun rows(manifest: File): List<List<String>> {

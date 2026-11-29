@@ -1,6 +1,6 @@
 # 0022: Handwriting recognition for M4
 
-Date: 2026-11-27. Status: **proposed**. The owner's answers (below) are accepted; the reader per language and the cloud provider are decided after the spikes (M4 tasks 2 and 3).
+Date: 2026-11-27. Status: **accepted** (2026-11-29, at the gate after the spikes of M4 tasks 2 and 3; see "Gate" below). Open: key storage (task 8) and the paid-API confirmation of the provider.
 
 - **Problem.** M4 needs handwritten text read behind `OcrEngine`, on-device first. Where the on-device quality is poor, the milestone records that and adds an optional cloud engine (`docs/plan.md`).
 
@@ -26,8 +26,8 @@ Date: 2026-11-27. Status: **proposed**. The owner's answers (below) are accepted
 - The subscription does not include the API, which is billed separately ([help page](https://support.claude.com/en/articles/9876003-i-have-a-paid-claude-subscription-pro-max-team-or-enterprise-plans-why-do-i-have-to-pay-separately-to-use-the-claude-api-and-console)). Claude Code's `claude -p`, signed in with the plan, draws from the subscription's usage limits ([help page](https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan), read 2026-11-27).
 - The terms describe those limits as for ordinary, individual use; they do not name personal scripts. A spike over a few dozen images on the owner's machine is taken to be that.
 - The app cannot use the subscription: third-party applications must use API keys and may not offer a claude.ai login or use plan credentials ([terms](https://code.claude.com/docs/en/legal-and-compliance)). A Claude reader in the app needs a paid Console key.
-- Intended run, **not tried yet**: from a folder outside the repo that holds only the images under neutral names (no expected text), one new session per image, `claude -p --safe-mode --tools Read --no-session-persistence --output-format json --model <model>`. `--bare` cannot be used: it ignores the subscription login. `ANTHROPIC_API_KEY` must be unset, or the key is billed.
-- The CER from this route is an indication only: Claude Code adds its own instructions and hands the image over through its Read tool, so the API may read differently. Its time and cost figures do not carry over.
+- Run (changed and used on 2026-11-29, `spikes/handwriting/cloud/claude_code.py`): the image goes into the message itself (`--input-format stream-json`), with no tool (`--tools ""`), a replaced system prompt, `--safe-mode`, `--no-session-persistence`, one new session per image, from an empty folder outside the repo. `--bare` cannot be used: it ignores the subscription login. `ANTHROPIC_API_KEY` must be unset, or the key is billed.
+- The CER from this route is an indication only: Claude Code still adds text of its own (about 720 input tokens), so the API may read differently. Its time and cost figures do not carry over.
 - Whether the plan's data is used for training follows the setting at claude.ai/settings/data-privacy-controls (kept 5 years if allowed, else 30 days; [data usage](https://code.claude.com/docs/en/data-usage)).
 
 ## On-device candidates
@@ -96,7 +96,7 @@ Hebrew handwriting, [ivrit.ai leaderboard](https://huggingface.co/spaces/ivrit-a
 | **OpenAI**: `gpt-6-luna`; `gpt-6.2-sol` | 0.10 / 0.50; 2 / 10 | Not used for training unless opted in; abuse logs up to 30 days ([pricing](https://developers.openai.com/api/docs/pricing), [data](https://developers.openai.com/api/docs/guides/your-data)) |
 | **Anthropic Claude API**: `claude-haiku-5-5`; `claude-opus-5-5` | 0.10 / 0.50 (prompts to 100K tokens); 4 / 20. A large photo is up to 4784 input tokens | Retained data is not used for training without permission; content not retained by default for these models, flagged content up to 2 years ([retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention), [vision](https://platform.claude.com/docs/en/build-with-claude/vision)) |
 
-### Recommendation
+### Recommendation (before the spikes; the gate below decided otherwise)
 
 1. **First provider: Gemini.** Best Hebrew figures found, a free tier to try it, one API key. Tell the user the free tier's data use before the first upload.
 2. **Second: OpenAI**, second to Gemini Flash-Lite on full pages, no training by default.
@@ -148,6 +148,26 @@ One photographed page of Hebrew cursive (fixture `he-school`, a school assignmen
 - Russian block capitals and cursive differ: `ru-01` 1.6, the other four pages 17.4 to 33.9.
 - The low figures on AI-drawn pages do not show that the models read real handwriting in those languages: several drawings look like fonts.
 - A page has few characters and five pages are a small sample, so one page can move a language across a threshold.
+
+## Cloud measurements and gate (2026-11-29)
+
+Figures, method and limits: `docs/spikes/m4-handwriting.md`, task 3. Real samples, CER %, text as written; Claude through Claude Code (indication only), Gemini through its API on the free tier.
+
+| Model, level | en | ru | he | Mistakes mended, of 6 visible | USD per 100 pages |
+|---|---|---|---|---|---|
+| `claude-sonnet-5-5`, low | 0.0 | 0.2 | 0.5 | 5 | 0.67 |
+| `claude-opus-5-5`, low | 0.0 | 0.0 | 0.7 | 6 | 1.30 |
+| `gemini-3.5-flash-lite`, minimal | 0.0 | 0.0 | 6.2 | 1 | 0.05 |
+| `claude-haiku-5-5`, low | 0.1 | 1.6 | 31.4 | 2 | 0.05 |
+
+`gemini-4-hydrogen` (medium) scored 0.6 on the five Hebrew pages it read before its free daily quota ran out; `gemini-3.8-flash` was mostly unavailable.
+
+### Gate (2026-11-29)
+
+1. On the device, the reader per language is the one task 2 recommends: the PP-OCRv6 small detector; the PP-OCRv6 small recognizer for English, German, French, Spanish, Chinese and Japanese; `eslav` for Russian; Tesseract `heb` for Hebrew. Against the bar of answer 3: English good; German, French, Spanish, Chinese, Japanese and Russian experimental; Hebrew poor.
+2. Online (**decided by the owner**): the first provider is Anthropic, `claude-sonnet-5-5` at low effort, on condition that a run with a paid API key confirms it before task 8 is built (Hebrew not more than 2 points worse; otherwise the choice is reopened). The alternative measured was `gemini-3.5-flash-lite`: free to try and "good" everywhere, weaker in Hebrew and in correcting. The recommendation came from a Claude model.
+3. Online providers are a list (**decided by the owner**), so that a user can later pick another one. M4 puts one entry in it. Each provider is its own `OcrEngine` implementation behind a shared description (name, model, terms and data use, its own key and consent); Settings holds the chosen one and keeps the keys of the others. Switching between on-device and online reading, and skipping the model download offer when reading online, is shared code.
+4. Tasks 6 and 7 are dropped (**decided by the owner**). What is still needed moved: the checks of auto-detect, the low-quality hint, line order (#63) and line breaks to task 5; telling the user that on-device handwriting is experimental in Russian and poor in Hebrew to tasks 9 and 11 (`docs/plan.md`). The app has no "Handwritten" switch, so it cannot mark a single reading as handwriting.
 
 ## Proposal
 

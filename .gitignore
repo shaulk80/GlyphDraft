@@ -28,6 +28,9 @@ dist/
 *.traineddata
 /data/
 
+# Python
+__pycache__/
+
 # OS
 .DS_Store
 Thumbs.db
