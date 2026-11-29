@@ -3,11 +3,13 @@ package com.glyphdraft.engine
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translator
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.HttpModelInstaller
 import com.glyphdraft.engine.models.ModelManifest
+import com.glyphdraft.engine.models.RetiredModelFiles
 import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.ocr.ImageDecoder
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
@@ -17,6 +19,8 @@ import com.glyphdraft.engine.ocr.TesseractHebrewReader
 import com.glyphdraft.engine.translation.OnDeviceTranslator
 import com.glyphdraft.engine.translation.OnnxDirectionSource
 import java.nio.file.Path
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 /**
  * The real engine of the apps, put together once so the two composition roots do not repeat the wiring: the model
@@ -28,7 +32,7 @@ import java.nio.file.Path
  * the life of the process.
  */
 class OnDeviceEngine(
-    modelsDirectory: Path,
+    private val modelsDirectory: Path,
     decoder: ImageDecoder,
 ) : AutoCloseable {
     private val fileCatalog = FileModelCatalog(ModelManifest.packs + TranslationManifest.packs, modelsDirectory)
@@ -47,6 +51,15 @@ class OnDeviceEngine(
     val installer: ModelInstaller = HttpModelInstaller(fileCatalog)
     val engine: OcrEngine = ocrEngine
     val translator: Translator = onDeviceTranslator
+
+    /**
+     * Deletes the models that earlier versions downloaded and this one replaced; the apps call it at start. A file that
+     * still tells that a replacement has to be offered stays until that is installed ([FileModelCatalog.removable]).
+     */
+    suspend fun removeRetiredModels(): Outcome<List<String>> =
+        withContext(Dispatchers.IO) {
+            RetiredModelFiles(modelsDirectory, fileCatalog.removable(ModelManifest.retiredPaths)).remove()
+        }
 
     override fun close() {
         ocrEngine.close()

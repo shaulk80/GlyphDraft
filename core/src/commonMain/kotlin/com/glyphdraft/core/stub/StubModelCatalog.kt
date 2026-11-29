@@ -6,14 +6,21 @@ import com.glyphdraft.core.ModelPack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** In-memory catalog for tests and the skeleton: nothing is persisted. Packs listed in [installed] start installed. */
+/**
+ * In-memory catalog for tests and the skeleton: nothing is persisted. Packs listed in [installed] start installed; those
+ * listed in [outdated] count as installed by an earlier version until they are installed.
+ */
 class StubModelCatalog(
     override val packs: List<ModelPack> = defaultPacks(),
     installed: Set<String> = packs.mapTo(mutableSetOf()) { it.id },
+    private val outdated: Set<String> = emptySet(),
 ) : ModelCatalog {
     private val installedIds = MutableStateFlow(installed)
 
     override val installedPackIds: StateFlow<Set<String>> = installedIds
+
+    override val outdatedPackIds: Set<String>
+        get() = outdated - installedIds.value
 
     fun markInstalled(packId: String) {
         installedIds.value = installedIds.value + packId

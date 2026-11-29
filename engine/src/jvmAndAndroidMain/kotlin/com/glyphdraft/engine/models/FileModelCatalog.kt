@@ -22,6 +22,15 @@ class FileModelCatalog(
 
     override val installedPackIds: StateFlow<Set<String>> = installedIds
 
+    override val outdatedPackIds: Set<String>
+        get() = outdated().mapTo(mutableSetOf()) { it.pack.id }
+
+    /** Of the [retired] files, those that may be deleted: all but the ones that tell that a pack waits for its download. */
+    fun removable(retired: List<String>): List<String> {
+        val telling = outdated().flatMapTo(mutableSetOf()) { it.earlierPaths }
+        return retired.filterNot { it in telling }
+    }
+
     /** Where [file] lives (or will live) on disk. */
     fun pathOf(file: ModelFile): Path = modelsDirectory.resolve(file.path)
 
@@ -37,6 +46,11 @@ class FileModelCatalog(
     fun refresh() {
         installedIds.value = findInstalled()
     }
+
+    private fun outdated(): List<PackManifest> =
+        manifests.filter { manifest ->
+            manifest.pack.id !in installedIds.value && manifest.earlierPaths.any { Files.exists(modelsDirectory.resolve(it)) }
+        }
 
     private fun findInstalled(): Set<String> =
         manifests

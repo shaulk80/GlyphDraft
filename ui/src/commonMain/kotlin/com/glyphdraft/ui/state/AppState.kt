@@ -25,6 +25,7 @@ enum class AfterInstall { Nothing, Recognize, Translate }
  * The dialog that offers to download [packs] (all of them, one after the other: a translation route can need several),
  * then shows the download. [then] continues with the action that asked for the models; [progress] covers all packs and
  * is null until the first report; a non-null [error] means the download failed and the dialog offers a retry.
+ * [replacesModels] means that an earlier version had one of the packs installed, so the dialog says why it asks again.
  */
 data class InstallPrompt(
     val packs: List<ModelPack>,
@@ -32,6 +33,7 @@ data class InstallPrompt(
     val progress: InstallProgress? = null,
     val running: Boolean = false,
     val error: String? = null,
+    val replacesModels: Boolean = false,
 ) {
     /** Download size of all offered packs. */
     val totalBytes: Long get() = packs.sumOf { it.sizeBytes }

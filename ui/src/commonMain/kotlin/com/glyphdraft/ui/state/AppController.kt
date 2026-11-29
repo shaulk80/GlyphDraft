@@ -84,9 +84,9 @@ class AppController(
             return
         }
 
-        val pack = installFlow.packNeededFor(state.value.language)
-        if (pack != null) {
-            installFlow.offer(listOf(pack), AfterInstall.Recognize)
+        val needed = installFlow.packsNeededFor(state.value.language)
+        if (needed.isNotEmpty()) {
+            installFlow.offer(needed, AfterInstall.Recognize)
             return
         }
 

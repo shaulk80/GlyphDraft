@@ -9,10 +9,15 @@ import com.glyphdraft.core.ModelPack
  */
 data class ModelFile(val path: String, val url: String, val sha256: String, val sizeBytes: Long)
 
-/** A [pack] and the [files] that have to be on disk for it to work. */
+/**
+ * A [pack] and the [files] that have to be on disk for it to work. [earlierPaths] (paths as in [ModelFile.path]) tell an
+ * update from a fresh install: when one of them is on disk and the pack is not complete, an earlier version had
+ * installed this pack, or one that it replaces.
+ */
 data class PackManifest(
     val pack: ModelPack,
     val files: List<ModelFile>,
+    val earlierPaths: List<String> = emptyList(),
 )
 
 /**
@@ -49,6 +54,14 @@ object ModelManifest {
     val eslavModel = paddleFile("ppocrv5/eslav/inference.onnx", ESLAV_REPO, ESLAV_REVISION, "inference.onnx", "b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd", 7_887_627)
     val eslavConfig = paddleFile("ppocrv5/eslav/inference.yml", ESLAV_REPO, ESLAV_REVISION, "inference.yml", "025039bac23eb4a308efcefa4d58eab3af440767815c6ba6938468bf6353ee5a", 4_538)
 
+    /**
+     * Files that earlier versions downloaded and this one no longer reads (paths as in [ModelFile.path]); the apps
+     * delete them at start ([RetiredModelFiles]), except those that still tell that a pack waits for its download
+     * ([PackManifest.earlierPaths]). A path that returns to the manifest has to leave this list.
+     */
+    val retiredPaths: List<String> =
+        listOf("ppocrv5/det", "ppocrv5/latin", "ppocrv5/cjk").flatMap { listOf("$it/inference.onnx", "$it/inference.yml") }
+
     val hebrewData =
         ModelFile(
             path = "tessdata/heb.traineddata",
@@ -65,18 +78,27 @@ object ModelManifest {
                 "Latin scripts, Chinese and Japanese",
                 setOf(Language.English, Language.German, Language.French, Language.Spanish, Language.Chinese, Language.Japanese),
                 listOf(detectorModel, detectorConfig, latinCjkModel, latinCjkConfig),
+                // The recognizers of the packs `latin` and `cjk` of 0.1 and 0.2.
+                earlierPaths = listOf("ppocrv5/latin/inference.onnx", "ppocrv5/cjk/inference.onnx"),
             ),
             packOf(
                 ESLAV,
                 "Russian",
                 setOf(Language.Russian),
                 listOf(detectorModel, detectorConfig, eslavModel, eslavConfig),
+                // Its recognizer is the same as before M4, the detector it needs is not.
+                earlierPaths = listOf(eslavModel.path),
             ),
             packOf(HEBREW, "Hebrew", setOf(Language.Hebrew), listOf(hebrewData)),
         )
 
-    private fun packOf(id: String, displayName: String, languages: Set<Language>, files: List<ModelFile>): PackManifest =
-        PackManifest(ModelPack(id, displayName, languages, files.sumOf { it.sizeBytes }), files)
+    private fun packOf(
+        id: String,
+        displayName: String,
+        languages: Set<Language>,
+        files: List<ModelFile>,
+        earlierPaths: List<String> = emptyList(),
+    ): PackManifest = PackManifest(ModelPack(id, displayName, languages, files.sumOf { it.sizeBytes }), files, earlierPaths)
 
     private fun paddleFile(path: String, repo: String, revision: String, remoteName: String, sha256: String, sizeBytes: Long): ModelFile =
         ModelFile(path, "$PADDLE_BASE/$repo/resolve/$revision/$remoteName", sha256, sizeBytes)

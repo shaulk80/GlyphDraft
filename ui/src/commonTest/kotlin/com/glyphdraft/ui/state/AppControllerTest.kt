@@ -437,6 +437,33 @@ class AppControllerTest {
         }
 
     @Test
+    fun afterAnUpdateThatReplacedModelsAutoDetectOffersThemBeforeItReadsWithWhatIsLeft() =
+        runTest {
+            // language, packs offered (empty: reads at once). Hebrew stayed installed; the other two need a download.
+            val cases =
+                listOf(
+                    null to listOf("latin-cjk", "eslav"),
+                    Language.Russian to listOf("eslav"),
+                    Language.Hebrew to emptyList(),
+                )
+
+            for ((language, offered) in cases) {
+                catalog = StubModelCatalog(installed = setOf("hebrew"), outdated = setOf("latin-cjk", "eslav"))
+                engine.calls = 0
+                val controller = controllerWithImage()
+                controller.selectLanguage(language)
+
+                controller.recognize()
+                advanceUntilIdle()
+
+                val prompt = controller.state.value.installPrompt
+                assertEquals(offered, prompt?.packs.orEmpty().map { it.id }, "language $language")
+                assertEquals(offered.isNotEmpty(), prompt?.replacesModels == true, "language $language")
+                assertEquals(if (offered.isEmpty()) 1 else 0, engine.calls, "language $language")
+            }
+        }
+
+    @Test
     fun anInstalledTranslationModelDoesNotCountAsAnInstalledReadingModel() =
         runTest {
             val translation =

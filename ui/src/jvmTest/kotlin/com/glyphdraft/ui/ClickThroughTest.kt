@@ -231,6 +231,25 @@ class ClickThroughTest {
         }
 
     @Test
+    fun afterAnUpdateAutoDetectSaysWhyItOffersTheDownloadThenReads() =
+        runComposeUiTest {
+            val updated = StubModelCatalog(installed = setOf("hebrew"), outdated = setOf("latin-cjk", "eslav"))
+            val controller =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, updated, StubModelInstaller(updated, steps = 2, stepMillis = 0), InMemorySettingsStore())
+            showApp(controller)
+
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click("Recognize text")
+            waitForText("This version reads with new models, so a download is needed again.")
+            waitForText("needs 2 model packs: 47.0 MB", substring = true)
+
+            click("Download")
+            waitForText("Language: English (detected)")
+            assertEquals(setOf("hebrew", "latin-cjk", "eslav"), controller.state.value.installedPackIds)
+        }
+
+    @Test
     fun aDoubtedReadingShowsTheHintAboveTheTextAndAGoodOneDoesNot() =
         runComposeUiTest {
             val engine = FixedEngine(RecognitionResult(", . 4", Language.English, detected = true, lowQuality = true))
