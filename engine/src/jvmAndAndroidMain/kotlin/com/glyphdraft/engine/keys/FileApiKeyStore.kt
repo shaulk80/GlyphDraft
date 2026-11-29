@@ -1,0 +1,95 @@
+package com.glyphdraft.engine.keys
+
+import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.settings.PropertiesFile
+import java.nio.file.Path
+import java.util.Properties
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/**
+ * The API keys in a file of their own in the data folder (`keys.properties`), one line per online reader, protected as
+ * the platform's [protection] does it. Failures go to the log; neither they nor the messages hold a key.
+ */
+class FileApiKeyStore(
+    file: Path,
+    private val protection: KeyProtection,
+    private val log: FileLog,
+    private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+) : ApiKeyStore {
+    private val properties = PropertiesFile(file)
+
+    // A change reads the file and writes it again, so two changes must not overlap.
+    private val lock = Mutex()
+
+    override suspend fun load(readerId: String): Outcome<String?> =
+        locked("Cannot read the stored API key. Enter it again.") {
+            when (val read = properties.read()) {
+                is Outcome.Failure -> read
+                is Outcome.Success -> {
+                    val stored = read.value.getProperty(readerId)
+                    if (stored == null) {
+                        Outcome.Success(null)
+                    } else {
+                        protection.open(stored)
+                    }
+                }
+            }
+        }
+
+    override suspend fun save(readerId: String, key: String): Outcome<Unit> {
+        val trimmed = key.trim()
+        if (trimmed.isEmpty()) {
+            return Outcome.Failure("The API key is empty.")
+        }
+
+        return locked("Cannot save the API key.") {
+            when (val sealed = protection.seal(trimmed)) {
+                is Outcome.Failure -> sealed
+                is Outcome.Success -> change { it.setProperty(readerId, sealed.value) }
+            }
+        }
+    }
+
+    override suspend fun remove(readerId: String): Outcome<Unit> =
+        locked("Cannot remove the API key.") {
+            change { it.remove(readerId) }
+        }
+
+    private fun change(edit: (Properties) -> Unit): Outcome<Unit> =
+        when (val read = properties.read()) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> {
+                edit(read.value)
+                properties.write(read.value, protection::restrict)
+            }
+        }
+
+    /** Runs [action] off the calling thread, one at a time; a failure is logged and told to the user as [message]. */
+    private suspend fun <T> locked(message: String, action: () -> Outcome<T>): Outcome<T> =
+        lock.withLock {
+            withContext(dispatcher) {
+                when (val outcome = action()) {
+                    is Outcome.Success -> outcome
+                    is Outcome.Failure -> {
+                        report(outcome)
+                        Outcome.Failure(message, outcome.cause)
+                    }
+                }
+            }
+        }
+
+    private fun report(failure: Outcome.Failure) {
+        val cause = failure.cause
+        if (cause == null) {
+            log.info(failure.message)
+        } else {
+            log.error(failure.message, cause)
+        }
+    }
+}

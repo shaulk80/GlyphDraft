@@ -69,10 +69,14 @@ def _command(model, level):
     ]
 
 
-def _message(prompt, image):
+def image_content(prompt, image):
+    """The content of a user message that asks about one JPEG page; the API takes the same (claude_api.py)."""
     source = {"type": "base64", "media_type": "image/jpeg", "data": base64.b64encode(image).decode("ascii")}
-    content = [{"type": "image", "source": source}, {"type": "text", "text": prompt}]
-    return {"type": "user", "message": {"role": "user", "content": content}}
+    return [{"type": "image", "source": source}, {"type": "text", "text": prompt}]
+
+
+def _message(prompt, image):
+    return {"type": "user", "message": {"role": "user", "content": image_content(prompt, image)}}
 
 
 def _environment():

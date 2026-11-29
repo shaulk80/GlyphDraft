@@ -1,0 +1,144 @@
+package com.glyphdraft.engine.keys
+
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.engine.log.FileLog
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.attribute.AclFileAttributeView
+import java.nio.file.attribute.PosixFileAttributeView
+import java.nio.file.attribute.PosixFilePermission
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
+
+class FileApiKeyStoreTest {
+    private val folder: Path = Files.createTempDirectory("glyphdraft-keys")
+    private val file = folder.resolve("keys.properties")
+    private val log = folder.resolve("log.txt")
+
+    private fun store(protection: KeyProtection = OwnerOnlyKeyProtection(FileLog(log))) =
+        FileApiKeyStore(file, protection, FileLog(log), Dispatchers.Unconfined)
+
+    @Test
+    fun eachReaderKeepsItsOwnKeyUntilItIsRemoved() =
+        runTest {
+            assertEquals(Outcome.Success(null), store().load("first"))
+
+            assertIs<Outcome.Success<Unit>>(store().save("first", "  key-1\n"))
+            assertIs<Outcome.Success<Unit>>(store().save("second", "key-2"))
+            assertIs<Outcome.Success<Unit>>(store().save("first", "key-3"))
+
+            assertEquals(Outcome.Success("key-3"), store().load("first"))
+            assertEquals(Outcome.Success("key-2"), store().load("second"))
+
+            assertIs<Outcome.Success<Unit>>(store().remove("first"))
+            assertIs<Outcome.Success<Unit>>(store().remove("never saved"))
+
+            assertEquals(Outcome.Success(null), store().load("first"))
+            assertEquals(Outcome.Success("key-2"), store().load("second"))
+            assertTrue(Files.notExists(folder.resolve("keys.properties.tmp")))
+        }
+
+    @Test
+    fun theKeyFileCanBeReadByItsOwnerOnly() =
+        runTest {
+            store().save("first", "key-1")
+
+            val posix = Files.getFileAttributeView(file, PosixFileAttributeView::class.java)
+            if (posix != null) {
+                assertEquals(setOf(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE), posix.readAttributes().permissions())
+            } else {
+                val view = Files.getFileAttributeView(file, AclFileAttributeView::class.java)
+                val user = file.fileSystem.userPrincipalLookupService.lookupPrincipalByName(System.getProperty("user.name"))
+                val allowed = view.acl.map { it.principal() }.toSet()
+                assertTrue(allowed.isNotEmpty())
+                assertTrue(setOf(view.owner, user).containsAll(allowed), "allowed: $allowed")
+            }
+        }
+
+    @Test
+    fun theFileHoldsTheKeyAsTheProtectionSealsIt() =
+        runTest {
+            val protected = store(ReversingProtection())
+
+            protected.save("first", "key-1")
+
+            assertFalse("key-1" in Files.readAllBytes(file).toString(Charsets.UTF_8))
+            assertEquals(Outcome.Success("key-1"), protected.load("first"))
+        }
+
+    @Test
+    fun aBlankKeyIsRefusedAndTheEarlierOneStays() =
+        runTest {
+            store().save("first", "key-1")
+
+            for (blank in listOf("", "   ", "\n")) {
+                assertEquals(Outcome.Failure("The API key is empty."), store().save("first", blank))
+            }
+
+            assertEquals(Outcome.Success("key-1"), store().load("first"))
+        }
+
+    @Test
+    fun aFailedProtectionIsReportedAndChangesNothing() =
+        runTest {
+            store(ReversingProtection()).save("first", "old-key")
+            val cases =
+                listOf(
+                    ReversingProtection(restrictFails = true) to "Cannot save the API key.",
+                    ReversingProtection(sealFails = true) to "Cannot save the API key.",
+                )
+
+            for ((protection, message) in cases) {
+                val outcome = store(protection).save("first", "new-key")
+
+                assertEquals(message, assertIs<Outcome.Failure>(outcome).message)
+                assertEquals(Outcome.Success("old-key"), store(ReversingProtection()).load("first"))
+                assertTrue(Files.notExists(folder.resolve("keys.properties.tmp")))
+            }
+
+            val unopened = store(ReversingProtection(openFails = true)).load("first")
+
+            assertEquals("Cannot read the stored API key. Enter it again.", assertIs<Outcome.Failure>(unopened).message)
+            assertFalse("new-key" in Files.readAllBytes(log).toString(Charsets.UTF_8))
+        }
+
+    @Test
+    fun aFileThatCannotBeReadOrWrittenIsAFailure() =
+        runTest {
+            val blocker = folder.resolve("not-a-folder")
+            Files.write(blocker, byteArrayOf(1))
+            val unwritable = FileApiKeyStore(blocker.resolve("keys.properties"), ReversingProtection(), FileLog(log), Dispatchers.Unconfined)
+            assertIs<Outcome.Failure>(unwritable.save("first", "key-1"))
+
+            Files.write(file, "first=\\uZZZZ\n".toByteArray())
+            assertIs<Outcome.Failure>(store().load("first"))
+            assertIs<Outcome.Failure>(store().save("first", "key-1"))
+            assertIs<Outcome.Failure>(store().remove("first"))
+        }
+
+    /** Stores a key backwards; each step can be made to fail. */
+    private class ReversingProtection(
+        private val restrictFails: Boolean = false,
+        private val sealFails: Boolean = false,
+        private val openFails: Boolean = false,
+    ) : KeyProtection {
+        override fun restrict(file: Path): Outcome<Unit> = unless(restrictFails, Unit)
+
+        override fun seal(key: String): Outcome<String> = unless(sealFails, key.reversed())
+
+        override fun open(stored: String): Outcome<String> = unless(openFails, stored.reversed())
+
+        private fun <T> unless(fails: Boolean, value: T): Outcome<T> {
+            if (fails) {
+                return Outcome.Failure("made to fail")
+            }
+
+            return Outcome.Success(value)
+        }
+    }
+}

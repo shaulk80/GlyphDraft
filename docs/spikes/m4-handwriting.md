@@ -259,3 +259,46 @@ As proposed to the owner, who accepted it on 2026-11-29 and added that the provi
 3. This proposal was written by a Claude model; the figures and the code are there to check it.
 4. **Tasks 6 and 7 are dropped:** handwriting on the device takes the print path.
 5. **For task 8:** low effort set explicitly; an empty answer and an unusual finish reason are failures; send the image no larger than 2048 pixels on the long side, or measure larger ones first.
+
+## Task 8: confirmation with a paid API key
+
+Date: 2026-11-29. The condition of the gate: Sonnet's `written` and `both` runs repeated through the API, Hebrew not more than 2 points worse. **Not met: Hebrew 4.6 against 0.5.**
+
+```
+python spikes/handwriting/cloud/read.py api-claude-sonnet-5-5:low:written api-claude-sonnet-5-5:low:both
+```
+
+`claude_api.py` sends the fixtures as they are to the Messages API (API version `2026-10-21`, key from `CLAUDE_API_KEY`), with the system prompt and the message that went through Claude Code, no `thinking` field and no fallback model. 56 requests, all answered with `end_turn`, 0.40 USD at list prices.
+
+| Model, level, route | en | ru | he | he, second run | Mistakes mended, of 6 visible | USD per 100 pages |
+|---|---|---|---|---|---|---|
+| `claude-sonnet-5-5`, low, API | 0.1 | 0.7 | **4.6** | 5.8 | 3 | 0.54 |
+| `claude-sonnet-5-5`, low, API, `both` (as-written part) | 0.7 | 0.7 | 5.4 | | as above | 0.65 |
+| `claude-sonnet-5-5`, medium, API | | | 5.3 | | | |
+| `claude-sonnet-5-5`, high, API | | | 4.7 | | | |
+| `claude-opus-5-5`, low, API | | | **2.6** | | not run | 1.35 (Hebrew pages) |
+| for comparison: `claude-sonnet-5-5`, low, Claude Code (task 3) | 0.0 | 0.2 | 0.5 | 0.6 | 5 | 0.67 |
+| for comparison: `gemini-3.5-flash-lite`, minimal, API (task 3) | 0.0 | 0.0 | 6.2 | 6.5 | 1 | 0.05 |
+
+- Hebrew by page (Sonnet low, first run): `he-02` and `he-03` 0.0, `he-04` 0.8, `he-01` 3.6, `he-05` 9.6, `he-school` 13.8. `he-school` was 12 to 18 in every Sonnet API run, against 0.4 and 0.9 through Claude Code. Opus: 14.6 on `he-school`, at most 1.2 on the others.
+- Strange Hebrew words: Sonnet API 15.5 and 14.9, Opus API 6.0 (Sonnet through Claude Code 1.8).
+- Effort did not help: the API reported no thinking tokens at low or medium, and at high only on `he-05`.
+- **Why Claude Code read better is not known.** On every page checked, Claude Code's request had about 585 input tokens more than the API request, whatever the image size, so the images appear to have been taken at the same size. On `he-school` neither route reported thinking in the `written` run, so thinking alone does not explain it. So a Claude figure measured through Claude Code says nothing reliable about the API.
+
+### Check of Opus 5.5 before choosing it
+
+The owner chose `claude-opus-5-5` at low effort on condition of one more check (2026-11-29): both prompts on all 16 real pages, and the Hebrew `written` run a second time. 32 further requests (the 6 Hebrew pages of the table above are the first `written` pass), all `end_turn`, 0.44 USD.
+
+```
+python spikes/handwriting/cloud/read.py api-claude-opus-5-5:low:written api-claude-opus-5-5:low:both
+```
+
+| Run | en | ru | he | Mistakes mended, of 6 visible (hidden changed, of 3) | Median s (longest) | USD per 100 pages |
+|---|---|---|---|---|---|---|
+| `written` | 0.0 | 0.2 | 2.6; second pass 2.0 | | 1.9 (7.1) | 1.09 |
+| `both` (as-written part) | 0.0 | 0.2 | 2.9 | 6 (1) | 4.0 (11.9) | 1.68 |
+
+- Hebrew is 1.5 to 2.4 points worse than the 0.5 of Claude Code, so it lies on both sides of the 2 points the gate allowed Sonnet; against Sonnet through the API it is better in every language and in correction.
+- The errors are almost all on the long page `he-school` (10.7 to 14.6); no other real page is above 3.6.
+- Strange Hebrew words: 4.7 to 6.8.
+- The drawn pages (de, fr, es, zh, ja) were not read through the API.

@@ -8,14 +8,15 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 8, cloud engine** (`docs/plan.md`). Before it the owner creates a Claude API key for the confirmation run.
+**Next step: M4 task 8, second part: the online reader** (decision 0024, `docs/plan.md`).
 
 ## M4 and issues
 
 - M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
 - Task 1 (fixtures and baseline) is done: 41 pages, baseline in decision 0022 (2026-11-28): English 3.1 % CER, Russian 20.9, Hebrew 64.1; AI-drawn de, es, zh, ja under 1, fr 9.7.
 - Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 were dropped (owner, 2026-11-29). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
-- Task 3 (same file, 2026-11-29): on real samples Claude Sonnet 5.5 read Hebrew at 0.5 % CER (through Claude Code, an indication), Gemini Flash-Lite at 6.2; Russian and English 0.2 or less. Owner chose Sonnet as the first of a list of providers, subject to a paid-API check. Gemini Hydrogen is only partly measured (free quota).
+- Task 3 (same file): through Claude Code, Sonnet 5.5 read Hebrew at 0.5 % CER; the paid API gave 4.6. Owner chose Opus 5.5 (API: Hebrew 2.0 to 2.9, Russian 0.2, English 0.0).
+- Task 8, first part (decision 0024): API key storage is in `engine`; nothing uses it yet.
 - Task 4: the desktop turns a JPEG photo as its EXIF orientation says, as Android does (`JpegExif`; PNG eXIf is not read). Checked with built test JPEGs, not with a turned photo straight from a camera.
 - Task 5 (decision 0023): PP-OCRv6 small reads six languages (one pack, 31 MB), updates are offered the download and old files removed, slanted pages are read in order (#63), auto-detect finds handwritten Russian; handwritten Hebrew is still read as another language but marked doubtful (#64).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
