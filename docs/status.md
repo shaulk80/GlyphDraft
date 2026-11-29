@@ -8,14 +8,15 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 3, the cloud spike and the gate** (`docs/plan.md`).
+**Next step: M4 task 4, photo orientation on desktop** (`docs/plan.md`). Before task 8 the owner creates a Claude API key for the confirmation run.
 
 ## M4 and issues
 
-- M4, handwriting: twelve tasks (`docs/plan.md`, decision 0022: reader per language and cloud provider open until the spikes).
+- M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
 - Task 1 (fixtures and baseline) is done: 41 pages, baseline in decision 0022 (2026-11-28): English 3.1 % CER, Russian 20.9, Hebrew 64.1; AI-drawn de, es, zh, ja under 1, fr 9.7.
-- Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 look unnecessary (gate in task 3). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
-- Found there, in today's app too: slanted pages are misread or misordered (#63); auto-detect returns handwritten Russian and Hebrew as another language (#64).
+- Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 were dropped (owner, 2026-11-29). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
+- Task 3 (same file, 2026-11-29): on real samples Claude Sonnet 5.5 read Hebrew at 0.5 % CER (through Claude Code, an indication), Gemini Flash-Lite at 6.2; Russian and English 0.2 or less. Owner chose Sonnet as the first of a list of providers, subject to a paid-API check. Gemini Hydrogen is only partly measured (free quota).
+- Found in task 2, in today's app too: slanted pages are misread or misordered (#63); auto-detect returns handwritten Russian and Hebrew as another language (#64).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Issues from the hand tests: #54 (list dashes are not read) and #51 (auto-detect offers no missing reading model) are open; #30 (Linux window icon) is parked until seen on a native Linux desktop.
 

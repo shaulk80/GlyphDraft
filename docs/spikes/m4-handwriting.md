@@ -175,3 +175,87 @@ Linux, Android and any phone (time and memory above are desktop figures). Handwr
 ### Models
 
 Commit-pinned URLs and SHA-256 sums: `spikes/handwriting/models.tsv`. PP-OCRv6 is tagged Apache 2.0; `Xenova/trocr-small-handwritten` MIT; `Xenova/trocr-base-handwritten` and the Russian export carry no tag.
+
+## Task 3: cloud
+
+Date: 2026-11-29. `spikes/handwriting/cloud` (Python, standard library) asks the providers and saves the answers; the spike's `score` command scores them with the app's `HandwritingScore`. The answers are in `data/spike-readings/m4` (git-ignored). From the repository root (`<bin>` as above):
+
+```
+python spikes/handwriting/cloud/read.py claude-sonnet-5-5:low:written gemini-3.5-flash-lite:minimal:written
+python spikes/handwriting/cloud/read.py claude-sonnet-5-5:low:written --pages=ai
+<bin> score data/spike-readings/m4 --out=data/spike-readings/m4-report
+```
+
+### How the providers were asked
+
+- **Gemini:** the `generateContent` API with a free-tier key (`GEMINI_API_KEY`), the fixture as it is (long side up to 2048 pixels, no metadata), a thinking level.
+- **Claude:** Claude Code 2.1.332, headless, signed in with the owner's Pro plan. The image was part of the message (no Read tool, unlike the run decision 0022 intended), no tools, Claude Code's system prompt replaced, one new session and one request per page. Claude Code still adds about 720 input tokens; the image's token count matches the full resolution. **An indication only:** the API itself was not asked. Seconds are the API time Claude Code reports; USD are the tokens, the added ones included, at list prices.
+- **Prompts** (in `read.py`): `written` asks for the text as written; `both` for the text as written and then with the writer's mistakes corrected.
+- One run per page and setting. The accuracy figures are CER % unless said.
+
+### Real samples (`written`)
+
+16 pages: 5 English, 5 Russian, 6 Hebrew. "Strange words" is the share of the Hebrew words read that are not on the page, misread and invented alike.
+
+| Model, level | en | ru | he | Strange words, he % | Median s | USD per 100 pages |
+|---|---|---|---|---|---|---|
+| `claude-sonnet-5-5`, low | 0.0 | 0.2 | **0.5** | 1.8 | 1.0 | 0.67 |
+| `claude-opus-5-5`, low | 0.0 | 0.0 | 0.7 | 4.7 | 1.1 | 1.30 |
+| `claude-opus-5-5`, medium | 0.0 | 0.3 | 2.0 | 3.6 | 2.3 | 2.00 |
+| `claude-haiku-5-5`, low | 0.1 | 1.6 | 31.4 | 38.2 | 0.9 | 0.05 |
+| `claude-haiku-5-5`, medium | 0.1 | 2.0 | 27.4 | 43.1 | 0.9 | 0.05 |
+| `gemini-3.5-flash-lite`, minimal | 0.0 | 0.0 | **6.2** | 22.3 | 2.6 | 0.05 |
+| `gemini-3.5-flash-lite`, high | 0.2 | 0.0 | 7.3 | 26.3 | 6.7 | 0.41 |
+| `gemini-4-hydrogen`, medium (8 pages) | not read | 0.0 (3 p.) | 0.6 (5 p.) | 5.5 | 10.6 | 1.32 |
+| `gemini-3.8-flash`, low (6 pages) | not read | 0.0 (1 p.) | 22.1 (5 p.; 2.6 without the empty answer) | 12.6 | 87.1 | 0.14 |
+| on-device, recommended by task 2 | 2.8 | 19.7 | 64.1 | | | none |
+
+**Drawn pages** (25: German, French, Spanish, Chinese, Japanese): Sonnet low, Opus low, Haiku low and Flash-Lite minimal all stay at or under 0.2 % in every language. Hydrogen and 3.8 Flash did not read them.
+
+### Findings
+
+1. **The online reader meets the bar where the on-device models do not.** Sonnet, Opus and Flash-Lite are "good" (up to 10 %) in Russian and Hebrew; so is Hydrogen on the pages it read. Haiku is poor in Hebrew.
+2. **Invented text.** Haiku turned parts of `he-04` into sentences of other words, and wrote an unrelated line for `he-05` (CER 83). Flash-Lite, on the long page `he-school`, read the year תשפ"ז as תשפ"ד and replaced many words. `gemini-3.8-flash` answered `he-05` with nothing (finish reason `OTHER`; counted as 100 %). Sonnet and Opus invented little, but a swapped word can turn the meaning (Opus, long page: "my culture" read as "your culture").
+3. **"As written" is not literal.** Of 9 mistakes of the writer (`cloud/mistakes.tsv`), the text as written kept: Flash-Lite 7, Sonnet 7, Opus 6, Haiku 4 (low), Hydrogen 1 of the 6 on its pages. A lost one is either silently corrected (Sonnet, Opus and Hydrogen all wrote the meant word on `he-05`) or misread. Sonnet also wrote the block capitals of `ru-01` in normal letters, which that fixture allows.
+4. **More thinking did not help.** Opus at medium was worse than at low (long page: lines out of order, 36 s). Flash-Lite at high cost eight times as much for the same quality. Haiku at medium stayed poor. Hydrogen was run at medium only.
+5. **A rerun is close.** The six Hebrew pages a second time: Sonnet 0.6 (first 0.5), Flash-Lite 6.5 (6.2).
+6. **Availability, free Gemini tier.** `gemini-4-hydrogen` refused 13 requests as busy (503), answered 8, then its daily quota was used up. `gemini-3.8-flash` refused 14 as busy, answered 6, took well over a minute at the median and was stopped. Flash-Lite answered all its requests, some after a retry. Claude through the plan answered all of about 210 requests; the plan's five-hour window went from 20 to 43 % and the weekly one from 42 to 45 %, the agent's own session included.
+
+### Correction (`both`, 16 real pages)
+
+Of the 9 mistakes, 6 can be noticed from the page itself (spelling, grammar or sense) and 3 cannot (the words as written read correctly, for example "have one" where "own one" was meant), so a good correction mends the first and leaves the second.
+
+| Model, level | Visible mended, of 6 | Hidden changed | Word runs changed | he as written (`written` run) | USD per 100 pages |
+|---|---|---|---|---|---|
+| `claude-sonnet-5-5`, low | 5 | 0 of 3 | 17 | 0.6 (0.5) | 1.09 |
+| `claude-opus-5-5`, low | 6 | 1 of 3 | 17 | 2.1 (0.7) | 1.79 |
+| `claude-haiku-5-5`, low | 2 | 0 of 3 | 30 | 26.9 (31.4) | 0.08 |
+| `gemini-3.5-flash-lite`, minimal | 1 | 1 of 3 | 23 | 6.2 (6.2) | 0.07 |
+
+- The one Sonnet left is the mildest: "две больших" on `ru-05`.
+- On the long Hebrew page the corrected text goes beyond the listed mistakes. Many further changes are spelling or grammar fixes, but some are guesses: Opus turned an unfinished word into "and play". The text as written must stay on show (decision 0022, proposal 6).
+- The agent made the list of mistakes; the owner checked it and agrees with all of it (2026-11-29).
+- Asked for both texts, Opus moved a boxed note of the long page to another place.
+
+### Limits of these figures
+
+- One person wrote the English and Russian pages and five of the six Hebrew ones, copying short texts written for this project. A language model can guess such text from its context, so the figures probably flatter it. With figures this low the fixtures hardly separate the best models.
+- Claude was measured through Claude Code only. The Gemini paid tier (other availability, other data use) was not measured.
+- Not measured: Hydrogen on `he-04`, `ru-04`, `ru-05`, English and the drawn pages, and at low effort (the quota resets daily; the same command reads only the missing pages); 3.8 Flash on most pages; OpenAI (no key); printed pages; images larger than the fixtures.
+
+### Proposal for the gate
+
+As proposed to the owner, who accepted it on 2026-11-29 and added that the providers form a list a user can later choose from (decision 0022, "Gate").
+
+| Language | On-device (task 2), shipped as | Online reader (Sonnet, indication) |
+|---|---|---|
+| English | good (2.8) | 0.0 |
+| German, French, Spanish, Chinese, Japanese | experimental (AI-drawn samples only) | up to 0.2 (AI-drawn) |
+| Russian | experimental (19.7) | 0.2 |
+| Hebrew | poor (64.1) | 0.5 |
+
+1. **Provider: Anthropic, `claude-sonnet-5-5` at low effort.** The best Hebrew figure among the settings that read all pages; its correction mended 5 of 6 visible mistakes and left the 3 hidden ones; about a second per page. Against it: a paid Console key (no free tier), about 13 times the price of Flash-Lite (still under 1 US cent per page), and it was measured through Claude Code only. **Condition:** before task 8 is built, repeat its `written` and `both` runs with a paid API key (under 1 USD); reopen the choice if Hebrew is more than 2 points worse.
+2. **The alternative: Google, `gemini-3.5-flash-lite`.** Measured on the real API, free to try, "good" in every language. But more than one Hebrew word in five was off, and it mended 1 of 6 mistakes, which makes the correction switch (task 10) weak.
+3. This proposal was written by a Claude model; the figures and the code are there to check it.
+4. **Tasks 6 and 7 are dropped:** handwriting on the device takes the print path.
+5. **For task 8:** low effort set explicitly; an empty answer and an unusual finish reason are failures; send the image no larger than 2048 pixels on the long side, or measure larger ones first.
