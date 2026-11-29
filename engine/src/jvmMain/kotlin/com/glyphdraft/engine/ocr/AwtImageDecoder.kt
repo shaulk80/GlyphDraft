@@ -5,7 +5,10 @@ import java.io.ByteArrayInputStream
 import java.io.IOException
 import javax.imageio.ImageIO
 
-/** [ImageDecoder] for the desktop: Java's ImageIO (PNG, JPEG, GIF, BMP). Transparent pixels are put on white. */
+/**
+ * [ImageDecoder] for the desktop: Java's ImageIO (PNG, JPEG, GIF, BMP). The EXIF orientation of JPEG photos is
+ * applied, and transparent pixels are put on white.
+ */
 class AwtImageDecoder : ImageDecoder {
     override fun decode(bytes: ByteArray): Outcome<PixelImage> =
         try {
@@ -28,8 +31,8 @@ class AwtImageDecoder : ImageDecoder {
                 }
 
                 val image = reader.read(0)
-                val rgb = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
-                return Outcome.Success(PixelImage(image.width, image.height, IntArray(rgb.size) { PixelImage.onWhite(rgb[it]) }))
+                val argb = image.getRGB(0, 0, image.width, image.height, null, 0, image.width)
+                return Outcome.Success(JpegExif.orientationOf(bytes).uprightPage(argb, image.width, image.height))
             } finally {
                 reader.dispose()
             }

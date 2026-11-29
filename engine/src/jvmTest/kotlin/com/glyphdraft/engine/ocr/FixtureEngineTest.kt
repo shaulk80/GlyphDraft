@@ -7,7 +7,9 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.ModelManifest
+import java.awt.image.BufferedImage
 import java.io.File
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -55,6 +57,44 @@ class FixtureEngineTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
+    /** A phone stores the pixels as the sensor sees them and says in the EXIF data how to turn them for viewing. */
+    @Test
+    fun aTurnedPhotoIsReadUpright() {
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN))
+        if (catalog == null) {
+            return
+        }
+
+        val page = ImageIO.read(File(TestModels.fixtures, "en-clean.png"))
+        // EXIF orientation, and the clockwise quarter turns that give the stored pixels it belongs to.
+        val turns = listOf(3 to 2, 6 to 3, 8 to 1)
+        val problems = ArrayList<String>()
+        val paddle = PaddleReader(PaddleModels(catalog))
+        OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
+            for ((orientation, quarterTurns) in turns) {
+                val stored = ExifJpeg.jpeg(turned(page, quarterTurns))
+                val photo = ImageInput("orientation-$orientation.jpg", ExifJpeg.withSegment(stored, ExifJpeg.exifSegment(orientation)))
+                val case = Case("en-clean", Language.English, 0.02)
+                problems.addAll(check(engine, case, Language.English, photo).map { "orientation $orientation, $it" })
+            }
+        }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    private fun turned(page: BufferedImage, quarterTurns: Int): BufferedImage {
+        val sideways = quarterTurns % 2 != 0
+        val width = if (sideways) page.height else page.width
+        val height = if (sideways) page.width else page.height
+        val result = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+        val graphics = result.createGraphics()
+        graphics.translate(width / 2.0, height / 2.0)
+        graphics.rotate(quarterTurns * Math.PI / 2)
+        graphics.drawImage(page, -page.width / 2, -page.height / 2, null)
+        graphics.dispose()
+        return result
+    }
+
     /**
      * The mistakes of the M2 hand test (docs/manual/m2.md, findings 5, 6 and 8): a page whose models are missing or a
      * language that does not fit the page. Every one of them has to come back marked as low quality; right readings
@@ -90,8 +130,7 @@ class FixtureEngineTest {
             val installed: ModelCatalog = if (case.latinOnly) latinOnly else catalog
             val paddle = PaddleReader(PaddleModels(catalog))
             OnDeviceOcrEngine(AwtImageDecoder(), installed, paddle, TextLanguageDetector(), TesseractHebrewReader(catalog)).use { engine ->
-                val image = ImageInput("${case.name}.png", File(TestModels.fixtures, "${case.name}.png").readBytes())
-                val outcome = runBlocking { engine.recognize(image, case.language) }
+                val outcome = runBlocking { engine.recognize(fixtureImage(case.name), case.language) }
                 val label = "${case.name} (${case.language?.code ?: "auto"}${if (case.latinOnly) ", Latin only" else ""})"
                 println("$label: $outcome")
                 if (outcome is Outcome.Success && outcome.value.lowQuality != case.expectLow) {
@@ -105,9 +144,15 @@ class FixtureEngineTest {
 
     private class Wrong(val name: String, val language: Language?, val expectLow: Boolean, val latinOnly: Boolean = false)
 
-    private fun check(engine: OnDeviceOcrEngine, case: Case, hint: Language?): List<String> {
+    private fun fixtureImage(name: String): ImageInput = ImageInput("$name.png", File(TestModels.fixtures, "$name.png").readBytes())
+
+    private fun check(
+        engine: OnDeviceOcrEngine,
+        case: Case,
+        hint: Language?,
+        image: ImageInput = fixtureImage(case.name),
+    ): List<String> {
         val label = "${case.name} (${hint?.code ?: "no language"})"
-        val image = ImageInput("${case.name}.png", File(TestModels.fixtures, "${case.name}.png").readBytes())
 
         val started = System.nanoTime()
         val outcome = runBlocking { engine.recognize(image, hint) }
