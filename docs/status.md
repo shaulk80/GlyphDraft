@@ -8,7 +8,7 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 9, cloud UI and privacy** (`docs/plan.md`).
+**Next step: M4 task 10, correction** (`docs/plan.md`).
 
 ## M4 and issues
 
@@ -16,8 +16,8 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 - Task 1 (fixtures and baseline) is done: 41 pages, baseline in decision 0022 (2026-11-28): English 3.1 % CER, Russian 20.9, Hebrew 64.1; AI-drawn de, es, zh, ja under 1, fr 9.7.
 - Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 were dropped (owner, 2026-11-29). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
 - Task 3 (same file): through Claude Code, Sonnet 5.5 read Hebrew at 0.5 % CER; the paid API gave 4.6. Owner chose Opus 5.5 (API: Hebrew 2.0 to 2.9, Russian 0.2, English 0.0).
-- Task 8 (decision 0024): the online reader and key storage are in `engine`, over plain HTTP; the apps do not use them yet.
-- Task 4: the desktop turns a JPEG photo as its EXIF orientation says, as Android does (`JpegExif`; PNG eXIf is not read). Checked with built test JPEGs, not with a turned photo straight from a camera.
+- Tasks 8 and 9 (decisions 0024, 0025): both apps offer the online reader (plain HTTP), off by default: key in Settings, consent before the first upload, a "leaves this device" mark. A successful online reading through the app's screens has not been run.
+- Task 4: the desktop follows a JPEG's EXIF orientation, as Android does (PNG eXIf is not read); checked with built test JPEGs, not a camera photo.
 - Task 5 (decision 0023): PP-OCRv6 small reads six languages (one pack, 31 MB), updates are offered the download and old files removed, slanted pages are read in order (#63), auto-detect finds handwritten Russian; handwritten Hebrew is still read as another language but marked doubtful (#64).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Issues from the hand tests: #54 (list dashes are not read) and #51 (auto-detect offers no missing reading model) are open; #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.

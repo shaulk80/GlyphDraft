@@ -2,29 +2,24 @@ package com.glyphdraft.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.core.ThemeMode
 
-/** Theme, default language and translation, the language models and where recognition runs. */
+/** Where images are read, the theme, the default language and translation, and the language models. */
 @Composable
 fun SettingsScreen(state: AppState, controller: AppController, version: String) {
     CenteredColumn {
+        // First, because it decides whether images leave the device.
+        ReadingSection(state, controller)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             for (mode in ThemeMode.entries) {
-                ThemeOption(mode, selected = state.settings.theme == mode, onSelect = { controller.setTheme(mode) })
+                RadioOption(mode.name, selected = state.settings.theme == mode, onSelect = { controller.setTheme(mode) })
             }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -38,10 +33,6 @@ fun SettingsScreen(state: AppState, controller: AppController, version: String) 
         }
         DefaultTargetSection(state, controller)
         ModelPackSection(state, controller)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Engine", style = MaterialTheme.typography.titleMedium)
-            Text("On this device. Images are never uploaded; only the language models are downloaded, once.")
-        }
         CreditsSection(state)
         Text("GlyphDraft $version", style = MaterialTheme.typography.bodySmall)
     }
@@ -84,16 +75,5 @@ private fun DefaultTargetSection(state: AppState, controller: AppController) {
             enabled = true,
             onSelected = controller::setDefaultTarget,
         )
-    }
-}
-
-@Composable
-private fun ThemeOption(mode: ThemeMode, selected: Boolean, onSelect: () -> Unit) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
-    ) {
-        RadioButton(selected = selected, onClick = null)
-        Text(mode.name, modifier = Modifier.padding(start = 8.dp))
     }
 }

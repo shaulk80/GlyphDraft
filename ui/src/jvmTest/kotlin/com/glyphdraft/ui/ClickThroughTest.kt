@@ -17,6 +17,8 @@ import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
@@ -27,17 +29,23 @@ import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineProvider
+import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.core.ThemeMode
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -490,6 +498,63 @@ class ClickThroughTest {
             waitForText("Credits")
             onNodeWithText("Helsinki-NLP", substring = true).assertExists()
             onNodeWithText("CC-BY 4.0", substring = true).assertExists()
+        }
+
+    @Test
+    fun chooseTheOnlineReaderSaveAKeyAgreeOnceAndReadWithoutAnyModel() =
+        runComposeUiTest {
+            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val online = FixedEngine(RecognitionResult("Read by the fake.", Language.English, detected = true))
+            val keys = InMemoryApiKeyStore()
+            val empty = StubModelCatalog(installed = emptySet())
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, empty, StubModelInstaller(empty, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), keys))
+            showApp(app)
+
+            click("Settings")
+            onNodeWithText(HANDWRITING_NOTE).assertExists()
+            onNodeWithText(ON_DEVICE_NOTE).assertExists()
+            click(onlineLabel(reader))
+            waitForText(keyLine(KeyStatus.Missing))
+            onNodeWithText(leavesDeviceNote(reader)).assertExists()
+            onNodeWithText(reader.dataUse).assertExists()
+            onNodeWithText("Terms: ${reader.termsUrl}").assertExists()
+            onNodeWithText("Save key").assertIsNotEnabled()
+            onNodeWithText(API_KEY_LABEL).performScrollTo().performTextInput("secret-key")
+            onNodeWithText("Save key").performScrollTo().performClick()
+            waitForText(keyLine(KeyStatus.Stored))
+            onNodeWithText("Save key").assertIsNotEnabled()
+            assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
+
+            click("← Back")
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            onNodeWithText(leavesDeviceNote(reader)).assertExists()
+            click("Recognize text")
+            waitForText(consentTitle(reader))
+            click("Cancel")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(reader))).fetchSemanticsNodes().isEmpty() }
+            onNodeWithText("Read by the fake.").assertDoesNotExist()
+
+            click("Recognize text")
+            waitForText(consentTitle(reader))
+            click("Send")
+            waitForText("Read by the fake.")
+
+            click("← Back")
+            click("Recognize text")
+            waitForText("Read by the fake.")
+            onNodeWithText(consentTitle(reader)).assertDoesNotExist()
+            assertEquals(emptySet(), app.state.value.installedPackIds)
+
+            click("← Back")
+            click("Settings")
+            click(ON_DEVICE_LABEL)
+            click("← Back")
+            onNodeWithText(leavesDeviceNote(reader)).assertDoesNotExist()
+            click("Recognize text")
+            waitForText("Download language models?")
+            onNodeWithText(afterwardsNote(null)).assertExists()
         }
 
     @Test

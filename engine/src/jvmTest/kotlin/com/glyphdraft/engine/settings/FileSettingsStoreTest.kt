@@ -32,6 +32,9 @@ class FileSettingsStoreTest {
                     Settings(ThemeMode.System, null, Language.English),
                     Settings(ThemeMode.Dark, Language.Hebrew, Language.Russian),
                     Settings(onlineReader = "anthropic"),
+                    Settings(onlineReader = "anthropic", onlineConsents = setOf("anthropic")),
+                    // The consent stays when the user goes back to reading on the device.
+                    Settings(onlineConsents = setOf("anthropic")),
                 )
 
             for (settings in cases) {
@@ -55,6 +58,8 @@ class FileSettingsStoreTest {
                     "onlineReader=anthropic\n" to Settings(onlineReader = "anthropic"),
                     // A reader of another version: the image stays on the device.
                     "theme=Dark\nonlineReader=someone-else\n" to Settings(ThemeMode.Dark),
+                    "onlineConsents=someone-else, anthropic,\n" to Settings(onlineConsents = setOf("anthropic")),
+                    "onlineConsents=\n" to Settings(),
                 )
 
             for ((content, expected) in cases) {

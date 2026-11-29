@@ -2,8 +2,10 @@ package com.glyphdraft.ui
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -37,6 +39,7 @@ fun App(controller: AppController, version: String, onDarkThemeResolved: (Boolea
         Surface(modifier = Modifier.fillMaxSize()) {
             AppScaffold(state, controller, version)
             InstallDialog(state, controller)
+            ConsentDialog(state, controller)
         }
     }
 }
@@ -62,7 +65,8 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
         },
     ) { padding ->
         val scrollState = rememberScrollState()
-        Box(Modifier.padding(padding)) {
+        // The on-screen keyboard shrinks the content, so a text field stays reachable above it.
+        Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
             Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
                 state.notice?.let { notice ->
                     CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice) }

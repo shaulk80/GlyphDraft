@@ -3,11 +3,7 @@ package com.glyphdraft.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
@@ -15,7 +11,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Translation
@@ -86,7 +81,7 @@ internal fun TranslationHeader(translation: Translation, state: AppState, showOr
         }
         Text(routeLine(translation, info?.viaPhrase), style = MaterialTheme.typography.bodyMedium)
         if (info?.experimental == true) {
-            ExperimentalHint()
+            HintCard(EXPERIMENTAL_HINT)
         }
     }
 }
@@ -98,11 +93,4 @@ private fun routeLine(translation: Translation, viaPhrase: String?): String {
     }
 
     return "Translated from $pair, $viaPhrase"
-}
-
-@Composable
-private fun ExperimentalHint() {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
-        Text(EXPERIMENTAL_HINT, modifier = Modifier.padding(16.dp))
-    }
 }

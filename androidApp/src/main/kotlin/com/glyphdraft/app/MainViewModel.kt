@@ -12,8 +12,11 @@ import com.glyphdraft.core.knownLanguages
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
+import com.glyphdraft.engine.keys.KeystoreKeyProtection
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.ocr.AndroidImageDecoder
+import com.glyphdraft.engine.online.AndroidJpegEncoder
+import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.ui.state.AppController
 import kotlinx.coroutines.Dispatchers
@@ -33,13 +36,21 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val dataDirectory = application.filesDir.toPath()
     private val fileLog = FileLog(dataDirectory.resolve("logs").resolve("glyphdraft.log"))
 
+    private val decoder = AndroidImageDecoder()
+
     // The models are opened on first use, so building the engine costs nothing at start.
-    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), AndroidImageDecoder())
+    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder)
+
+    // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
+    private val online =
+        onlineReading(dataDirectory, decoder, AndroidJpegEncoder(), KeystoreKeyProtection(), fileLog) { reader, reading ->
+            LoggingOcrEngine(reading, reader.id, ::logRecognition)
+        }
 
     val controller =
         AppController(
             scope = viewModelScope,
-            engine = LoggingOcrEngine(engine.engine, ::logRecognition),
+            onDevice = LoggingOcrEngine(engine.engine, log = ::logRecognition),
             translator = engine.translator,
             picker = AndroidImagePicker(application.contentResolver, imageBridge),
             saver = AndroidTextSaver(application.contentResolver, saveBridge),
@@ -51,6 +62,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     engine.catalog.knownLanguages().toList(),
                     fileLog,
                 ),
+            online = online,
         )
 
     init {

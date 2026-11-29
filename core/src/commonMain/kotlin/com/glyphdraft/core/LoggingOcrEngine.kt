@@ -5,18 +5,21 @@ import kotlin.time.TimeSource
 /**
  * Passes every call to [inner] and reports how it went to [log]: one line per recognition, with the file name, the
  * language, the number of characters and the time, and the message and cause of a failure. The text itself is never
- * logged. The app composition roots wrap their engine in this, so a failure that the user sees as a short notice is
- * also in the log file with its exception.
+ * logged. The app composition roots wrap their engines in this, so a failure that the user sees as a short notice is
+ * also in the log file with its exception. [onlineReader] is the id of the service an online engine sends the image to,
+ * so that the log says which images left the device.
  */
 class LoggingOcrEngine(
     private val inner: OcrEngine,
+    private val onlineReader: String? = null,
     private val log: (message: String, cause: Throwable?) -> Unit,
 ) : OcrEngine {
     override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> {
         val started = TimeSource.Monotonic.markNow()
         val outcome = inner.recognize(image, languageHint)
         val millis = started.elapsedNow().inWholeMilliseconds
-        val request = "'${image.name}' (language ${languageHint?.code ?: "not given"})"
+        val route = onlineReader?.let { ", online with $it" }.orEmpty()
+        val request = "'${image.name}' (language ${languageHint?.code ?: "not given"}$route)"
         when (outcome) {
             is Outcome.Success -> {
                 val result = outcome.value

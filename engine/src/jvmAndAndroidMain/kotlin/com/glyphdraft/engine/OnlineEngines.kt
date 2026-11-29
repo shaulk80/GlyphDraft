@@ -1,0 +1,36 @@
+package com.glyphdraft.engine
+
+import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineProvider
+import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.engine.keys.FileApiKeyStore
+import com.glyphdraft.engine.keys.KeyProtection
+import com.glyphdraft.engine.language.TextLanguageDetector
+import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.ocr.ImageDecoder
+import com.glyphdraft.engine.online.AnthropicOcrEngine
+import com.glyphdraft.engine.online.JpegEncoder
+import com.glyphdraft.engine.online.OnlineReaderList
+import java.nio.file.Path
+
+/**
+ * The online reading of the apps, put together once so the two composition roots do not repeat the wiring, like
+ * [OnDeviceEngine]: an engine for every reader of the provider list and the key store in `<data>/keys.properties`.
+ * The platform gives the [decoder], the [encoder] and the [protection] of the keys; [wrap] lets the app put something
+ * around each engine (its log). Nothing is read or sent here.
+ */
+fun onlineReading(
+    dataDirectory: Path,
+    decoder: ImageDecoder,
+    encoder: JpegEncoder,
+    protection: KeyProtection,
+    log: FileLog,
+    wrap: (OnlineReader, OcrEngine) -> OcrEngine,
+): OnlineReading {
+    val keys = FileApiKeyStore(dataDirectory.resolve("keys.properties"), protection, log)
+    val anthropic = AnthropicOcrEngine(decoder, encoder, keys, TextLanguageDetector())
+    val engines = mapOf<OnlineReader, OcrEngine>(OnlineReaderList.Anthropic to anthropic)
+
+    return OnlineReading(engines.map { (reader, engine) -> OnlineProvider(reader, wrap(reader, engine)) }, keys)
+}

@@ -17,8 +17,8 @@ import kotlinx.coroutines.withContext
 /**
  * [Settings] as a small properties file in the data folder (`settings.properties`). Unknown keys and values are
  * ignored so that a file from another version still loads; a language code that [languages] does not know counts as
- * "auto-detect", and an online reader that [readers] does not hold as reading on the device. A failed save leaves the
- * previous settings intact ([PropertiesFile]).
+ * "auto-detect", and an online reader that [readers] does not hold as reading on the device (and as not agreed to). A
+ * failed save leaves the previous settings intact ([PropertiesFile]).
  */
 class FileSettingsStore(
     private val file: Path,
@@ -63,13 +63,20 @@ class FileSettingsStore(
 
     private fun parse(stored: Properties): Settings {
         val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
-        val reader = stored.getProperty(ONLINE_READER)?.trim()
+        val consents = stored.getProperty(ONLINE_CONSENTS).orEmpty().split(LIST_SEPARATOR)
         return Settings(
             theme = theme,
             defaultLanguage = language(stored, DEFAULT_LANGUAGE),
             defaultTarget = language(stored, DEFAULT_TARGET),
-            onlineReader = readers.firstOrNull { it.id == reader }?.id,
+            onlineReader = readerId(stored.getProperty(ONLINE_READER)),
+            onlineConsents = consents.mapNotNull { readerId(it) }.toSet(),
         )
+    }
+
+    /** [stored] as the id of a reader of this version; null when it is none. */
+    private fun readerId(stored: String?): String? {
+        val id = stored?.trim()
+        return readers.firstOrNull { it.id == id }?.id
     }
 
     private fun language(stored: Properties, key: String): Language? {
@@ -83,6 +90,9 @@ class FileSettingsStore(
         settings.defaultLanguage?.let { stored.setProperty(DEFAULT_LANGUAGE, it.code) }
         settings.defaultTarget?.let { stored.setProperty(DEFAULT_TARGET, it.code) }
         settings.onlineReader?.let { stored.setProperty(ONLINE_READER, it) }
+        if (settings.onlineConsents.isNotEmpty()) {
+            stored.setProperty(ONLINE_CONSENTS, settings.onlineConsents.sorted().joinToString(LIST_SEPARATOR))
+        }
         return stored
     }
 
@@ -91,5 +101,7 @@ class FileSettingsStore(
         const val DEFAULT_LANGUAGE = "defaultLanguage"
         const val DEFAULT_TARGET = "defaultTarget"
         const val ONLINE_READER = "onlineReader"
+        const val ONLINE_CONSENTS = "onlineConsents"
+        const val LIST_SEPARATOR = ","
     }
 }

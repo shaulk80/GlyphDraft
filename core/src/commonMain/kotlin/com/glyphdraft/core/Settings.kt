@@ -11,6 +11,8 @@ data class Settings(
     val defaultTarget: Language? = null,
     /** [OnlineReader.id] of the service that reads images; null means they are read on the device. */
     val onlineReader: String? = null,
+    /** [OnlineReader.id]s the user agreed to send images to; each is asked once, before its first upload. */
+    val onlineConsents: Set<String> = emptySet(),
 )
 
 /**

@@ -99,6 +99,7 @@ private fun targetNote(state: AppState): String =
 private fun RecognizeSection(state: AppState, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text("${if (state.targets.isEmpty()) 3 else 4}. Read the text", style = MaterialTheme.typography.titleMedium)
+        state.chosenReader?.let { LeavesDeviceMark(it) }
         if (state.activity == Activity.Recognizing) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()
