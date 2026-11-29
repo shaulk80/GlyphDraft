@@ -13,6 +13,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
@@ -33,6 +35,7 @@ import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.TranslationDirection
@@ -80,6 +83,14 @@ private class FakeSaver : TextSaver {
 private class FixedEngine(var result: RecognitionResult) : OcrEngine {
     override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
         Outcome.Success(result)
+}
+
+/** Reads a sentence with a mistake and, when asked to correct, also gives [corrected]. */
+private class CorrectingEngine(var corrected: Outcome<PageText>) : OcrEngine {
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
+        val result = RecognitionResult("I has a dog.", Language.English, detected = true, corrected = corrected.takeIf { correct })
+        return Outcome.Success(result)
+    }
 }
 
 /** Stays in a step that cannot be interrupted, like a native call, until [release] is called. */
@@ -556,6 +567,59 @@ class ClickThroughTest {
             click("Recognize text")
             waitForText("Download language models?")
             onNodeWithText(afterwardsNote(null)).assertExists()
+        }
+
+    @Test
+    fun switchCorrectionOnThenChooseBetweenTheTextAsWrittenAndTheCorrectedOne() =
+        runComposeUiTest {
+            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val online = CorrectingEngine(Outcome.Success(PageText("I have a dog.", "I have a dog.")))
+            val catalog = translatingCatalog()
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), InMemoryApiKeyStore()))
+            showApp(app)
+
+            click("Settings")
+            onNodeWithText(CORRECTION_LABEL).assertDoesNotExist()
+            click(onlineLabel(reader))
+            waitForText(CORRECTION_SETTING_NOTE)
+            onNodeWithText(CORRECTION_LABEL).assertIsOff().performScrollTo().performClick()
+            onNodeWithText(CORRECTION_LABEL).assertIsOn()
+            click("← Back")
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click("Recognize text")
+            waitForText(consentTitle(reader))
+            click("Send")
+
+            waitForText("I have a dog.")
+            onNodeWithText(CORRECTION_RESULT_NOTE).assertExists()
+            onNodeWithText("I has a dog.").assertDoesNotExist()
+            click(NO_TRANSLATION_LABEL)
+            click("German")
+            click("Translate")
+            waitForText("[de] I have a dog.")
+
+            click(AS_WRITTEN_LABEL)
+            waitForText("I has a dog.")
+            onNodeWithText("[de]", substring = true).assertDoesNotExist()
+            onNodeWithText("Copy").performScrollTo().performClick()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.text() == "I has a dog." }
+            click("Translate")
+            waitForText("[de] I has a dog.")
+
+            click(CORRECTED_LABEL)
+            waitForText("I have a dog.")
+            onNodeWithText("Save as…").performScrollTo().performClick()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { saver.savedText == "I have a dog." }
+
+            online.corrected = Outcome.Failure("No corrected text came.")
+            click("← Back")
+            click("Recognize text")
+            waitForText("No corrected text came.")
+            onNodeWithText(AS_WRITTEN_LABEL).assertDoesNotExist()
+            onNodeWithText(CORRECTED_LABEL).assertDoesNotExist()
+            waitForText("[de] I has a dog.")
         }
 
     @Test

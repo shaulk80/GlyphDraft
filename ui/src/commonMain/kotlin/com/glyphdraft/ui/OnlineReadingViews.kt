@@ -73,6 +73,7 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
             LeavesDeviceMark(reader)
             ReaderTerms(reader)
             ApiKeyField(reader, state.keys[reader.id], controller)
+            CorrectionSetting(state, controller)
         }
     }
 }

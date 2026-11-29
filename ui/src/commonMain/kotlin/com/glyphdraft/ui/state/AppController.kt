@@ -210,16 +210,30 @@ class AppController(
             cancelled?.join()
         }
 
-    /** Saves the recognised text, or the translation when [translated] is set and there is one (`scan.de.txt`). */
+    /**
+     * Shows the text of the result as written, or the corrected one. A translation was made from the other text, so it
+     * goes. Ignored while busy: a running translation is of the text on the screen.
+     */
+    fun showAsWritten(asWritten: Boolean) {
+        mutableState.update { current ->
+            if (current.busy || current.showsAsWritten == asWritten) {
+                current
+            } else {
+                current.copy(showsAsWritten = asWritten, translation = null)
+            }
+        }
+    }
+
+    /** Saves the shown text, or the translation when [translated] is set and there is one (`scan.de.txt`). */
     fun saveResult(translated: Boolean = false) {
-        val result = state.value.result
+        val shown = state.value.shownText
         val imageName = state.value.image?.name
-        if (result == null || imageName == null) {
+        if (shown == null || imageName == null) {
             return
         }
 
         val translation = state.value.translation.takeIf { translated }
-        val text = translation?.text ?: result.text
+        val text = translation?.text ?: shown.text
         launchExclusive(Activity.Saving) {
             when (val outcome = saver.save(suggestedFileName(imageName, translation?.to), text)) {
                 is Outcome.Success -> confirmSaved(outcome.value)
@@ -299,6 +313,12 @@ class AppController(
         persistSettings()
     }
 
+    /** Asks an online reader for a corrected text, too, from the next reading on. */
+    fun setCorrection(correct: Boolean) {
+        mutableState.update { it.copy(settings = it.settings.copy(correctMistakes = correct)) }
+        persistSettings()
+    }
+
     /** Also preselects the language on the Home screen, so the change is visible at once. */
     fun setDefaultLanguage(language: Language?) {
         mutableState.update { it.copy(settings = it.settings.copy(defaultLanguage = language), language = language) }
@@ -348,7 +368,8 @@ class AppController(
             return
         }
 
-        when (val outcome = engine.recognize(image, state.value.language)) {
+        val current = state.value
+        when (val outcome = engine.recognize(image, current.language, current.settings.correctMistakes)) {
             is Outcome.Success -> readSucceeded(outcome.value)
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
         }
@@ -382,7 +403,8 @@ class AppController(
 
     private suspend fun runTranslation(result: RecognitionResult, target: Language) {
         mutableState.update { it.copy(activity = Activity.Translating, translation = null) }
-        when (val outcome = translator.translate(result.runningText, result.language, target)) {
+        val shown = state.value.shownText ?: result.asWritten
+        when (val outcome = translator.translate(shown.runningText, result.language, target)) {
             is Outcome.Success -> mutableState.update { it.copy(translation = outcome.value) }
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
         }
@@ -415,7 +437,9 @@ class AppController(
     }
 
     private fun showResult(result: RecognitionResult) {
-        mutableState.update { it.copy(result = result, translation = null, backStack = it.backStack + Screen.Result) }
+        mutableState.update {
+            it.copy(result = result, showsAsWritten = false, translation = null, backStack = it.backStack + Screen.Result)
+        }
     }
 
     private fun confirmSaved(saved: Boolean) {
