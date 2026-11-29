@@ -18,41 +18,36 @@ data class PackManifest(
 /**
  * The models the app can download, pinned: every URL names a fixed revision of the model repository and every file
  * has the SHA-256 it had when it was reviewed, so a changed file on the server is refused, not installed. To update a
- * model, change revision, hash and size here together (docs/spikes/m2-ocr-engines.md lists how they were measured).
- * All of these are Apache 2.0.
+ * model, change revision, hash and size here together (docs/spikes/m4-handwriting.md says how they were chosen); a
+ * changed detector also needs its values in `DetectionPostProcessor`. All of these are Apache 2.0.
  */
 object ModelManifest {
     private const val PADDLE_BASE = "https://huggingface.co/PaddlePaddle"
     private const val TESSERACT_BASE = "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast"
 
-    private const val DET_REPO = "PP-OCRv5_mobile_det_onnx"
-    private const val DET_REVISION = "e6f4fa85f00e168c862bc462aebca69eef9b3d3d"
-    private const val CJK_REPO = "PP-OCRv5_mobile_rec_onnx"
-    private const val CJK_REVISION = "ed152b8b495f84de93cda5709d768548a9127622"
-    private const val LATIN_REPO = "latin_PP-OCRv5_mobile_rec_onnx"
-    private const val LATIN_REVISION = "89d3a50e2c27e2e7cceeab0e944c25c807d5db4f"
+    private const val DET_REPO = "PP-OCRv6_small_det_onnx"
+    private const val DET_REVISION = "28fe5895c24fd108c19eb3e8479f4ab385fbfc62"
+    private const val LATIN_CJK_REPO = "PP-OCRv6_small_rec_onnx"
+    private const val LATIN_CJK_REVISION = "b8f84f0b80c529de40b4fbb3544b84fa7233a513"
     private const val ESLAV_REPO = "eslav_PP-OCRv5_mobile_rec_onnx"
     private const val ESLAV_REVISION = "9a32171fc5718746875e1a261818884517975013"
     private const val TESSDATA_FAST_REVISION = "923915d4ced2a7235221788285785a29c4a42d4a"
 
     /** Pack ids are folder-safe and stable; the apps and the engines refer to them. */
-    const val LATIN = "latin"
+    const val LATIN_CJK = "latin-cjk"
     const val ESLAV = "eslav"
-    const val CJK = "cjk"
     const val HEBREW = "hebrew"
 
-    /** Text detection shared by every PP-OCRv5 pack. */
-    val detectorModel = paddleFile("ppocrv5/det/inference.onnx", DET_REPO, DET_REVISION, "inference.onnx", "a431985659dc921974177a95adcfbb90fd9e51989a5e04d70d0b75f597b6e61d", 4_826_518)
-    val detectorConfig = paddleFile("ppocrv5/det/inference.yml", DET_REPO, DET_REVISION, "inference.yml", "98069072e1b6b37d727fd9d9f11725faa46d6ea0de012f2ed26caea011c37699", 903)
+    /** Text detection shared by every PP-OCR pack. */
+    val detectorModel = paddleFile("ppocrv6/det/inference.onnx", DET_REPO, DET_REVISION, "inference.onnx", "d73e0058b7a8086bbd57f3d10b8bcd4ff95363f67e06e2762b5e814fe9c9410e", 9_880_512)
+    val detectorConfig = paddleFile("ppocrv6/det/inference.yml", DET_REPO, DET_REVISION, "inference.yml", "193f435274bf9f0b5f71a929bbfbcf148282df7e633b34e7c373e8f44741b516", 885)
 
-    val latinModel = paddleFile("ppocrv5/latin/inference.onnx", LATIN_REPO, LATIN_REVISION, "inference.onnx", "7888113072263cb471b93f66dd5e2ad70548dc526fa1ace760d0d973dd121498", 8_042_023)
-    val latinConfig = paddleFile("ppocrv5/latin/inference.yml", LATIN_REPO, LATIN_REVISION, "inference.yml", "0bbe984570f597af3638e50bdf2e8276f3ab26a61966096538b3b0d1849f5c84", 6_817)
+    /** One recognizer for Latin letters, Chinese and Japanese. */
+    val latinCjkModel = paddleFile("ppocrv6/rec/inference.onnx", LATIN_CJK_REPO, LATIN_CJK_REVISION, "inference.onnx", "5435fd747c9e0efe15a96d0b378d5bd157e9492ed8fd80edf08f30d02fa24634", 21_159_378)
+    val latinCjkConfig = paddleFile("ppocrv6/rec/inference.yml", LATIN_CJK_REPO, LATIN_CJK_REVISION, "inference.yml", "ab078671bb49f06228eadccd34f1bb501e157f7a047095ffb943ba81512c77d1", 150_579)
 
     val eslavModel = paddleFile("ppocrv5/eslav/inference.onnx", ESLAV_REPO, ESLAV_REVISION, "inference.onnx", "b3018ef2b09a0250b6e0c8e871c927098363e5fd4df890cc68e8358eb0aaf1bd", 7_887_627)
     val eslavConfig = paddleFile("ppocrv5/eslav/inference.yml", ESLAV_REPO, ESLAV_REVISION, "inference.yml", "025039bac23eb4a308efcefa4d58eab3af440767815c6ba6938468bf6353ee5a", 4_538)
-
-    val cjkModel = paddleFile("ppocrv5/cjk/inference.onnx", CJK_REPO, CJK_REVISION, "inference.onnx", "da72dc72ca4dc220df0dfde68c1dedc31c58d3e76a25871122e5056227d50092", 16_534_782)
-    val cjkConfig = paddleFile("ppocrv5/cjk/inference.yml", CJK_REPO, CJK_REVISION, "inference.yml", "5dfeb2777f6d0db8177d8128a8acfcf6e6276dc4ac73ea3bf0dc06d6a5e85d8e", 148_345)
 
     val hebrewData =
         ModelFile(
@@ -65,9 +60,18 @@ object ModelManifest {
     /** In the order the UI shows them. The download size of a pack includes the shared detector. */
     val packs: List<PackManifest> =
         listOf(
-            packOf(LATIN, "Latin scripts", setOf(Language.English, Language.German, Language.French, Language.Spanish), listOf(detectorModel, detectorConfig, latinModel, latinConfig)),
-            packOf(ESLAV, "Russian", setOf(Language.Russian), listOf(detectorModel, detectorConfig, eslavModel, eslavConfig)),
-            packOf(CJK, "Chinese and Japanese", setOf(Language.Chinese, Language.Japanese), listOf(detectorModel, detectorConfig, cjkModel, cjkConfig)),
+            packOf(
+                LATIN_CJK,
+                "Latin scripts, Chinese and Japanese",
+                setOf(Language.English, Language.German, Language.French, Language.Spanish, Language.Chinese, Language.Japanese),
+                listOf(detectorModel, detectorConfig, latinCjkModel, latinCjkConfig),
+            ),
+            packOf(
+                ESLAV,
+                "Russian",
+                setOf(Language.Russian),
+                listOf(detectorModel, detectorConfig, eslavModel, eslavConfig),
+            ),
             packOf(HEBREW, "Hebrew", setOf(Language.Hebrew), listOf(hebrewData)),
         )
 

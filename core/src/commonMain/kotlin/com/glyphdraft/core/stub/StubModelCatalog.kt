@@ -24,9 +24,13 @@ class StubModelCatalog(
 
         fun defaultPacks(): List<ModelPack> =
             listOf(
-                ModelPack("latin", "Latin scripts", setOf(Language.English, Language.German, Language.French, Language.Spanish), 13 * MB),
-                ModelPack("eslav", "Russian", setOf(Language.Russian), 13 * MB),
-                ModelPack("cjk", "Chinese and Japanese", setOf(Language.Chinese, Language.Japanese), 21 * MB),
+                ModelPack(
+                    "latin-cjk",
+                    "Latin scripts, Chinese and Japanese",
+                    setOf(Language.English, Language.German, Language.French, Language.Spanish, Language.Chinese, Language.Japanese),
+                    30 * MB,
+                ),
+                ModelPack("eslav", "Russian", setOf(Language.Russian), 17 * MB),
                 ModelPack("hebrew", "Hebrew", setOf(Language.Hebrew), 2 * MB),
             )
     }

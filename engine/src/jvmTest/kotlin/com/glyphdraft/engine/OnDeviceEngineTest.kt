@@ -71,7 +71,7 @@ class OnDeviceEngineTest {
     /** Opt-in, like the fixture tests: the Latin pack from the shared test models folder, read through the factory. */
     @Test
     fun readsAnEnglishPageWithTheRealModels() {
-        TestModels.catalogWith("OnDeviceEngineTest", setOf(ModelManifest.LATIN)) ?: return
+        TestModels.catalogWith("OnDeviceEngineTest", setOf(ModelManifest.LATIN_CJK)) ?: return
 
         OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder()).use { engine ->
             val outcome = runBlocking { engine.engine.recognize(page, null) }

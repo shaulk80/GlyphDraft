@@ -7,10 +7,10 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * Reads the fixture images (`src/test/resources/fixtures`, expected text next to each) with the real PP-OCRv5 models
+ * Reads the fixture images (`src/test/resources/fixtures`, expected text next to each) with the real PP-OCR models
  * and checks the character error rate against the figures of the spike (docs/spikes/m2-ocr-engines.md).
  *
- * The models are about 45 MB, so the test needs them on disk (see [TestModels]); without them it does nothing, and
+ * The models are about 40 MB, so the test needs them on disk (see [TestModels]); without them it does nothing, and
  * says so on stdout.
  * `$env:GLYPHDRAFT_NETWORK_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*FixtureOcrTest*"`
  */
@@ -18,15 +18,15 @@ class FixtureOcrTest {
     /** Fixture name, pack that reads it, largest accepted error rate. Hebrew is Tesseract's (task 7). */
     private val cases =
         listOf(
-            Case("en-clean", ModelManifest.LATIN, 0.02),
-            Case("en-skew", ModelManifest.LATIN, 0.02),
-            Case("de-clean", ModelManifest.LATIN, 0.02),
-            Case("de-blur", ModelManifest.LATIN, 0.02),
+            Case("en-clean", ModelManifest.LATIN_CJK, 0.02),
+            Case("en-skew", ModelManifest.LATIN_CJK, 0.02),
+            Case("de-clean", ModelManifest.LATIN_CJK, 0.02),
+            Case("de-blur", ModelManifest.LATIN_CJK, 0.02),
             Case("ru-clean", ModelManifest.ESLAV, 0.02),
             Case("ru-noise", ModelManifest.ESLAV, 0.02),
-            Case("zh-clean", ModelManifest.CJK, 0.02),
-            Case("zh-noise", ModelManifest.CJK, 0.02),
-            Case("ja-clean", ModelManifest.CJK, 0.02),
+            Case("zh-clean", ModelManifest.LATIN_CJK, 0.02),
+            Case("zh-noise", ModelManifest.LATIN_CJK, 0.02),
+            Case("ja-clean", ModelManifest.LATIN_CJK, 0.02),
             Case("mixed-clean", ModelManifest.ESLAV, 0.05),
         )
 

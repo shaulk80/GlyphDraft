@@ -24,7 +24,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * The whole engine on the fixtures with the real models: no language given (the engine chooses the recognizer from the
  * image and tells the language from the text it read) and the right language given. Hebrew goes through Tesseract, the
- * rest through PP-OCRv5. Needs the models on disk like [FixtureOcrTest] (see [TestModels]) and does nothing without.
+ * rest through PP-OCR. Needs the models on disk like [FixtureOcrTest] (see [TestModels]) and does nothing without.
  * `$env:GLYPHDRAFT_NETWORK_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*FixtureEngineTest*"`
  */
 class FixtureEngineTest {
@@ -46,7 +46,7 @@ class FixtureEngineTest {
 
     @Test
     fun theEngineReadsEveryFixtureWithAndWithoutALanguage() {
-        val packs = setOf(ModelManifest.LATIN, ModelManifest.ESLAV, ModelManifest.CJK, ModelManifest.HEBREW)
+        val packs = setOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV, ModelManifest.HEBREW)
         val catalog = TestModels.catalogWith("FixtureEngineTest", packs)
         if (catalog == null) {
             return
@@ -67,7 +67,7 @@ class FixtureEngineTest {
     /** A phone stores the pixels as the sensor sees them and says in the EXIF data how to turn them for viewing. */
     @Test
     fun aTurnedPhotoIsReadUpright() {
-        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN))
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN_CJK))
         if (catalog == null) {
             return
         }
@@ -92,7 +92,7 @@ class FixtureEngineTest {
     /** A photo of a page that lies at a slant: its lines have to come out in their order (#63). */
     @Test
     fun theLinesOfASlantedPageAreReadInOrder() {
-        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.CJK))
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN_CJK))
         if (catalog == null) {
             return
         }
@@ -159,20 +159,18 @@ class FixtureEngineTest {
      */
     @Test
     fun aWrongPackOrLanguageIsMarkedLowQuality() {
-        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN, ModelManifest.ESLAV, ModelManifest.CJK, ModelManifest.HEBREW))
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV, ModelManifest.HEBREW))
         if (catalog == null) {
             return
         }
 
-        // The models are all on disk, but the engine is told that only the Latin pack is installed.
-        val latinOnly = StubModelCatalog(installed = setOf(ModelManifest.LATIN))
-        // fixture, language chosen (null: auto-detect), expected low quality, installed packs: everything or Latin only
+        // The models are all on disk, but the engine is told that the Russian and Hebrew packs are not installed.
+        val withoutRussian = StubModelCatalog(installed = setOf(ModelManifest.LATIN_CJK))
+        // fixture, language chosen (null: auto-detect), expected low quality, installed packs: everything or without Russian
         val cases =
             listOf(
-                Wrong("ru-clean", null, expectLow = true, latinOnly = true),
-                Wrong("ru-noise", null, expectLow = true, latinOnly = true),
-                Wrong("zh-clean", null, expectLow = true, latinOnly = true),
-                Wrong("ja-clean", null, expectLow = true, latinOnly = true),
+                Wrong("ru-clean", null, expectLow = true, withoutRussian = true),
+                Wrong("ru-noise", null, expectLow = true, withoutRussian = true),
                 Wrong("ru-clean", Language.Hebrew, expectLow = true),
                 Wrong("en-clean", Language.Hebrew, expectLow = true),
                 Wrong("he-clean", Language.English, expectLow = true),
@@ -184,11 +182,11 @@ class FixtureEngineTest {
 
         val problems = ArrayList<String>()
         for (case in cases) {
-            val installed: ModelCatalog = if (case.latinOnly) latinOnly else catalog
+            val installed: ModelCatalog = if (case.withoutRussian) withoutRussian else catalog
             val paddle = PaddleReader(PaddleModels(catalog))
             OnDeviceOcrEngine(AwtImageDecoder(), installed, paddle, TextLanguageDetector(), TesseractHebrewReader(catalog)).use { engine ->
                 val outcome = runBlocking { engine.recognize(fixtureImage(case.name), case.language) }
-                val label = "${case.name} (${case.language?.code ?: "auto"}${if (case.latinOnly) ", Latin only" else ""})"
+                val label = "${case.name} (${case.language?.code ?: "auto"}${if (case.withoutRussian) ", without Russian" else ""})"
                 println("$label: $outcome")
                 if (outcome is Outcome.Success && outcome.value.lowQuality != case.expectLow) {
                     problems.add("$label: lowQuality is ${outcome.value.lowQuality}, expected ${case.expectLow}")
@@ -199,7 +197,7 @@ class FixtureEngineTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
-    private class Wrong(val name: String, val language: Language?, val expectLow: Boolean, val latinOnly: Boolean = false)
+    private class Wrong(val name: String, val language: Language?, val expectLow: Boolean, val withoutRussian: Boolean = false)
 
     private fun fixtureImage(name: String): ImageInput = ImageInput("$name.png", File(TestModels.fixtures, "$name.png").readBytes())
 

@@ -10,7 +10,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Reads one line of text (an upright crop) with one PP-OCRv5 mobile recognizer; each recognizer serves some scripts. */
+/** Reads one line of text (an upright crop) with one PP-OCR recognizer; each recognizer serves some scripts. */
 class TextRecognizer internal constructor(
     private val session: OrtSession,
     private val dictionary: CharacterDictionary,

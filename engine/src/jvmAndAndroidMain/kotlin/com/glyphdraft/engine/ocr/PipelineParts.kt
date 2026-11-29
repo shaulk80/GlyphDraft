@@ -3,13 +3,13 @@ package com.glyphdraft.engine.ocr
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.layout.PlacedLine
 
-/** Finds the lines of text in an image. [TextDetector] is the PP-OCRv5 one; tests use fakes. */
+/** Finds the lines of text in an image. [TextDetector] is the PP-OCR one; tests use fakes. */
 interface BoxDetector : AutoCloseable {
     /** Oriented boxes in pixels of [image], in no particular order (see [ReadingOrder]). */
     fun detect(image: PixelImage): Outcome<List<TextBox>>
 }
 
-/** Reads one line of text from an upright crop. [TextRecognizer] is the PP-OCRv5 one; tests use fakes. */
+/** Reads one line of text from an upright crop. [TextRecognizer] is the PP-OCR one; tests use fakes. */
 interface LineRecognizer : AutoCloseable {
     fun recognize(line: PixelImage): Outcome<LineText>
 }
@@ -24,7 +24,7 @@ interface PaddleModelSource {
 }
 
 /**
- * Reads Hebrew, which no PP-OCRv5 recognizer can. [TesseractHebrewReader] is the real one; the engine only needs these
+ * Reads Hebrew, which no PP-OCR recognizer here can. [TesseractHebrewReader] is the real one; the engine only needs these
  * two calls, so tests use fakes.
  */
 interface HebrewReader : AutoCloseable {

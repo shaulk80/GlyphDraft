@@ -7,7 +7,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The PP-OCRv5 side of the engine: opens the detector and the recognizers of [source] when they are first needed and
+ * The PP-OCR side of the engine: opens the detector and the recognizers of [source] when they are first needed and
  * keeps them (an ONNX session takes a few hundred milliseconds to load), and reads a page with the recognizer of a pack.
  * [close] releases the sessions.
  */
