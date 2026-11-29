@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -54,8 +52,9 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     val shownText = shownTranslation?.text ?: result.text
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
+    // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
     if (result.lowQuality) {
-        LowQualityHint()
+        HintCard(LOW_QUALITY_HINT)
     }
     TranslationControls(result, state, controller)
     if (translation != null) {
@@ -99,14 +98,6 @@ private fun ResultText(text: String, modifier: Modifier = Modifier) {
         cursorBrush = SolidColor(Color.Transparent),
         modifier = modifier.fillMaxWidth(),
     )
-}
-
-/** Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied. */
-@Composable
-private fun LowQualityHint() {
-    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
-        Text(LOW_QUALITY_HINT, modifier = Modifier.padding(16.dp))
-    }
 }
 
 internal const val LOW_QUALITY_HINT =
