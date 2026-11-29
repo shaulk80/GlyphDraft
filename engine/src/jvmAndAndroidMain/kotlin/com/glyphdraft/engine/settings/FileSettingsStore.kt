@@ -6,11 +6,7 @@ import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.engine.log.FileLog
-import java.io.ByteArrayOutputStream
-import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
-import java.nio.file.StandardCopyOption
 import java.util.Properties
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -19,8 +15,7 @@ import kotlinx.coroutines.withContext
 /**
  * [Settings] as a small properties file in the data folder (`settings.properties`). Unknown keys and values are
  * ignored so that a file from another version still loads; a language code that [languages] does not know counts as
- * "auto-detect". The file is written next to itself first and then moved over the old one, so a crash during a save
- * leaves the previous settings intact.
+ * "auto-detect". A failed save leaves the previous settings intact ([PropertiesFile]).
  */
 class FileSettingsStore(
     private val file: Path,
@@ -28,61 +23,60 @@ class FileSettingsStore(
     private val log: FileLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) : SettingsStore {
+    private val properties = PropertiesFile(file)
+
     override suspend fun load(): Settings =
         withContext(dispatcher) {
-            if (!Files.isRegularFile(file)) {
-                return@withContext Settings()
-            }
-
-            try {
-                parse(Files.readAllBytes(file))
-            } catch (e: IOException) {
-                log.error("Cannot read $file, using the default settings", e)
-                Settings()
-            } catch (e: IllegalArgumentException) {
-                log.error("Cannot parse $file, using the default settings", e)
-                Settings()
+            when (val read = properties.read()) {
+                is Outcome.Failure -> {
+                    report(read, "using the default settings")
+                    Settings()
+                }
+                is Outcome.Success -> parse(read.value)
             }
         }
 
     override suspend fun save(settings: Settings): Outcome<Unit> =
         withContext(dispatcher) {
-            val temporary = file.resolveSibling(file.fileName.toString() + ".tmp")
-            try {
-                Files.createDirectories(file.parent)
-                Files.write(temporary, serialize(settings))
-                Files.move(temporary, file, StandardCopyOption.REPLACE_EXISTING)
-                Outcome.Success(Unit)
-            } catch (e: IOException) {
-                log.error("Cannot write $file", e)
-                Outcome.Failure("Cannot save the settings: ${e.message}", e)
+            when (val written = properties.write(serialize(settings))) {
+                is Outcome.Failure -> {
+                    report(written, "the settings are not saved")
+                    Outcome.Failure("Cannot save the settings: ${written.cause?.message}", written.cause)
+                }
+                is Outcome.Success -> written
             }
         }
 
-    private fun parse(bytes: ByteArray): Settings {
-        val properties = Properties()
-        properties.load(bytes.inputStream().reader(Charsets.UTF_8))
-        val theme = ThemeMode.entries.firstOrNull { it.name == properties.getProperty(THEME) } ?: ThemeMode.System
+    private fun report(failure: Outcome.Failure, consequence: String) {
+        val message = "${failure.message} ($consequence, $file)"
+        val cause = failure.cause
+        if (cause == null) {
+            log.info(message)
+        } else {
+            log.error(message, cause)
+        }
+    }
+
+    private fun parse(stored: Properties): Settings {
+        val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
         return Settings(
             theme = theme,
-            defaultLanguage = language(properties, DEFAULT_LANGUAGE),
-            defaultTarget = language(properties, DEFAULT_TARGET),
+            defaultLanguage = language(stored, DEFAULT_LANGUAGE),
+            defaultTarget = language(stored, DEFAULT_TARGET),
         )
     }
 
-    private fun language(properties: Properties, key: String): Language? {
-        val code = properties.getProperty(key)?.trim()
+    private fun language(stored: Properties, key: String): Language? {
+        val code = stored.getProperty(key)?.trim()
         return languages.firstOrNull { it.code == code }
     }
 
-    private fun serialize(settings: Settings): ByteArray {
-        val properties = Properties()
-        properties.setProperty(THEME, settings.theme.name)
-        settings.defaultLanguage?.let { properties.setProperty(DEFAULT_LANGUAGE, it.code) }
-        settings.defaultTarget?.let { properties.setProperty(DEFAULT_TARGET, it.code) }
-        val output = ByteArrayOutputStream()
-        output.writer(Charsets.UTF_8).use { properties.store(it, null) }
-        return output.toByteArray()
+    private fun serialize(settings: Settings): Properties {
+        val stored = Properties()
+        stored.setProperty(THEME, settings.theme.name)
+        settings.defaultLanguage?.let { stored.setProperty(DEFAULT_LANGUAGE, it.code) }
+        settings.defaultTarget?.let { stored.setProperty(DEFAULT_TARGET, it.code) }
+        return stored
     }
 
     private companion object {
