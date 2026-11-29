@@ -1,6 +1,6 @@
 # 0022: Handwriting recognition for M4
 
-Date: 2026-11-27. Status: **accepted** (2026-11-29, at the gate after the spikes of M4 tasks 2 and 3; see "Gate" below). Open: key storage (task 8) and the paid-API confirmation of the provider.
+Date: 2026-11-27. Status: **accepted** (2026-11-29, at the gate after the spikes of M4 tasks 2 and 3; see "Gate" below), except the online model: the paid-API confirmation failed on 2026-11-29 (Sonnet read Hebrew at 4.6 % CER against 0.5; `docs/spikes/m4-handwriting.md`, task 8), and the owner chose `claude-opus-5-5` after a check of it. That, and key storage: decision 0024.
 
 - **Problem.** M4 needs handwritten text read behind `OcrEngine`, on-device first. Where the on-device quality is poor, the milestone records that and adds an optional cloud engine (`docs/plan.md`).
 
