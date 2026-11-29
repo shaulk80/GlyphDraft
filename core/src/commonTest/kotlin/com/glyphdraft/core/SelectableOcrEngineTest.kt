@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 class SelectableOcrEngineTest {
     private val image = ImageInput("page.png", byteArrayOf(1))
     private val calls = ArrayList<String>()
+    private val corrections = ArrayList<Boolean>()
 
     @Test
     fun theChosenEngineReadsAndNoOtherOne() =
@@ -50,9 +51,25 @@ class SelectableOcrEngineTest {
             assertEquals(listOf("device", "first"), calls)
         }
 
+    @Test
+    fun theEngineThatReadsIsAskedForACorrectionAsTheCallerAsked() =
+        runTest {
+            for (chosen in listOf(null, "first")) {
+                for (correct in listOf(false, true)) {
+                    corrections.clear()
+                    val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to NamedEngine("first"))) { chosen }
+
+                    engine.recognize(image, null, correct)
+
+                    assertEquals(listOf(correct), corrections, "chosen $chosen, correct $correct")
+                }
+            }
+        }
+
     private inner class NamedEngine(private val name: String, private val fails: Boolean = false) : OcrEngine {
-        override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> {
+        override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
             calls.add(name)
+            corrections.add(correct)
             if (fails) {
                 return Outcome.Failure(name)
             }

@@ -3,6 +3,7 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
@@ -27,11 +28,13 @@ import kotlinx.coroutines.runBlocking
  * Every page costs money (about 1.1 US cents at the list price of 2026-11-29), so it runs only when asked, never on CI:
  * `$env:GLYPHDRAFT_ONLINE_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*RealAnthropicReadTest*"`
  * with the key in `CLAUDE_API_KEY`. `GLYPHDRAFT_ONLINE_PAGES` names the pages, comma separated: handwriting fixtures,
- * printed fixtures, or `real` for all handwritten pages by a person. Accuracy never fails the test; an answer that is
- * not a reading does.
+ * printed fixtures, or `real` for all handwritten pages by a person. `GLYPHDRAFT_ONLINE_CORRECT=1` asks for the
+ * corrected text too (about 1.7 US cents per page) and prints it. Accuracy never fails the test; an answer that is not
+ * a reading, or has no corrected text when one was asked for, does.
  */
 class RealAnthropicReadTest {
     private val key = System.getenv("CLAUDE_API_KEY")
+    private val correct = System.getenv("GLYPHDRAFT_ONLINE_CORRECT") == "1"
     private val engine = AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), EnvironmentKey(), TextLanguageDetector())
 
     @Test
@@ -84,12 +87,17 @@ class RealAnthropicReadTest {
         val image = page?.image ?: File(TestModels.fixtures, "$name.png")
         val expected = page?.expected ?: File(TestModels.fixtures, "$name.txt")
         // No language is given, so the printed line also shows what the language is taken to be.
-        val outcome = runBlocking { engine.recognize(ImageInput(image.name, image.readBytes()), null) }
+        val outcome = runBlocking { engine.recognize(ImageInput(image.name, image.readBytes()), null, correct) }
 
         val result = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$name: $outcome").value
         val rate = HandwritingScore.errorRate(expected.readText(Charsets.UTF_8), result.text, page?.letterCase ?: LetterCase.EXACT)
         println("RealAnthropicReadTest: $name CER %.1f %%, language %s".format(rate * 100, result.language.code))
         println(result.runningText)
+        if (correct) {
+            val corrected = assertIs<Outcome.Success<PageText>>(result.corrected, "$name: ${result.corrected}").value
+            println("RealAnthropicReadTest: $name corrected")
+            println(corrected.runningText)
+        }
     }
 
     private inner class EnvironmentKey : ApiKeyStore {

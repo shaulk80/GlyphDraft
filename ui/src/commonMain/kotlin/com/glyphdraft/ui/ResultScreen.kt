@@ -29,7 +29,7 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import kotlinx.coroutines.launch
 
-/** The recognised text with the language it was read in, plus copy and save. */
+/** The recognised text with the language it was read in, the choices of which text to show, plus copy and save. */
 @Composable
 fun ResultScreen(state: AppState, controller: AppController) {
     val result = state.result
@@ -49,13 +49,16 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     val translation = state.translation
     var showOriginal by remember(translation) { mutableStateOf(false) }
     val shownTranslation = translation.takeIf { !showOriginal }
-    val shownText = shownTranslation?.text ?: result.text
+    // The text of the image that was chosen, as written or corrected.
+    val original = state.shownText ?: result.asWritten
+    val shownText = shownTranslation?.text ?: original.text
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
     if (result.lowQuality) {
         HintCard(LOW_QUALITY_HINT)
     }
+    CorrectionHeader(state, controller)
     TranslationControls(result, state, controller)
     if (translation != null) {
         TranslationHeader(translation, state, showOriginal, onShowOriginal = { showOriginal = it })

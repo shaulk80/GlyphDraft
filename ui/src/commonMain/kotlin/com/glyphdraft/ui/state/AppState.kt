@@ -5,10 +5,12 @@ import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationRoutes
+import com.glyphdraft.core.valueOrNull
 
 enum class Screen { Home, Result, Settings }
 
@@ -52,7 +54,12 @@ data class AppState(
     /** Language to translate the next result into; null means "do not translate". */
     val target: Language? = null,
     val result: RecognitionResult? = null,
-    /** The translation of [result] into [target]; null until it is made, and after another image is picked. */
+    /** True when the user switched from the corrected text of [result] back to the text as written. */
+    val showsAsWritten: Boolean = false,
+    /**
+     * The translation of [shownText] into [target]; null until it is made, after another image is picked and after the
+     * other text of the result is chosen.
+     */
     val translation: Translation? = null,
     val activity: Activity = Activity.Idle,
     val notice: Notice? = null,
@@ -69,6 +76,15 @@ data class AppState(
     val consentPrompt: OnlineReader? = null,
 ) {
     val screen: Screen get() = backStack.last()
+
+    /** The corrected text of [result]; null when there is none to choose. */
+    val correctedText: PageText? get() = result?.corrected?.valueOrNull()
+
+    /**
+     * The text of [result] that is shown, translated, copied and saved: the corrected one when there is one and the user
+     * did not switch back, else the text as written.
+     */
+    val shownText: PageText? get() = correctedText?.takeUnless { showsAsWritten } ?: result?.asWritten
 
     /** Languages the text can be translated into, whether the models are installed or not. */
     val targets: List<Language> get() = translationRoutes.targets.toList()

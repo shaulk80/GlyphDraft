@@ -46,14 +46,16 @@ internal class FakePicker(var outcome: Outcome<ImageInput?> = Outcome.Success(ph
 internal class FakeEngine(var outcome: Outcome<RecognitionResult> = Outcome.Success(sample)) : OcrEngine {
     var gate: CompletableDeferred<Unit>? = null
     var lastHint: Language? = null
+    var lastCorrect: Boolean? = null
     var calls = 0
 
     /** When set, waiting on [gate] cannot be interrupted, like a native call; cancellation shows once it returns. */
     var uncancellable = false
 
-    override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> {
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         calls++
         lastHint = languageHint
+        lastCorrect = correct
         if (uncancellable) {
             withContext(NonCancellable) { gate?.await() }
             coroutineContext.ensureActive()

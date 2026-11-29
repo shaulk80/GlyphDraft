@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.layout
 
+import com.glyphdraft.core.PageText
 import com.glyphdraft.engine.translation.SentenceSplitter
 
 /** Decides from the places of the lines which line breaks of a page are meant and which only wrap a paragraph. */

@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.layout
 
+import com.glyphdraft.core.PageText
 import com.glyphdraft.engine.translation.SentenceSplitter
 
 /**

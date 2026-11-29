@@ -35,6 +35,8 @@ class FileSettingsStoreTest {
                     Settings(onlineReader = "anthropic", onlineConsents = setOf("anthropic")),
                     // The consent stays when the user goes back to reading on the device.
                     Settings(onlineConsents = setOf("anthropic")),
+                    Settings(onlineReader = "anthropic", correctMistakes = true),
+                    Settings(correctMistakes = true),
                 )
 
             for (settings in cases) {
@@ -60,6 +62,8 @@ class FileSettingsStoreTest {
                     "theme=Dark\nonlineReader=someone-else\n" to Settings(ThemeMode.Dark),
                     "onlineConsents=someone-else, anthropic,\n" to Settings(onlineConsents = setOf("anthropic")),
                     "onlineConsents=\n" to Settings(),
+                    "correctMistakes=true\n" to Settings(correctMistakes = true),
+                    "correctMistakes=yes\n" to Settings(),
                 )
 
             for ((content, expected) in cases) {

@@ -33,7 +33,24 @@ class LoggingOcrEngineTest {
             assertEquals(listOf<Throwable?>(cause), causes)
         }
 
+    @Test
+    fun asksTheInnerEngineForACorrectionAsTheCallerAsked() =
+        runTest {
+            for (correct in listOf(false, true)) {
+                val inner = FixedEngine(Outcome.Failure("no model"))
+
+                LoggingOcrEngine(inner) { _, _ -> }.recognize(image, null, correct)
+
+                assertEquals(correct, inner.asked, "correct $correct")
+            }
+        }
+
     private class FixedEngine(private val outcome: Outcome<RecognitionResult>) : OcrEngine {
-        override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> = outcome
+        var asked: Boolean? = null
+
+        override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
+            asked = correct
+            return outcome
+        }
     }
 }

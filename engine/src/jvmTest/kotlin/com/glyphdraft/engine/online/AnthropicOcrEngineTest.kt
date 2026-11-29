@@ -4,6 +4,7 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
@@ -79,6 +80,83 @@ class AnthropicOcrEngineTest {
                 runningText = "Мы всегда рады новым участникам, опыт не нужен.",
             )
         assertEquals(expected, result)
+    }
+
+    @Test
+    fun aRequestForACorrectionAsksForBothTextsAtOnce() {
+        server.answer(finished("Hello"))
+
+        read(correct = true)
+
+        val message = (json(server.requests.single().body)["messages"] as List<*>).single() as Map<*, *>
+        val prompt = ((message["content"] as List<*>)[1] as Map<*, *>)["text"] as String
+        assertTrue(prompt.startsWith("First transcribe all the text in this image"), prompt)
+        assertTrue("a line containing only === corrected === and after it" in prompt, prompt)
+    }
+
+    @Test
+    fun theAnswerIsSplitIntoTheTextAsWrittenAndTheCorrectedOne() {
+        val answer = "We are allways glad to see new members,\nno experience is needed.\n\n  === Corrected ===  \n\n" +
+            "We are always glad to see new members,\nno experience is needed."
+        server.answer(finished(answer))
+
+        val result = success(read(correct = true))
+
+        val corrected =
+            PageText(
+                "We are always glad to see new members,\nno experience is needed.",
+                "We are always glad to see new members, no experience is needed.",
+            )
+        val expected =
+            RecognitionResult(
+                text = "We are allways glad to see new members,\nno experience is needed.",
+                language = Language.English,
+                detected = true,
+                runningText = "We are allways glad to see new members, no experience is needed.",
+                corrected = Outcome.Success(corrected),
+            )
+        assertEquals(expected, result)
+    }
+
+    @Test
+    fun withoutACorrectedTextTheTextAsWrittenIsStillRead() {
+        val missing: Outcome<PageText> = Outcome.Failure("Anthropic sent no corrected text. This is the text as written.")
+        // answer, text as written
+        val cases =
+            listOf(
+                "I has a dog." to "I has a dog.",
+                "I has a dog.\n=== corrected ===" to "I has a dog.",
+                "I has a dog.\n=== corrected ===\n \n" to "I has a dog.",
+                // The mark counts only on a line of its own.
+                "I has a dog. === corrected === I have a dog." to "I has a dog. === corrected === I have a dog.",
+            )
+
+        for ((answer, written) in cases) {
+            server.answer(finished(answer))
+
+            val result = success(read(correct = true))
+
+            assertEquals(written to missing, result.text to result.corrected, "answer $answer")
+        }
+    }
+
+    @Test
+    fun anAnswerWithNothingAsWrittenIsNoReading() {
+        for (answer in listOf("", "=== corrected ===", "=== corrected ===\nI have a dog.")) {
+            server.answer(finished(answer))
+
+            assertEquals(OnDeviceOcrEngine.NO_TEXT, failure(read(correct = true)), "answer $answer")
+        }
+    }
+
+    @Test
+    fun withoutAskingForACorrectionTheMarkIsPartOfTheText() {
+        val answer = "one\n=== corrected ===\ntwo"
+        server.answer(finished(answer))
+
+        val result = success(read())
+
+        assertEquals(answer to null, result.text to result.corrected)
     }
 
     @Test
@@ -229,7 +307,8 @@ class AnthropicOcrEngineTest {
 
     private fun engine(store: ApiKeyStore) = AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url)
 
-    private fun read(hint: Language? = null): Outcome<RecognitionResult> = runBlocking { engine.recognize(page, hint) }
+    private fun read(hint: Language? = null, correct: Boolean = false): Outcome<RecognitionResult> =
+        runBlocking { engine.recognize(page, hint, correct) }
 
     private fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
 
