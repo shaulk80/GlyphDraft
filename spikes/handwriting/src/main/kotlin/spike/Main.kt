@@ -12,7 +12,10 @@ private const val USAGE = """Run from the repository root.
   bench <handwriting|printed|folder> <detector@longSide:recognizer[+boxes][+white][+level]>... [--rotate=degrees] [--out=file.tsv] [--pages=name,...]
   overlay <handwriting|printed|folder> <detector@longSide:recognizer> <page> <file.png> [--rotate=degrees]
   choose <handwriting|printed|folder> <detector@longSide:any> <recognizer>...
-  auto <handwriting|printed|folder> [--pages=name,...]"""
+  auto <handwriting|printed|folder> [--pages=name,...]
+  score <readings folder> [--pages=name,...] [--out=folder]"""
+
+private const val MISTAKES = "spikes/handwriting/cloud/mistakes.tsv"
 
 fun main(arguments: Array<String>) {
     val options = arguments.filter { it.startsWith("--") }.associate { it.removePrefix("--").substringBefore('=') to it.substringAfter('=') }
@@ -23,6 +26,7 @@ fun main(arguments: Array<String>) {
             "overlay" -> overlay(words.drop(1), options)
             "choose" -> choose(words.drop(1))
             "auto" -> auto(words.drop(1), options)
+            "score" -> score(words.drop(1), options)
             else -> Outcome.Failure(USAGE)
         }
     if (outcome is Outcome.Failure) {
@@ -51,6 +55,30 @@ private fun bench(words: List<String>, options: Map<String, String>): Outcome<Un
     println("Peak working set of this process: ${peakMemory()}")
 
     return save(options["out"], Report.details(results))
+}
+
+/** Scores what `cloud/read.py` saved; with `--out` also writes every page's figures and the corrections. */
+private fun score(words: List<String>, options: Map<String, String>): Outcome<Unit> {
+    if (words.size != 1) {
+        return Outcome.Failure(USAGE)
+    }
+
+    return Mistakes.load(File(MISTAKES)).flatMap { mistakes ->
+        CloudReadings.load(File(words.first()), pagesOf("handwriting", options)).flatMap { readings ->
+            if (readings.isEmpty()) {
+                return@flatMap Outcome.Failure("No reading of a fixture page is in ${words.first()}.")
+            }
+
+            val report = CloudReport(readings, mistakes)
+            println("CER %\n\n${report.errorRates()}\n")
+            println("Words of the readings that are not on the page, %\n\n${report.strangeWords()}\n")
+            println("${report.cost()}\n")
+            println(report.writersMistakes())
+
+            val out = options["out"] ?: return@flatMap Outcome.Success(Unit)
+            save("$out/pages.tsv", report.details()).flatMap { save("$out/changes.tsv", report.changes()) }
+        }
+    }
 }
 
 /** The pages of [set], or only those that `--pages` names. */
