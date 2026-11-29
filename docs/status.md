@@ -8,7 +8,7 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 5, models** (`docs/plan.md`). Before task 8 the owner creates a Claude API key for the confirmation run.
+**Next step: M4 task 8, cloud engine** (`docs/plan.md`). Before it the owner creates a Claude API key for the confirmation run.
 
 ## M4 and issues
 
@@ -17,7 +17,7 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 - Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 were dropped (owner, 2026-11-29). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
 - Task 3 (same file, 2026-11-29): on real samples Claude Sonnet 5.5 read Hebrew at 0.5 % CER (through Claude Code, an indication), Gemini Flash-Lite at 6.2; Russian and English 0.2 or less. Owner chose Sonnet as the first of a list of providers, subject to a paid-API check. Gemini Hydrogen is only partly measured (free quota).
 - Task 4: the desktop turns a JPEG photo as its EXIF orientation says, as Android does (`JpegExif`; PNG eXIf is not read). Checked with built test JPEGs, not with a turned photo straight from a camera.
-- Found in task 2, in today's app too: slanted pages are misread or misordered (#63); auto-detect returns handwritten Russian and Hebrew as another language (#64).
+- Task 5 (decision 0023): PP-OCRv6 small reads six languages (one pack, 31 MB), updates are offered the download and old files removed, slanted pages are read in order (#63), auto-detect finds handwritten Russian; handwritten Hebrew is still read as another language but marked doubtful (#64).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Issues from the hand tests: #54 (list dashes are not read) and #51 (auto-detect offers no missing reading model) are open; #30 (Linux window icon) is parked until seen on a native Linux desktop.
 

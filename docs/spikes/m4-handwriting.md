@@ -2,7 +2,7 @@
 
 ## Task 2: on-device
 
-Date: 2026-11-29. Code: `spikes/handwriting` (stand-alone Gradle build, not part of the product build). It compiles the product sources as they are, so detection, cropping, reading order and scoring are the app's. Everything ran on the JVM on Windows 10 (x64, i5-10600K, 4 ORT threads, greedy decoding). With the shipped models it reproduces the baseline of decision 0022 exactly.
+Date: 2026-11-29. Code: `spikes/handwriting` (stand-alone Gradle build, not part of the product build). It compiles the product sources as they are, so detection, cropping, reading order and scoring are the app's. Everything ran on the JVM on Windows 10 (x64, i5-10600K, 4 ORT threads, greedy decoding). With the shipped models it reproduces the baseline of decision 0022 exactly. "Shipped" and `v5` mean the models of 0.2; since M4 task 5 the app has others and its tests no longer download those, and rows are formed level in the app too (decision 0023).
 
 From the repository root (`<bin>` is `.\spikes\handwriting\build\install\handwriting-spike\bin\handwriting-spike.bat`; the shipped models must be in `engine/build/test-models`):
 
