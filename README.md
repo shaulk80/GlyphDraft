@@ -1,6 +1,6 @@
 # GlyphDraft
 
-AI-powered media translator: give it an image, get the text in it, in another language if you want. Runs on-device. For Windows, Linux and Android.
+AI-powered media translator: give it an image, get the text in it, in another language if you want. Runs on your device; reading online is an option you have to turn on. For Windows, Linux and Android.
 
 **Status: version 0.2.0.** Text from an image and its translation into another language work (printed text, language detected if you do not give it); the other inputs are still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
@@ -20,8 +20,17 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 
 ## Privacy
 
-- **Your images stay on your device.** Recognition runs locally. The app has no account, no analytics and no crash reporting, and it never uploads an image or the text found in it.
-- **The only network use is the one-time download of language models**, the first time you read or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
+- **Your images stay on your device unless you turn the online reader on.** By default recognition runs locally. The app has no account, no analytics and no crash reporting.
+- **Without the online reader, the only network use is the one-time download of language models**, the first time you read or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
+
+**Online reader** (not in version 0.2; off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key.
+
+- Turn it on in Settings, "Reading", "Online: Claude (Anthropic)", and enter your key there. Anthropic bills your account for each reading (about 1.1 US cents for a page of the test set).
+- Before the first image is sent, the app asks for your consent and shows what happens to the data. While the online reader is chosen, the Home screen says that the image leaves the device.
+- What is sent to `api.anthropic.com`: the picture itself (turned upright, at most 2048 pixels on the longer side, as a JPEG without metadata, so without the place a photo was taken), a fixed instruction to transcribe it, and your key. The file name is not sent. Translation still runs on your device.
+- What Anthropic does with it, as stated on 2026-11-29: it does not keep the image or the text by default and does not train its models on them without your permission; what its safety systems flag may be kept for up to 2 years. If a request is declined, another Claude model may read the image. Check the [current terms](https://www.anthropic.com/legal/commercial-terms).
+- There is no fallback in either direction: a failed online reading is reported, and nothing is sent unless the online reader is chosen. A reading you cancel may still finish on the server and be billed.
+- **Your key** is kept in `keys.properties` in the data folder and is never shown again or logged. On **Windows and Linux it is not encrypted**: the file is readable by your user account only, but any program that runs as you can read it. On Android it is encrypted with the Android Keystore. "Remove key" deletes it.
 
 | Model pack | Download | Source |
 |---|---|---|
@@ -31,8 +40,8 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace.
-- **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`) and a small settings file (theme and default language). Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Two things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit), and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
-- **The log file** records start-up, errors, and one line per recognition: the name of the image file, the language, the number of characters and the time. It never contains the recognized text, the translated text or the image itself. It stays on your device; if you report a problem, check it for file names you do not want to share.
+- **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (theme, default languages, where images are read and which online reader you agreed to) and, if you enter one, the file with your API key. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Two things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit), and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
+- **The log file** records start-up, errors, and one line per recognition: the name of the image file, the language, the number of characters, the time and, for an online reading, which service got the image. It never contains the recognized text, the translated text, the image itself or your API key. It stays on your device; if you report a problem, check it for file names you do not want to share.
 
 ## Credits
 
