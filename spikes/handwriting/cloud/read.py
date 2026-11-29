@@ -3,8 +3,8 @@
 Usage, from the repository root:
   python spikes/handwriting/cloud/read.py <model:level:prompt> [...] [--pages=real|ai|all|name,name] [--out=folder] [--again]
 
-A model name starting with "claude-" is read through Claude Code (claude_code.py), "gemini-" through the Gemini API
-(gemini.py). The level is Gemini's thinking level or Claude Code's effort. The prompt is "written" (the text as written)
+A model name starting with "claude-" is read through Claude Code (claude_code.py), "api-claude-" through the Claude API
+(claude_api.py), "gemini-" through the Gemini API (gemini.py). The level is Gemini's thinking level or Claude's effort. The prompt is "written" (the text as written)
 or "both" (as written, then with the writer's mistakes corrected). Each run gets a folder `<model>_<level>_<prompt>`;
 pages that are already there are not asked again unless --again is given.
 """
@@ -13,13 +13,14 @@ import sys
 from dataclasses import asdict
 from pathlib import Path
 
+import claude_api
 import claude_code
 import gemini
 from results import Failure
 
 FIXTURES = Path("engine/src/test/resources/fixtures/handwriting")
 DEFAULT_OUT = "data/spike-readings/m4"
-PROVIDERS = {"claude-": claude_code, "gemini-": gemini}
+PROVIDERS = {"claude-": claude_code, claude_api.PREFIX + "claude-": claude_api, "gemini-": gemini}
 SEPARATOR = "==="
 PROMPTS = {
     "written": (
