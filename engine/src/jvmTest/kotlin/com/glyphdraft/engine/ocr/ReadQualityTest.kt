@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.engine.models.ModelManifest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -33,13 +34,31 @@ class ReadQualityTest {
             )
 
         for ((text, expectedLow) in cases) {
-            assertEquals(expectedLow, ReadQuality.isLowPaddleReading(boxes, text), "'$text'")
+            assertEquals(expectedLow, ReadQuality.isLowPaddleReading(boxes, text, SURE, ModelManifest.LATIN_CJK), "'$text'")
+        }
+    }
+
+    @Test
+    fun anUnsureReadingOfTheLatinAndCjkRecognizerIsLowQualityWhateverItsLength() {
+        // (pack, mean confidence, expected low); the text is long enough for the boxes.
+        val cases =
+            listOf(
+                Triple(ModelManifest.LATIN_CJK, 0.94f, false),
+                Triple(ModelManifest.LATIN_CJK, 0.85f, false),
+                Triple(ModelManifest.LATIN_CJK, 0.84f, true),
+                Triple(ModelManifest.LATIN_CJK, 0.60f, true),
+                // The Russian recognizer is this unsure on handwriting it reads usefully.
+                Triple(ModelManifest.ESLAV, 0.51f, false),
+            )
+
+        for ((pack, confidence, expectedLow) in cases) {
+            assertEquals(expectedLow, ReadQuality.isLowPaddleReading(boxes, "a".repeat(20), confidence, pack), "$pack at $confidence")
         }
     }
 
     @Test
     fun withoutBoxesAReadingIsLowQuality() {
-        assertEquals(true, ReadQuality.isLowPaddleReading(emptyList(), "plenty of text here"))
+        assertEquals(true, ReadQuality.isLowPaddleReading(emptyList(), "plenty of text here", SURE, ModelManifest.LATIN_CJK))
     }
 
     @Test
@@ -49,5 +68,9 @@ class ReadQualityTest {
         for ((confidence, expectedLow) in cases) {
             assertEquals(expectedLow, ReadQuality.isLowHebrewReading(confidence), "confidence $confidence")
         }
+    }
+
+    private companion object {
+        const val SURE = 0.99f
     }
 }

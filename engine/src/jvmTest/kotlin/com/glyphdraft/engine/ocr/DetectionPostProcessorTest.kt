@@ -45,7 +45,7 @@ class DetectionPostProcessorTest {
 
     @Test
     fun weakAndTinyBlobsAreDropped() {
-        val weak = TestImages.bar(200, 100, 100.0, 50.0, from = 20, to = 180, halfThickness = 4.0, angle = 0.0, value = 0.5f)
+        val weak = TestImages.bar(200, 100, 100.0, 50.0, from = 20, to = 180, halfThickness = 4.0, angle = 0.0, value = 0.4f)
         val tiny = TestImages.bar(200, 100, 100.0, 50.0, from = 20, to = 180, halfThickness = 0.4, angle = 0.0)
 
         assertEquals(0, processor.boxes(weak, 200, 100, 1.0, 1.0).size, "weak")

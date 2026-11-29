@@ -3,7 +3,7 @@ package com.glyphdraft.engine.ocr
 import com.glyphdraft.core.Outcome
 
 /**
- * The symbols a PP-OCRv5 recognizer can output, read from the `character_dict` list in the model's `inference.yml`.
+ * The symbols a PP-OCR recognizer can output, read from the `character_dict` list in the model's `inference.yml`.
  * Class 0 of the model is the CTC blank, classes 1..n are the listed symbols, and the last class is the space.
  */
 class CharacterDictionary private constructor(private val symbols: List<String>) {

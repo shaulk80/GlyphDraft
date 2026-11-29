@@ -56,10 +56,10 @@ object Models {
     val recognizers: Map<String, RecognizerSpec> =
         mapOf(
             "shipped" to paddle(latinScript + Language.Russian + hanAndKana) { File(shippedFolder, shippedPackOf(it)) },
-            "latin" to paddle(latinScript) { File(shippedFolder, ModelManifest.LATIN) },
+            "latin" to paddle(latinScript) { File(shippedFolder, "latin") },
             // Auto-detect may give a Latin page to `eslav` too, so it is also tried on those languages.
             "eslav" to paddle(latinScript + Language.Russian) { File(shippedFolder, ModelManifest.ESLAV) },
-            "v5-cjk" to paddle(hanAndKana + Language.English) { File(shippedFolder, ModelManifest.CJK) },
+            "v5-cjk" to paddle(hanAndKana + Language.English) { File(shippedFolder, "cjk") },
             "v5-en" to spikePaddle("v5-rec-en", setOf(Language.English)),
             "v5-cyrillic" to spikePaddle("v5-rec-cyrillic", setOf(Language.Russian)),
             "v5-server" to spikePaddle("v5-rec-server", hanAndKana + Language.English),
@@ -98,8 +98,13 @@ object Models {
         return session(File(spec.folder, "inference.onnx")).flatMap { Outcome.Success(SizedDetector(it, longSide, postProcessor)) }
     }
 
+    /** The v5 folder that served [language] when the spike ran (the app has other models since M4 task 5). */
     private fun shippedPackOf(language: Language): String =
-        ModelManifest.packs.first { language in it.pack.languages }.pack.id
+        when (language) {
+            in latinScript -> "latin"
+            in hanAndKana -> "cjk"
+            else -> ModelManifest.ESLAV
+        }
 
     private fun spikePaddle(name: String, languages: Set<Language>): RecognizerSpec = paddle(languages) { File(spikeFolder, name) }
 

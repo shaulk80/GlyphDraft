@@ -1,5 +1,6 @@
 package spike
 
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.ocr.BoxDetector
@@ -27,17 +28,18 @@ class Choice(private val detector: Config, private val candidates: List<String>)
     /** One line per page: its name, its language and the recognizer that was chosen. */
     fun of(pages: List<Page>): Outcome<List<String>> {
         val bench = Bench(pages, 0.0)
+        val packs = candidates.map { ModelPack(it, it, Models.recognizers[it]?.languages.orEmpty(), 0) }
 
         return PaddleReader(source).use { reader ->
             val lines = ArrayList<String>()
             for (page in pages) {
                 val chosen =
                     bench.image(page).flatMap { image ->
-                        runBlocking { reader.detectRows(image).flatMap { rows -> runBlocking { reader.chooseBest(image, rows, candidates) } } }
+                        runBlocking { reader.detectRows(image).flatMap { rows -> runBlocking { reader.chooseBest(image, rows, packs) } } }
                     }
                 when (chosen) {
                     is Outcome.Failure -> return@use chosen
-                    is Outcome.Success -> lines.add("${page.name}\t${page.language.code}\t${chosen.value}")
+                    is Outcome.Success -> lines.add("${page.name}\t${page.language.code}\t${chosen.value.id}")
                 }
             }
 

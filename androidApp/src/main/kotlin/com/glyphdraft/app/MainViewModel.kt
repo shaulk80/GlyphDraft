@@ -54,6 +54,18 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         )
 
     init {
+        // Frees the space of models that an earlier version downloaded and this one replaced.
+        viewModelScope.launch {
+            when (val outcome = engine.removeRetiredModels()) {
+                is Outcome.Success -> {
+                    if (outcome.value.isNotEmpty()) {
+                        logInfo("removed old model files: ${outcome.value.joinToString()}")
+                    }
+                }
+                is Outcome.Failure -> logError(outcome.message, outcome.cause)
+            }
+        }
+
         // Proves that ONNX Runtime and Tesseract load on this device; scripts/smoke-android.sh looks for the lines.
         viewModelScope.launch(Dispatchers.Default) {
             when (val outcome = OnnxSelfTest.run()) {

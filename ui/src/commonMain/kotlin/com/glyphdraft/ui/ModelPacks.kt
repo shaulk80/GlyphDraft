@@ -70,8 +70,11 @@ private fun offerOf(prompt: InstallPrompt): String {
         return "Translating needs ${namesOf(prompt)}: $size, downloaded once."
     }
 
-    val pack = prompt.packs.first()
-    return "Reading ${languagesOf(pack)} needs the ${pack.displayName} models: $size, downloaded once."
+    val languages = prompt.packs.joinToString { languagesOf(it) }
+    // The names of several packs run into each other ("Latin scripts, Chinese and Japanese, Russian"), so they are counted.
+    val only = prompt.packs.singleOrNull()
+    val models = if (only == null) "${prompt.packs.size} model packs" else "the ${only.displayName} models"
+    return "Reading $languages needs $models: $size, downloaded once."
 }
 
 @Composable
@@ -81,6 +84,10 @@ private fun InstallDialogBody(prompt: InstallPrompt) {
             prompt.error != null -> Text(prompt.error)
             prompt.running -> DownloadProgress(prompt.progress)
             else -> {
+                if (prompt.replacesModels) {
+                    Text("This version reads with new models, so a download is needed again.")
+                }
+
                 Text(offerOf(prompt))
                 if (prompt.packs.any { it.experimental }) {
                     Text("Part of this translation is experimental: the quality is lower.")

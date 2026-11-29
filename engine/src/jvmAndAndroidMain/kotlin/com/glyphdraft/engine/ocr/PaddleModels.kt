@@ -11,7 +11,7 @@ import com.glyphdraft.engine.models.ModelManifest
 import java.io.IOException
 import java.nio.file.Files
 
-/** Opens the installed PP-OCRv5 models of a [FileModelCatalog]. A pack that is not installed is a [Outcome.Failure]. */
+/** Opens the installed PP-OCR models of a [FileModelCatalog]. A pack that is not installed is a [Outcome.Failure]. */
 class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
     /** The text detector; every recognizer pack includes it. */
     override fun openDetector(): Outcome<TextDetector> {
@@ -23,11 +23,11 @@ class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
         return OrtSessions.open(catalog.pathOf(ModelManifest.detectorModel)).map { TextDetector(it) }
     }
 
-    /** The recognizer of the pack [packId] (`latin`, `eslav` or `cjk`). */
+    /** The recognizer of the pack [packId] (`latin-cjk` or `eslav`). */
     override fun openRecognizer(packId: String): Outcome<TextRecognizer> {
         val files = RECOGNIZER_FILES[packId]
         if (files == null) {
-            return Outcome.Failure("The pack '$packId' has no PP-OCRv5 recognizer.")
+            return Outcome.Failure("The pack '$packId' has no PP-OCR recognizer.")
         }
 
         val (model, config) = files
@@ -74,9 +74,8 @@ class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
 
         val RECOGNIZER_FILES =
             mapOf(
-                ModelManifest.LATIN to (ModelManifest.latinModel to ModelManifest.latinConfig),
+                ModelManifest.LATIN_CJK to (ModelManifest.latinCjkModel to ModelManifest.latinCjkConfig),
                 ModelManifest.ESLAV to (ModelManifest.eslavModel to ModelManifest.eslavConfig),
-                ModelManifest.CJK to (ModelManifest.cjkModel to ModelManifest.cjkConfig),
             )
     }
 }

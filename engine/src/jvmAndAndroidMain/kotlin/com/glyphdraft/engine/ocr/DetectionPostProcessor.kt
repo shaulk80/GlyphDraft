@@ -4,7 +4,7 @@ import kotlin.math.min
 
 /**
  * Turns the probability map of the text detector (one value per pixel of the resized input: how likely it is text)
- * into oriented boxes. The steps are those of the PP-OCRv5 reference (DB post-processing), with the box fitted by
+ * into oriented boxes. The steps are those of the PP-OCR reference (DB post-processing), with the box fitted by
  * principal axis instead of a convex hull: threshold, connected components, drop weak and tiny ones, fit a rotated
  * rectangle, grow it by the unclip ratio (the network predicts a shrunken core of each line).
  */
@@ -111,11 +111,11 @@ class DetectionPostProcessor(
     }
 
     companion object {
-        /** Values of the PP-OCRv5 mobile detector's `inference.yml` (thresh, box_thresh, unclip_ratio, max_candidates). */
-        const val THRESHOLD = 0.3f
-        const val BOX_THRESHOLD = 0.6
-        const val UNCLIP_RATIO = 1.5
-        const val MAX_BOXES = 1000
+        /** Values of the PP-OCRv6 small detector's `inference.yml` (thresh, box_thresh, unclip_ratio, max_candidates). */
+        const val THRESHOLD = 0.2f
+        const val BOX_THRESHOLD = 0.45
+        const val UNCLIP_RATIO = 1.4
+        const val MAX_BOXES = 3000
 
         /** Components thinner than this many map pixels are noise. */
         private const val MIN_SIDE = 3.0

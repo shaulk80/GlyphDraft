@@ -53,7 +53,7 @@ class FixtureImageTranslationTest {
 
     @Test
     fun anImageIsReadAndTranslatedAsTheExactTextWouldBe() {
-        val readingPacks = setOf(ModelManifest.LATIN, ModelManifest.ESLAV, ModelManifest.CJK, ModelManifest.HEBREW)
+        val readingPacks = setOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV, ModelManifest.HEBREW)
         val catalog = TestModels.catalogWith("FixtureImageTranslationTest", readingPacks + REQUIRED) ?: return
 
         val failures = ArrayList<String>()

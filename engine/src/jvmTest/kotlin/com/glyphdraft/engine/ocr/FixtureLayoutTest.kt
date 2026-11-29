@@ -18,7 +18,7 @@ import kotlinx.coroutines.runBlocking
 /**
  * The layout of a whole page with the real models, after the page of the M3 hand test (findings 1 and 2): a heading, a
  * wrapped paragraph, a list with columns and two single lines. The page is drawn here, so that the places of its lines
- * are known. Needs the Latin models like [FixtureOcrTest] and does nothing without.
+ * are known. Needs the models of the Latin pack like [FixtureOcrTest] and does nothing without.
  */
 class FixtureLayoutTest {
     /** One text line of the page: the baseline and the pieces with their left edges. */
@@ -56,7 +56,7 @@ class FixtureLayoutTest {
 
     @Test
     fun theRunningTextKeepsTheLinesAndBlocksOfThePageAndJoinsTheWrappedParagraph() {
-        val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN)) ?: return
+        val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN_CJK)) ?: return
         val paddle = PaddleReader(PaddleModels(catalog))
         OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
             val outcome = runBlocking { engine.recognize(ImageInput("page.png", draw()), Language.English) }

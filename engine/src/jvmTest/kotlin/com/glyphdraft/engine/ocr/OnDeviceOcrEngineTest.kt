@@ -19,7 +19,7 @@ import kotlin.test.assertTrue
 class OnDeviceOcrEngineTest {
     private val input = ImageInput("page.png", byteArrayOf(1, 2, 3))
     private val boxes = listOf(lineBox(20.0, 100.0), lineBox(50.0, 300.0), lineBox(80.0, 200.0))
-    private val allPacks = setOf(ModelManifest.LATIN, ModelManifest.ESLAV, ModelManifest.CJK, ModelManifest.HEBREW)
+    private val allPacks = setOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV, ModelManifest.HEBREW)
 
     private class Setup(
         val engine: OnDeviceOcrEngine,
@@ -41,9 +41,9 @@ class OnDeviceOcrEngineTest {
         return Setup(engine, detector, source)
     }
 
-    /** Every PP-OCRv5 pack has a recognizer; the Latin one reads [text] with confidence, the others read junk. */
+    /** Every PP-OCR pack has a recognizer; the Latin one reads [text] with confidence, the other reads junk. */
     private fun latinWins(text: String): Map<String, FakeRecognizer> =
-        mapOf(ModelManifest.LATIN to FakeRecognizer(text, 0.9f), ModelManifest.ESLAV to FakeRecognizer("junk", 0.2f), ModelManifest.CJK to FakeRecognizer("junk", 0.2f))
+        mapOf(ModelManifest.LATIN_CJK to FakeRecognizer(text, 0.9f), ModelManifest.ESLAV to FakeRecognizer("junk", 0.2f))
 
     private fun success(outcome: Outcome<RecognitionResult>): RecognitionResult {
         assertIs<Outcome.Success<RecognitionResult>>(outcome, "outcome: $outcome")
@@ -53,7 +53,7 @@ class OnDeviceOcrEngineTest {
     @Test
     fun withALanguageTheInstalledPackThatServesItReadsAndNothingElseIsOpened() =
         runTest {
-            val recognizers = mapOf(ModelManifest.LATIN to FakeRecognizer("Hello", 0.9f), ModelManifest.ESLAV to FakeRecognizer("Привет", 0.9f))
+            val recognizers = mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("Hello", 0.9f), ModelManifest.ESLAV to FakeRecognizer("Привет", 0.9f))
             val s = setup(allPacks, recognizers)
 
             val result = success(s.engine.recognize(input, Language.Russian))
@@ -70,7 +70,7 @@ class OnDeviceOcrEngineTest {
         runTest {
             // Two long lines close together that the page wrapped, and a third one after a gap.
             val page = listOf(lineBox(20.0, 380.0), lineBox(50.0, 380.0), lineBox(140.0, 380.0))
-            val s = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to FakeRecognizer("the line goes on", 0.9f)), boxes = page)
+            val s = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("the line goes on", 0.9f)), boxes = page)
 
             for (hint in listOf(Language.English, null)) {
                 val result = success(s.engine.recognize(input, hint))
@@ -96,12 +96,12 @@ class OnDeviceOcrEngineTest {
     fun anInstalledTranslationModelIsNotAReadingPack() =
         runTest {
             val translation = ModelPack("mt-en-de", "English to German", emptySet(), 1, TranslationDirection(Language.English, Language.German))
-            val s = setup(setOf(ModelManifest.LATIN, translation.id), latinWins("Hello there"), extraPacks = listOf(translation))
+            val s = setup(setOf(ModelManifest.LATIN_CJK, translation.id), latinWins("Hello there"), extraPacks = listOf(translation))
 
             val result = success(s.engine.recognize(input, null))
 
             assertEquals(Language.English, result.language)
-            assertEquals(listOf(ModelManifest.LATIN), s.source.opened)
+            assertEquals(listOf(ModelManifest.LATIN_CJK), s.source.opened)
         }
 
     @Test
@@ -112,7 +112,7 @@ class OnDeviceOcrEngineTest {
             val cases = listOf(sentence to false, "Hello" to true)
 
             for ((text, expectedLow) in cases) {
-                val s = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to FakeRecognizer(text, 0.9f)))
+                val s = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to FakeRecognizer(text, 0.9f)))
 
                 assertEquals(expectedLow, success(s.engine.recognize(input, Language.English)).lowQuality, "chosen: $text")
                 assertEquals(expectedLow, success(s.engine.recognize(input, null)).lowQuality, "detected: $text")
@@ -122,7 +122,7 @@ class OnDeviceOcrEngineTest {
     @Test
     fun aLanguageWhoseModelIsNotInstalledIsAFailureForTheUser() =
         runTest {
-            val s = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to FakeRecognizer("Hello", 0.9f)))
+            val s = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("Hello", 0.9f)))
 
             val outcome = s.engine.recognize(input, Language.Russian)
 
@@ -144,12 +144,11 @@ class OnDeviceOcrEngineTest {
                     Case("japanese", "会議は午前十時に始まります", Language.Japanese),
                     Case("no marker words: the first installed language of the script", "Invoice 2026-1187 totals 1,249.50", Language.English),
                 )
-            val packOfText = mapOf(Language.Russian to ModelManifest.ESLAV, Language.Chinese to ModelManifest.CJK, Language.Japanese to ModelManifest.CJK)
 
             for (case in cases) {
-                val winner = packOfText[case.expected] ?: ModelManifest.LATIN
+                val winner = if (case.expected == Language.Russian) ModelManifest.ESLAV else ModelManifest.LATIN_CJK
                 val recognizers =
-                    listOf(ModelManifest.LATIN, ModelManifest.ESLAV, ModelManifest.CJK).associateWith { pack ->
+                    listOf(ModelManifest.LATIN_CJK, ModelManifest.ESLAV).associateWith { pack ->
                         if (pack == winner) FakeRecognizer(case.text, 0.95f) else FakeRecognizer("junk", 0.2f)
                     }
                 val s = setup(allPacks - ModelManifest.HEBREW, recognizers)
@@ -169,9 +168,8 @@ class OnDeviceOcrEngineTest {
             // The Russian recognizer reads English as well and may be a hair more confident than the Latin one.
             val recognizers =
                 mapOf(
-                    ModelManifest.LATIN to FakeRecognizer("Die Besprechung beginnt am Donnerstag", 0.90f),
+                    ModelManifest.LATIN_CJK to FakeRecognizer("Die Besprechung beginnt am Donnerstag", 0.90f),
                     ModelManifest.ESLAV to FakeRecognizer("Die Besprechung beginnt am Donnerstag", 0.91f),
-                    ModelManifest.CJK to FakeRecognizer("junk", 0.2f),
                 )
             val s = setup(allPacks - ModelManifest.HEBREW, recognizers)
 
@@ -182,7 +180,7 @@ class OnDeviceOcrEngineTest {
     fun whenOnlyOnePackIsInstalledItIsNotProbedAndTheDetectorStaysWithinItsLanguages() =
         runTest {
             val recognizer = FakeRecognizer("Собрание начинается в десять часов", 0.9f)
-            val s = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to recognizer))
+            val s = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to recognizer))
 
             val result = success(s.engine.recognize(input, null))
 
@@ -279,20 +277,20 @@ class OnDeviceOcrEngineTest {
     @Test
     fun expectedProblemsComeBackAsFailures() =
         runTest {
-            val recognizers = mapOf(ModelManifest.LATIN to FakeRecognizer("Hello", 0.9f))
+            val recognizers = mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("Hello", 0.9f))
 
             val nothingInstalled = setup(emptySet(), recognizers).engine.recognize(input, null)
             assertEquals(Outcome.Failure("No language models are installed. Install one to read text."), nothingInstalled)
 
-            val noText = setup(setOf(ModelManifest.LATIN), recognizers, boxes = emptyList())
+            val noText = setup(setOf(ModelManifest.LATIN_CJK), recognizers, boxes = emptyList())
             assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), noText.engine.recognize(input, null))
             assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), noText.engine.recognize(input, Language.English))
 
-            val blankReading = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to FakeRecognizer("  ", 0.9f)))
+            val blankReading = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("  ", 0.9f)))
             assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), blankReading.engine.recognize(input, null))
 
             val unreadable = Outcome.Failure("The file is not an image.")
-            val badImage = setup(setOf(ModelManifest.LATIN), recognizers, decoder = FakeDecoder(unreadable))
+            val badImage = setup(setOf(ModelManifest.LATIN_CJK), recognizers, decoder = FakeDecoder(unreadable))
             assertEquals(unreadable, badImage.engine.recognize(input, null))
             assertEquals(unreadable, badImage.engine.recognize(input, Language.English))
         }
@@ -301,7 +299,7 @@ class OnDeviceOcrEngineTest {
     fun closeReleasesTheModels() =
         runTest {
             val recognizer = FakeRecognizer("Hello", 0.9f)
-            val s = setup(setOf(ModelManifest.LATIN), mapOf(ModelManifest.LATIN to recognizer))
+            val s = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to recognizer))
             s.engine.recognize(input, Language.English)
 
             s.engine.close()

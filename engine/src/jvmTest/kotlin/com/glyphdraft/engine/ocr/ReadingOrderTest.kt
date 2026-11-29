@@ -1,5 +1,7 @@
 package com.glyphdraft.engine.ocr
 
+import kotlin.math.cos
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,6 +29,30 @@ class ReadingOrderTest {
         val rows = ReadingOrder.rows(listOf(thick, thinNear, thinFar))
 
         assertEquals(listOf(listOf(thick, thinNear), listOf(thinFar)), rows)
+    }
+
+    /** On a slanted page the end of a long line is as high on the photo as the start of a neighbouring line (#63). */
+    @Test
+    fun theLinesOfASlantedPageStayWhole() {
+        for (degrees in listOf(-15.0, -8.0, 5.0, 15.0)) {
+            val radians = Math.toRadians(degrees)
+
+            // A box [along] and [down] the level page, turned with it.
+            fun slanted(along: Double, down: Double): TextBox =
+                TextBox(
+                    cx = along * cos(radians) - down * sin(radians),
+                    cy = along * sin(radians) + down * cos(radians),
+                    length = 300.0,
+                    thickness = 20.0,
+                    angle = radians,
+                )
+
+            val lines = listOf(100.0, 140.0, 180.0).map { down -> listOf(slanted(200.0, down), slanted(560.0, down)) }
+
+            val rows = ReadingOrder.rows(lines.flatten().reversed())
+
+            assertEquals(lines, rows, "$degrees degrees")
+        }
     }
 
     @Test

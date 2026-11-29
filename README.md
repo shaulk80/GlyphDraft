@@ -25,19 +25,18 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 
 | Model pack | Download | Source |
 |---|---|---|
-| Latin scripts (English, German, French, Spanish) | about 13 MB | PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
-| Russian | about 13 MB | PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
-| Chinese and Japanese | about 22 MB | PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
+| Latin scripts, Chinese and Japanese (English, German, French, Spanish, Chinese, Japanese) | about 31 MB | PP-OCRv6 models by PaddlePaddle, from `huggingface.co` |
+| Russian | about 18 MB (8 MB when the pack above is installed) | PP-OCRv6 and PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
 | Hebrew | about 1 MB | Tesseract `tessdata_fast`, from `raw.githubusercontent.com` |
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
-  Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does.
+  Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace.
 - **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`) and a small settings file (theme and default language). Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Two things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit), and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
 - **The log file** records start-up, errors, and one line per recognition: the name of the image file, the language, the number of characters and the time. It never contains the recognized text, the translated text or the image itself. It stays on your device; if you report a problem, check it for file names you do not want to share.
 
 ## Credits
 
-Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0).
+Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0).
 
 ## Install
 

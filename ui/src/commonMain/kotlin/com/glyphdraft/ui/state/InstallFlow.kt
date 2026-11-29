@@ -7,6 +7,7 @@ import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.isInstalled
+import com.glyphdraft.core.outdatedPacks
 import com.glyphdraft.core.packFor
 import com.glyphdraft.core.packsForRoute
 import com.glyphdraft.core.usableLanguages
@@ -22,23 +23,25 @@ internal class InstallFlow(
     private val catalog: ModelCatalog,
     private val installer: ModelInstaller,
 ) {
-    /** The pack that has to be installed before [language] can be read (null: auto-detect), or null when none has to. */
-    fun packNeededFor(language: Language?): ModelPack? {
+    /** The packs that have to be installed before [language] can be read (null: auto-detect); empty when none has to. */
+    fun packsNeededFor(language: Language?): List<ModelPack> {
         if (language != null) {
             val pack = catalog.packFor(language)
-            if (pack == null || catalog.isInstalled(pack)) {
-                return null
-            }
+            return listOfNotNull(pack?.takeUnless { catalog.isInstalled(it) })
+        }
 
-            return pack
+        // After an update that replaced models, auto-detect would choose among what is left and read the page wrongly.
+        val outdated = catalog.outdatedPacks()
+        if (outdated.isNotEmpty()) {
+            return outdated
         }
 
         // Translation models (they read nothing) do not count: a device with only those still has no way to read.
         if (catalog.usableLanguages().isEmpty()) {
-            return catalog.packs.firstOrNull { it.direction == null }
+            return listOfNotNull(catalog.packs.firstOrNull { it.direction == null })
         }
 
-        return null
+        return emptyList()
     }
 
     /**
@@ -49,7 +52,9 @@ internal class InstallFlow(
         catalog.packsForRoute(from, to)?.filterNot { catalog.isInstalled(it) }
 
     fun offer(packs: List<ModelPack>, then: AfterInstall) {
-        state.update { it.copy(installPrompt = InstallPrompt(packs, then), notice = null) }
+        val outdated = catalog.outdatedPackIds
+        val prompt = InstallPrompt(packs, then, replacesModels = packs.any { it.id in outdated })
+        state.update { it.copy(installPrompt = prompt, notice = null) }
     }
 
     fun dismiss() {

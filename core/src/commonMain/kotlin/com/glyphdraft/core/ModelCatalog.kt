@@ -26,6 +26,19 @@ interface ModelCatalog {
 
     /** Ids of the installed packs; emits again after an install finishes. */
     val installedPackIds: StateFlow<Set<String>>
+
+    /**
+     * Ids of the packs that an earlier version of the app had installed and that this one cannot use without a download,
+     * because it reads with other models. Empty after a fresh install.
+     */
+    val outdatedPackIds: Set<String>
+        get() = emptySet()
+}
+
+/** The packs of [ModelCatalog.outdatedPackIds], in catalog order. */
+fun ModelCatalog.outdatedPacks(): List<ModelPack> {
+    val outdated = outdatedPackIds
+    return packs.filter { it.id in outdated }
 }
 
 /** Installed packs, in catalog order. */

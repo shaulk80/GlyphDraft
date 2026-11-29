@@ -10,7 +10,7 @@ import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
 
-/** Finds the lines of text in an image with the PP-OCRv5 mobile detector. One detector serves every recognizer. */
+/** Finds the lines of text in an image with the PP-OCRv6 small detector. One detector serves every recognizer. */
 class TextDetector internal constructor(
     private val session: OrtSession,
     private val postProcessor: DetectionPostProcessor = DetectionPostProcessor(),

@@ -16,7 +16,7 @@ internal object OrtSessions {
     fun open(model: Path): Outcome<OrtSession> =
         try {
             val options = OrtSession.SessionOptions()
-            // The PP-OCRv5 models carry unused initializers; ONNX Runtime warns about each one at load.
+            // The PP-OCR models carry unused initializers; ONNX Runtime warns about each one at load.
             options.setSessionLogLevel(OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
             options.setIntraOpNumThreads(max(1, min(MAX_THREADS, Runtime.getRuntime().availableProcessors())))
             Outcome.Success(OrtEnvironment.getEnvironment().createSession(model.toString(), options))

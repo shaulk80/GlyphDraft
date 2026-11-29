@@ -416,9 +416,9 @@ class AppControllerTest {
             val cases =
                 listOf(
                     Triple(Language.Russian, emptySet<String>(), "eslav"),
-                    Triple(null, emptySet<String>(), "latin"),
-                    Triple(Language.English, setOf("eslav"), "latin"),
-                    Triple(Language.English, setOf("latin"), null),
+                    Triple(null, emptySet<String>(), "latin-cjk"),
+                    Triple(Language.English, setOf("eslav"), "latin-cjk"),
+                    Triple(Language.English, setOf("latin-cjk"), null),
                     Triple(null, setOf("hebrew"), null),
                 )
 
@@ -437,6 +437,33 @@ class AppControllerTest {
         }
 
     @Test
+    fun afterAnUpdateThatReplacedModelsAutoDetectOffersThemBeforeItReadsWithWhatIsLeft() =
+        runTest {
+            // language, packs offered (empty: reads at once). Hebrew stayed installed; the other two need a download.
+            val cases =
+                listOf(
+                    null to listOf("latin-cjk", "eslav"),
+                    Language.Russian to listOf("eslav"),
+                    Language.Hebrew to emptyList(),
+                )
+
+            for ((language, offered) in cases) {
+                catalog = StubModelCatalog(installed = setOf("hebrew"), outdated = setOf("latin-cjk", "eslav"))
+                engine.calls = 0
+                val controller = controllerWithImage()
+                controller.selectLanguage(language)
+
+                controller.recognize()
+                advanceUntilIdle()
+
+                val prompt = controller.state.value.installPrompt
+                assertEquals(offered, prompt?.packs.orEmpty().map { it.id }, "language $language")
+                assertEquals(offered.isNotEmpty(), prompt?.replacesModels == true, "language $language")
+                assertEquals(if (offered.isEmpty()) 1 else 0, engine.calls, "language $language")
+            }
+        }
+
+    @Test
     fun anInstalledTranslationModelDoesNotCountAsAnInstalledReadingModel() =
         runTest {
             val translation =
@@ -448,7 +475,7 @@ class AppControllerTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals("latin", controller.state.value.installPrompt?.packs?.singleOrNull()?.id)
+            assertEquals("latin-cjk", controller.state.value.installPrompt?.packs?.singleOrNull()?.id)
             assertEquals(0, engine.calls)
         }
 
@@ -528,7 +555,7 @@ class AppControllerTest {
             controller.confirmInstall()
             runCurrent()
             assertEquals(Activity.Installing, controller.state.value.activity)
-            assertEquals(InstallProgress(bytesDone = 6_815_744, bytesTotal = 13_631_488), controller.state.value.installPrompt?.progress)
+            assertEquals(InstallProgress(bytesDone = 15_728_640, bytesTotal = 31_457_280), controller.state.value.installPrompt?.progress)
 
             controller.handleBack()
             advanceUntilIdle()
@@ -542,7 +569,7 @@ class AppControllerTest {
     @Test
     fun pickersListEveryKnownLanguageAndMarkTheOnesThatNeedADownload() =
         runTest {
-            catalog = StubModelCatalog(installed = setOf("latin"))
+            catalog = StubModelCatalog(installed = setOf("latin-cjk"))
             val state = controller().state.value
 
             assertEquals(Language.Supported.toSet(), state.languages.toSet())

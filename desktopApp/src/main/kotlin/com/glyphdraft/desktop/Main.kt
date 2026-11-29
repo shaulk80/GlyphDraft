@@ -38,6 +38,7 @@ fun main() {
 
     // The models are opened on first use, so building the engine costs nothing at start.
     val engine = OnDeviceEngine(dataDirectory.resolve("models"), AwtImageDecoder())
+    removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)
     application {
         Window(
@@ -54,7 +55,7 @@ fun main() {
                     val chooser = FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log)
                     AppController(
                         scope,
-                        LoggingOcrEngine(engine.engine) { message, cause -> logRecognition(log, message, cause) },
+                        LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) },
                         engine.translator,
                         DesktopImagePicker(chooser, log),
                         DesktopTextSaver(chooser, log),
@@ -72,11 +73,26 @@ fun main() {
     }
 }
 
-private fun logRecognition(log: FileLog, message: String, cause: Throwable?) {
+/** [message] as a line of the log, with the exception when there is one. */
+private fun logOutcome(log: FileLog, message: String, cause: Throwable?) {
     if (cause == null) {
         log.info(message)
     } else {
         log.error(message, cause)
+    }
+}
+
+/** Frees the space of models that an earlier version downloaded and this one replaced. */
+private fun removeRetiredModels(engine: OnDeviceEngine, log: FileLog) {
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        when (val outcome = engine.removeRetiredModels()) {
+            is Outcome.Success -> {
+                if (outcome.value.isNotEmpty()) {
+                    log.info("removed old model files: ${outcome.value.joinToString()}")
+                }
+            }
+            is Outcome.Failure -> logOutcome(log, outcome.message, outcome.cause)
+        }
     }
 }
 

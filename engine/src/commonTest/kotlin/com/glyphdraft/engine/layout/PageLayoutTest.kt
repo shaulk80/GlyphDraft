@@ -46,6 +46,11 @@ class PageLayoutTest {
                 Triple(full, "- two boxes", false),
                 Triple(full, "• two boxes", false),
                 Triple(full, "2) two boxes", false),
+                // Handwritten lists often have no space after the dash: two such lines in a row are items.
+                Triple("-the archive was opened and then Forty", "-two boxes", false),
+                Triple("–the archive was opened and then Forty", "-two boxes", false),
+                // One dash alone can be the rest of a compound word ("und -ausgaben" in German).
+                Triple(full, "-ausgaben", true),
                 // A year at the beginning of a wrapped line is no list mark.
                 Triple(full, "1950 was the year", true),
                 // A short line with room to spare was meant to end.

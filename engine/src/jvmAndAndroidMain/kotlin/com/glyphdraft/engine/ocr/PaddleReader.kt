@@ -1,13 +1,16 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Script
+import com.glyphdraft.engine.language.TextScripts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
- * The PP-OCRv5 side of the engine: opens the detector and the recognizers of [source] when they are first needed and
+ * The PP-OCR side of the engine: opens the detector and the recognizers of [source] when they are first needed and
  * keeps them (an ONNX session takes a few hundred milliseconds to load), and reads a page with the recognizer of a pack.
  * [close] releases the sessions.
  */
@@ -39,33 +42,50 @@ class PaddleReader(private val source: PaddleModelSource) : AutoCloseable {
     }
 
     /**
-     * The pack of [packIds] whose recognizer reads the page best, judged on its [PROBE_LINES] longest lines (spike
-     * strategy C: the same choice as reading every line with every recognizer, with the detection shared). The
-     * measure is the mean confidence of the lines. It only ranks these recognizers against each other: a recognizer is
-     * also sure of itself on text it cannot read (a Latin one reads Hebrew with 0.84), so it is no proof that the
-     * winner is right. A tie goes to the first pack. [packIds] must not be empty.
+     * The pack of [packs] whose recognizer reads the page best, judged on its [PROBE_LINES] longest lines (spike
+     * strategy C: the same choice as reading every line with every recognizer, with the detection shared). A tie goes
+     * to the first pack. [packs] must not be empty.
+     *
+     * First a pack that writes the lines in a script that only it serves among [packs] wins ([ownScriptRead]): every
+     * recognizer knows Latin letters and writes them for text it cannot read, so only another script is evidence.
+     * Otherwise, and between two such packs, the mean confidence of the lines decides. It only ranks these recognizers
+     * against each other: a recognizer is also sure of itself on text it cannot read (the PP-OCRv5 Latin one read
+     * Hebrew with 0.84, and a Russian one is less sure of handwritten Russian than the Latin one), so it is no proof
+     * that the winner is right.
      */
-    suspend fun chooseBest(image: PixelImage, rows: List<List<TextBox>>, packIds: List<String>): Outcome<String> {
-        if (packIds.size == 1) {
-            return Outcome.Success(packIds.first())
+    suspend fun chooseBest(image: PixelImage, rows: List<List<TextBox>>, packs: List<ModelPack>): Outcome<ModelPack> {
+        if (packs.size == 1) {
+            return Outcome.Success(packs.first())
         }
 
         val probe = longestLines(rows)
-        var best = packIds.first()
-        var bestConfidence = -1f
-        for (packId in packIds) {
-            when (val page = read(image, probe, packId)) {
+        val probed = ArrayList<Probed>()
+        for (pack in packs) {
+            when (val page = read(image, probe, pack.id)) {
                 is Outcome.Failure -> return page
-                is Outcome.Success -> {
-                    if (page.value.confidence > bestConfidence) {
-                        best = packId
-                        bestConfidence = page.value.confidence
-                    }
-                }
+                is Outcome.Success -> probed.add(Probed(pack, ownScriptRead(page.value.text, pack, packs), page.value.confidence))
             }
         }
 
-        return Outcome.Success(best)
+        val best = probed.maxWith(compareBy<Probed> { it.ownScript }.thenBy { it.confidence })
+
+        return Outcome.Success(best.pack)
+    }
+
+    /**
+     * Whether [text], as [pack] read it, is mostly in a script that no other pack of [packs] serves and that is not
+     * Latin, with at least [MIN_OWN_SCRIPT_LETTERS] letters of it.
+     */
+    private fun ownScriptRead(text: String, pack: ModelPack, packs: List<ModelPack>): Boolean {
+        val profile = TextScripts.profile(text)
+        val script = profile.dominant
+        if (script == null || script == Script.LATIN) {
+            return false
+        }
+
+        val serving = packs.filter { candidate -> candidate.languages.any { it.script == script } }
+
+        return serving == listOf(pack) && profile.count(script) >= MIN_OWN_SCRIPT_LETTERS
     }
 
     override fun close() {
@@ -116,7 +136,13 @@ class PaddleReader(private val source: PaddleModelSource) : AutoCloseable {
         return rows.flatten().filter { box -> longest.any { it === box } }.map { listOf(it) }
     }
 
+    /** What a pack made of the probe lines. */
+    private class Probed(val pack: ModelPack, val ownScript: Boolean, val confidence: Float)
+
     companion object {
         const val PROBE_LINES = 2
+
+        /** Fewer letters are too easily a misreading to say which script a page is in. */
+        const val MIN_OWN_SCRIPT_LETTERS = 4
     }
 }

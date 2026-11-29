@@ -23,13 +23,16 @@ class ScriptProfile(
      */
     val dominant: Script? get() = counts().maxByOrNull { it.value }?.takeIf { it.value > 0 }?.key
 
+    /** The letters that belong to [script]. */
+    fun count(script: Script): Int = counts()[script] ?: 0
+
     /** Share (0 to 1) of all letters that belong to [script]. */
     fun share(script: Script): Double {
         if (letters == 0) {
             return 0.0
         }
 
-        return (counts()[script] ?: 0).toDouble() / letters
+        return count(script).toDouble() / letters
     }
 
     private fun counts(): Map<Script, Int> =
