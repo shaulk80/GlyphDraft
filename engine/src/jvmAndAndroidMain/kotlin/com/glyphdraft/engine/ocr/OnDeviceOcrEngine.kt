@@ -38,7 +38,8 @@ class OnDeviceOcrEngine(
     private val hebrew: HebrewReader? = null,
 ) : OcrEngine,
     AutoCloseable {
-    override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> =
+    /** Reads the text as it is written; there is no correcting on the device, so [correct] changes nothing. */
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
             when (val decoded = decoder.decode(image.bytes)) {
                 is Outcome.Failure -> decoded

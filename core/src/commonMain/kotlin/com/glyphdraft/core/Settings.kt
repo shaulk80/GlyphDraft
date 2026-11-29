@@ -13,6 +13,8 @@ data class Settings(
     val onlineReader: String? = null,
     /** [OnlineReader.id]s the user agreed to send images to; each is asked once, before its first upload. */
     val onlineConsents: Set<String> = emptySet(),
+    /** Asks an online reader for a text with the writer's mistakes corrected, too; reading on the device ignores it. */
+    val correctMistakes: Boolean = false,
 )
 
 /**

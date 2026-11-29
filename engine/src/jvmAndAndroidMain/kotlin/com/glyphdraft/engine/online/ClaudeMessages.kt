@@ -1,29 +1,53 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.translation.JsonReader
 import java.util.Base64
 
+/**
+ * The texts of one page in an answer: [written] as on the page, and [corrected] with the writer's mistakes corrected,
+ * which is null when that was not asked for.
+ */
+internal class Transcript(
+    val written: String,
+    val corrected: Outcome<String>? = null,
+)
+
 /** The two bodies of a Claude Messages API call that reads one page: what is asked, and what the answer says. */
 internal object ClaudeMessages {
     private const val SYSTEM_PROMPT = "You transcribe images of text."
+    private const val NO_TEXT_PROMPT = "If the image holds no text, reply with nothing."
     private const val PROMPT =
         "Transcribe all the text in this image, handwritten or printed, exactly as written, keeping the line breaks. " +
             "Do not correct spelling or grammar, do not add, drop or reorder words. Reply with the text only. " +
-            "If the image holds no text, reply with nothing."
+            NO_TEXT_PROMPT
+
+    /** The line between the two texts; a page is unlikely to hold it, unlike a plain row of signs. */
+    const val CORRECTED_MARK = "=== corrected ==="
+
+    private const val CORRECTING_PROMPT =
+        "First transcribe all the text in this image, handwritten or printed, exactly as written, keeping the line " +
+            "breaks, mistakes included. Then write a line containing only " + CORRECTED_MARK + " and after it the same " +
+            "text with obvious spelling, grammar and missing-letter mistakes of the writer corrected. In the second " +
+            "text change nothing else: keep every sentence, its order, its line and its meaning. Reply with the two " +
+            "texts only. " + NO_TEXT_PROMPT
+
+    const val NO_CORRECTION = "Anthropic sent no corrected text. This is the text as written."
 
     /** The setting the model was chosen with: more effort did not read better. */
     private const val EFFORT = "low"
 
-    /** Room for the thinking and the text; the longest fixture page took under 1500 tokens. */
+    /** Room for the thinking and the text, twice over when it is corrected; a fixture page took under 1500 tokens a text. */
     private const val MAX_TOKENS = 16_000
 
     private const val FINISHED = "end_turn"
 
-    fun request(model: String, jpeg: ByteArray): String {
+    fun request(model: String, jpeg: ByteArray, correct: Boolean): String {
         val source = mapOf("type" to "base64", "media_type" to "image/jpeg", "data" to Base64.getEncoder().encodeToString(jpeg))
-        val content = listOf(mapOf("type" to "image", "source" to source), mapOf("type" to "text", "text" to PROMPT))
+        val prompt = if (correct) CORRECTING_PROMPT else PROMPT
+        val content = listOf(mapOf("type" to "image", "source" to source), mapOf("type" to "text", "text" to prompt))
 
         return JsonWriter.write(
             mapOf(
@@ -39,10 +63,30 @@ internal object ClaudeMessages {
     }
 
     /**
-     * The text of the answer in [body], trimmed. Only a finished answer with text is a reading: a declined, cut or empty
-     * one, or one that ended in another way, is a failure with a message for the user.
+     * What the answer in [body] says the page holds; [correct] must be what the [request] was made with. Only a finished
+     * answer with a text as written is a reading: a declined, cut or empty one, or one that ended in another way, is a
+     * failure with a message for the user. A missing corrected text leaves the reading usable ([Transcript.corrected]).
      */
-    fun textOf(body: String): Outcome<String> {
+    fun transcriptOf(body: String, correct: Boolean): Outcome<Transcript> =
+        textOf(body).flatMap { answer ->
+            val transcript = if (correct) split(answer) else Transcript(answer)
+            if (transcript.written.isEmpty()) {
+                Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
+            } else {
+                Outcome.Success(transcript)
+            }
+        }
+
+    /** The message of an error answer; null when [body] holds none. */
+    fun errorMessageOf(body: String): String? {
+        val answer = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>
+        val error = answer?.get("error") as? Map<*, *>
+
+        return error?.get("message") as? String
+    }
+
+    /** The text of a finished answer, trimmed; it may be empty. */
+    private fun textOf(body: String): Outcome<String> {
         val answer =
             when (val parsed = JsonReader.parse(body)) {
                 is Outcome.Failure -> return unreadable(parsed.cause)
@@ -63,19 +107,25 @@ internal object ClaudeMessages {
                 .joinToString("") { it["text"] as? String ?: "" }
                 .replace("\r\n", "\n")
                 .trim()
-        if (text.isEmpty()) {
-            return Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
-        }
 
         return Outcome.Success(text)
     }
 
-    /** The message of an error answer; null when [body] holds none. */
-    fun errorMessageOf(body: String): String? {
-        val answer = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>
-        val error = answer?.get("error") as? Map<*, *>
+    /** The two texts of [answer], at the first line that is the [CORRECTED_MARK]. */
+    private fun split(answer: String): Transcript {
+        val lines = answer.lines()
+        val mark = lines.indexOfFirst { it.trim().equals(CORRECTED_MARK, ignoreCase = true) }
+        if (mark < 0) {
+            return Transcript(answer, Outcome.Failure(NO_CORRECTION))
+        }
 
-        return error?.get("message") as? String
+        val written = lines.take(mark).joinToString("\n").trim()
+        val corrected = lines.drop(mark + 1).joinToString("\n").trim()
+        if (corrected.isEmpty()) {
+            return Transcript(written, Outcome.Failure(NO_CORRECTION))
+        }
+
+        return Transcript(written, Outcome.Success(corrected))
     }
 
     private fun problemWith(stopReason: String?): String? =

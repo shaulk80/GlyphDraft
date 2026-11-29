@@ -70,6 +70,7 @@ class FileSettingsStore(
             defaultTarget = language(stored, DEFAULT_TARGET),
             onlineReader = readerId(stored.getProperty(ONLINE_READER)),
             onlineConsents = consents.mapNotNull { readerId(it) }.toSet(),
+            correctMistakes = stored.getProperty(CORRECT_MISTAKES)?.trim() == true.toString(),
         )
     }
 
@@ -93,6 +94,9 @@ class FileSettingsStore(
         if (settings.onlineConsents.isNotEmpty()) {
             stored.setProperty(ONLINE_CONSENTS, settings.onlineConsents.sorted().joinToString(LIST_SEPARATOR))
         }
+        if (settings.correctMistakes) {
+            stored.setProperty(CORRECT_MISTAKES, true.toString())
+        }
         return stored
     }
 
@@ -102,6 +106,7 @@ class FileSettingsStore(
         const val DEFAULT_TARGET = "defaultTarget"
         const val ONLINE_READER = "onlineReader"
         const val ONLINE_CONSENTS = "onlineConsents"
+        const val CORRECT_MISTAKES = "correctMistakes"
         const val LIST_SEPARATOR = ","
     }
 }

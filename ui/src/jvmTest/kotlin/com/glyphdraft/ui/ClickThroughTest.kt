@@ -78,7 +78,8 @@ private class FakeSaver : TextSaver {
 }
 
 private class FixedEngine(var result: RecognitionResult) : OcrEngine {
-    override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> = Outcome.Success(result)
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
+        Outcome.Success(result)
 }
 
 /** Stays in a step that cannot be interrupted, like a native call, until [release] is called. */
@@ -89,7 +90,7 @@ private class StuckEngine : OcrEngine {
         release.complete(Unit)
     }
 
-    override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> {
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         withContext(NonCancellable) { release.await() }
         coroutineContext.ensureActive()
         return Outcome.Success(RecognitionResult("never shown", Language.English, detected = true))

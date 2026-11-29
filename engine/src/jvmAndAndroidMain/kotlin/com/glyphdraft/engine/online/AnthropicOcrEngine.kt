@@ -8,6 +8,7 @@ import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.flatMap
+import com.glyphdraft.core.map
 import com.glyphdraft.engine.language.languageOf
 import com.glyphdraft.engine.layout.UnplacedLayout
 import com.glyphdraft.engine.ocr.ImageDecoder
@@ -32,14 +33,15 @@ class AnthropicOcrEngine(
     private val reader = OnlineReaderList.Anthropic
     private val poster = HttpPoster()
 
-    override suspend fun recognize(image: ImageInput, languageHint: Language?): Outcome<RecognitionResult> =
+    /** With [correct], the one request asks for both texts (decision 0026). */
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
             when (val key = usableKey()) {
                 is Outcome.Failure -> key
                 is Outcome.Success -> {
                     when (val jpeg = prepared(image)) {
                         is Outcome.Failure -> jpeg
-                        is Outcome.Success -> read(jpeg.value, key.value, languageHint)
+                        is Outcome.Success -> read(jpeg.value, key.value, languageHint, correct)
                     }
                 }
             }
@@ -63,7 +65,7 @@ class AnthropicOcrEngine(
     private fun prepared(image: ImageInput): Outcome<ByteArray> =
         decoder.decode(image.bytes).flatMap { page -> encoder.encode(ImageOps.shrink(page, LONG_SIDE)) }
 
-    private suspend fun read(jpeg: ByteArray, key: String, languageHint: Language?): Outcome<RecognitionResult> {
+    private suspend fun read(jpeg: ByteArray, key: String, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         val headers =
             mapOf(
                 "content-type" to "application/json",
@@ -72,7 +74,7 @@ class AnthropicOcrEngine(
                 "anthropic-beta" to FALLBACK_BETA,
                 "user-agent" to "GlyphDraft",
             )
-        val body = ClaudeMessages.request(reader.model, jpeg).toByteArray(Charsets.UTF_8)
+        val body = ClaudeMessages.request(reader.model, jpeg, correct).toByteArray(Charsets.UTF_8)
         val answer =
             when (val posted = poster.post("$baseUrl/v1/messages", headers, body)) {
                 is Outcome.Failure -> return posted
@@ -83,17 +85,24 @@ class AnthropicOcrEngine(
             return Outcome.Failure(errorOf(answer).replace(key, "(key)"))
         }
 
-        return when (val text = ClaudeMessages.textOf(answer.body)) {
-            is Outcome.Failure -> text
-            is Outcome.Success -> Outcome.Success(resultOf(text.value, languageHint))
+        return when (val transcript = ClaudeMessages.transcriptOf(answer.body, correct)) {
+            is Outcome.Failure -> transcript
+            is Outcome.Success -> Outcome.Success(resultOf(transcript.value, languageHint))
         }
     }
 
-    private suspend fun resultOf(text: String, languageHint: Language?): RecognitionResult {
-        val language = languageHint ?: languageDetector.languageOf(text, Language.Supported, otherwise = Language.English)
-        val page = UnplacedLayout.compose(text)
+    private suspend fun resultOf(transcript: Transcript, languageHint: Language?): RecognitionResult {
+        val written = transcript.written
+        val language = languageHint ?: languageDetector.languageOf(written, Language.Supported, otherwise = Language.English)
+        val page = UnplacedLayout.compose(written)
 
-        return RecognitionResult(page.text, language, detected = languageHint == null, runningText = page.runningText)
+        return RecognitionResult(
+            page.text,
+            language,
+            detected = languageHint == null,
+            runningText = page.runningText,
+            corrected = transcript.corrected?.map(UnplacedLayout::compose),
+        )
     }
 
     private fun errorOf(answer: HttpAnswer): String {
