@@ -7,9 +7,16 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.ModelManifest
+import java.awt.Color
+import java.awt.RenderingHints
 import java.awt.image.BufferedImage
+import java.io.ByteArrayOutputStream
 import java.io.File
 import javax.imageio.ImageIO
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -72,7 +79,7 @@ class FixtureEngineTest {
         val paddle = PaddleReader(PaddleModels(catalog))
         OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
             for ((orientation, quarterTurns) in turns) {
-                val stored = ExifJpeg.jpeg(turned(page, quarterTurns))
+                val stored = ExifJpeg.jpeg(rotated(page, quarterTurns * Math.PI / 2))
                 val photo = ImageInput("orientation-$orientation.jpg", ExifJpeg.withSegment(stored, ExifJpeg.exifSegment(orientation)))
                 val case = Case("en-clean", Language.English, 0.02)
                 problems.addAll(check(engine, case, Language.English, photo).map { "orientation $orientation, $it" })
@@ -82,17 +89,67 @@ class FixtureEngineTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
-    private fun turned(page: BufferedImage, quarterTurns: Int): BufferedImage {
-        val sideways = quarterTurns % 2 != 0
-        val width = if (sideways) page.height else page.width
-        val height = if (sideways) page.width else page.height
+    /** A photo of a page that lies at a slant: its lines have to come out in their order (#63). */
+    @Test
+    fun theLinesOfASlantedPageAreReadInOrder() {
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.CJK))
+        if (catalog == null) {
+            return
+        }
+
+        val problems = ArrayList<String>()
+        val paddle = PaddleReader(PaddleModels(catalog))
+        OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
+            for (name in listOf("zh-clean", "zh-noise")) {
+                val page = ImageIO.read(File(TestModels.fixtures, "$name.png"))
+                for (degrees in listOf(-15, 15)) {
+                    val slanted = ImageInput("$name-$degrees.png", png(rotated(page, Math.toRadians(degrees.toDouble()))))
+                    val case = Case(name, Language.Chinese, 0.02)
+                    // A slanted page is read in another layout, so only the text and its order are compared.
+                    problems.addAll(errorRateProblems(engine, case, slanted).map { "$degrees degrees, $it" })
+                }
+            }
+        }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    private fun errorRateProblems(engine: OnDeviceOcrEngine, case: Case, image: ImageInput): List<String> {
+        val outcome = runBlocking { engine.recognize(image, case.language) }
+        if (outcome is Outcome.Failure) {
+            return listOf("${case.name}: ${outcome.message}")
+        }
+
+        val text = (outcome as Outcome.Success).value.text
+        val rate = Cer.of(TestModels.expectedText(case.name), text)
+        println("${image.name}: CER ${"%.1f".format(rate * 100)} %")
+        if (rate > case.maxRate) {
+            return listOf("${case.name}: CER ${rate * 100} % is above ${case.maxRate * 100} %. Read: $text")
+        }
+
+        return emptyList()
+    }
+
+    /** [page] turned clockwise by [radians] on a white ground that holds all of it. */
+    private fun rotated(page: BufferedImage, radians: Double): BufferedImage {
+        val width = (page.width * abs(cos(radians)) + page.height * abs(sin(radians))).roundToInt()
+        val height = (page.width * abs(sin(radians)) + page.height * abs(cos(radians))).roundToInt()
         val result = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val graphics = result.createGraphics()
+        graphics.color = Color.WHITE
+        graphics.fillRect(0, 0, width, height)
+        graphics.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
         graphics.translate(width / 2.0, height / 2.0)
-        graphics.rotate(quarterTurns * Math.PI / 2)
+        graphics.rotate(radians)
         graphics.drawImage(page, -page.width / 2, -page.height / 2, null)
         graphics.dispose()
         return result
+    }
+
+    private fun png(image: BufferedImage): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        ImageIO.write(image, "png", bytes)
+        return bytes.toByteArray()
     }
 
     /**
