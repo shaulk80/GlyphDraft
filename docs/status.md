@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-11-29. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-11-30. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -8,17 +8,15 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 11, end to end and docs** (`docs/plan.md`).
+**Next step: M4 task 12, the owner's hand test** (`docs/manual/m4.md`, with its open questions), fixes, #57, then `/release 0.3.0`.
 
 ## M4 and issues
 
 - M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
-- Task 1 (fixtures and baseline) is done: 41 pages, baseline in decision 0022 (2026-11-28): English 3.1 % CER, Russian 20.9, Hebrew 64.1; AI-drawn de, es, zh, ja under 1, fr 9.7.
-- Task 2 (`docs/spikes/m4-handwriting.md`, 2026-11-29): PP-OCRv6 small (detector and recognizer) suits print and handwriting, so tasks 6 and 7 were dropped (owner, 2026-11-29). Russian stays experimental (no TrOCR export, owner), Hebrew poor.
-- Task 3 (same file): through Claude Code, Sonnet 5.5 read Hebrew at 0.5 % CER; the paid API gave 4.6. Owner chose Opus 5.5 (API: Hebrew 2.0 to 2.9, Russian 0.2, English 0.0).
-- Tasks 8 to 10 (decisions 0024 to 0026): both apps offer the online reader, off by default: key in Settings, consent, a "leaves this device" mark, optional correction ("As written / Corrected"). Not run: a successful online reading through the app's screens; the correcting prompt on the real API.
-- Task 4: the desktop follows a JPEG's EXIF orientation, as Android does (PNG eXIf is not read); checked with built test JPEGs, not a camera photo.
-- Task 5 (decision 0023): PP-OCRv6 small reads six languages (one pack, 31 MB), updates are offered the download and old files removed, slanted pages are read in order (#63), auto-detect finds handwritten Russian; handwritten Hebrew is still read as another language but marked doubtful (#64).
+- Tasks 1 to 11 are done (6 and 7 were dropped). Quality on the device (decision 0023, README): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); de, fr, es, zh, ja under 2 on AI-drawn pages only, so experimental.
+- Tasks 8 to 10 (decisions 0024 to 0026): both apps offer the online reader (Claude Opus 5.5; API: Hebrew 2.0 to 2.9 % CER, Russian 0.2, English 0.0), off by default, with key, consent and optional correction. Not run: a successful online reading through the app's screens; the correcting prompt on the real API.
+- Task 11 (decision 0027): handwriting-to-translation test with a report; emulator run (peak 0.7 to 0.9 GB). Found, not filed: Russian capitals translate badly; some handwritten wrapped lines are not joined.
+- Not tried with a camera photo: EXIF orientation on the desktop (task 4). Handwritten Hebrew is not auto-detected (#64).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Issues from the hand tests: #54 (list dashes are not read) and #51 (auto-detect offers no missing reading model) are open; #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.
 
