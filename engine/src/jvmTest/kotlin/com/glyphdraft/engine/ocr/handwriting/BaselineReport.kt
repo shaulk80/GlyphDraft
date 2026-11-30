@@ -1,7 +1,9 @@
 package com.glyphdraft.engine.ocr.handwriting
 
 import com.glyphdraft.core.Language
-import java.util.Locale
+import com.glyphdraft.engine.ocr.handwriting.MarkdownTable.cell
+import com.glyphdraft.engine.ocr.handwriting.MarkdownTable.number
+import com.glyphdraft.engine.ocr.handwriting.MarkdownTable.row
 
 /** What the models made of one page. [note] says why a figure may stand out: nothing read, or the engine's doubt. */
 internal data class PageScore(val page: HandwritingPage, val errorRate: Double, val note: String = "")
@@ -41,10 +43,5 @@ internal object BaselineReport {
         listOf("| Page | Writing | Paper | CER % | Note |", "|---|---|---|---|---|") +
             scores.map { row(it.page.name, cell(it.page.writing), cell(it.page.paper), percent(it.errorRate), it.note) }
 
-    private fun row(vararg cells: String): String = cells.joinToString(" | ", prefix = "| ", postfix = " |")
-
-    private fun cell(value: Enum<*>): String = value.name.lowercase()
-
-    /** A point as the decimal separator on every machine. */
-    private fun percent(rate: Double): String = String.format(Locale.ROOT, "%.1f", rate * 100)
+    private fun percent(rate: Double): String = number(rate * 100)
 }
