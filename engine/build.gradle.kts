@@ -39,8 +39,8 @@ kotlin {
         inputs.property("onlineCorrect", providers.environmentVariable("GLYPHDRAFT_ONLINE_CORRECT").orElse(""))
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
     }
-    // HandwritingBaselineTest writes its table here (scripts/build.ps1 prints it). Declared as an output, so that a run
-    // taken from the build cache brings the table with it.
+    // HandwritingBaselineTest and HandwritingTranslationTest write their tables here (scripts/build.ps1 prints them).
+    // Declared as an output, so that a run taken from the build cache brings the tables with it.
     tasks.withType<Test>().matching { it.name == "jvmTest" }.configureEach {
         outputs.dir(layout.buildDirectory.dir("reports/handwriting")).withPropertyName("handwritingReport")
     }
