@@ -32,7 +32,7 @@ Not in version 0.2. There is no switch for it: a handwritten page is read like a
 - **Auto-detect does not recognise handwritten Hebrew.** Choose "Hebrew" as the language; the result is often still marked as looking wrong.
 - Reading mistakes carry into the translation, where a few wrong characters can change a whole sentence. Compare with "Original".
 
-**Online** (the reader below, your own API key). On the 16 photographed pages, in tests with an instruction slightly different from the one the app now sends: English 0.0 %, Russian 0.2 %, Hebrew 2.0 to 2.9 % (nearly all of it on one long page). The AI-drawn languages were not measured online.
+**Online** (the reader below, your own API key). On the 16 photographed pages, one run on 2026-12-01: English 0.0 %, Russian 0.0 %, Hebrew 1.2 % (nearly all of it on one long page). With correction on, the text as written scored 0.0 %, 0.2 % and 2.8 %. "As written" is not guaranteed to be literal: the reader can mend a writer's mistake even with correction off, and on the long Hebrew page it left out a few words. The AI-drawn languages were not measured online.
 
 ## Planned features (in order)
 
@@ -88,6 +88,8 @@ Windows and Linux packages are not signed. Windows SmartScreen will warn ("More 
 - **Translation into Hebrew can lose text.** The last step into Hebrew (from Russian, which every other language is translated into first) can leave out part of a line, such as a phone number and a room, and write an unrelated word in its place. Hebrew is marked "experimental"; compare with the original where it matters.
 - **The dashes of a list can be lost.** The reader can miss the dash in front of a list item. "Original" then shows the items on their own lines without it, but the translation joins items that begin with a small letter into one paragraph, which can change their meaning ([#54](https://github.com/shaulk80/GlyphDraft/issues/54)).
 - **A handwritten sentence can be translated in two halves.** The app does not always see that one line continues the one before it.
+- **A misread handwritten Hebrew page can take long to translate**: 30 to 46 seconds on the Android emulator.
+- **The "This text looks wrong" hint does not mention handwriting.** It names missing models and a wrong language, and handwriting that is too hard to read gets the same hint.
 - **Android: the sort order of the file dialog is not kept.** "Choose image" opens the system file browser, which keeps the last folder but not the sort order you picked; that setting belongs to the system and the app cannot change it.
 
 ## Build

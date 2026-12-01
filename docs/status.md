@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-11-30. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
+Updated: 2026-12-01. Keep this file under 3 KB. History belongs in git, pull requests and the Releases page, not here.
 
 ## Now
 
@@ -8,15 +8,15 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step: M4 task 12, the owner's hand test** (`docs/manual/m4.md`, with its open questions), fixes, #57, then `/release 0.3.0`.
+**Next step: the owner re-tests the M4 fixes** (`docs/manual/m4.md`, section H), merge, then #57 and `/release 0.3.0`.
 
 ## M4 and issues
 
 - M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
 - Tasks 1 to 11 are done (6 and 7 were dropped). Quality on the device (decision 0023, README): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); de, fr, es, zh, ja under 2 on AI-drawn pages only, so experimental.
-- Tasks 8 to 10 (decisions 0024 to 0026): both apps offer the online reader (Claude Opus 5.5; API: Hebrew 2.0 to 2.9 % CER, Russian 0.2, English 0.0), off by default, with key, consent and optional correction. Not run: a successful online reading through the app's screens; the correcting prompt on the real API.
-- Task 11 (decision 0027): handwriting-to-translation test with a report; emulator run (peak 0.7 to 0.9 GB). Found, not filed: Russian capitals translate badly; some handwritten wrapped lines are not joined.
-- Not tried with a camera photo: EXIF orientation on the desktop (task 4). Handwritten Hebrew is not auto-detected (#64).
+- Tasks 8 to 10 (decisions 0024 to 0026): both apps offer the online reader (Claude Opus 5.5), off by default, with key, consent and optional correction. Checked by hand and on the real API on 2026-12-01 (CER: English 0.0 %, Russian 0.0 to 0.2, Hebrew 1.2 to 2.8).
+- Task 12: hand test 2026-12-01, 7 findings. Fixed: translating capitals (decision 0028), mouse selection of Hebrew on the desktop, confirmation before key removal, the Settings note. The rest are known issues (README).
+- Not tried with a camera photo: EXIF orientation on the desktop (task 4). Handwritten Hebrew is not auto-detected (README; #64 closed).
 - CI flakes fixed (#8, #12, #15), clean on CI in PR #58; reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Issues from the hand tests: #54 (list dashes are not read) and #51 (auto-detect offers no missing reading model) are open; #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.
 
