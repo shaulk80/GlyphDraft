@@ -633,6 +633,36 @@ class ClickThroughTest {
             onNodeWithText(afterwardsNote(null)).assertExists()
         }
 
+    /** M4 hand test, finding 6: "Remove key" removed the key at once, so a misclick lost it. */
+    @Test
+    fun removeKeyAsksFirstAndCancelKeepsTheKey() =
+        runComposeUiTest {
+            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val keys = InMemoryApiKeyStore()
+            runBlocking { keys.save(reader.id, "secret-key") }
+            val online = OnlineReading(listOf(OnlineProvider(reader, FixedEngine(RecognitionResult("never read", Language.English, detected = true)))), keys)
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), online)
+            showApp(app)
+            click("Settings")
+            click(onlineLabel(reader))
+            waitForText(keyLine(KeyStatus.Stored))
+
+            onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
+            waitForText(removeKeyQuestion(reader))
+            click("Cancel")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(REMOVE_KEY_TITLE)).fetchSemanticsNodes().isEmpty() }
+            onNodeWithText(keyLine(KeyStatus.Stored)).assertExists()
+            assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
+
+            onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
+            waitForText(removeKeyQuestion(reader))
+            click(CONFIRM_REMOVE_LABEL)
+            waitForText(keyLine(KeyStatus.Missing))
+            onNodeWithText(REMOVE_KEY_TITLE).assertDoesNotExist()
+            assertEquals(Outcome.Success(null), runBlocking { keys.load(reader.id) })
+        }
+
     @Test
     fun switchCorrectionOnThenChooseBetweenTheTextAsWrittenAndTheCorrectedOne() =
         runComposeUiTest {
