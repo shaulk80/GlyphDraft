@@ -33,7 +33,8 @@ internal const val ON_DEVICE_LABEL = "On this device"
 
 internal const val ON_DEVICE_NOTE = "Images are never uploaded; only the language models are downloaded, once."
 
-internal const val HANDWRITING_NOTE = "Handwriting read on this device is experimental in Russian and poor in Hebrew."
+internal const val HANDWRITING_NOTE =
+    "Handwriting read on this device is experimental in Russian, German, French, Spanish, Chinese and Japanese, and poor in Hebrew."
 
 internal const val ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to reading on this device."
 
