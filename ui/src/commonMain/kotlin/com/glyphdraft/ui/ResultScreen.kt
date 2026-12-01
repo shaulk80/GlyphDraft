@@ -84,8 +84,9 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
 /**
  * The text, selectable with the mouse or the keyboard. A read-only text field rather than a `SelectionContainer`: it
  * takes the standard shortcuts of a text field (Ctrl+C and Ctrl+Insert to copy, Ctrl+A to select all), where the
- * container copies on Ctrl+C only (hand test, finding 2). The direction of each paragraph follows its first strong
- * character, so Hebrew reads right to left, sits at the right edge and keeps its full stop at the left end (finding 14).
+ * container copies on Ctrl+C only (hand test, finding 2). The direction follows the first strong character (on the
+ * desktop that of the whole text, not of each line), so Hebrew reads right to left, sits at the right edge and keeps
+ * its full stop at the left end (finding 14).
  */
 @Composable
 private fun ResultText(text: String, modifier: Modifier = Modifier) {
@@ -99,6 +100,7 @@ private fun ResultText(text: String, modifier: Modifier = Modifier) {
             textDirection = TextDirection.Content,
         ),
         cursorBrush = SolidColor(Color.Transparent),
+        visualTransformation = drawnLineBreaks,
         modifier = modifier.fillMaxWidth(),
     )
 }
