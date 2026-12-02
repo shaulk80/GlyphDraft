@@ -8,7 +8,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 (audio), whose first task is the online reader hint (plan.md).
+**Next step:** M5 (audio), planned 2026-12-02 in `docs/plan.md` (10 tasks): task 1 is the online reader hint, then speech fixtures, the speech spike (Whisper on ONNX Runtime against sherpa-onnx and whisper.cpp) and the gate (decision 0031). Defaults in the plan are the owner's to change: audio files only, text only, on-device only.
 
 ## M4 and issues
 
