@@ -18,8 +18,8 @@ internal object MarkRoom {
     private const val ROOM = 1.2
 
     private const val MARKS = "-–—•·*●▪‣"
-    private const val INK_CONTRAST = 60
-    private const val INK_SHARE = 0.015
+    private const val INK_CONTRAST = 40
+    private const val INK_SHARE = 0.004
     private const val RED = 299
     private const val GREEN = 587
     private const val BLUE = 114
