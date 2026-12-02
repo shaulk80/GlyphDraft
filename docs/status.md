@@ -8,7 +8,7 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Next
 
-**Next step:** the owner merges PR #75 (re-test, section H of `docs/manual/m4.md`, passed 2026-12-02), then #57 (its own PR) and `/release 0.3.0`. After that: fixes for the sentence and list splits (finding 4, #54) with #51, then M5.
+**Next step:** the owner merges PR #75 (re-test, section H of `docs/manual/m4.md`, passed 2026-12-02), then #57 (fix on `fix/release-version-code`: the Android `versionCode` is derived from `appVersion`, so 0.3.0 is 300; the release command's Android check is rewritten) and `/release 0.3.0`. After that: fixes for the sentence and list splits (finding 4, #54) with #51, then M5.
 
 ## M4 and issues
 

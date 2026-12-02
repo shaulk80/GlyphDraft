@@ -11,9 +11,10 @@ android {
         applicationId = "com.glyphdraft.app"
         minSdk = 26
         targetSdk = 37
-        // Raise by one for every release: Android refuses to install a lower code over a higher one.
-        versionCode = 2
-        versionName = providers.gradleProperty("appVersion").get()
+        val appVersion = providers.gradleProperty("appVersion").get()
+        // Android refuses to install a lower code over a higher one, so the code grows with the version (0.3.0 is 300).
+        versionCode = versionCodeOf(appVersion)
+        versionName = appVersion
         // ONNX Runtime ships four ABIs (about 15 MB each); phones are arm64, the emulator on x86_64 PCs is x86_64.
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
@@ -58,6 +59,21 @@ android {
             signingConfig = signingConfigs.getByName(if (releaseKey != null) "release" else "debug")
         }
     }
+}
+
+/**
+ * The Android `versionCode` of an `appVersion` such as `0.3.0`: major * 10000 + minor * 100 + patch. Minor and patch
+ * must stay below 100. (A suffix such as `-rc1` is not allowed: the Windows packaging rejects it too.) A version that
+ * does not fit stops the build: Gradle configuration has no result channel, and a wrong code would let an older
+ * release replace a newer one.
+ */
+fun versionCodeOf(appVersion: String): Int {
+    val match = Regex("""^(\d+)\.(\d+)\.(\d+)$""").matchEntire(appVersion)
+    val numbers = match?.groupValues?.drop(1)?.map { it.toInt() }
+    if (numbers == null || numbers[1] > 99 || numbers[2] > 99) {
+        throw GradleException("appVersion '$appVersion' in gradle.properties must look like 1.2.3, with minor and patch below 100")
+    }
+    return numbers[0] * 10000 + numbers[1] * 100 + numbers[2]
 }
 
 /** The four variables that describe the release keystore. */
