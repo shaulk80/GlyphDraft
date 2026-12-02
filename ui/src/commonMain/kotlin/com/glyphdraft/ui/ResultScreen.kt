@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
@@ -56,7 +57,13 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
     if (result.lowQuality) {
-        HintCard(LOW_QUALITY_HINT)
+        HintCard(LOW_QUALITY_HINT) {
+            if (state.canInstallMissingReaders) {
+                Button(onClick = controller::installMissingReaders, enabled = !state.busy && !state.asking) {
+                    Text(installMissingLabel(state.missingReadingPacks))
+                }
+            }
+        }
     }
     CorrectionHeader(state, controller)
     TranslationControls(result, state, controller)
@@ -108,6 +115,9 @@ private fun ResultText(text: String, modifier: Modifier = Modifier) {
 internal const val LOW_QUALITY_HINT =
     "This text looks wrong. The language models for this image may not be installed, or another language was chosen. " +
         "Install the models in Settings or choose the language of the image, then read it again."
+
+internal fun installMissingLabel(packs: List<ModelPack>): String =
+    "Install ${packs.joinToString { it.displayName }} (${megabytes(packs.sumOf { it.sizeBytes })}) and read again"
 
 private fun languageLine(result: RecognitionResult): String {
     val how = if (result.detected) "detected" else "chosen"

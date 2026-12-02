@@ -104,6 +104,20 @@ class AppController(
         workJob = launchExclusive(Activity.Recognizing) { read(image) }
     }
 
+    /**
+     * Offers the reading packs that are not installed, from the hint of a doubted auto-detect reading (#51); once they
+     * are installed the image is read again. A language that cannot be read cannot be detected, which is why the first
+     * reading was wrong.
+     */
+    fun installMissingReaders() {
+        val current = state.value
+        if (current.busy || current.asking || !current.canInstallMissingReaders) {
+            return
+        }
+
+        installFlow.offer(current.missingReadingPacks, AfterInstall.Recognize)
+    }
+
     /** The user agreed that images are sent to the reader that was asked about; the reading goes on. */
     fun confirmConsent() {
         val reader = state.value.consentPrompt

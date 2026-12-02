@@ -123,9 +123,12 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, modifier: Modifier = Mod
 
 /** Something the user should read before going on, set apart from the rest of the screen. */
 @Composable
-internal fun HintCard(text: String) {
+internal fun HintCard(text: String, action: @Composable () -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
-        Text(text, modifier = Modifier.padding(16.dp))
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(text)
+            action()
+        }
     }
 }
 

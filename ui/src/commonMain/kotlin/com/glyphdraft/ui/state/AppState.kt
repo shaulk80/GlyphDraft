@@ -98,6 +98,16 @@ data class AppState(
 
     fun isInstalled(pack: ModelPack): Boolean = pack.id in installedPackIds
 
+    /** The packs that read text (not translate) and are not installed; what a doubted auto-detect reading may have lacked. */
+    val missingReadingPacks: List<ModelPack> get() = packs.filter { it.direction == null && !isInstalled(it) }
+
+    /**
+     * True when the doubted [result] can be read again with more models: the language was found by auto-detect (a
+     * language that was chosen needs no guess), the reading is on the device and some reading pack is missing.
+     */
+    val canInstallMissingReaders: Boolean
+        get() = result?.lowQuality == true && result.detected && language == null && !readsOnline && image != null && missingReadingPacks.isNotEmpty()
+
     /** True when images are read by an online service, so they leave the device. */
     val readsOnline: Boolean get() = settings.onlineReader != null
 
