@@ -82,6 +82,26 @@ class FixtureLayoutTest {
         assertEquals(list.map { it.pieces.single().second }.map(::withoutSpaces), result.runningText.lines().map(::withoutSpaces), result.runningText)
     }
 
+    @Test
+    fun tempDiagnosis() {
+        val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN_CJK)) ?: return
+        PaddleReader(PaddleModels(catalog)).use { reader ->
+            val image = (AwtImageDecoder().decode(draw(list, Font.MONOSPACED, 900, 260)) as Outcome.Success).value
+            val rows = (runBlocking { reader.detectRows(image) } as Outcome.Success).value
+            println("DIAG font=" + Font(Font.MONOSPACED, Font.PLAIN, 28).family + " " + Font(Font.MONOSPACED, Font.PLAIN, 28).fontName)
+            for (row in rows) {
+                for ((i, box) in row.withIndex()) {
+                    val area = MarkRoom.readingArea(box, row.getOrNull(i - 1))
+                    val wider = ImageOps.cropUpright(image, area)
+                    val room = (area.length - box.length).toInt()
+                    val plain = (runBlocking { reader.read(image, listOf(listOf(box)), ModelManifest.LATIN_CJK) } as Outcome.Success).value.text
+                    val widerText = (runBlocking { reader.read(image, listOf(listOf(area)), ModelManifest.LATIN_CJK) } as Outcome.Success).value.text
+                    println("DIAG box cx=%.0f len=%.0f th=%.0f start=%.0f room=%d ink=%s plain='%s' wider='%s'".format(box.cx, box.length, box.thickness, box.cx - box.length / 2, room, MarkRoom.hasInkInFront(wider, room), plain, widerText))
+                }
+            }
+        }
+    }
+
     /** What the engine reads from [image] as English, or null (after saying so) without the models. */
     private fun read(image: ByteArray): RecognitionResult? {
         val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN_CJK)) ?: return null
