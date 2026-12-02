@@ -1,0 +1,29 @@
+# M4 - Handwriting (closed plan, kept for history)
+
+Goal: handwritten text recognised.
+
+DoD: a handwriting-capable `OcrEngine` behind the same interface (evaluate on-device models first; if quality is poor, record that and add the optional cloud engine as the first configurable backend); a handwriting fixture set with an accuracy figure reported (warning, not gate).
+
+Planned 2026-11-27; candidates, quality bar and cloud providers: decision 0022. One branch and one pull request per task (about 800 changed lines or fewer); `docs/status.md` updated in each. Released as `v0.3.0` (pre-release) on 2026-12-02 after the hand test.
+
+Decided by the owner 2026-11-27:
+- All eight languages. Owner's handwriting for en, he, ru; AI-drawn samples for de, fr, es, zh, ja.
+- An online reader is accepted: opt-in, the user's own API key.
+- Quality bar, mean CER per language: up to 10 % good, up to 25 % experimental, above that poor.
+- A language measured only on AI-drawn samples ships experimental at best; an AI agent told to proofread may check those samples.
+- TrOCR may be used. #57 before the release; #51 and #54 after M4 unless they block handwriting.
+- The app offers an optional switch to correct the writer's mistakes.
+
+Tasks (at the gate on 2026-11-29 the owner dropped 6 and 7 and moved what is still needed into 5, 9 and 11; the numbers stay):
+1. **Fixtures and baseline.** At least 5 pages per language (print-like and cursive, lined and plain paper), expected text as written (mistakes kept) and proofread against the image, consent to publish, stored upright with EXIF removed (location), small files. AI-drawn ones are marked synthetic and proofread by an AI agent. Opt-in test reports CER per language with the shipped models, never fails on accuracy; CI shows the table. Done when the baseline is recorded.
+2. **On-device spike** (`docs/spikes/m4-handwriting.md`). PP-OCRv6 recognizers (also on printed fixtures), v5 against v6 detector, line finding on slanted lines; TrOCR for English; TrOCR exports where still poor (the owner installs the Python tools; hosting decided); size, time, memory.
+3. **Cloud spike** (same file). Providers of decision 0022 on the same fixtures: CER, invented text, correction of the writer's mistakes, thinking levels, time, cost; the choice rests on the real (en, he, ru) samples. Claude first, through Claude Code on the owner's Pro subscription (indication only, decision 0022); Gemini on a free key before choosing; keys in environment variables. Gate: decision 0022 records the reader per language and the provider.
+4. **Photo orientation on desktop.** `AwtImageDecoder` ignores EXIF orientation (from the code, not reproduced; Android applies it): failing test, then fix.
+5. **Models.** Pinned manifest entries and recognizers; if v6 replaces v5 packs, handle the changed download and old files of existing installs. Printed fixtures must not get worse. Lines ordered in the levelled frame of the page, with a test on a slanted page (#63). With the new boxes, check the line breaks (decision 0021), the `ReadQuality` thresholds, and auto-detect and the low-quality hint on handwriting (#64).
+6. Dropped: handwriting route.
+7. Dropped: handwriting UI.
+8. **Cloud engine** (decision 0024). `claude-sonnet-5-5` failed the paid-API check, so Anthropic reads with `claude-opus-5-5`: an `OcrEngine` in `engine`, the first entry of the provider list, with key storage and a switch between on-device and online.
+9. **Cloud UI and privacy.** Wire `SelectableOcrEngine`, the engine and the key store into both apps. Online reader off by default; Settings picks the provider from the list and shows its key and terms; consent per provider before the first upload; no model download offer when reading online; a visible mark that the image leaves the device, README privacy. Next to the setting, say that on-device handwriting is experimental in Russian and poor in Hebrew.
+10. **Correction** (online reader only). Optional switch, off by default; when on, one request returns the text as written and corrected (`core` type, engine). Result screen switches "As written / Corrected"; translation, copy and save use the one shown. Tests: both texts, a missing corrected part, click-through.
+11. **End to end and docs.** Handwriting to translation test, emulator run (memory, time), README (with the quality of on-device handwriting per language), `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m4.md`.
+12. **Hand test and v0.3.0.** Owner runs the checklist on desktop and the emulator with handwriting not in the fixtures; fixes; #57; `/release 0.3.0`.
