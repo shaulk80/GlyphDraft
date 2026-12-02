@@ -55,9 +55,9 @@ class PaddleOcr(private val detector: BoxDetector) {
     suspend fun read(image: PixelImage, rows: List<List<TextBox>>, recognizer: LineRecognizer): Outcome<OcrPage> =
         withContext(Dispatchers.Default) {
             val lines = ArrayList<OcrLine>()
-            for (box in rows.flatten()) {
+            for ((box, before) in rows.flatMap { row -> row.mapIndexed { index, box -> box to row.getOrNull(index - 1) } }) {
                 coroutineContext.ensureActive()
-                when (val read = recognizer.recognize(ImageOps.cropUpright(image, box))) {
+                when (val read = readWithMark(image, box, before, recognizer)) {
                     is Outcome.Failure -> return@withContext read
                     is Outcome.Success -> {
                         if (read.value.text.isNotBlank()) {
@@ -69,6 +69,33 @@ class PaddleOcr(private val detector: BoxDetector) {
 
             Outcome.Success(OcrPage(ReadingOrder.rows(lines) { it.box }))
         }
+
+    /** Reads [box]; when a mark may stand in front of it that the box missed (#54), reads once more from a wider area. */
+    private fun readWithMark(image: PixelImage, box: TextBox, before: TextBox?, recognizer: LineRecognizer): Outcome<LineText> {
+        val plain =
+            when (val read = recognizer.recognize(ImageOps.cropUpright(image, box))) {
+                is Outcome.Failure -> return read
+                is Outcome.Success -> read.value
+            }
+
+        val area = MarkRoom.readingArea(box, before)
+        if (plain.text.isBlank() || area === box) {
+            return Outcome.Success(plain)
+        }
+
+        val wider = ImageOps.cropUpright(image, area)
+        if (!MarkRoom.hasInkInFront(wider, (area.length - box.length).toInt())) {
+            return Outcome.Success(plain)
+        }
+
+        val withMark =
+            when (val read = recognizer.recognize(wider)) {
+                is Outcome.Failure -> return Outcome.Success(plain)
+                is Outcome.Success -> read.value
+            }
+
+        return Outcome.Success(plain.copy(text = MarkRoom.withMark(plain.text, withMark.text)))
+    }
 
     /** Detects and reads in one go. */
     suspend fun read(image: PixelImage, recognizer: LineRecognizer): Outcome<OcrPage> =

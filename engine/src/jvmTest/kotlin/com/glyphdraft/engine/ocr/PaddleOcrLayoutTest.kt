@@ -37,6 +37,33 @@ class PaddleOcrLayoutTest {
         }
 
     @Test
+    fun aDashThatTheBoxMissedIsAddedFromAWiderReading() =
+        runTest {
+            // The box starts at x = 60, past the dash at 30 to 45 (#54). Reading the box gives the item; reading from 24 px
+            // earlier, which contains the dash, gives it with the dash.
+            val pixels = IntArray(400 * 60) { PixelImage.WHITE }
+            for (y in 29..31) {
+                for (x in 30..45) {
+                    pixels[y * 400 + x] = 0x000000
+                }
+            }
+            val image = PixelImage(400, 60, pixels)
+            val box = TextBox(cx = 60.0 + 150.0, cy = 30.0, length = 300.0, thickness = 20.0, angle = 0.0)
+            val recognizer =
+                object : LineRecognizer {
+                    override fun recognize(line: PixelImage): Outcome<LineText> = Outcome.Success(LineText(if (line.width > 300) "- a watering can" else "a watering can", 0.9f))
+
+                    override fun close() {}
+                }
+
+            val read = PaddleOcr(FakeDetector(emptyList())).read(image, listOf(listOf(box)), recognizer)
+
+            assertIs<Outcome.Success<OcrPage>>(read)
+            assertEquals("- a watering can", read.value.text)
+            assertEquals(box, read.value.lines.single().box)
+        }
+
+    @Test
     fun theTiltOfThePageIsTakenOutOfThePlaces() {
         val tilt = 0.1
         // Two lines of one left edge, 50 apart, on a page turned clockwise: the longer one ends further down.

@@ -3,6 +3,7 @@ package com.glyphdraft.engine.ocr
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.ModelManifest
 import java.awt.Color
@@ -54,32 +55,56 @@ class FixtureLayoutTest {
             "Contact: archive@example.org, room B-204.",
         )
 
+    /** The list of #54, a screenshot in a monospaced font: its dashes were lost, and the items were joined into one paragraph. */
+    private val list =
+        listOf(
+            Drawn(50, 40 to "Please bring the following:"),
+            Drawn(92, 40 to "- gardening gloves and strong shoes"),
+            Drawn(134, 40 to "- a watering can, if you own one"),
+            Drawn(176, 40 to "- seeds or young plants to share"),
+            Drawn(218, 40 to "- a bottle of drinking water"),
+        )
+
     @Test
     fun theRunningTextKeepsTheLinesAndBlocksOfThePageAndJoinsTheWrappedParagraph() {
-        val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN_CJK)) ?: return
+        val result = read(draw(page, Font.SANS_SERIF, 1500, 640)) ?: return
+
+        println(result.runningText)
+        assertEquals(expected.map(::withoutSpaces), result.runningText.lines().map(::withoutSpaces), result.runningText)
+        assertEquals(expected.size + 1, result.text.lines().size, result.text)
+    }
+
+    @Test
+    fun everyItemOfAListKeepsItsDashAndItsOwnLine() {
+        val result = read(draw(list, Font.MONOSPACED, 900, 260)) ?: return
+
+        println(result.runningText)
+        assertEquals(list.map { it.pieces.single().second }.map(::withoutSpaces), result.runningText.lines().map(::withoutSpaces), result.runningText)
+    }
+
+    /** What the engine reads from [image] as English, or null (after saying so) without the models. */
+    private fun read(image: ByteArray): RecognitionResult? {
+        val catalog = TestModels.catalogWith("FixtureLayoutTest", setOf(ModelManifest.LATIN_CJK)) ?: return null
         val paddle = PaddleReader(PaddleModels(catalog))
         OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
-            val outcome = runBlocking { engine.recognize(ImageInput("page.png", draw()), Language.English) }
+            val outcome = runBlocking { engine.recognize(ImageInput("page.png", image), Language.English) }
 
-            val result = (outcome as Outcome.Success).value
-            println(result.runningText)
-            assertEquals(expected.map(::withoutSpaces), result.runningText.lines().map(::withoutSpaces), result.runningText)
-            assertEquals(expected.size + 1, result.text.lines().size, result.text)
+            return (outcome as Outcome.Success).value
         }
     }
 
     private fun withoutSpaces(line: String): String = line.filterNot { it.isWhitespace() }
 
-    private fun draw(): ByteArray {
-        // Wide enough for the long line in the wider fonts of Linux.
-        val image = BufferedImage(1500, 640, BufferedImage.TYPE_INT_RGB)
+    /** [width] must be enough for the longest line in the wider fonts of Linux. */
+    private fun draw(lines: List<Drawn>, family: String, width: Int, height: Int): ByteArray {
+        val image = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
         val graphics = image.createGraphics()
         graphics.color = Color.WHITE
         graphics.fillRect(0, 0, image.width, image.height)
         graphics.color = Color.BLACK
-        graphics.font = Font(Font.SANS_SERIF, Font.PLAIN, 28)
+        graphics.font = Font(family, Font.PLAIN, 28)
         graphics.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON)
-        for (line in page) {
+        for (line in lines) {
             for ((left, text) in line.pieces) {
                 graphics.drawString(text, left, line.baseline)
             }

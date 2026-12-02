@@ -69,7 +69,8 @@ private enum class LineBreak(val onThePage: String) {
  * A line break is a wrap only on evidence: the next line goes on in lower case, or the line is long and ends so close to
  * the margin of the page that the next word had no room. A wrong join makes the translator drop text, and so does a
  * wrong cut. So a list mark or a colon keeps the break whatever the places say, and so does a sentence end, unless the
- * line is inside a wrapped paragraph and had no room for the next word.
+ * line is inside a wrapped paragraph and had no room for the next word. A comma or a semicolon at the end of a line is
+ * the other evidence: the sentence goes on, whether or not a capital (a German noun) follows.
  */
 private class PageMeasures(lines: List<PlacedLine>) {
     /** The upper quartile, since a line without ascenders and descenders measures lower than the writing is. */
@@ -88,7 +89,7 @@ private class PageMeasures(lines: List<PlacedLine>) {
             isBlockGap(next.center - line.center) -> LineBreak.BLOCK
             LineBreakRules.keepsBreak(line.text, next.text) -> LineBreak.LINE
             SentenceSplitter.isSentenceEnd(line.text, next.text) -> wrapIf(inParagraph && hadNoRoomFor(line, next))
-            next.text.first().isLowerCase() -> LineBreak.WRAP
+            next.text.first().isLowerCase() || LineBreakRules.continuesSentence(line.text) -> LineBreak.WRAP
             else -> wrapIf(hadNoRoomFor(line, next))
         }
 

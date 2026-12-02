@@ -297,6 +297,29 @@ class ClickThroughTest {
         }
 
     @Test
+    fun theHintOffersTheMissingReadingModelsAndReadsAgainWithThem() =
+        runComposeUiTest {
+            val partial = StubModelCatalog(installed = setOf("latin-cjk"))
+            val engine = FixedEngine(RecognitionResult(", . 4", Language.English, detected = true, lowQuality = true))
+            val app = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, partial, StubModelInstaller(partial, steps = 2, stepMillis = 0), InMemorySettingsStore())
+            showApp(app)
+
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click("Recognize text")
+            waitForText("Language: English (detected)")
+            val label = installMissingLabel(partial.packs.filter { it.id != "latin-cjk" })
+            onNodeWithText(label).assertExists()
+
+            engine.result = RecognitionResult("Привет", Language.Russian, detected = true)
+            click(label)
+            waitForText("Reading Russian, Hebrew needs 2 model packs: 19.0 MB", substring = true)
+            click("Download")
+            waitForText("Language: Russian (detected)")
+            onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
+        }
+
+    @Test
     fun selectedResultTextCopiesWithCtrlCAndCtrlInsert() =
         runComposeUiTest {
             showReading("Hello world")
