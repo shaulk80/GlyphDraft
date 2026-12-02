@@ -54,6 +54,9 @@ class PageLayoutTest {
                 Triple(full, "-ausgaben", true),
                 // A year at the beginning of a wrapped line is no list mark.
                 Triple(full, "1950 was the year", true),
+                // A comma or a semicolon says that the sentence goes on, also before a capital (a German noun).
+                Triple("zwei Liter Milch, Brötchen,", "Äpfel und Möhren.", true),
+                Triple("Apples; pears;", "Plums", true),
                 // A short line with room to spare was meant to end.
                 Triple("Item list", "Box 07", false),
                 Triple("Comfortable shoes", "Your student card", false),
