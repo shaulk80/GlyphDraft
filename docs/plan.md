@@ -44,6 +44,8 @@ Tasks (at the gate on 2026-11-29 the owner dropped 6 and 7 and moved what is sti
 
 Goal: audio file in, text (optionally translated) out.
 
+First task (agreed 2026-12-02, before the audio work): online reader hint. When the on-device reading of handwriting looks poor (Russian cursive, Hebrew), the result screen offers "Read with the online reader" (idea of #51); the on-device reading is poor there and the online one scored 0 to 3 % CER (M4 cloud checks).
+
 DoD: `SpeechRecognizer` interface and on-device implementation (e.g. Whisper family, size/speed trade-off recorded); supported audio formats listed; long files processed without freezing the UI, cancellable.
 
 ## M6 - Android camera
