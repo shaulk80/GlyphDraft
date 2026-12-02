@@ -38,6 +38,11 @@ kotlin {
         inputs.property("onlinePages", providers.environmentVariable("GLYPHDRAFT_ONLINE_PAGES").orElse(""))
         inputs.property("onlineCorrect", providers.environmentVariable("GLYPHDRAFT_ONLINE_CORRECT").orElse(""))
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
+        // TEMPORARY (diagnosis of the Linux list test)
+        testLogging {
+            showStandardStreams = true
+            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        }
     }
     // HandwritingBaselineTest and HandwritingTranslationTest write their tables here (scripts/build.ps1 prints them).
     // Declared as an output, so that a run taken from the build cache brings the tables with it.
