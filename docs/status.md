@@ -22,7 +22,7 @@ M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Run
 
 ## Open
 
-- Trademark search (USPTO, TMview, WIPO) for "GlyphDraft": the owner is running it (2026-12-02); record the result as a decision.
+- Trademark search done 2026-12-02 (USPTO, TMview, WIPO, Israel): no conflict, decision 0029. Repeat it before a Play Store listing or a paid launch.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
 - Not verified: Android on a real device (emulator API 37 only). Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
 - Android: state is lost when the OS kills the background process (only rotation is handled).
