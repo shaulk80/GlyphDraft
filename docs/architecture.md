@@ -51,7 +51,8 @@ UI: target language
   -> Translator.translate(runningText, from, to)    -> Translation(text, from, to, route)
        OnDeviceTranslator: segment into paragraphs, lines and sentences -> per step of the route (en and ru are hubs):
        open the model of one direction, translate every sentence, close it -> rejoin the layout
-       (e-mail addresses and web links never reach a model: AddressShield, decision 0020)
+       (e-mail addresses and web links never reach a model: AddressShield, decision 0020;
+        a sentence in capitals reaches it in normal letter case: Capitals, decision 0028)
   -> UI: switch Translation / Original, copy / save of what is shown
 ```
 The language that goes in as `from` is the one the read found (or the one the user chose); a target equal to it is not translated, and a text that looks wrong is translated only when the user asks. `FixtureImageTranslationTest` (printed fixtures) and `HandwritingTranslationTest` (handwriting fixtures, decision 0027) run this chain from image to translation with the real models. Handwriting has no path of its own: the same PP-OCR and Tesseract readers take it (decisions 0022 and 0023). M5 adds `SpeechRecognizer` as a second input; M6 adds a camera as a third source of images.

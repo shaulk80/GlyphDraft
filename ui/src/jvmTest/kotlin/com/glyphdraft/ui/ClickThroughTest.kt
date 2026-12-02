@@ -2,8 +2,10 @@ package com.glyphdraft.ui
 
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTextInputSelection
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.platform.ClipEntry
@@ -64,6 +66,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
 private const val WAIT_MILLIS = 5_000L
+
+/** How far inside the edge of a letter the mouse is put, in pixels. */
+private const val EDGE = 1f
 
 private class FakePicker(var outcome: Outcome<ImageInput?>) : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = outcome
@@ -294,13 +299,7 @@ class ClickThroughTest {
     @Test
     fun selectedResultTextCopiesWithCtrlCAndCtrlInsert() =
         runComposeUiTest {
-            val engine = FixedEngine(RecognitionResult("Hello world", Language.English, detected = true))
-            val reading = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore())
-            showApp(reading)
-            click("Choose image…")
-            waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Hello world")
+            showReading("Hello world")
 
             for (copyKey in listOf(Key.C, Key.Insert)) {
                 clipboard.entry = null
@@ -314,6 +313,76 @@ class ClickThroughTest {
                 assertEquals("Hello world", clipboard.text(), "Ctrl+${copyKey}")
             }
         }
+
+    /**
+     * M4 hand test, finding 5: a Hebrew word selected with the mouse put other letters on the clipboard. The text is one
+     * line twice, so the letters of both are drawn at the same places across. The layout places the last line rightly,
+     * so that line says where to drag over the word on the first one.
+     */
+    @Test
+    fun aHebrewWordDraggedOverIsWhatCtrlCCopies() = checkDraggedWordIsCopied("קנינו שתי חבילות גדולות", "חבילות")
+
+    @Test
+    fun anEnglishWordDraggedOverIsWhatCtrlCCopies() = checkDraggedWordIsCopied("we bought two large barrels", "large")
+
+    /** Drags the mouse from where [word] begins to where it ends (right to left in Hebrew) and presses Ctrl+C. */
+    private fun checkDraggedWordIsCopied(line: String, word: String) =
+        runComposeUiTest {
+            showReading("$line\n$line")
+
+            val result = onNode(hasText(word, substring = true))
+            val layout = resultTextLayout(word)
+            val start = line.indexOf(word)
+            val startOnLast = line.length + 1 + start
+            val first = layout.getBoundingBox(startOnLast)
+            val last = layout.getBoundingBox(startOnLast + word.length - 1)
+            val rightToLeft = layout.getBidiRunDirection(startOnLast) == ResolvedTextDirection.Rtl
+            val down = layout.getBoundingBox(start).center.y
+            val from = Offset(if (rightToLeft) first.right - EDGE else first.left + EDGE, down)
+            val to = Offset(if (rightToLeft) last.left + EDGE else last.right - EDGE, down)
+            result.performMouseInput {
+                moveTo(from)
+                press()
+                moveTo(to)
+                release()
+            }
+            result.performKeyInput {
+                keyDown(Key.CtrlLeft)
+                pressKey(Key.C)
+                keyUp(Key.CtrlLeft)
+            }
+
+            waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.entry != null }
+            assertEquals(word, clipboard.text())
+        }
+
+    @Test
+    fun aSelectionOverSeveralLinesIsCopiedWithItsLineBreaks() =
+        runComposeUiTest {
+            val text = "שלום עולם.\nשלום."
+            showReading(text)
+
+            val result = onNode(hasText("עולם", substring = true))
+            result.performTextInputSelection(TextRange(0, text.length))
+            result.performKeyInput {
+                keyDown(Key.CtrlLeft)
+                pressKey(Key.C)
+                keyUp(Key.CtrlLeft)
+            }
+
+            waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.entry != null }
+            assertEquals(text, clipboard.text())
+        }
+
+    /** Reads an image whose text is [text] and stays on the Result screen. */
+    private fun ComposeUiTest.showReading(text: String) {
+        val engine = FixedEngine(RecognitionResult(text, Language.English, detected = true))
+        showApp(AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore()))
+        click("Choose image…")
+        waitForText("scan.png (3 bytes)")
+        click("Recognize text")
+        waitForText("Language: English (detected)")
+    }
 
     /** Hand test finding 9: after Cancel the progress indicator stayed, and then every button was off, until the engine left its native step. */
     @Test
@@ -348,15 +417,9 @@ class ClickThroughTest {
 
     private fun checkResultTextLayout(text: String, direction: ResolvedTextDirection) =
         runComposeUiTest {
-            val engine = FixedEngine(RecognitionResult(text, Language.English, detected = true))
-            val reading = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore())
-            showApp(reading)
-            click("Choose image…")
-            waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Language: English (detected)")
+            showReading(text)
 
-            val layout = resultTextLayout(text)
+            val layout = resultTextLayout(text.substringBefore('\n'))
             for (line in 0 until layout.lineCount) {
                 assertEquals(direction, layout.getParagraphDirection(layout.getLineStart(line)), "line $line of $text")
             }
@@ -364,9 +427,10 @@ class ClickThroughTest {
             assertEquals(direction == ResolvedTextDirection.Rtl, atRightEdge, "first line of $text at the right edge")
         }
 
-    private fun ComposeUiTest.resultTextLayout(text: String): TextLayoutResult {
+    /** The layout of the result text, which is found by a [part] of one of its lines. */
+    private fun ComposeUiTest.resultTextLayout(part: String): TextLayoutResult {
         val layouts = mutableListOf<TextLayoutResult>()
-        val node = onNodeWithText(text).fetchSemanticsNode()
+        val node = onNode(hasText(part, substring = true)).fetchSemanticsNode()
         node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
         return layouts.first()
     }
@@ -567,6 +631,36 @@ class ClickThroughTest {
             click("Recognize text")
             waitForText("Download language models?")
             onNodeWithText(afterwardsNote(null)).assertExists()
+        }
+
+    /** M4 hand test, finding 6: "Remove key" removed the key at once, so a misclick lost it. */
+    @Test
+    fun removeKeyAsksFirstAndCancelKeepsTheKey() =
+        runComposeUiTest {
+            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val keys = InMemoryApiKeyStore()
+            runBlocking { keys.save(reader.id, "secret-key") }
+            val online = OnlineReading(listOf(OnlineProvider(reader, FixedEngine(RecognitionResult("never read", Language.English, detected = true)))), keys)
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), online)
+            showApp(app)
+            click("Settings")
+            click(onlineLabel(reader))
+            waitForText(keyLine(KeyStatus.Stored))
+
+            onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
+            waitForText(removeKeyQuestion(reader))
+            click("Cancel")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(REMOVE_KEY_TITLE)).fetchSemanticsNodes().isEmpty() }
+            onNodeWithText(keyLine(KeyStatus.Stored)).assertExists()
+            assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
+
+            onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
+            waitForText(removeKeyQuestion(reader))
+            click(CONFIRM_REMOVE_LABEL)
+            waitForText(keyLine(KeyStatus.Missing))
+            onNodeWithText(REMOVE_KEY_TITLE).assertDoesNotExist()
+            assertEquals(Outcome.Success(null), runBlocking { keys.load(reader.id) })
         }
 
     @Test

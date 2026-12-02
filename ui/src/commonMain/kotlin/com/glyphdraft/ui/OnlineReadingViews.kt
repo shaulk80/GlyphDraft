@@ -19,6 +19,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
@@ -33,11 +34,21 @@ internal const val ON_DEVICE_LABEL = "On this device"
 
 internal const val ON_DEVICE_NOTE = "Images are never uploaded; only the language models are downloaded, once."
 
-internal const val HANDWRITING_NOTE = "Handwriting read on this device is experimental in Russian and poor in Hebrew."
+internal const val HANDWRITING_NOTE =
+    "Handwriting read on this device is experimental in Russian, German, French, Spanish, Chinese and Japanese, and poor in Hebrew."
 
 internal const val ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to reading on this device."
 
 internal const val API_KEY_LABEL = "API key"
+
+internal const val REMOVE_KEY_LABEL = "Remove key"
+
+internal const val REMOVE_KEY_TITLE = "Remove the API key?"
+
+internal const val CONFIRM_REMOVE_LABEL = "Remove"
+
+internal fun removeKeyQuestion(reader: OnlineReader): String =
+    "The key for ${reader.name} is deleted from this device. To read online again you have to enter it again."
 
 internal fun onlineLabel(reader: OnlineReader): String = "Online: ${reader.name}"
 
@@ -115,9 +126,33 @@ private fun ApiKeyField(reader: OnlineReader, status: KeyStatus?, controller: Ap
                 Text("Save key")
             }
             val removable = status == KeyStatus.Stored || status == KeyStatus.Unreadable
-            OutlinedButton(onClick = { controller.removeApiKey(reader.id) }, enabled = removable) { Text("Remove key") }
+            RemoveKeyButton(reader, removable, controller)
         }
     }
+}
+
+/** "Remove key" and the question it asks first, so that one wrong click does not lose the key. */
+@Composable
+private fun RemoveKeyButton(reader: OnlineReader, enabled: Boolean, controller: AppController) {
+    // Saveable, so the question stays when an Android screen is rotated.
+    var asking by rememberSaveable(reader.id) { mutableStateOf(false) }
+    OutlinedButton(onClick = { asking = true }, enabled = enabled) { Text(REMOVE_KEY_LABEL) }
+    if (!asking) {
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = { asking = false },
+        title = { Text(REMOVE_KEY_TITLE) },
+        text = { Text(removeKeyQuestion(reader)) },
+        confirmButton = {
+            TextButton(onClick = {
+                asking = false
+                controller.removeApiKey(reader.id)
+            }) { Text(CONFIRM_REMOVE_LABEL) }
+        },
+        dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancel") } },
+    )
 }
 
 /** Asks before the first image goes to a reader. Shows nothing without a question. */

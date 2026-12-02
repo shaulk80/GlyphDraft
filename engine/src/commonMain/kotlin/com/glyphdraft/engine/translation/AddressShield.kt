@@ -21,14 +21,21 @@ internal object AddressShield {
             RegexOption.IGNORE_CASE,
         )
 
+    /** The text before, between and after the addresses of [sentence]; the whole sentence when it has none. */
+    fun textAround(sentence: String): List<String> = sentence.split(ADDRESS)
+
+    /** [sentence] with [change] made to the text around its addresses; the addresses stay as they are. */
+    fun changeAround(sentence: String, change: (String) -> String): String =
+        interleave(textAround(sentence).map(change), addressesOf(sentence))
+
     /** [sentence] translated by [model], with its addresses as they were. */
     fun translate(sentence: String, model: (String) -> Outcome<String>): Outcome<String> {
-        val addresses = ADDRESS.findAll(sentence).map { it.value }.toList()
+        val addresses = addressesOf(sentence)
         if (addresses.isEmpty()) {
             return model(sentence)
         }
 
-        val between = sentence.split(ADDRESS)
+        val between = textAround(sentence)
         if (between.none(::hasLetters)) {
             return Outcome.Success(sentence)
         }
@@ -45,6 +52,8 @@ internal object AddressShield {
 
         return pieceByPiece(between, addresses, model)
     }
+
+    private fun addressesOf(sentence: String): List<String> = ADDRESS.findAll(sentence).map { it.value }.toList()
 
     /** [count] stand-ins that [sentence] does not contain already. */
     private fun standInsFor(sentence: String, count: Int): List<String> =

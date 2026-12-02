@@ -77,6 +77,13 @@ class OnDeviceTranslatorTest {
     }
 
     @Test
+    fun sentencesInCapitalsReachTheModelsInNormalLetterCase() = runTest {
+        val translation = success("OPENING HOURS\nWe are open. COME IN.", de, fr)
+
+        assertEquals("Opening hours[en][fr]\nWe are open.[en][fr] Come in.[en][fr]", translation.text)
+    }
+
+    @Test
     fun spacedTimesAreJoinedInHebrewOnly() = runTest {
         // The hub writes the time right; the last model of each route spaces it.
         val spacing =
