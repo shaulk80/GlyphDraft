@@ -25,6 +25,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
@@ -62,6 +63,11 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
                 Button(onClick = controller::installMissingReaders, enabled = !state.busy && !state.asking) {
                     Text(installMissingLabel(state.missingReadingPacks))
                 }
+            }
+            val reader = state.hintReader
+            if (state.canReadOnline && reader != null) {
+                Button(onClick = controller::readOnline, enabled = !state.busy && !state.asking) { Text(readOnlineLabel(reader)) }
+                Text(readOnlineNote(reader), style = MaterialTheme.typography.bodySmall)
             }
         }
     }
@@ -118,6 +124,11 @@ internal const val LOW_QUALITY_HINT =
 
 internal fun installMissingLabel(packs: List<ModelPack>): String =
     "Install ${packs.joinToString { it.displayName }} (${megabytes(packs.sumOf { it.sizeBytes })}) and read again"
+
+internal fun readOnlineLabel(reader: OnlineReader): String = "Read with ${reader.name}"
+
+internal fun readOnlineNote(reader: OnlineReader): String =
+    "Once, for this image: it is sent to ${reader.name}. Reading stays on this device afterwards."
 
 private fun languageLine(result: RecognitionResult): String {
     val how = if (result.detected) "detected" else "chosen"

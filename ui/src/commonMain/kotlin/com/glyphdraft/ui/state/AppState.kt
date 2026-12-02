@@ -74,6 +74,11 @@ data class AppState(
     val keys: Map<String, KeyStatus> = emptyMap(),
     /** Set while the user is asked whether images may be sent to this reader. */
     val consentPrompt: OnlineReader? = null,
+    /**
+     * The online reader that reads the next image once, though the settings read on the device (the hint of a doubted
+     * reading, decision 0031). Set only while that reading runs or waits for the consent; the settings do not change.
+     */
+    val onceReader: OnlineReader? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
@@ -114,8 +119,17 @@ data class AppState(
     /** The online reader that reads the images; null when they are read on the device. */
     val chosenReader: OnlineReader? get() = onlineReaders.firstOrNull { it.id == settings.onlineReader }
 
-    /** The chosen online reader as long as the user has not agreed to send images to it. */
-    val readerWithoutConsent: OnlineReader? get() = chosenReader?.takeIf { it.id !in settings.onlineConsents }
+    /** The online reader that reads the next image: the one of a one-time reading, else the chosen one; null on the device. */
+    val nextReader: OnlineReader? get() = onceReader ?: chosenReader
+
+    /** The reader of the next image as long as the user has not agreed to send images to it. */
+    val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.onlineConsents }
+
+    /** The reader that the hint of a doubted reading offers: the first of the list. */
+    val hintReader: OnlineReader? get() = onlineReaders.firstOrNull()
+
+    /** True when the doubted [result] of the device can be read once more by the [hintReader]. */
+    val canReadOnline: Boolean get() = result?.lowQuality == true && !readsOnline && hintReader != null && image != null
 
     /** The name in the pickers; a language that needs a download before it can be read says so. */
     fun labelOf(language: Language): String {
