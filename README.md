@@ -2,7 +2,7 @@
 
 AI-powered media translator: give it an image, get the text in it, in another language if you want. Runs on your device; reading online is an option you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.2.0.** Text from an image and its translation into another language work (printed text, language detected if you do not give it). Handwriting and an optional online reader are in the code and not released yet; audio and the camera are still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.3.0.** Text from an image and its translation into another language work (printed text and handwriting, language detected if you do not give it), with an optional online reader for difficult pages. Audio and the camera are still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
@@ -12,7 +12,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 
 ## Handwriting
 
-Not in version 0.2. There is no switch for it: a handwritten page is read like a printed one, and translated the same way.
+There is no switch for handwriting: a handwritten page is read like a printed one, and translated the same way. What differs is the quality, below.
 
 **On your device** (the default). The figure is the share of characters read wrongly (CER) on the test pages, each read in its own language; up to 10 % counts as good, up to 25 % as experimental, above that as poor.
 
@@ -38,7 +38,7 @@ Not in version 0.2. There is no switch for it: a handwritten page is read like a
 
 1. ~~Text from an image (OCR); the language is detected if you do not give it.~~ (version 0.1)
 2. ~~Translation into a language you choose.~~ (version 0.2)
-3. Handwritten text (see Handwriting; not released yet).
+3. ~~Handwritten text (see Handwriting).~~ (version 0.3)
 4. Audio to text.
 5. Android: point the camera at text and read it.
 
@@ -47,7 +47,7 @@ Not in version 0.2. There is no switch for it: a handwritten page is read like a
 - **Your images stay on your device unless you turn the online reader on.** By default recognition runs locally. The app has no account, no analytics and no crash reporting.
 - **Without the online reader, the only network use is the one-time download of language models**, the first time you read or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
 
-**Online reader** (not in version 0.2; off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key.
+**Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key.
 
 - Turn it on in Settings, "Reading", "Online: Claude (Anthropic)", and enter your key there. Anthropic bills your account for each reading (about 1.1 US cents for a page of the test set).
 - Before the first image is sent, the app asks for your consent and shows what happens to the data. While the online reader is chosen, the Home screen says that the image leaves the device.

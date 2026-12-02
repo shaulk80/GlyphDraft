@@ -1,5 +1,37 @@
 # Release notes
 
+## 0.3.0 (handwriting)
+
+The app now reads handwriting too, on your device and, if you choose, online. Audio and the camera are still to come.
+
+- New reading models (PP-OCRv6) for English, German, French, Spanish, Chinese and Japanese, and a better order of lines on a page that is photographed at a slant. After an update the app asks to download the new models (about 31 MB for the six languages, 18 MB for Russian) and removes the old ones.
+- **Handwriting on your device** is good in English (2.8 % of characters wrong on the test pages), experimental in Russian (19.7 %), German, French, Spanish, Chinese and Japanese, and poor in Hebrew (64.1 %). The five languages after Russian were measured on pages drawn by an AI model only, so they count as experimental. Fifteen of the sixteen photographed pages are by one writer: your handwriting can do much worse. Settings says the same under "Reading", and the README has the table. Auto-detect now finds handwritten Russian; handwritten Hebrew is not detected, choose "Hebrew" yourself.
+- **Online reader** (off by default). Settings, "Reading", "Online: Claude (Anthropic)", with your own API key; each page costs you about 1.1 US cents. Before the first upload the app asks for your consent, and the Home screen says while it is on that the image leaves the device. On the test pages it read English and Russian without a mistake and Hebrew with 1.2 % wrong. Only the picture (upright, at most 2048 pixels, no metadata) and your key are sent; translation stays on your device. The key is encrypted on Android; on Windows and Linux it is kept in a file readable by your user account only. "Remove key" asks first.
+- **Correct the writer's mistakes** (online reader only, off by default): one reading returns the text as written and corrected, and the Result screen switches between "As written" and "Corrected". Translation, copy and save use the one you see. A correction can be wrong, so check what matters.
+- A sentence in capitals is translated as if it were in normal letters, because the translation models handled capitals badly (a Russian page in capitals came out as nonsense); its translation comes out in normal letters.
+- Photos from a camera or phone are read upright on the desktop too (the EXIF turn is applied; Android already did this).
+- Fixed: on the desktop, selecting Hebrew text with the mouse copied other letters than the selected ones.
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.2.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use the online reader for these, or check against "Original".
+- A handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translating a badly read Hebrew page can take 30 to 46 seconds on the Android emulator.
+- The "This text looks wrong" card does not mention handwriting.
+- Machine translation makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- A page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- The reader can miss the dashes of a list; the translation may then join items into one paragraph (#54). Columns of tables are not restored.
+- Auto-detect finds Russian, Chinese, Japanese or Hebrew only after the reading model for it is installed (#51). Choose the language yourself and the app offers the download.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator only, not on a real device.
+
 ## 0.2.0 (translation)
 
 The app now translates what it reads: give it an image and choose a language, get the text in that language. Handwriting, audio and the camera are still to come.

@@ -4,11 +4,11 @@ Updated: 2026-12-02. Keep this file under 3 KB. History belongs in git, pull req
 
 ## Now
 
-M0 to M3 are done. `v0.2.0` adds on-device translation (OPUS-MT int8 on ONNX Runtime with an own Kotlin tokenizer, English and Russian as hubs, decisions 0012 to 0021) to text from an image (`v0.1.0`); the Releases page shows what is published. Hand test: `docs/manual/m3.md` (8 findings, all fixed or accepted for 0.2.0). CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M4 are done. `v0.3.0` (handwriting, the online reader) follows `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Hand tests: `docs/manual/m3.md`, `m4.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 ## Next
 
-**Next step:** the owner merges PR #75 (re-test, section H of `docs/manual/m4.md`, passed 2026-12-02), then #57 (fix on `fix/release-version-code`: the Android `versionCode` is derived from `appVersion`, so 0.3.0 is 300; the release command's Android check is rewritten) and `/release 0.3.0`. After that: fixes for the sentence and list splits (finding 4, #54) with #51, then M5.
+**Next step:** finish `/release 0.3.0` (the Android `versionCode` now follows `appVersion`: 300). After that: fixes for the sentence and list splits (finding 4, #54) with #51, then M5, whose first task is the online reader hint (plan.md).
 
 ## M4 and issues
 
