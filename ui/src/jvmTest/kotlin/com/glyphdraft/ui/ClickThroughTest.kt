@@ -320,6 +320,47 @@ class ClickThroughTest {
         }
 
     @Test
+    fun theHintOffersOneOnlineReadingAskingForTheKeyAndTheConsentAndLeavingTheSettingAlone() =
+        runComposeUiTest {
+            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val online = FixedEngine(RecognitionResult("Read by the fake.", Language.Hebrew, detected = false))
+            val keys = InMemoryApiKeyStore()
+            val engine = FixedEngine(RecognitionResult("junk", Language.Hebrew, detected = false, lowQuality = true))
+            val app =
+                AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), keys))
+            showApp(app)
+
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click("Recognize text")
+            waitForText("Language: Hebrew (chosen)")
+            onNodeWithText(readOnlineNote(reader)).assertExists()
+
+            // No key yet: Settings open with the field for it, while images are still read on the device.
+            click(readOnlineLabel(reader))
+            waitForText(hintKeyNote(reader))
+            waitForText(keyLine(KeyStatus.Missing))
+            onNodeWithText(ON_DEVICE_NOTE).assertExists()
+            onNodeWithText(API_KEY_LABEL).performScrollTo().performTextInput("secret-key")
+            onNodeWithText("Save key").performScrollTo().performClick()
+            waitForText(keyLine(KeyStatus.Stored))
+            assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
+
+            // The key is there, the consent is not: the usual question, then the one reading.
+            click("← Back")
+            click(readOnlineLabel(reader))
+            waitForText(consentTitle(reader))
+            click("Send")
+            waitForText("Read by the fake.")
+            onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
+            onNodeWithText(readOnlineLabel(reader)).assertDoesNotExist()
+            assertEquals(null, app.state.value.settings.onlineReader)
+
+            click("← Back")
+            onNodeWithText(leavesDeviceNote(reader)).assertDoesNotExist()
+        }
+
+    @Test
     fun selectedResultTextCopiesWithCtrlCAndCtrlInsert() =
         runComposeUiTest {
             showReading("Hello world")

@@ -4,11 +4,11 @@ Updated: 2026-12-02. Keep this file under 3 KB. History belongs in git, pull req
 
 ## Now
 
-M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 2026-12-02 as a pre-release, after `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Checked on the public assets: hashes, Windows package, Android update over 0.2.0 (versionCode 300). Hand tests: `docs/manual/m3.md`, `m4.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 2026-12-02 as a pre-release, after `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Hand tests: `docs/manual/m3.md`, `m4.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 ## Next
 
-**Next step:** M5 (audio), planned 2026-12-02 in `docs/plan.md` (10 tasks): task 1 is the online reader hint, then speech fixtures, the speech spike (Whisper on ONNX Runtime against sherpa-onnx and whisper.cpp) and the gate (decision 0031). Defaults in the plan are the owner's to change: audio files only, text only, on-device only.
+**Next step:** M5 (audio, `docs/plan.md`, 10 tasks). Task 1, the hint "Read with Claude (Anthropic)" on a doubted reading (decision 0031; covers Hebrew handwriting, not Russian cursive), is in its pull request. Next: speech fixtures, the speech spike and its gate (decision 0032). Plan defaults are the owner's to change: audio files only, text only, on-device only.
 
 ## M4 and issues
 
@@ -23,7 +23,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Open
 
-- Trademark search done 2026-12-02 (USPTO, TMview, WIPO, Israel): no conflict, decision 0029. Repeat it before a Play Store listing or a paid launch.
+- Trademark search 2026-12-02: no conflict (decision 0029); repeat before a store listing or paid launch.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
 - Not verified: Android on a real device (emulator API 37 only). Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
 - Android: state is lost when the OS kills the background process (only rotation is handled).

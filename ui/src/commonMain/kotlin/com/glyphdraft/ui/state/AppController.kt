@@ -7,6 +7,7 @@ import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
@@ -47,7 +48,7 @@ class AppController(
         MutableStateFlow(
             AppState(packs = catalog.packs, installedPackIds = catalog.installedPackIds.value, onlineReaders = online.readers),
         )
-    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.settings.onlineReader }
+    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReader?.id }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val saveLock = Mutex()
@@ -118,6 +119,22 @@ class AppController(
         installFlow.offer(current.missingReadingPacks, AfterInstall.Recognize)
     }
 
+    /**
+     * Reads the image once more with the first online reader, from the hint of a doubted reading on the device (decision
+     * 0031); the settings stay as they are. Without a stored key it opens Settings, where the key can be entered; without
+     * the user's consent the usual question comes first.
+     */
+    fun readOnline() {
+        val current = state.value
+        val reader = current.hintReader
+        val image = current.image
+        if (reader == null || image == null || !current.canReadOnline || current.busy || current.asking) {
+            return
+        }
+
+        workJob = launchExclusive(Activity.Recognizing) { readOnce(reader, image) }
+    }
+
     /** The user agreed that images are sent to the reader that was asked about; the reading goes on. */
     fun confirmConsent() {
         val reader = state.value.consentPrompt
@@ -129,12 +146,16 @@ class AppController(
             it.copy(consentPrompt = null, settings = it.settings.copy(onlineConsents = it.settings.onlineConsents + reader.id))
         }
         persistSettings()
-        recognize()
+        if (state.value.onceReader != null) {
+            readOnline()
+        } else {
+            recognize()
+        }
     }
 
     /** The user did not agree: nothing is sent, and the next reading asks again. */
     fun dismissConsent() {
-        mutableState.update { it.copy(consentPrompt = null) }
+        mutableState.update { it.copy(consentPrompt = null, onceReader = null) }
     }
 
     /**
@@ -389,6 +410,35 @@ class AppController(
         }
     }
 
+    /** One reading by [reader] though the settings read on the device; the key is looked up first, the image stays if it is missing. */
+    private suspend fun readOnce(reader: OnlineReader, image: ImageInput) {
+        keyFlow.lookUp(reader.id)
+        val key = state.value.keys[reader.id]
+        if (key != KeyStatus.Stored) {
+            askForKey(reader, key)
+            return
+        }
+
+        mutableState.update { it.copy(onceReader = reader) }
+        try {
+            read(image)
+        } finally {
+            // While the consent is asked, confirmConsent still has to know that this was a one-time reading.
+            mutableState.update { if (it.consentPrompt == null) it.copy(onceReader = null) else it }
+        }
+    }
+
+    private fun askForKey(reader: OnlineReader, key: KeyStatus?) {
+        navigateTo(Screen.Settings)
+        val text =
+            if (key == KeyStatus.Unreadable) {
+                "The stored key of ${reader.name} cannot be read. Enter it again, then go back and read again."
+            } else {
+                "Reading online needs your own key for ${reader.name}. Enter it below, then go back and read again."
+            }
+        showNotice(text, isError = false)
+    }
+
     /** Shows the text, then translates it when a target is chosen and the engine trusts what it read. */
     private suspend fun readSucceeded(result: RecognitionResult) {
         showResult(result)
@@ -425,7 +475,8 @@ class AppController(
     }
 
     private fun lookUpChosenKey() {
-        val readerId = state.value.settings.onlineReader
+        // Reading on the device still shows the key field of the reader that the hint offers (decision 0031).
+        val readerId = state.value.settings.onlineReader ?: state.value.hintReader?.id
         if (readerId != null) {
             scope.launch { keyFlow.lookUp(readerId) }
         }
@@ -451,8 +502,10 @@ class AppController(
     }
 
     private fun showResult(result: RecognitionResult) {
+        // A second reading from the Result screen (the hints) replaces the result there instead of stacking a second screen.
         mutableState.update {
-            it.copy(result = result, showsAsWritten = false, translation = null, backStack = it.backStack + Screen.Result)
+            val stack = if (it.screen == Screen.Result) it.backStack else it.backStack + Screen.Result
+            it.copy(result = result, showsAsWritten = false, translation = null, backStack = stack)
         }
     }
 

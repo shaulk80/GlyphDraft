@@ -80,6 +80,7 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
         val reader = state.chosenReader
         if (reader == null) {
             Text(ON_DEVICE_NOTE)
+            state.hintReader?.let { HintReaderKey(it, state.keys[it.id], controller) }
         } else {
             LeavesDeviceMark(reader)
             ReaderTerms(reader)
@@ -88,6 +89,21 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
         }
     }
 }
+
+/**
+ * Where the key of the reader that the hint of a doubted reading offers can be entered while images are read on the
+ * device, without switching to online reading (decision 0031).
+ */
+@Composable
+private fun HintReaderKey(reader: OnlineReader, status: KeyStatus?, controller: AppController) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(hintKeyNote(reader), style = MaterialTheme.typography.bodySmall)
+        ApiKeyField(reader, status, controller)
+    }
+}
+
+internal fun hintKeyNote(reader: OnlineReader): String =
+    "When a page looks wrong, you can read it once with ${reader.name}. Its key is used only then; an image is sent only after you agree."
 
 /** The mark that says that an image will not stay on the device. */
 @Composable
