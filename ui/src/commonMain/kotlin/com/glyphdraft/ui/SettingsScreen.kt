@@ -38,16 +38,22 @@ fun SettingsScreen(state: AppState, controller: AppController, version: String) 
     }
 }
 
-/** The CC-BY 4.0 attribution for the translation models; shown when the models can translate at all (the README has the same words). */
+/**
+ * The CC-BY 4.0 attribution for the translation models (shown when the models can translate at all; the README has the
+ * same words) and the credit for the speech models (when the app takes audio).
+ */
 @Composable
 private fun CreditsSection(state: AppState) {
-    if (state.targets.isEmpty()) {
+    val credits = listOfNotNull(TRANSLATION_CREDITS.takeIf { state.targets.isNotEmpty() }, SPEECH_CREDITS.takeIf { state.offersAudio })
+    if (credits.isEmpty()) {
         return
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text("Credits", style = MaterialTheme.typography.titleMedium)
-        Text(TRANSLATION_CREDITS)
+        for (credit in credits) {
+            Text(credit)
+        }
     }
 }
 

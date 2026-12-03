@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.state
 
+import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
@@ -31,7 +32,8 @@ import kotlinx.coroutines.sync.withLock
  * Call it from one thread (the UI thread); [scope] decides where the work runs, the engines are suspending.
  *
  * [onDevice] reads unless the settings name one of the [online] readers. The choice is taken from the state, so that it
- * is what the screen shows even when it could not be saved.
+ * is what the screen shows even when it could not be saved. With [speech] the app takes audio files too; speech is
+ * recognized on the device only, whatever reader the settings name.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -43,14 +45,21 @@ class AppController(
     installer: ModelInstaller,
     private val settingsStore: SettingsStore,
     online: OnlineReading = OnlineReading.None,
+    speech: SpeechInput? = null,
 ) {
     private val mutableState =
         MutableStateFlow(
-            AppState(packs = catalog.packs, installedPackIds = catalog.installedPackIds.value, onlineReaders = online.readers),
+            AppState(
+                packs = catalog.packs,
+                installedPackIds = catalog.installedPackIds.value,
+                onlineReaders = online.readers,
+                offersAudio = speech != null,
+            ),
         )
     private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReader?.id }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
+    private val speechFlow = speech?.let { SpeechFlow(mutableState, it) }
     private val saveLock = Mutex()
     private var workJob: Job? = null
 
@@ -76,6 +85,28 @@ class AppController(
         }
     }
 
+    /** Takes the next text from an image or from audio. The result of the other kind goes, both chosen files stay. */
+    fun chooseInput(kind: InputKind) {
+        mutableState.update { current ->
+            val refused = current.busy || current.asking || (kind == InputKind.Audio && !current.offersAudio)
+            if (refused || current.inputKind == kind) {
+                current
+            } else {
+                current.copy(inputKind = kind, result = null, translation = null, notice = null)
+            }
+        }
+    }
+
+    fun pickAudio() {
+        val flow = speechFlow ?: return
+        launchExclusive(Activity.Picking) {
+            val outcome = flow.pick()
+            if (outcome is Outcome.Failure) {
+                showNotice(outcome.message, isError = true)
+            }
+        }
+    }
+
     fun selectLanguage(language: Language?) {
         mutableState.update { it.copy(language = language) }
     }
@@ -86,23 +117,39 @@ class AppController(
     }
 
     /**
-     * Reads the chosen image, then translates the text when a target is chosen. Reading on the device offers the
-     * download of the models for the language first when they are not installed; reading online needs none, but asks for
-     * the user's consent before the first image is sent to a reader.
+     * Reads the chosen image, or writes down the chosen audio, then translates the text when a target is chosen. On the
+     * device it offers the download of the models for the language first when they are not installed; reading an image
+     * online needs none, but asks for the user's consent before the first image is sent to a reader.
      */
     fun recognize() {
-        val image = state.value.image
-        if (image == null || !state.value.canRecognize) {
+        val current = state.value
+        if (!current.canRecognize) {
             return
         }
 
-        val needed = if (state.value.readsOnline) emptyList() else installFlow.packsNeededFor(state.value.language)
+        val needed = packsNeeded(current)
         if (needed.isNotEmpty()) {
             installFlow.offer(needed, AfterInstall.Recognize)
             return
         }
 
-        workJob = launchExclusive(Activity.Recognizing) { read(image) }
+        workJob = launchExclusive(Activity.Recognizing) { recognizeChosen() }
+    }
+
+    private fun packsNeeded(current: AppState): List<ModelPack> =
+        when {
+            current.takesAudio -> installFlow.speechPacksNeededFor(current.language)
+            current.readsOnline -> emptyList()
+            else -> installFlow.packsNeededFor(current.language)
+        }
+
+    private suspend fun recognizeChosen() {
+        val current = state.value
+        if (current.takesAudio) {
+            current.audio?.let { listen(it) }
+        } else {
+            current.image?.let { read(it) }
+        }
     }
 
     /**
@@ -197,12 +244,11 @@ class AppController(
     }
 
     private suspend fun continueAfterInstall(then: AfterInstall) {
-        val image = state.value.image
         val result = state.value.result
         val target = state.value.target
-        if (then == AfterInstall.Recognize && image != null) {
+        if (then == AfterInstall.Recognize && state.value.inputName != null) {
             mutableState.update { it.copy(activity = Activity.Recognizing) }
-            read(image)
+            recognizeChosen()
         }
 
         if (then == AfterInstall.Translate && result != null && target != null) {
@@ -262,15 +308,15 @@ class AppController(
     /** Saves the shown text, or the translation when [translated] is set and there is one (`scan.de.txt`). */
     fun saveResult(translated: Boolean = false) {
         val shown = state.value.shownText
-        val imageName = state.value.image?.name
-        if (shown == null || imageName == null) {
+        val inputName = state.value.inputName
+        if (shown == null || inputName == null) {
             return
         }
 
         val translation = state.value.translation.takeIf { translated }
         val text = translation?.text ?: shown.text
         launchExclusive(Activity.Saving) {
-            when (val outcome = saver.save(suggestedFileName(imageName, translation?.to), text)) {
+            when (val outcome = saver.save(suggestedFileName(inputName, translation?.to), text)) {
                 is Outcome.Success -> confirmSaved(outcome.value)
                 is Outcome.Failure -> showNotice(outcome.message, isError = true)
             }
@@ -410,6 +456,24 @@ class AppController(
         }
     }
 
+    private suspend fun listen(audio: AudioInput) {
+        val flow = speechFlow ?: return
+        when (val outcome = flow.recognize(audio)) {
+            is Outcome.Success -> heard(outcome.value, audio.name)
+            is Outcome.Failure -> showNotice(outcome.message, isError = true)
+        }
+    }
+
+    /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
+    private suspend fun heard(result: RecognitionResult, name: String) {
+        if (result.text.isBlank()) {
+            showNotice("No speech was heard in $name.", isError = false)
+            return
+        }
+
+        readSucceeded(result)
+    }
+
     /** One reading by [reader] though the settings read on the device; the key is looked up first, the image stays if it is missing. */
     private suspend fun readOnce(reader: OnlineReader, image: ImageInput) {
         keyFlow.lookUp(reader.id)
@@ -543,8 +607,8 @@ class AppController(
         }
     }
 
-    private fun suggestedFileName(imageName: String, language: Language?): String {
+    private fun suggestedFileName(inputName: String, language: Language?): String {
         val suffix = language?.let { ".${it.code}" }.orEmpty()
-        return imageName.substringBeforeLast('.') + suffix + ".txt"
+        return inputName.substringBeforeLast('.') + suffix + ".txt"
     }
 }

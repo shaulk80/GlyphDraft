@@ -11,6 +11,7 @@ import com.glyphdraft.core.outdatedPacks
 import com.glyphdraft.core.packFor
 import com.glyphdraft.core.packsForRoute
 import com.glyphdraft.core.reading
+import com.glyphdraft.core.speechPack
 import com.glyphdraft.core.usableLanguages
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -43,6 +44,15 @@ internal class InstallFlow(
         }
 
         return emptyList()
+    }
+
+    /**
+     * The speech pack that has to be installed before audio in [language] can be heard (null: auto-detect); empty when
+     * one that hears it is installed, or when the app has none for it (the recognizer then says what is wrong).
+     */
+    fun speechPacksNeededFor(language: Language?): List<ModelPack> {
+        val pack = catalog.packs.speechPack(catalog.installedPackIds.value, language)
+        return listOfNotNull(pack?.takeUnless { catalog.isInstalled(it) })
     }
 
     /**

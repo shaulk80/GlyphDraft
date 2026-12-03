@@ -29,6 +29,9 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.style.ResolvedTextDirection
+import com.glyphdraft.core.Accuracy
+import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioPicker
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
@@ -41,6 +44,8 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.SpeechProgress
+import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
@@ -51,6 +56,7 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.core.ThemeMode
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.CompletableDeferred
@@ -63,6 +69,7 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.Transferable
+import kotlin.time.Duration.Companion.seconds
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -112,6 +119,29 @@ private class StuckEngine : OcrEngine {
         withContext(NonCancellable) { release.await() }
         coroutineContext.ensureActive()
         return Outcome.Success(RecognitionResult("never shown", Language.English, detected = true))
+    }
+}
+
+private class FixedAudioPicker(private val audio: AudioInput) : AudioPicker {
+    override suspend fun pick(): Outcome<AudioInput?> = Outcome.Success(audio)
+}
+
+/** Reports a first piece of progress and then waits until [finish] is called. */
+private class SteppingRecognizer : SpeechRecognizer {
+    private val finished = CompletableDeferred<Unit>()
+
+    fun finish() {
+        finished.complete(Unit)
+    }
+
+    override suspend fun recognize(
+        audio: AudioInput,
+        languageHint: Language?,
+        onProgress: (SpeechProgress) -> Unit,
+    ): Outcome<RecognitionResult> {
+        onProgress(SpeechProgress(done = 12.seconds, total = 65.seconds))
+        finished.await()
+        return Outcome.Success(RecognitionResult("good morning", Language.English, detected = true))
     }
 }
 
@@ -257,6 +287,66 @@ class ClickThroughTest {
             waitForText("Download 2.0 MB")
         }
 
+    /** The audio path as it is clicked: choose audio, first-use download, progress with Cancel, result, copy and save. */
+    @Test
+    fun chooseAudioDownloadTheModelCancelOnceThenWriteItDownCopyAndSave() =
+        runComposeUiTest {
+            val speech =
+                ModelPack(
+                    "speech-base", "Speech", Language.Supported.toSet(), 78 * MB, kind = PackKind.Speech,
+                    accuracy = Language.Supported.associateWith { Accuracy.Experimental },
+                )
+            val withSpeech = StubModelCatalog(StubModelCatalog.defaultPacks() + speech, StubModelCatalog.defaultPacks().map { it.id }.toSet())
+            val recognizer = SteppingRecognizer()
+            val audio = AudioInput("talk.wav", 3 * MB) { Outcome.Failure("never opened") }
+            val app =
+                AppController(
+                    scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, withSpeech,
+                    StubModelInstaller(withSpeech, steps = 2, stepMillis = 0), InMemorySettingsStore(),
+                    speech = SpeechInput(FixedAudioPicker(audio), recognizer),
+                )
+            showApp(app)
+
+            click(AUDIO_CHOICE)
+            waitForText("No audio chosen yet.")
+            onNodeWithText("Recognize speech").assertIsNotEnabled()
+            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
+            onNodeWithText(DETECTION_NOTE).assertExists()
+            click("Choose audio file…")
+            waitForText("talk.wav (3.0 MB)")
+
+            click("Recognize speech")
+            waitForText("Download a speech model?")
+            click("Download")
+            waitForText("0:12 of 1:05")
+            click("Cancel")
+            waitForText("Recognize speech")
+            onNodeWithText("0:12 of 1:05").assertDoesNotExist()
+
+            click("Recognize speech")
+            waitForText("0:12 of 1:05")
+            recognizer.finish()
+            waitForText("Language: English (detected)")
+            onNodeWithText("English speech is experimental: expect mistakes.").assertExists()
+            onNodeWithText("good morning").assertExists()
+
+            click("Copy")
+            waitForText("Copied to the clipboard.")
+            assertEquals("good morning", clipboard.text())
+            click("Save as…")
+            waitForText("Saved.")
+            assertEquals("talk.txt", saver.savedName)
+
+            click("← Back")
+            click("Settings")
+            waitForText("Credits")
+            onNodeWithText(SPEECH_CREDITS).assertExists()
+            click("← Back")
+            click(IMAGE_CHOICE)
+            waitForText("No image chosen yet.")
+            onNodeWithText(AUDIO_STAYS_NOTE).assertDoesNotExist()
+        }
+
     @Test
     fun settingsListsASpeechModelWithItsMemoryNeedAndDownloadsIt() =
         runComposeUiTest {
@@ -275,7 +365,7 @@ class ClickThroughTest {
             onNode(hasText("Download 250.0 MB") and hasClickAction()).performScrollTo().performClick()
 
             waitForText("Download a speech model?")
-            onNodeWithText("Speech (more accurate) turns speech into text: 250.0 MB, downloaded once.").assertExists()
+            onNodeWithText("Recognizing speech needs the model \"Speech (more accurate)\": 250.0 MB, downloaded once.").assertExists()
             onAllNodes(hasText(memory)).assertCountEquals(2)
             onNodeWithText("This speech model is experimental: expect mistakes.").assertExists()
             onNodeWithText(SPEECH_AFTERWARDS_NOTE).assertExists()
