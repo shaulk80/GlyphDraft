@@ -38,11 +38,14 @@ kotlin {
         inputs.property("onlinePages", providers.environmentVariable("GLYPHDRAFT_ONLINE_PAGES").orElse(""))
         inputs.property("onlineCorrect", providers.environmentVariable("GLYPHDRAFT_ONLINE_CORRECT").orElse(""))
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
+        // The folder of private speech recordings (fixtures/speech/README.md).
+        inputs.property("privateSpeech", providers.environmentVariable("GLYPHDRAFT_PRIVATE_SPEECH_DIR").orElse(""))
     }
-    // HandwritingBaselineTest and HandwritingTranslationTest write their tables here (scripts/build.ps1 prints them).
-    // Declared as an output, so that a run taken from the build cache brings the tables with it.
+    // HandwritingBaselineTest, HandwritingTranslationTest and SpeechBaselineTest write their tables here
+    // (scripts/build.ps1 prints them). Declared as outputs, so that a run taken from the build cache brings them.
     tasks.withType<Test>().matching { it.name == "jvmTest" }.configureEach {
         outputs.dir(layout.buildDirectory.dir("reports/handwriting")).withPropertyName("handwritingReport")
+        outputs.dir(layout.buildDirectory.dir("reports/speech")).withPropertyName("speechReport")
     }
 
     sourceSets {

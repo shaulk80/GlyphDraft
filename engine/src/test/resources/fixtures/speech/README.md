@@ -1,6 +1,6 @@
 # Speech fixtures
 
-Clips of speech (`<name>.wav`), the text spoken in each (`<name>.txt`) and `manifest.tsv`. Later tests read them with the shipped speech models and report the word error rate (the character error rate for Chinese and Japanese); accuracy never fails a test.
+Clips of speech (`<name>.wav`), the text spoken in each (`<name>.txt`) and `manifest.tsv`. `SpeechBaselineTest` reads them with the shipped speech models and reports the word error rate (the character error rate for Chinese and Japanese) to `engine/build/reports/speech/`; accuracy never fails a test. Numbers the models write as digits are turned back into words by `../speech-numbers.tsv`.
 
 ## Manifest columns
 

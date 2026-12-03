@@ -53,13 +53,13 @@ function New-TargetPackage {
     }
 }
 
-function Show-HandwritingReports {
-    # Handwriting accuracy is reported, never judged: HandwritingBaselineTest and HandwritingTranslationTest (engine)
-    # write the tables. On CI they also go to the job's summary page.
-    foreach ($name in @('baseline.md', 'translation.md')) {
-        $report = Join-Path $script:RepoRoot "engine/build/reports/handwriting/$name"
+function Show-AccuracyReports {
+    # Accuracy is reported, never judged: HandwritingBaselineTest, HandwritingTranslationTest and SpeechBaselineTest
+    # (engine) write the tables. On CI they also go to the job's summary page.
+    foreach ($name in @('handwriting/baseline.md', 'handwriting/translation.md', 'speech/baseline.md')) {
+        $report = Join-Path $script:RepoRoot "engine/build/reports/$name"
         if (-not (Test-Path -LiteralPath $report)) {
-            Write-Warning "No handwriting report was written to $report."
+            Write-Warning "No accuracy report was written to $report."
             continue
         }
 
@@ -109,8 +109,8 @@ if (-not (Invoke-Gradle ($tasks.Test + $tasks.Build))) {
 }
 
 if ($Target -ne 'android') {
-    Write-Step 'Handwriting reports'
-    Show-HandwritingReports
+    Write-Step 'Accuracy reports'
+    Show-AccuracyReports
 }
 
 Write-Step 'Package'
