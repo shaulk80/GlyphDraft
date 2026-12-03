@@ -2,13 +2,19 @@ package com.glyphdraft.core
 
 import kotlinx.coroutines.flow.StateFlow
 
+/** What the models of a pack do: read images, translate text, or turn speech into text. */
+enum class PackKind { Reading, Translation, Speech }
+
 /**
  * One downloadable unit of models. [id] is stable (it names the folder in the data folder); [languages] are the
  * languages the pack lets the engine read; [sizeBytes] is the download size shown to the user before installing.
  *
  * A translation model is a pack too, so that the manifest, installer and model list serve both (decision 0013): it has a
  * [direction], an empty [languages] (it reads nothing, so the pickers of readable languages ignore it), and may be
- * [experimental] (decision 0012: weak quality, shown with a mark). Recognition packs have no direction.
+ * [experimental] (decision 0012: weak quality, shown with a mark). Reading and speech packs have no direction.
+ *
+ * A speech pack (decision 0033) has the [languages] it hears and the [kind] [PackKind.Speech], so that it never counts
+ * as a reader of images. [memoryBytes] is the memory its models take while they work; null when that is not worth saying.
  */
 data class ModelPack(
     val id: String,
@@ -17,7 +23,12 @@ data class ModelPack(
     val sizeBytes: Long,
     val direction: TranslationDirection? = null,
     val experimental: Boolean = false,
+    val kind: PackKind = if (direction == null) PackKind.Reading else PackKind.Translation,
+    val memoryBytes: Long? = null,
 )
+
+/** The packs that read images, in the same order. */
+fun List<ModelPack>.reading(): List<ModelPack> = filter { it.kind == PackKind.Reading }
 
 /** Which model packs exist and which of them are installed on this device. */
 interface ModelCatalog {
@@ -47,15 +58,15 @@ fun ModelCatalog.installedPacks(): List<ModelPack> {
     return packs.filter { it.id in installed }
 }
 
-/** Languages that can be read right now, without any download. */
-fun ModelCatalog.usableLanguages(): Set<Language> = installedPacks().flatMapTo(mutableSetOf()) { it.languages }
+/** Languages that can be read from an image right now, without any download. */
+fun ModelCatalog.usableLanguages(): Set<Language> = installedPacks().reading().flatMapTo(mutableSetOf()) { it.languages }
 
 /** Languages the app can read once the right pack is installed (installed or not). */
-fun ModelCatalog.knownLanguages(): Set<Language> = packs.flatMapTo(mutableSetOf()) { it.languages }
+fun ModelCatalog.knownLanguages(): Set<Language> = packs.reading().flatMapTo(mutableSetOf()) { it.languages }
 
-/** The installed pack that serves [language], else the first pack that would serve it, else null. */
+/** The installed pack that reads [language], else the first pack that would read it, else null. */
 fun ModelCatalog.packFor(language: Language): ModelPack? {
-    val serving = packs.filter { language in it.languages }
+    val serving = packs.reading().filter { language in it.languages }
     val installed = installedPackIds.value
     return serving.firstOrNull { it.id in installed } ?: serving.firstOrNull()
 }

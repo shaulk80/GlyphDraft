@@ -84,6 +84,27 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun speechPacksHearLanguagesButNeverCountAsReadersOfImages() {
+        val speech = ModelPack("speech", "Speech", setOf(Language.Russian, Language.Hebrew), 78, kind = PackKind.Speech)
+        val catalog = StubModelCatalog(packs = listOf(speech, latin, russian), installed = setOf("speech"))
+
+        assertEquals(listOf(latin, russian), catalog.packs.reading())
+        assertEquals(emptySet(), catalog.usableLanguages())
+        assertEquals(setOf(Language.English, Language.German, Language.Russian), catalog.knownLanguages())
+        assertEquals(russian, catalog.packFor(Language.Russian))
+        assertNull(catalog.packFor(Language.Hebrew))
+        assertEquals(emptyList(), catalog.translationPacks())
+    }
+
+    @Test
+    fun theKindFollowsFromTheDirectionUnlessItIsGiven() {
+        val translation = ModelPack("de-en", "German to English", emptySet(), 1, TranslationDirection(Language.German, Language.English))
+
+        assertEquals(PackKind.Reading, latin.kind)
+        assertEquals(PackKind.Translation, translation.kind)
+    }
+
+    @Test
     fun installProgressFraction() {
         val cases =
             listOf(

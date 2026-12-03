@@ -10,6 +10,7 @@ import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationRoutes
+import com.glyphdraft.core.reading
 import com.glyphdraft.core.valueOrNull
 
 enum class Screen { Home, Result, Settings }
@@ -99,12 +100,12 @@ data class AppState(
         get() = TranslationRoutes(packs.mapNotNull { it.direction })
 
     /** Languages the pickers offer: everything a pack can read, installed or not. */
-    val languages: List<Language> get() = packs.flatMap { it.languages }.distinct()
+    val languages: List<Language> get() = packs.reading().flatMap { it.languages }.distinct()
 
     fun isInstalled(pack: ModelPack): Boolean = pack.id in installedPackIds
 
     /** The packs that read text (not translate) and are not installed; what a doubted auto-detect reading may have lacked. */
-    val missingReadingPacks: List<ModelPack> get() = packs.filter { it.direction == null && !isInstalled(it) }
+    val missingReadingPacks: List<ModelPack> get() = packs.reading().filterNot { isInstalled(it) }
 
     /**
      * True when the doubted [result] can be read again with more models: the language was found by auto-detect (a
@@ -133,7 +134,7 @@ data class AppState(
 
     /** The name in the pickers; a language that needs a download before it can be read says so. */
     fun labelOf(language: Language): String {
-        val usable = readsOnline || packs.any { isInstalled(it) && language in it.languages }
+        val usable = readsOnline || packs.reading().any { isInstalled(it) && language in it.languages }
         if (usable) {
             return language.displayName
         }

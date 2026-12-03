@@ -7,6 +7,7 @@ import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.engine.models.ModelManifest
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.TestModels
@@ -24,11 +25,12 @@ class OnDeviceEngineTest {
     private val page = ImageInput("en-clean.png", File(TestModels.fixtures, "en-clean.png").readBytes())
 
     @Test
-    fun anEmptyModelsFolderOffersEveryReadingAndTranslationPackAndInstallsNone() {
+    fun anEmptyModelsFolderOffersEveryReadingSpeechAndTranslationPackAndInstallsNone() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
             OnDeviceEngine(folder, AwtImageDecoder()).use { engine ->
-                assertEquals((ModelManifest.packs + TranslationManifest.packs).map { it.pack }, engine.catalog.packs)
+                val expected = ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs
+                assertEquals(expected.map { it.pack }, engine.catalog.packs)
                 assertTrue(engine.catalog.installedPackIds.value.isEmpty())
             }
         } finally {

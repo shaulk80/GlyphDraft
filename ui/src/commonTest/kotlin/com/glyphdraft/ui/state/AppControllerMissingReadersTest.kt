@@ -1,7 +1,9 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -53,6 +55,38 @@ class AppControllerMissingReadersTest {
             assertEquals(Language.Russian, controller.state.value.result?.language)
             assertEquals(2, engine.calls)
             assertFalse(controller.state.value.canInstallMissingReaders)
+        }
+
+    @Test
+    fun aSpeechPackIsNeitherAReaderNorAMissingOne() =
+        runTest {
+            val speech = ModelPack("speech", "Speech", Language.Supported.toSet(), 1L, kind = PackKind.Speech)
+            val reading = StubModelCatalog.defaultPacks()
+            val cases =
+                listOf(
+                    // With the speech model installed and no reading model, reading still needs a download.
+                    Triple(setOf("speech"), Language.English, listOf("latin-cjk")),
+                    Triple(setOf("speech"), null, listOf("latin-cjk")),
+                    Triple(setOf("latin-cjk"), Language.Russian, listOf("eslav")),
+                )
+
+            for ((installed, language, offered) in cases) {
+                // Listed first, so that "the first pack" would find it.
+                val withSpeech = StubModelCatalog(listOf(speech) + reading, installed)
+                val controller = AppController(this, engine, FakeTranslator(), FakePicker(), FakeSaver(), withSpeech, FakeInstaller { withSpeech }, FakeSettingsStore())
+                controller.pickImage()
+                advanceUntilIdle()
+                controller.selectLanguage(language)
+
+                controller.recognize()
+
+                val state = controller.state.value
+                val case = "installed $installed, language $language"
+                assertEquals(offered, state.installPrompt?.packs?.map { it.id }, case)
+                assertTrue(speech !in state.missingReadingPacks, case)
+                assertEquals(Language.Supported.toSet(), state.languages.toSet(), case)
+                assertEquals("Russian (download needed)", state.labelOf(Language.Russian), case)
+            }
         }
 
     @Test

@@ -8,7 +8,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 4. Decision 0032 (speech engine) is accepted: base plus optional small; desktop reads WAV and MP3 only. M5 (audio, `docs/plan.md`): tasks 1 (#81) and 2 (#82, fixtures; the owner's clips stay private) are merged. Task 3, spike (`docs/spikes/m5-speech.md`): Whisper int8 on our ONNX Runtime works; own voice base/small: en 11/5 %, ru 21/5, he 61/35. Desktop audio decoders are **not run**; the French clips are suspect.
+**Next step:** M5 task 5 (audio decoding). M5 (audio, `docs/plan.md`): tasks 1 (#81), 2 (#82, fixtures; the owner's clips stay private) and 3 (#83, spike and decision 0032: Whisper base plus optional small; own voice base/small: en 11/5 %, ru 21/5, he 61/35; desktop reads WAV and MP3 only) are merged. Task 4 (decision 0033): speech types in `core`, speech models listed in Settings (unused until task 7). Desktop audio decoders are **not run**; the French clips are suspect.
 
 ## M4 and issues
 

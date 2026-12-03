@@ -89,7 +89,8 @@ class RetiredModelFilesTest {
     /** A path that is still in the manifest must never be deleted at start. */
     @Test
     fun noRetiredPathIsAFileOfAPack() {
-        val used = (ModelManifest.packs + TranslationManifest.packs).flatMap { it.files }.map { it.path }.toSet()
+        val used =
+            (ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs).flatMap { it.files }.map { it.path }.toSet()
 
         assertEquals(emptySet(), ModelManifest.retiredPaths.toSet().intersect(used))
     }

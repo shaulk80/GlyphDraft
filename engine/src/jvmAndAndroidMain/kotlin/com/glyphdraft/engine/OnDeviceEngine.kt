@@ -10,6 +10,7 @@ import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.HttpModelInstaller
 import com.glyphdraft.engine.models.ModelManifest
 import com.glyphdraft.engine.models.RetiredModelFiles
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.ocr.ImageDecoder
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
@@ -24,9 +25,9 @@ import kotlinx.coroutines.withContext
 
 /**
  * The real engine of the apps, put together once so the two composition roots do not repeat the wiring: the model
- * catalog over `<data>/models` (reading packs first, then one pack per translation direction), the installer that
- * downloads into it, the [OcrEngine] that reads with what is installed and the [Translator]. The models are opened on
- * first use, so building this is cheap.
+ * catalog over `<data>/models` (reading packs, then speech packs, then one pack per translation direction), the
+ * installer that downloads into it, the [OcrEngine] that reads with what is installed and the [Translator]. The models
+ * are opened on first use, so building this is cheap.
  *
  * [close] releases the loaded models; call it when no read or translation is running. The apps keep one instance for
  * the life of the process.
@@ -35,7 +36,8 @@ class OnDeviceEngine(
     private val modelsDirectory: Path,
     decoder: ImageDecoder,
 ) : AutoCloseable {
-    private val fileCatalog = FileModelCatalog(ModelManifest.packs + TranslationManifest.packs, modelsDirectory)
+    private val fileCatalog =
+        FileModelCatalog(ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs, modelsDirectory)
     private val ocrEngine =
         OnDeviceOcrEngine(
             decoder = decoder,

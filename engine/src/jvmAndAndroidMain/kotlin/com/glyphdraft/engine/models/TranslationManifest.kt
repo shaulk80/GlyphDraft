@@ -34,7 +34,6 @@ data class TranslationModelFiles(
  * working model, decision 0012); the other Hebrew exports of the uploader were tested and are not offered (decision 0016).
  */
 object TranslationManifest {
-    private const val XENOVA = "https://huggingface.co/Xenova"
     private const val UPLOADER = "https://huggingface.co/R4kSo1997"
 
     private const val MERGED_DECODER = "decoder_model_merged_quantized.onnx"
@@ -165,8 +164,6 @@ object TranslationManifest {
     /** The pack id of [direction], folder-safe and stable: `mt-en-de`. */
     fun packId(direction: TranslationDirection): String = "mt-${direction.from.code}-${direction.to.code}"
 
-    private class Digest(val sha256: String, val sizeBytes: Long)
-
     private fun packOf(model: TranslationModelFiles): PackManifest {
         val direction = model.direction
         val pack =
@@ -191,12 +188,10 @@ object TranslationManifest {
         tokenizer: Digest,
         encoder: Digest,
         decoder: Digest,
-    ): TranslationModelFiles {
-        val base = "$XENOVA/$repo/resolve/$revision"
-        return build(from, to, config, vocabulary, tokenizer, encoder, decoder, MERGED_DECODER, true) { remote ->
-            if (remote.endsWith(".onnx")) "$base/onnx/$remote" else "$base/$remote"
+    ): TranslationModelFiles =
+        build(from, to, config, vocabulary, tokenizer, encoder, decoder, MERGED_DECODER, true) { remote ->
+            xenovaUrl(repo, revision, remote)
         }
-    }
 
     private fun uploader(
         from: Language,
@@ -228,7 +223,7 @@ object TranslationManifest {
         val direction = TranslationDirection(from, to)
         val folder = "mt/${from.code}-${to.code}"
 
-        fun file(name: String, digest: Digest) = ModelFile("$folder/$name", urlOf(name), digest.sha256, digest.sizeBytes)
+        fun file(name: String, digest: Digest) = pinnedFile("$folder/$name", urlOf(name), digest)
 
         return TranslationModelFiles(
             direction = direction,

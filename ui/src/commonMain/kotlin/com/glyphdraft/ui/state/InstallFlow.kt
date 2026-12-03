@@ -10,6 +10,7 @@ import com.glyphdraft.core.isInstalled
 import com.glyphdraft.core.outdatedPacks
 import com.glyphdraft.core.packFor
 import com.glyphdraft.core.packsForRoute
+import com.glyphdraft.core.reading
 import com.glyphdraft.core.usableLanguages
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -36,9 +37,9 @@ internal class InstallFlow(
             return outdated
         }
 
-        // Translation models (they read nothing) do not count: a device with only those still has no way to read.
+        // Translation and speech models do not count: a device with only those still has no way to read.
         if (catalog.usableLanguages().isEmpty()) {
-            return listOfNotNull(catalog.packs.firstOrNull { it.direction == null })
+            return listOfNotNull(catalog.packs.reading().firstOrNull())
         }
 
         return emptyList()

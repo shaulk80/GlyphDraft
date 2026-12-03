@@ -11,6 +11,7 @@ import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Script
 import com.glyphdraft.core.installedPacks
+import com.glyphdraft.core.reading
 import com.glyphdraft.engine.language.TextScripts
 import com.glyphdraft.engine.language.languageOf
 import com.glyphdraft.engine.layout.PageLayout
@@ -59,7 +60,7 @@ class OnDeviceOcrEngine(
     }
 
     private suspend fun readInLanguage(page: PixelImage, language: Language): Outcome<RecognitionResult> {
-        val pack = catalog.installedPacks().firstOrNull { language in it.languages }
+        val pack = catalog.installedPacks().reading().firstOrNull { language in it.languages }
         if (pack == null) {
             return Outcome.Failure("The ${language.displayName} models are not installed.")
         }
@@ -74,8 +75,8 @@ class OnDeviceOcrEngine(
         RecognitionResult(read.page.text, language, detected, read.lowQuality, read.page.runningText)
 
     private suspend fun readDetectingLanguage(page: PixelImage): Outcome<RecognitionResult> {
-        // A translation model is in the same catalog (decision 0013) but reads nothing, so it must not take part in the probe.
-        val installed = catalog.installedPacks().filter { it.direction == null }
+        // Translation and speech models are in the same catalog (decisions 0013 and 0033); they must not take part in the probe.
+        val installed = catalog.installedPacks().reading()
         if (installed.isEmpty()) {
             return Outcome.Failure("No language models are installed. Install one to read text.")
         }
