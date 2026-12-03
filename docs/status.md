@@ -8,9 +8,9 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 7 (wiring and UI). M5 (audio, `docs/plan.md`): tasks 1 to 5 (#81 to #87) are merged.
+**Next step:** M5 task 8 (long files and Android). M5 (audio, `docs/plan.md`): tasks 1 to 6 (#81 to #89) are merged.
 
-Task 6 (decision 0035): `OnDeviceSpeechRecognizer` (Whisper, base or small) in `engine`, not wired in yet. Own voice base/small: en 11/5 %, ru 22/4, he 62/35. Chinese comes out simplified. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`). Not run on Android (task 8).
+Task 7 (decision 0036): both apps take audio files: "Image / Audio" on Home, first-use speech model, progress and Cancel, quality notes. Own voice base/small: en 11/5 %, ru 22/4, he 62/35. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
 ## M4 and issues
 
