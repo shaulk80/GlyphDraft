@@ -8,9 +8,9 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** owner's call on missing sentences (decision 0037), then M5 task 9 (end to end and docs). M5 (audio, `docs/plan.md`): tasks 1 to 7 (#81 to #90) are merged.
+**Next step:** M5 task 9 (end to end and docs). #92, base leaving out sentences: a window with too little text is now read again (decision 0038; es on 10 min from 24 to 7 %; not run on Android). M5 (`docs/plan.md`): tasks 1 to 8 (#81 to #91) are merged.
 
-Task 8 (decision 0037): long files and Android run; limits in the README. A long stretch is now cut in its longest pause. base still skips sentences in places (es 24 % on 10 min; small 0 %): the cure is timestamp decoding, a task of its own. Own voice base/small: en 11/5 %, ru 22/4, he 62/35. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
+Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
 ## M4 and issues
 
