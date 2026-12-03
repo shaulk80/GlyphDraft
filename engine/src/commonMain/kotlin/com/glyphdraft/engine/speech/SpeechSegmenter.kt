@@ -19,7 +19,8 @@ internal class SpeechChunk(
  * quiet when it is [RANGE_DB] below the loudest frame so far (the limit stays between [FLOOR_DB] and [CEILING_DB]).
  *
  * - A pause of [PAUSE_FRAMES] ends the chunk; the pause itself is not given to the model.
- * - A chunk that reaches 30 s is cut at its quietest place in the second half.
+ * - A chunk that reaches 30 s is cut in the longest pause of its second half, or at its quietest place there when there is
+ *   no pause.
  * - Audio that never rises above the quiet limit gives no chunk at all, so the model is not asked about plain silence.
  */
 internal class SpeechSegmenter {
@@ -130,7 +131,7 @@ internal class SpeechSegmenter {
     }
 
     private fun cut(): SpeechChunk {
-        val at = quietestFrame()
+        val at = longestPause() ?: quietestFrame()
         val chunk = emit(at)
         drop(at)
         hasSound = (0 until frames).any { !quiet[it] }
@@ -138,6 +139,26 @@ internal class SpeechSegmenter {
         afterPause = false
 
         return chunk
+    }
+
+    /**
+     * The middle of the longest run of quiet frames in the second half, of equals the last; null when none is as long as
+     * [MIN_PAUSE_FRAMES]. The longest one is the likeliest end of a sentence: a window that starts in the middle of one
+     * often gets only that rest written down, and what follows it is left out.
+     */
+    private fun longestPause(): Int? {
+        var length = 0
+        var best = MIN_PAUSE_FRAMES
+        var middle: Int? = null
+        for (frame in MIN_CUT_FRAMES until MAX_FRAMES) {
+            length = if (quiet[frame]) length + 1 else 0
+            if (length >= best) {
+                best = length
+                middle = frame - length / 2
+            }
+        }
+
+        return middle
     }
 
     /** The frame in the second half whose surroundings of 0.3 s are the quietest; of equals, the last. */
@@ -170,6 +191,9 @@ internal class SpeechSegmenter {
         private const val MAX_FRAMES = MelSpectrogram.WINDOW_SAMPLES / FRAME
         private const val MIN_CUT_FRAMES = MAX_FRAMES / 2
         private const val LEAD_IN_FRAMES = 2
+
+        /** 0.3 s: shorter quiet is part of a word or of the flow of a sentence. */
+        private const val MIN_PAUSE_FRAMES = 3
 
         /** 2 s: a pause that ends a paragraph. */
         private const val PAUSE_FRAMES = 20

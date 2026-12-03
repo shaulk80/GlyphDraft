@@ -75,6 +75,32 @@ class SpeechSegmenterTest {
     }
 
     @Test
+    fun longSpeechIsCutInTheLongestPauseOfTheSecondHalf() {
+        // Sound and pauses in turn, and the seconds between which the first window should end.
+        val cases =
+            mapOf(
+                "a longer pause before a quieter short one" to
+                    (listOf(loud(18.0), faint(1.0), loud(6.0), quiet(0.2), loud(20.0)) to 18.0..19.0),
+                "a longer pause after a shorter one" to
+                    (listOf(loud(17.0), quiet(0.4), loud(8.0), quiet(1.2), loud(20.0)) to 25.4..26.6),
+                "of two equal pauses the later" to
+                    (listOf(loud(18.0), quiet(0.8), loud(6.0), quiet(0.8), loud(20.0)) to 24.8..25.6),
+                "a long pause in the first half does not count" to
+                    (listOf(loud(8.0), quiet(1.5), loud(12.0), quiet(0.4), loud(20.0)) to 21.5..21.9),
+            )
+
+        for ((what, case) in cases) {
+            val (parts, cut) = case
+            val audio = Signals.join(parts)
+
+            val chunks = chunksOf(audio)
+
+            assertTrue(chunks[0].samples.size in seconds(cut.start)..seconds(cut.endInclusive), "$what: cut at ${chunks[0].samples.size}")
+            assertContentEquals(audio, Signals.join(chunks.map { it.samples }), what)
+        }
+    }
+
+    @Test
     fun speechWithoutAnyDipStillFitsTheWindows() {
         val audio = loud(95.0)
 
@@ -110,6 +136,9 @@ class SpeechSegmenterTest {
     private fun loud(length: Double): FloatArray = Signals.tone(RATE, 300.0, seconds(length))
 
     private fun quiet(length: Double): FloatArray = FloatArray(seconds(length))
+
+    /** Quiet by the segmenter's limit, but not as quiet as digital zero. */
+    private fun faint(length: Double): FloatArray = Signals.tone(RATE, 300.0, seconds(length), amplitude = 0.001f)
 
     private companion object {
         const val RATE = AudioSamples.SAMPLE_RATE
