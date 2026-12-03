@@ -38,4 +38,29 @@ The originals (the recordings of a person, and the plain parts of the synthetic 
 | `en-s01` to `en-s04` | Synthetic, for CI: the same texts as the private `en-01` to `en-04`; Qwen3-TTS as above, speaker `ryan`, 2026-12-02. | Listened to by the owner, 2026-12-02: ok |
 | `he-s01` to `he-s04`, `ru-s01` to `ru-s04` | Synthetic, for CI: the same texts as the private `he-01` to `he-04`, `ru-01` to `ru-04`; Google Gemini speech API, model `gemini-3.8-flash-tts`, voice `Kore`, default settings, 2026-12-02 (Qwen3-TTS has no Hebrew and stressed Russian words wrongly, e.g. поезд). Only the project texts were sent. The API returns a whole WAV file with a trailing `C2PA` metadata chunk; only its audio is used (read as audio, the chunk was 0.2 s of noise at the end, found by the owner). Converted with `--pad 0.3` (fade, room noise before and after). | Listened to by the owner, 2026-12-02: ok |
 
-The owner listened to every synthetic clip (2026-12-02) and found no wrong or missing words; the findings (the noise in the Gemini clips, the Russian stress) are fixed above. The check against the texts by a recognizer is still to do once one exists (M5 task 3); every difference is then listed here.
+The owner listened to every synthetic clip (2026-12-02) and found no wrong or missing words; the findings (the noise in the Gemini clips, the Russian stress) are fixed above.
+
+## Checked by a recognizer
+
+2026-12-03, Whisper small, int8, language given (M5 task 3, `docs/spikes/m5-speech.md`). Digits are compared as words. A difference is the recognizer's reading, not proof that the clip is wrong. `de-04`, `en-s02`, `en-s04`, `es-01` to `es-04`, `ru-s04`, `zh-02`, `zh-04`: no difference.
+
+| Clip | Text → read |
+|---|---|
+| `de-01` | ein → (nothing) |
+| `de-02` | halb neun → 0,5 Uhr |
+| `de-03` | gekocht → gekackt |
+| `en-s01` | a → the |
+| `en-s03` | ripest → ripe as |
+| `fr-01` | à parler → appellé |
+| `fr-02` | huit heures et demie, quai → 8h00, qui est; ils partent vite → il n'y a pas de viettes; trajet dure environ → tâche du |
+| `fr-03` | most of the sentence is read as other words |
+| `fr-04` | remuez → ramuez |
+| `ru-s01` | пешком → пишком |
+| `ru-s02` | до Казани → доказания; билеты → билета; one "в" missing |
+| `ru-s03` | варенье → аварение |
+| `he-s01` to `he-s04` | many words differ (29 % of words on average); the model is weak in Hebrew |
+| `ja-01` to `ja-04` | mostly kanji and kana variants, and some wrong words (ja-02 行き → 駅, ja-03 七月 → てかな, ja-04 小麦粉 → コムニコ) |
+| `zh-01` | 附近 → 父亲 |
+| `zh-03` | 樱桃 → 鹰陶 |
+
+**`fr-02` and `fr-03` are suspect:** all three model sizes read them badly, and two of the four French clips are detected as English. Whether the French voice is to blame needs a French-speaking ear or another voice.

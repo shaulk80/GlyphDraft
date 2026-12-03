@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-02. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-03. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -8,7 +8,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 (audio, `docs/plan.md`, 10 tasks). Task 1 (the hint "Read with Claude (Anthropic)", decision 0031) is merged (#81). Task 2, speech fixtures: texts, preparation script, checks and the 20 synthetic clips (de, fr, es, zh, ja; Qwen3-TTS) done (listened to by the owner, ok). The owner's 12 clips (en, he, ru) are recorded and checked but stay out of the repository: private folder, `GLYPHDRAFT_PRIVATE_SPEECH_DIR`; CI has synthetic en, ru and he (`en-s01`..; ru, he from Gemini). The error-rate report needs a recognizer: task 6. Then the speech spike and its gate (decision 0032). Plan defaults (the owner may change them): audio files only, text only, on-device only.
+**Next step:** M5 task 4. Decision 0032 (speech engine) is accepted: base plus optional small; desktop reads WAV and MP3 only. M5 (audio, `docs/plan.md`): tasks 1 (#81) and 2 (#82, fixtures; the owner's clips stay private) are merged. Task 3, spike (`docs/spikes/m5-speech.md`): Whisper int8 on our ONNX Runtime works; own voice base/small: en 11/5 %, ru 21/5, he 61/35. Desktop audio decoders are **not run**; the French clips are suspect.
 
 ## M4 and issues
 
