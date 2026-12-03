@@ -54,5 +54,5 @@ No crash. An empty file is called damaged or not audio, not "empty"; left as it 
 
 ## Left open
 
-- **Missing sentences with base** (README says so). The usual cure is to decode with timestamps and go on from the last one written. Switching the timestamps on alone, as tried here, helps Spanish and hurts own English and Chinese; the resume and the timestamp rules in full, then a new measurement of every language, are a task of their own. The owner decides whether it comes before `v0.4.0`.
+- **Missing sentences with base** (#92): settled by decision 0038.
 - Not run: the desktop app's own screens with a long file (its audio dialog is the owner's hand test), a phone, small on 60 minutes.

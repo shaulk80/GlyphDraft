@@ -34,7 +34,7 @@ Tasks:
 5. **Audio decoding** (done, decision 0034). `AudioDecoder` in `engine`; desktop WAV and MPEG-1 MP3 (lower rates refused), Android through `MediaExtractor`.
 6. **Whisper pipeline** (done, decision 0035). `OnDeviceSpeechRecognizer` in `engine`, not wired in yet; `SpeechBaselineTest` reports the error per language.
 7. **Wiring and UI** (done, decision 0036). Both apps take audio: "Image" or "Audio" on Home, first-use model download, progress and Cancel, quality notes per language.
-8. **Long files and Android** (done, decision 0037). Long and failing files on the desktop and the emulator; limits in the README. Open: timestamp decoding against missing sentences (owner's call).
+8. **Long files and Android** (done, decision 0037). Long and failing files on the desktop and the emulator; limits in the README. #92 (sentences left out): a window with too little text is read again (done, decision 0038).
 9. **End to end and docs.** `FixtureSpeechTranslationTest` (audio to translation, real models), README (formats, quality per language, audio never leaves the device), `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m5.md`.
 10. **Hand test and v0.4.0.** Owner runs the checklist with recordings not in the fixtures; fixes; `/release 0.4.0`.
 
