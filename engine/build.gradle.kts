@@ -40,6 +40,10 @@ kotlin {
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
         // The folder of private speech recordings (fixtures/speech/README.md).
         inputs.property("privateSpeech", providers.environmentVariable("GLYPHDRAFT_PRIVATE_SPEECH_DIR").orElse(""))
+        // LongSpeechTest (by hand).
+        inputs.property("longSpeech", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH").orElse(""))
+        inputs.property("failingSpeech", providers.environmentVariable("GLYPHDRAFT_FAILING_SPEECH").orElse(""))
+        inputs.property("longSpeechModel", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH_MODEL").orElse(""))
     }
     // HandwritingBaselineTest, HandwritingTranslationTest and SpeechBaselineTest write their tables here
     // (scripts/build.ps1 prints them). Declared as outputs, so that a run taken from the build cache brings them.

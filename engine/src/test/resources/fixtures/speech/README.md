@@ -29,6 +29,10 @@ The originals (the recordings of a person, and the plain parts of the synthetic 
 2. Write the expected text as spoken, in logical order, UTF-8, normal punctuation and letter case, numbers as words. Keep the speaker's slips. Leave out the `[pause]` marker of the sample text.
 3. Add the manifest row. A `real` clip goes to the private folder, not here. No names, addresses or other personal data in a clip.
 
+## Long files
+
+For `LongSpeechTest` (by hand), made when needed and never committed: `java scripts/fixtures/PrepareSpeech.java --join <seconds> <folder outside the repository>/<code>-<name>.wav <clip.wav>...` joins clips of one language, again and again, into one file with its text beside it.
+
 ## Clips
 
 | Clips | Origin and consent | Proofread |
