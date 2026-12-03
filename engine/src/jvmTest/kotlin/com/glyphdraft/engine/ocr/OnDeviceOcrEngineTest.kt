@@ -3,6 +3,7 @@ package com.glyphdraft.engine.ocr
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
@@ -93,15 +94,26 @@ class OnDeviceOcrEngineTest {
         }
 
     @Test
-    fun anInstalledTranslationModelIsNotAReadingPack() =
+    fun anInstalledTranslationOrSpeechModelIsNotAReadingPack() =
         runTest {
-            val translation = ModelPack("mt-en-de", "English to German", emptySet(), 1, TranslationDirection(Language.English, Language.German))
-            val s = setup(setOf(ModelManifest.LATIN_CJK, translation.id), latinWins("Hello there"), extraPacks = listOf(translation))
+            val others =
+                listOf(
+                    ModelPack("mt-en-de", "English to German", emptySet(), 1, TranslationDirection(Language.English, Language.German)),
+                    ModelPack("speech", "Speech", setOf(Language.English), 1, kind = PackKind.Speech),
+                )
 
-            val result = success(s.engine.recognize(input, null))
+            for (other in others) {
+                val s = setup(setOf(ModelManifest.LATIN_CJK, other.id), latinWins("Hello there"), extraPacks = listOf(other))
 
-            assertEquals(Language.English, result.language)
-            assertEquals(listOf(ModelManifest.LATIN_CJK), s.source.opened)
+                val result = success(s.engine.recognize(input, null))
+
+                assertEquals(Language.English, result.language, other.id)
+                assertEquals(listOf(ModelManifest.LATIN_CJK), s.source.opened, other.id)
+            }
+
+            // A speech model that hears a language does not read it.
+            val onlySpeech = setup(setOf("speech"), latinWins("Hello there"), extraPacks = others)
+            assertEquals(Outcome.Failure("The English models are not installed."), onlySpeech.engine.recognize(input, Language.English))
         }
 
     @Test
