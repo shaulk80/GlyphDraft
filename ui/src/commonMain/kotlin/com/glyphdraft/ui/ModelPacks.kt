@@ -17,21 +17,43 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AfterInstall
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InstallPrompt
 
 private const val BYTES_PER_MB = 1024L * 1024L
+private const val BYTES_PER_GB = 1024L * BYTES_PER_MB
 private const val TENTHS = 10L
 
 /** "13.4 MB": the download sizes the user sees, to one decimal. */
-internal fun megabytes(bytes: Long): String {
-    val tenths = bytes * TENTHS / BYTES_PER_MB
-    return "${tenths / TENTHS}.${tenths % TENTHS} MB"
+internal fun megabytes(bytes: Long): String = "${tenthsOf(bytes, BYTES_PER_MB)} MB"
+
+/**
+ * "Needs about 1.2 GB of memory while it works.", to the nearest tenth. Null for a pack whose memory need is not worth
+ * saying.
+ */
+internal fun memoryNote(pack: ModelPack): String? {
+    val bytes = pack.memoryBytes
+    if (bytes == null) {
+        return null
+    }
+
+    val halfATenth = BYTES_PER_GB / (2 * TENTHS)
+    return "Needs about ${tenthsOf(bytes + halfATenth, BYTES_PER_GB)} GB of memory while it works."
+}
+
+/** [bytes] in units of [unit], cut (not rounded) after one decimal. */
+private fun tenthsOf(bytes: Long, unit: Long): String {
+    val tenths = bytes * TENTHS / unit
+    return "${tenths / TENTHS}.${tenths % TENTHS}"
 }
 
 private fun languagesOf(pack: ModelPack): String = pack.languages.joinToString { it.displayName }
+
+/** A speech download is offered on its own (from the model list), never together with other packs. */
+private fun isSpeech(prompt: InstallPrompt): Boolean = prompt.packs.all { it.kind == PackKind.Speech }
 
 /** The download dialog of the first use: offer, progress with cancel, failure with retry. Shows nothing without a prompt. */
 @Composable
@@ -60,6 +82,7 @@ private fun titleOf(prompt: InstallPrompt): String =
     when {
         prompt.error != null -> "Download failed"
         prompt.running -> "Downloading ${namesOf(prompt)}"
+        isSpeech(prompt) -> "Download a speech model?"
         else -> "Download language models?"
     }
 
@@ -69,6 +92,10 @@ private fun offerOf(prompt: InstallPrompt): String {
     val size = megabytes(prompt.totalBytes)
     if (prompt.then == AfterInstall.Translate) {
         return "Translating needs ${namesOf(prompt)}: $size, downloaded once."
+    }
+
+    if (isSpeech(prompt)) {
+        return "${namesOf(prompt)} turns speech into text: $size, downloaded once."
     }
 
     val languages = prompt.packs.joinToString { languagesOf(it) }
@@ -99,14 +126,28 @@ private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?
                 }
 
                 Text(offerOf(prompt))
-                if (prompt.packs.any { it.experimental }) {
-                    Text("Part of this translation is experimental: the quality is lower.")
+                for (note in prompt.packs.mapNotNull(::memoryNote)) {
+                    Text(note)
                 }
-                Text(afterwardsNote(onlineReader))
+                if (prompt.packs.any { it.experimental }) {
+                    Text(experimentalNote(prompt))
+                }
+                Text(if (isSpeech(prompt)) SPEECH_AFTERWARDS_NOTE else afterwardsNote(onlineReader))
             }
         }
     }
 }
+
+private fun experimentalNote(prompt: InstallPrompt): String {
+    if (isSpeech(prompt)) {
+        return "This speech model is experimental: expect mistakes."
+    }
+
+    return "Part of this translation is experimental: the quality is lower."
+}
+
+/** Speech is recognized on the device only, so the chosen online reader of images does not matter here. */
+internal const val SPEECH_AFTERWARDS_NOTE = "Afterwards it works offline. Audio never leaves this device."
 
 @Composable
 private fun DownloadProgress(progress: InstallProgress?) {
@@ -122,12 +163,20 @@ private fun DownloadProgress(progress: InstallProgress?) {
     }
 }
 
-/** Under the name of a pack: what it reads (a translation model reads nothing) and the mark of an experimental one. */
+/**
+ * Under the name of a pack: the languages it reads or hears (a translation model names none), the memory a large one
+ * needs and the mark of an experimental one.
+ */
 @Composable
 private fun PackDetail(pack: ModelPack) {
     val languages = languagesOf(pack)
     if (languages.isNotEmpty() && languages != pack.displayName) {
         Text(languages, style = MaterialTheme.typography.bodySmall)
+    }
+
+    val memory = memoryNote(pack)
+    if (memory != null) {
+        Text(memory, style = MaterialTheme.typography.bodySmall)
     }
 
     if (pack.experimental) {

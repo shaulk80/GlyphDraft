@@ -41,15 +41,18 @@ class RealDownloadTest {
         }
     }
 
-    /** The translation models are 1.2 GB together, so each file is asked for its size (HEAD) instead of downloaded. */
+    /**
+     * The translation models are 1.2 GB together and the speech models 330 MB, so each of their files is asked for its
+     * size (HEAD) instead of downloaded.
+     */
     @Test
-    fun everyTranslationFileExistsOnTheRealServerWithThePinnedSize() {
+    fun everyTranslationAndSpeechFileExistsOnTheRealServerWithThePinnedSize() {
         if (System.getenv(ENABLE_VARIABLE).isNullOrBlank()) {
             return
         }
 
         val wrong = mutableListOf<String>()
-        for (file in TranslationManifest.packs.flatMap { it.files }) {
+        for (file in (TranslationManifest.packs + SpeechManifest.packs).flatMap { it.files }) {
             val size = sizeOnServer(file.url)
             if (size != file.sizeBytes) {
                 wrong.add("${file.url}: server says $size, manifest ${file.sizeBytes}")

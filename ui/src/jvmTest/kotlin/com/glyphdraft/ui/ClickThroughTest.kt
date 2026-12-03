@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
@@ -37,6 +38,7 @@ import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.TextSaver
@@ -253,6 +255,34 @@ class ClickThroughTest {
             click("Settings")
             waitForText("Language models")
             waitForText("Download 2.0 MB")
+        }
+
+    @Test
+    fun settingsListsASpeechModelWithItsMemoryNeedAndDownloadsIt() =
+        runComposeUiTest {
+            val speech =
+                ModelPack("speech-small", "Speech (more accurate)", setOf(Language.English, Language.Hebrew), 250 * MB, experimental = true, kind = PackKind.Speech, memoryBytes = 2662 * MB)
+            val withSpeech = StubModelCatalog(listOf(speech), installed = emptySet())
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, withSpeech, StubModelInstaller(withSpeech, steps = 2, stepMillis = 0), InMemorySettingsStore())
+            showApp(app)
+            val memory = "Needs about 2.6 GB of memory while it works."
+
+            click("Settings")
+            waitForText("Speech (more accurate)")
+            onNodeWithText("English, Hebrew").assertExists()
+            onNodeWithText(memory).assertExists()
+            onNode(hasText("Download 250.0 MB") and hasClickAction()).performScrollTo().performClick()
+
+            waitForText("Download a speech model?")
+            onNodeWithText("Speech (more accurate) turns speech into text: 250.0 MB, downloaded once.").assertExists()
+            onAllNodes(hasText(memory)).assertCountEquals(2)
+            onNodeWithText("This speech model is experimental: expect mistakes.").assertExists()
+            onNodeWithText(SPEECH_AFTERWARDS_NOTE).assertExists()
+            click("Download")
+
+            waitForText("Installed")
+            assertEquals(setOf("speech-small"), app.state.value.installedPackIds)
         }
 
     @Test
