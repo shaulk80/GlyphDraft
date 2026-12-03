@@ -34,6 +34,24 @@ There is no switch for handwriting: a handwritten page is read like a printed on
 
 **Online** (the reader below, your own API key). On the 16 photographed pages, one run on 2026-12-01: English 0.0 %, Russian 0.0 %, Hebrew 1.2 % (nearly all of it on one long page). With correction on, the text as written scored 0.0 %, 0.2 % and 2.8 %. "As written" is not guaranteed to be literal: the reader can mend a writer's mistake even with correction off, and on the long Hebrew page it left out a few words. The AI-drawn languages were not measured online.
 
+## Audio (in development, not in a release yet)
+
+Choose "Audio" on the Home screen, pick a file and get what is said as text, on your device. On a computer the app reads WAV and MP3 (MP3 from 32 kHz up only); on Android also M4A, Ogg and FLAC.
+
+**Limits.** There are two speech models: the default one and "Speech (more accurate)", an optional download in Settings. Measured on an Intel i5-10600K PC and on an Android emulator on that PC, not on a phone:
+
+| | Default model | More accurate model |
+|---|---|---|
+| Time for 10 minutes of audio, PC | 35 to 50 s | 1.5 to 2 min |
+| Time for 10 minutes of audio, Android emulator | 1 to 2 min | 3 min |
+| Memory while it works, PC | about 1.5 GB | about 2.9 GB |
+| Memory while it works, Android emulator | about 1.2 GB | about 2.5 GB |
+
+- **No length limit is set.** A file is read piece by piece, so memory does not grow with its length; one hour was tried on the PC (under 4 minutes with the default model). The text appears only at the end, and "Cancel" discards it.
+- **Sentences can be missing.** The model sometimes stops early within a stretch of up to 30 seconds and leaves the rest out, without any sign in the text. It happens mainly with the default model (on joined test clips, up to a quarter of the Spanish words); use the more accurate one where every sentence matters.
+- **On Android, keep the app open if you can.** The emulator went on working in the background and with the screen off; a phone may stop it to save power or memory. A phone with little free memory may close the app, above all with the more accurate model.
+- **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
+
 ## Planned features (in order)
 
 1. ~~Text from an image (OCR); the language is detected if you do not give it.~~ (version 0.1)

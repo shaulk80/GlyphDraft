@@ -8,15 +8,15 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 8 (long files and Android). M5 (audio, `docs/plan.md`): tasks 1 to 6 (#81 to #89) are merged.
+**Next step:** owner's call on missing sentences (decision 0037), then M5 task 9 (end to end and docs). M5 (audio, `docs/plan.md`): tasks 1 to 7 (#81 to #90) are merged.
 
-Task 7 (decision 0036): both apps take audio files: "Image / Audio" on Home, first-use speech model, progress and Cancel, quality notes. Own voice base/small: en 11/5 %, ru 22/4, he 62/35. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
+Task 8 (decision 0037): long files and Android run; limits in the README. A long stretch is now cut in its longest pause. base still skips sentences in places (es 24 % on 10 min; small 0 %): the cure is timestamp decoding, a task of its own. Own voice base/small: en 11/5 %, ru 22/4, he 62/35. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
 ## M4 and issues
 
 - M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
 - Tasks 1 to 11 are done (6 and 7 were dropped). Quality on the device (decision 0023, README): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); de, fr, es, zh, ja under 2 on AI-drawn pages only, so experimental.
-- Tasks 8 to 10 (decisions 0024 to 0026): both apps offer the online reader (Claude Opus 5.5), off by default, with key, consent and optional correction. Checked by hand and on the real API on 2026-12-01 (CER: English 0.0 %, Russian 0.0 to 0.2, Hebrew 1.2 to 2.8).
+- Tasks 8 to 10 (decisions 0024 to 0026): the online reader (Claude Opus 5.5), off by default; checked on the real API 2026-12-01 (CER: English 0.0 %, Russian 0.0 to 0.2, Hebrew 1.2 to 2.8).
 - Task 12: hand test 2026-12-01, 7 findings. Fixed and re-tested ok 2026-12-02: translating capitals (decision 0028), mouse selection of Hebrew on the desktop, confirmation before key removal, the Settings note. The rest are known issues (README).
 - CI flakes fixed (#8, #12, #15); reopen #12 if `Attempt 1 of 3 failed` returns to the `build-windows` log.
 - Decision 0030 (PR #78): #54 (list dashes) fixed with `MarkRoom` (found on the Linux font); a comma at the end of a line continues the sentence; #51: the "looks wrong" card offers the missing reading models (hand-tested on desktop and emulator 2026-12-02, `docs/manual/m4.md` I). Finding 4 (`de-03`) stays a known issue: layout cannot tell it from a list.
