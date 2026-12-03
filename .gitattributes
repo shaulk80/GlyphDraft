@@ -9,6 +9,10 @@
 *.jpeg binary
 *.webp binary
 *.wav binary
+*.mp3 binary
+*.m4a binary
+*.ogg binary
+*.flac binary
 *.ico binary
 *.ttf binary
 *.otf binary

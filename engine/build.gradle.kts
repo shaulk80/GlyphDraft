@@ -55,6 +55,8 @@ kotlin {
             api(libs.onnxruntime.jvm)
             api(libs.tesseract)
             api(libs.leptonica)
+            // MP3 on the desktop (decision 0032); Android has its own decoders.
+            implementation(libs.javamp3)
         }
         androidMain.dependencies {
             api(libs.onnxruntime.android)

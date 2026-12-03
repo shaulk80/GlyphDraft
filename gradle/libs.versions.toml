@@ -11,6 +11,7 @@ onnxruntime = "1.32.0"
 javacpp = "1.5.14"
 tesseract = "5.5.3-1.5.14"
 leptonica = "1.87.0-1.5.14"
+javamp3 = "1.0.1"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
@@ -28,7 +29,8 @@ onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android"
 javacpp = { module = "org.bytedeco:javacpp", version.ref = "javacpp" }
 tesseract = { module = "org.bytedeco:tesseract", version.ref = "tesseract" }
 leptonica = { module = "org.bytedeco:leptonica", version.ref = "leptonica" }
-androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+javamp3 = { module = "fr.delthas:javamp3", version.ref = "javamp3" }
+androidx-activity-compose ={ module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
