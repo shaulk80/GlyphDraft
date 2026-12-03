@@ -3,6 +3,9 @@ import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Random;
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
@@ -16,7 +19,11 @@ import javax.sound.sampled.UnsupportedAudioFileException;
  * Run from the repository root:
  *   java scripts/fixtures/PrepareSpeech.java &lt;input.wav&gt; &lt;output.wav&gt; [--then &lt;second.wav&gt; --gap &lt;seconds&gt;] [--noise-db &lt;snr&gt;] [--pad &lt;seconds&gt;]
  *   java scripts/fixtures/PrepareSpeech.java --silence &lt;seconds&gt; &lt;output.wav&gt;
+ *   java scripts/fixtures/PrepareSpeech.java --join &lt;seconds&gt; &lt;output.wav&gt; &lt;input.wav&gt;...
  *
+ * --join: a long file for testing: the inputs in the order given, again and again with a short pause between, until the
+ *   file is at least this long. The texts beside the inputs (`.txt`) are joined into the one beside the output. The
+ *   result is made when needed and never committed.
  * --then, --gap: the second recording follows the first after a pause (the clip with a pause, made of a synthetic voice).
  * --pad: a fade of a few milliseconds at the edges of each recording and this many seconds of room noise before and after the
  *   clip (a synthetic voice may start or end abruptly, with a click).
@@ -35,6 +42,8 @@ public class PrepareSpeech {
     private static final double PEAK_LIMIT = 0.98;
     private static final double FADE_IN_SECONDS = 0.01;
     private static final double FADE_OUT_SECONDS = 0.02;
+    /** Shorter than the pause that starts a paragraph (SpeechSegmenter), as between two sentences. */
+    private static final double JOIN_GAP_SECONDS = 1.0;
 
     public static void main(String[] args) throws Exception {
         try {
@@ -52,6 +61,12 @@ public class PrepareSpeech {
         if (args.length >= 3 && args[0].equals("--silence")) {
             double seconds = parseNumber(args[1], "--silence");
             writeWav(roomNoise((int) Math.round(seconds * RATE)), Path.of(args[2]));
+            return;
+        }
+
+        if (args.length >= 4 && args[0].equals("--join")) {
+            List<Path> inputs = Arrays.stream(args, 3, args.length).map(Path::of).toList();
+            join(inputs, parseNumber(args[1], "--join"), Path.of(args[2]));
             return;
         }
 
@@ -83,6 +98,51 @@ public class PrepareSpeech {
         }
 
         writeWav(samples, output);
+    }
+
+    private static void join(List<Path> inputs, double minimumSeconds, Path output) throws IOException {
+        List<double[]> clips = new ArrayList<>();
+        for (Path input : inputs) {
+            clips.add(readMono16k(input));
+        }
+
+        double[] gap = roomNoise((int) Math.round(JOIN_GAP_SECONDS * RATE));
+        long minimum = Math.round(minimumSeconds * RATE);
+        List<double[]> parts = new ArrayList<>();
+        List<Path> used = new ArrayList<>();
+        long length = 0;
+        while (length < minimum) {
+            int next = used.size() % inputs.size();
+            parts.add(clips.get(next));
+            parts.add(gap);
+            used.add(inputs.get(next));
+            length += clips.get(next).length + gap.length;
+        }
+
+        writeWav(concat(parts.toArray(double[][]::new)), output);
+        joinTexts(used, output);
+    }
+
+    private static void joinTexts(List<Path> inputs, Path output) throws IOException {
+        List<String> texts = new ArrayList<>();
+        for (Path input : inputs) {
+            Path text = textBeside(input);
+            if (!Files.isRegularFile(text)) {
+                System.out.println("No text beside " + input + ": no text is written.");
+                return;
+            }
+
+            texts.add(Files.readString(text).strip());
+        }
+
+        Files.writeString(textBeside(output), String.join("\n", texts) + "\n");
+    }
+
+    private static Path textBeside(Path audio) {
+        String name = audio.getFileName().toString();
+        int dot = name.lastIndexOf('.');
+
+        return audio.resolveSibling((dot < 0 ? name : name.substring(0, dot)) + ".txt");
     }
 
     private static String option(String[] args, String name) {
