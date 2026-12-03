@@ -8,9 +8,9 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 5, the Android half (`MediaExtractor`). M5 (audio, `docs/plan.md`): tasks 1 to 4 (#81 to #84) are merged; decision 0032: Whisper base plus optional small (own voice base/small: en 11/5 %, ru 21/5, he 61/35). The French clips were made again (Gemini voice; base 14.5 %, small 1.9 %); the owner's listening check is not recorded yet.
+**Next step:** M5 task 6 (Whisper pipeline). M5 (audio, `docs/plan.md`): tasks 1 to 4 (#81 to #84) are merged; decision 0032: Whisper base plus optional small (own voice base/small: en 11/5 %, ru 21/5, he 61/35). The French clips were made again (Gemini voice; base 14.5 %, small 1.9 %); the owner's listening check is not recorded yet.
 
-Task 5, desktop half (decision 0034): `AudioDecoder` in `engine`, not wired in yet. MP3 below 32 kHz is refused there (kept for `v0.4.0`).
+Task 5 (decision 0034): `AudioDecoder` for desktop and Android in `engine`, not wired in yet. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
 ## M4 and issues
 

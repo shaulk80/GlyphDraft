@@ -1,11 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-    <!-- Debug builds only: TranslationProbe measures the translator on a device until the translation screens exist. -->
+    <!-- Debug builds only: probes that run a part of the engine on a device. TranslationProbe measures the translator,
+         AudioProbe decodes audio files. -->
     <application>
         <provider
             android:name="com.glyphdraft.app.TranslationProbe"
             android:authorities="${applicationId}.probe"
+            android:exported="false" />
+        <provider
+            android:name="com.glyphdraft.app.AudioProbe"
+            android:authorities="${applicationId}.audioprobe"
             android:exported="false" />
     </application>
 
