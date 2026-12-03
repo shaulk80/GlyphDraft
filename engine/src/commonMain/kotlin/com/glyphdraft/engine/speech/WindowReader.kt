@@ -7,12 +7,27 @@ import kotlin.math.exp
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-/** What one window gave: the [text] in [language]; both are empty or null when the model heard no speech. */
-internal data class WindowText(val language: Language?, val text: String)
+/**
+ * What one window gave: the [text] in [language], written as [words] ids; the language is null and nothing is written
+ * when the model heard no speech.
+ */
+internal data class WindowText(val language: Language?, val text: String, val words: Int)
+
+/** How a window is written. [PLAIN] is the usual way; the others are for a window of which too little came. */
+internal enum class Decoding {
+    /** The model is told to write no times. */
+    PLAIN,
+
+    /** The model is not told so, and still only words are taken. */
+    OPEN,
+
+    /** The model writes times between the words ([TimestampRules]). */
+    TIMED,
+}
 
 /**
- * Reads one window with Whisper, always taking the most likely next id (no timestamps). Nothing is written when the
- * model itself thinks there is no speech, and writing stops when it goes round in a loop ([RepetitionGuard]).
+ * Reads one window with Whisper, always taking the most likely next id. Nothing is written when the model itself thinks
+ * there is no speech, and writing stops when it goes round in a loop ([RepetitionGuard]).
  */
 internal class WindowReader(
     private val network: WhisperNetwork,
@@ -20,14 +35,25 @@ internal class WindowReader(
 ) {
     private val ids = vocabulary.ids
 
-    /** With [language] null the language is the one of [Language.Supported] that the model finds most likely. */
-    suspend fun read(samples: FloatArray, language: Language?): Outcome<WindowText> =
+    /**
+     * The window written [Decoding.PLAIN] and, when [again] asks for more after that, in the other ways as well. With
+     * [language] null the language is the one of [Language.Supported] that the model finds most likely.
+     */
+    suspend fun read(
+        samples: FloatArray,
+        language: Language?,
+        again: (WindowText) -> Boolean = { false },
+    ): Outcome<List<WindowText>> =
         when (val encoded = network.encode(MelSpectrogram.of(samples))) {
             is Outcome.Failure -> encoded
-            is Outcome.Success -> encoded.value.use { readEncoded(it, language) }
+            is Outcome.Success -> encoded.value.use { readEncoded(it, language, again) }
         }
 
-    private suspend fun readEncoded(window: EncodedWindow, hint: Language?): Outcome<WindowText> {
+    private suspend fun readEncoded(
+        window: EncodedWindow,
+        hint: Language?,
+        again: (WindowText) -> Boolean,
+    ): Outcome<List<WindowText>> {
         // One step after the start id tells the language and whether there is speech at all.
         val scores =
             when (val first = window.decoder().use { it.next(intArrayOf(ids.start)) }) {
@@ -35,17 +61,35 @@ internal class WindowReader(
                 is Outcome.Success -> first.value
             }
         if (probability(scores, ids.noSpeech) > NO_SPEECH_THRESHOLD) {
-            return Outcome.Success(WindowText(null, ""))
+            return Outcome.Success(listOf(WindowText(null, "", 0)))
         }
 
         val language = hint ?: mostLikelyLanguage(scores)
         val languageId =
             ids.languageIds[language.code]
                 ?: return Outcome.Failure("The speech model does not know ${language.displayName}.")
-        val prompt = before(language) + intArrayOf(ids.start, languageId, ids.transcribe, ids.noTimestamps)
+        val prompt = before(language) + intArrayOf(ids.start, languageId, ids.transcribe)
 
-        return window.decoder().use { write(it, prompt) }.map { WindowText(language, vocabulary.text(it)) }
+        val plain =
+            when (val written = write(window, prompt, Decoding.PLAIN)) {
+                is Outcome.Failure -> return written
+                is Outcome.Success -> textOf(written.value, language)
+            }
+        val readings = mutableListOf(plain)
+        if (again(plain)) {
+            for (decoding in listOf(Decoding.TIMED, Decoding.OPEN)) {
+                when (val written = write(window, prompt, decoding)) {
+                    is Outcome.Failure -> return written
+                    is Outcome.Success -> readings.add(textOf(written.value, language))
+                }
+            }
+        }
+
+        return Outcome.Success(readings)
     }
+
+    private fun textOf(words: List<Int>, language: Language): WindowText =
+        WindowText(language, vocabulary.text(words), words.size)
 
     /**
      * What is put before the start id. Left to itself, the model writes Chinese in traditional characters as often as
@@ -65,8 +109,16 @@ internal class WindowReader(
             .maxByOrNull { scores[ids.languageIds.getValue(it.code)] }
             ?: Language.English
 
-    private suspend fun write(decoder: TokenDecoder, prompt: IntArray): Outcome<List<Int>> {
+    /** The ids of the words written; the times of [Decoding.TIMED] are not among them. */
+    private suspend fun write(window: EncodedWindow, prompt: IntArray, decoding: Decoding): Outcome<List<Int>> {
+        val start = if (decoding == Decoding.PLAIN) prompt + ids.noTimestamps else prompt
+
+        return window.decoder().use { write(it, start, timed = decoding == Decoding.TIMED) }
+    }
+
+    private suspend fun write(decoder: TokenDecoder, prompt: IntArray, timed: Boolean): Outcome<List<Int>> {
         val written = ArrayList<Int>()
+        val words = ArrayList<Int>()
         var input = prompt
         while (written.size < MAX_TOKENS) {
             currentCoroutineContext().ensureActive()
@@ -76,31 +128,39 @@ internal class WindowReader(
                     is Outcome.Success -> step.value
                 }
 
-            val next = pick(scores, isFirst = written.isEmpty())
+            val next = pick(scores, written, timed)
             if (next == ids.end) {
                 break
             }
 
             written.add(next)
-            val surplus = RepetitionGuard.surplus(written)
-            if (surplus > 0) {
-                return Outcome.Success(written.dropLast(surplus))
+            if (next < ids.noTimestamps) {
+                words.add(next)
+                // The words alone: a loop with times in it never repeats itself exactly.
+                val surplus = RepetitionGuard.surplus(words)
+                if (surplus > 0) {
+                    return Outcome.Success(words.dropLast(surplus))
+                }
             }
             input = intArrayOf(next)
         }
 
-        return Outcome.Success(written)
+        return Outcome.Success(words)
     }
 
-    /** The most likely id among those that may be written: no suppressed one, and nothing about time. */
-    private fun pick(scores: FloatArray, isFirst: Boolean): Int {
+    /** The most likely id among those that may be written: no suppressed one, and a time only when [timed]. */
+    private fun pick(scores: FloatArray, written: List<Int>, timed: Boolean): Int {
         ids.suppressed.forEach { suppress(scores, it) }
-        if (isFirst) {
+        if (written.isEmpty()) {
             ids.suppressedFirst.forEach { suppress(scores, it) }
+        }
+        if (timed) {
+            TimestampRules.apply(scores, written, ids)
         }
 
         var best = ids.end
-        for (id in 0 until minOf(ids.noTimestamps, scores.size)) {
+        val limit = if (timed) scores.size else minOf(ids.noTimestamps, scores.size)
+        for (id in 0 until limit) {
             if (scores[id] > scores[best]) {
                 best = id
             }

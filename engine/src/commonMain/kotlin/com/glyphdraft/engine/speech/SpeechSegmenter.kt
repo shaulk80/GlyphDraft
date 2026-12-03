@@ -5,16 +5,6 @@ import kotlin.math.max
 import kotlin.math.min
 
 /**
- * One piece of audio for one window of the model: at most 30 s that hold some sound. [afterPause] is true when a long
- * pause stands before it; [endSample] is where it ends, counted from the start of the whole audio.
- */
-internal class SpeechChunk(
-    val samples: FloatArray,
-    val afterPause: Boolean,
-    val endSample: Long,
-)
-
-/**
  * Cuts audio that arrives piece by piece into [SpeechChunk]s. The sound is looked at in frames of 0.1 s. A frame is
  * quiet when it is [RANGE_DB] below the loudest frame so far (the limit stays between [FLOOR_DB] and [CEILING_DB]).
  *
@@ -115,7 +105,12 @@ internal class SpeechSegmenter {
     private fun emit(count: Int): SpeechChunk {
         val length = min(size, count * FRAME)
 
-        return SpeechChunk(buffer.copyOfRange(0, length), afterPause, position - (size - length))
+        return SpeechChunk(
+            buffer.copyOfRange(0, length),
+            afterPause,
+            position - (size - length),
+            quiet.copyOfRange(0, min(count, frames)),
+        )
     }
 
     private fun drop(count: Int) {
@@ -131,7 +126,7 @@ internal class SpeechSegmenter {
     }
 
     private fun cut(): SpeechChunk {
-        val at = longestPause() ?: quietestFrame()
+        val at = SpeechChunk.middleOfLongestPause(quiet, MIN_CUT_FRAMES, MAX_FRAMES) ?: quietestFrame()
         val chunk = emit(at)
         drop(at)
         hasSound = (0 until frames).any { !quiet[it] }
@@ -139,26 +134,6 @@ internal class SpeechSegmenter {
         afterPause = false
 
         return chunk
-    }
-
-    /**
-     * The middle of the longest run of quiet frames in the second half, of equals the last; null when none is as long as
-     * [MIN_PAUSE_FRAMES]. The longest one is the likeliest end of a sentence: a window that starts in the middle of one
-     * often gets only that rest written down, and what follows it is left out.
-     */
-    private fun longestPause(): Int? {
-        var length = 0
-        var best = MIN_PAUSE_FRAMES
-        var middle: Int? = null
-        for (frame in MIN_CUT_FRAMES until MAX_FRAMES) {
-            length = if (quiet[frame]) length + 1 else 0
-            if (length >= best) {
-                best = length
-                middle = frame - length / 2
-            }
-        }
-
-        return middle
     }
 
     /** The frame in the second half whose surroundings of 0.3 s are the quietest; of equals, the last. */
@@ -187,13 +162,10 @@ internal class SpeechSegmenter {
     }
 
     companion object {
-        private const val FRAME = AudioSamples.SAMPLE_RATE / 10
+        private const val FRAME = SpeechChunk.FRAME
         private const val MAX_FRAMES = MelSpectrogram.WINDOW_SAMPLES / FRAME
         private const val MIN_CUT_FRAMES = MAX_FRAMES / 2
         private const val LEAD_IN_FRAMES = 2
-
-        /** 0.3 s: shorter quiet is part of a word or of the flow of a sentence. */
-        private const val MIN_PAUSE_FRAMES = 3
 
         /** 2 s: a pause that ends a paragraph. */
         private const val PAUSE_FRAMES = 20

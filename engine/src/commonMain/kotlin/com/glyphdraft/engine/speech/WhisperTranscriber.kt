@@ -10,11 +10,14 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 /**
- * Writes down a whole audio, window after window, so that its length does not matter: [SpeechSegmenter] cuts it, [reader]
- * reads each window and [Transcript] joins them. The language is the hint, or else what the first window with speech
- * sounds like; it then stays for the whole audio. Cancellation is honoured between windows and between written ids.
+ * Writes down a whole audio, window after window, so that its length does not matter: [SpeechSegmenter] cuts it,
+ * [SkippedSpeechReader] reads each window with [reader] and [Transcript] joins them. The language is the hint, or else
+ * what the first window with speech sounds like; it then stays for the whole audio. Cancellation is honoured between
+ * windows and between written ids.
  */
-internal class WhisperTranscriber(private val reader: WindowReader) {
+internal class WhisperTranscriber(reader: WindowReader) {
+    private val chunkReader = SkippedSpeechReader(reader)
+
     suspend fun transcribe(
         audio: AudioSamples,
         languageHint: Language?,
@@ -61,7 +64,7 @@ internal class WhisperTranscriber(private val reader: WindowReader) {
         suspend fun take(chunk: SpeechChunk): Outcome.Failure? {
             currentCoroutineContext().ensureActive()
             val read =
-                when (val outcome = reader.read(chunk.samples, language)) {
+                when (val outcome = chunkReader.read(chunk, language)) {
                     is Outcome.Failure -> return outcome
                     is Outcome.Success -> outcome.value
                 }

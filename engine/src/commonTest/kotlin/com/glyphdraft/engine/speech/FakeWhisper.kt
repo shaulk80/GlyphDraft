@@ -48,6 +48,8 @@ internal object FakeWhisper {
         val written: List<Int> = emptyList(),
         val noSpeech: Boolean = false,
         val language: Int = ENGLISH,
+        /** Written when the model is not told to write no times. */
+        val again: List<Int> = written,
     )
 
     /** Gives the windows of [heard] in order; the last stays for any further ones. Records what it was asked. */
@@ -81,11 +83,13 @@ internal object FakeWhisper {
 
         private inner class Decoder(private val heard: Heard) : TokenDecoder {
             private var step = -1
+            private var written = heard.written
 
             override fun next(ids: IntArray): Outcome<FloatArray> {
                 if (step < 0) {
                     if (ids.size > 1) {
                         prompts.add(ids.toList())
+                        written = if (ids.last() == NO_TIMESTAMPS) heard.written else heard.again
                     } else {
                         return Outcome.Success(firstStep())
                     }
@@ -98,7 +102,7 @@ internal object FakeWhisper {
                 if (step == 0) {
                     scores[NOT_FIRST] = 9f
                 }
-                scores[heard.written.getOrElse(step) { END }] = 5f
+                scores[written.getOrElse(step) { END }] = 5f
 
                 return Outcome.Success(scores)
             }
