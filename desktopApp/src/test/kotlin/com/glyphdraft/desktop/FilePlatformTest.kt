@@ -1,5 +1,6 @@
 package com.glyphdraft.desktop
 
+import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.log.FileLog
@@ -31,6 +32,7 @@ class FilePlatformTest {
     private val logFile = dir.resolve("logs").resolve("glyphdraft.log")
     private val chooser = FakeChooser()
     private val picker = DesktopImagePicker(chooser, FileLog(logFile), Dispatchers.Unconfined)
+    private val audioPicker = DesktopAudioPicker(chooser, FileLog(logFile), Dispatchers.Unconfined)
     private val saver = DesktopTextSaver(chooser, FileLog(logFile), Dispatchers.Unconfined)
 
     @Test
@@ -47,12 +49,42 @@ class FilePlatformTest {
         }
 
     @Test
+    fun audioPickerHandsOnTheChosenFileWithItsNameAndSize() =
+        runBlocking {
+            val file = dir.resolve("talk.wav")
+            Files.write(file, byteArrayOf(1, 2, 3))
+            chooser.toOpen = file
+
+            val audio = assertIs<Outcome.Success<AudioInput?>>(audioPicker.pick()).value
+
+            assertEquals("talk.wav", audio?.name)
+            assertEquals(3L, audio?.sizeBytes)
+        }
+
+    @Test
+    fun audioPickerReportsCancelAsNullAndAMissingFileAsAFailure() =
+        runBlocking {
+            val cases: List<Pair<Path?, (Outcome<AudioInput?>) -> Unit>> =
+                listOf(
+                    null to { outcome -> assertEquals(Outcome.Success(null), outcome) },
+                    dir.resolve("gone.wav") to { outcome -> assertIs<Outcome.Failure>(outcome) },
+                )
+
+            for ((chosen, check) in cases) {
+                chooser.toOpen = chosen
+
+                check(audioPicker.pick())
+            }
+        }
+
+    @Test
     fun dialogFailureIsPassedOnByPickerAndSaver() =
         runBlocking {
             val failure = Outcome.Failure("no dialog available")
             chooser.failure = failure
 
             assertEquals<Outcome<Any?>>(failure, picker.pick())
+            assertEquals<Outcome<Any?>>(failure, audioPicker.pick())
             assertEquals<Outcome<Any?>>(failure, saver.save("scan.txt", "text"))
         }
 

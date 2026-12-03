@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.state
 
+import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
@@ -8,12 +9,18 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
+import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationRoutes
 import com.glyphdraft.core.reading
+import com.glyphdraft.core.speech
+import com.glyphdraft.core.speechPack
 import com.glyphdraft.core.valueOrNull
 
 enum class Screen { Home, Result, Settings }
+
+/** What the text comes from: the text in an image, or the speech in an audio file. */
+enum class InputKind { Image, Audio }
 
 /**
  * What the app is busy with. Only one thing at a time: a second request while busy is ignored. [Cancelling] is the short
@@ -49,7 +56,14 @@ data class Notice(val text: String, val isError: Boolean)
 data class AppState(
     /** Last entry is the visible screen; Home is always at the bottom. */
     val backStack: List<Screen> = listOf(Screen.Home),
+    /** False when the app was given nothing to take audio with: Home then asks for images only. */
+    val offersAudio: Boolean = false,
+    /** What Home works with. [image] and [audio] are both kept, so switching back and forth loses neither. */
+    val inputKind: InputKind = InputKind.Image,
     val image: ImageInput? = null,
+    val audio: AudioInput? = null,
+    /** How far the running recognition of speech is; null before its first report and when none runs. */
+    val speechProgress: SpeechProgress? = null,
     /** Language chosen for the next recognition; null means "auto-detect". */
     val language: Language? = null,
     /** Language to translate the next result into; null means "do not translate". */
@@ -83,6 +97,11 @@ data class AppState(
 ) {
     val screen: Screen get() = backStack.last()
 
+    val takesAudio: Boolean get() = inputKind == InputKind.Audio
+
+    /** The file name of the input that is read next; null while none of the chosen kind was picked. */
+    val inputName: String? get() = if (takesAudio) audio?.name else image?.name
+
     /** The corrected text of [result]; null when there is none to choose. */
     val correctedText: PageText? get() = result?.corrected?.valueOrNull()
 
@@ -112,7 +131,9 @@ data class AppState(
      * language that was chosen needs no guess), the reading is on the device and some reading pack is missing.
      */
     val canInstallMissingReaders: Boolean
-        get() = result?.lowQuality == true && result.detected && language == null && !readsOnline && image != null && missingReadingPacks.isNotEmpty()
+        get() =
+            result?.lowQuality == true && result.detected && language == null && !readsOnline && !takesAudio && image != null &&
+                missingReadingPacks.isNotEmpty()
 
     /** True when images are read by an online service, so they leave the device. */
     val readsOnline: Boolean get() = settings.onlineReader != null
@@ -130,11 +151,25 @@ data class AppState(
     val hintReader: OnlineReader? get() = onlineReaders.firstOrNull()
 
     /** True when the doubted [result] of the device can be read once more by the [hintReader]. */
-    val canReadOnline: Boolean get() = result?.lowQuality == true && !readsOnline && hintReader != null && image != null
+    val canReadOnline: Boolean
+        get() = result?.lowQuality == true && !readsOnline && !takesAudio && hintReader != null && image != null
 
-    /** The name in the pickers; a language that needs a download before it can be read says so. */
-    fun labelOf(language: Language): String {
-        val usable = readsOnline || packs.reading().any { isInstalled(it) && language in it.languages }
+    /**
+     * The speech pack that would hear the next audio, or that would be offered for it; its accuracy is what Home warns
+     * about. Null when the app has no speech pack for the chosen language.
+     */
+    val speechPackForLanguage: ModelPack? get() = packs.speechPack(installedPackIds, language)
+
+    /**
+     * The name in the pickers; a language that needs a download before it can be read, or heard when [input] is audio,
+     * says so.
+     */
+    fun labelOf(language: Language, input: InputKind = InputKind.Image): String {
+        val usable =
+            when (input) {
+                InputKind.Image -> readsOnline || packs.reading().any { isInstalled(it) && language in it.languages }
+                InputKind.Audio -> packs.speech().any { isInstalled(it) && language in it.languages }
+            }
         if (usable) {
             return language.displayName
         }
@@ -147,7 +182,7 @@ data class AppState(
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean get() = installPrompt != null || consentPrompt != null
 
-    val canRecognize: Boolean get() = image != null && !busy && !asking
+    val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
     val canTranslate: Boolean get() = result != null && target != null && !busy && !asking
 

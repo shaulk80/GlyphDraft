@@ -14,6 +14,7 @@ import com.glyphdraft.core.packFor
 import com.glyphdraft.core.translationRoutes
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.ocr.AndroidImageDecoder
+import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import java.io.File
 import kotlinx.coroutines.runBlocking
 
@@ -39,7 +40,7 @@ class TranslationProbe : ContentProvider() {
     }
 
     private fun run(files: File, lines: List<String>) {
-        OnDeviceEngine(files.toPath().resolve("models"), AndroidImageDecoder()).use { engine ->
+        OnDeviceEngine(files.toPath().resolve("models"), AndroidImageDecoder(), AndroidAudioDecoder()).use { engine ->
             log("start: ${memory()}")
             for (line in lines.filter { it.isNotBlank() }) {
                 val parts = line.split("|", limit = 3)

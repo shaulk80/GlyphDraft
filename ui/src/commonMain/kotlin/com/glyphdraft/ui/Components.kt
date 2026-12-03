@@ -12,6 +12,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -29,6 +30,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Language
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Notice
 import com.glyphdraft.ui.state.targetLabel
 
@@ -70,7 +72,10 @@ private fun <T> OptionDropdown(
     }
 }
 
-/** Dropdown over the languages of the model catalog ([AppState.languages]) plus "Auto-detect" (null). */
+/**
+ * Dropdown over the languages of the model catalog ([AppState.languages]) plus "Auto-detect" (null). The marks of the
+ * languages that need a download follow the models of [input].
+ */
 @Composable
 fun LanguageDropdown(
     selected: Language?,
@@ -78,8 +83,9 @@ fun LanguageDropdown(
     enabled: Boolean,
     onSelected: (Language?) -> Unit,
     modifier: Modifier = Modifier,
+    input: InputKind = InputKind.Image,
 ) {
-    val labelOf = { language: Language? -> if (language == null) AUTO_DETECT_LABEL else state.labelOf(language) }
+    val labelOf = { language: Language? -> if (language == null) AUTO_DETECT_LABEL else state.labelOf(language, input) }
     OptionDropdown(selected, listOf<Language?>(null) + state.languages, labelOf, enabled, onSelected, modifier)
 }
 
@@ -118,6 +124,16 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, modifier: Modifier = Mod
             Text(notice.text, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             TextButton(onClick = onDismiss) { Text("Dismiss") }
         }
+    }
+}
+
+/** A bar across the width: filled up to [fraction] (0 to 1), or moving while the fraction is not known (null). */
+@Composable
+internal fun ProgressBar(fraction: Double?) {
+    if (fraction == null) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+    } else {
+        LinearProgressIndicator(progress = { fraction.toFloat() }, modifier = Modifier.fillMaxWidth())
     }
 }
 

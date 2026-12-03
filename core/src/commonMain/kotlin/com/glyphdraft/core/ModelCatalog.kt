@@ -5,6 +5,9 @@ import kotlinx.coroutines.flow.StateFlow
 /** What the models of a pack do: read images, translate text, or turn speech into text. */
 enum class PackKind { Reading, Translation, Speech }
 
+/** How well a speech model does in a language, by the bar of the plan: what the screen warns about (decision 0032). */
+enum class Accuracy { Good, Experimental, Poor }
+
 /**
  * One downloadable unit of models. [id] is stable (it names the folder in the data folder); [languages] are the
  * languages the pack lets the engine read; [sizeBytes] is the download size shown to the user before installing.
@@ -15,6 +18,8 @@ enum class PackKind { Reading, Translation, Speech }
  *
  * A speech pack (decision 0033) has the [languages] it hears and the [kind] [PackKind.Speech], so that it never counts
  * as a reader of images. [memoryBytes] is the memory its models take while they work; null when that is not worth saying.
+ * [accuracy] says how well it hears each language, where that was measured. Speech packs are listed from the least to the
+ * most accurate ([speechPack]).
  */
 data class ModelPack(
     val id: String,
@@ -25,10 +30,23 @@ data class ModelPack(
     val experimental: Boolean = false,
     val kind: PackKind = if (direction == null) PackKind.Reading else PackKind.Translation,
     val memoryBytes: Long? = null,
+    val accuracy: Map<Language, Accuracy> = emptyMap(),
 )
 
 /** The packs that read images, in the same order. */
 fun List<ModelPack>.reading(): List<ModelPack> = filter { it.kind == PackKind.Reading }
+
+/** The packs that turn speech into text, in the same order. */
+fun List<ModelPack>.speech(): List<ModelPack> = filter { it.kind == PackKind.Speech }
+
+/**
+ * The speech pack that hears [language] (null: any language): of those in [installed] the last listed, which is the most
+ * accurate one; with none installed the first listed, which is the one to offer. Null when the app has none.
+ */
+fun List<ModelPack>.speechPack(installed: Set<String>, language: Language? = null): ModelPack? {
+    val hearing = speech().filter { language == null || language in it.languages }
+    return hearing.lastOrNull { it.id in installed } ?: hearing.firstOrNull()
+}
 
 /** Which model packs exist and which of them are installed on this device. */
 interface ModelCatalog {

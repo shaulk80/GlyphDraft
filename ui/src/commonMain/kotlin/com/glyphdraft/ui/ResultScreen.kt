@@ -51,11 +51,15 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     val translation = state.translation
     var showOriginal by remember(translation) { mutableStateOf(false) }
     val shownTranslation = translation.takeIf { !showOriginal }
-    // The text of the image that was chosen, as written or corrected.
+    // The text of the input that was chosen, as written or corrected.
     val original = state.shownText ?: result.asWritten
     val shownText = shownTranslation?.text ?: original.text
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
+    // The language of speech is often detected, so what to expect of it is said here too.
+    if (state.takesAudio) {
+        speechAccuracyNote(state, result.language)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+    }
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
     if (result.lowQuality) {
         HintCard(LOW_QUALITY_HINT) {

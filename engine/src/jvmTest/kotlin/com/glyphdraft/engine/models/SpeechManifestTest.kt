@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.Accuracy
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.knownLanguages
@@ -59,6 +60,25 @@ class SpeechManifestTest {
             assertEquals(manifest.files.sumOf { it.sizeBytes }, pack.sizeBytes, case.id)
             assertEquals(case.downloadMegabytes, pack.sizeBytes / MB, case.id)
             assertEquals(case.memoryMegabytes * MB, pack.memoryBytes, case.id)
+        }
+    }
+
+    /** The marks of decision 0032, which the screens warn from: only small is good, and only in English and Russian. */
+    @Test
+    fun eachModelSaysHowWellItHearsEveryLanguage() {
+        val good = mapOf(SpeechManifest.BASE to emptySet(), SpeechManifest.SMALL to setOf(Language.English, Language.Russian))
+
+        for (manifest in manifests) {
+            val pack = manifest.pack
+            for (language in Language.Supported) {
+                val expected =
+                    when {
+                        language == Language.Hebrew -> Accuracy.Poor
+                        language in good.getValue(pack.id) -> Accuracy.Good
+                        else -> Accuracy.Experimental
+                    }
+                assertEquals(expected, pack.accuracy[language], "${pack.id}, ${language.code}")
+            }
         }
     }
 

@@ -33,7 +33,7 @@ Tasks:
 4. **Core types and models** (done, decision 0033). Speech types and a stub in `core`, `PackKind` on `ModelPack`, pinned speech models in the Settings list.
 5. **Audio decoding** (done, decision 0034). `AudioDecoder` in `engine`; desktop WAV and MPEG-1 MP3 (lower rates refused), Android through `MediaExtractor`.
 6. **Whisper pipeline** (done, decision 0035). `OnDeviceSpeechRecognizer` in `engine`, not wired in yet; `SpeechBaselineTest` reports the error per language.
-7. **Wiring and UI.** Both apps: audio picker, engine in the composition root, first-use model download; Home chooses "Image" or "Audio"; progress (seconds done of total) and Cancel; the Result screen as for an image (no preview; the save name comes from the audio name). `ClickThroughTest` and `AppController` tests for the audio path.
+7. **Wiring and UI** (done, decision 0036). Both apps take audio: "Image" or "Audio" on Home, first-use model download, progress and Cancel, quality notes per language.
 8. **Long files and Android.** First the long file, not made in task 2 (a script joins synthetic clips; not committed). Run it on the desktop and the emulator: time, memory, cancel in the middle; a file that is not audio, an empty, a silent and a corrupt file. Limits go into the README.
 9. **End to end and docs.** `FixtureSpeechTranslationTest` (audio to translation, real models), README (formats, quality per language, audio never leaves the device), `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m5.md`.
 10. **Hand test and v0.4.0.** Owner runs the checklist with recordings not in the fixtures; fixes; `/release 0.4.0`.

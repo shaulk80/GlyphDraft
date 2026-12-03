@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -95,7 +94,7 @@ private fun offerOf(prompt: InstallPrompt): String {
     }
 
     if (isSpeech(prompt)) {
-        return "${namesOf(prompt)} turns speech into text: $size, downloaded once."
+        return "Recognizing speech needs the model \"${namesOf(prompt)}\": $size, downloaded once."
     }
 
     val languages = prompt.packs.joinToString { languagesOf(it) }
@@ -151,12 +150,7 @@ internal const val SPEECH_AFTERWARDS_NOTE = "Afterwards it works offline. Audio 
 
 @Composable
 private fun DownloadProgress(progress: InstallProgress?) {
-    val fraction = progress?.fraction
-    if (fraction == null) {
-        LinearProgressIndicator(Modifier.fillMaxWidth())
-    } else {
-        LinearProgressIndicator(progress = { fraction.toFloat() }, modifier = Modifier.fillMaxWidth())
-    }
+    ProgressBar(progress?.fraction)
 
     if (progress != null && progress.bytesTotal > 0L) {
         Text("${megabytes(progress.bytesDone)} of ${megabytes(progress.bytesTotal)}", style = MaterialTheme.typography.bodySmall)

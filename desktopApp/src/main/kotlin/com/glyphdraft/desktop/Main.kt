@@ -5,6 +5,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.glyphdraft.core.LoggingOcrEngine
+import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.knownLanguages
 import com.glyphdraft.engine.JavaCppNativeLibraries
@@ -18,8 +19,10 @@ import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.online.AwtJpegEncoder
 import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.settings.FileSettingsStore
+import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -41,8 +44,9 @@ fun main() {
 
     // The models are opened on first use, so building the engine costs nothing at start.
     val decoder = AwtImageDecoder()
-    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder)
+    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, JvmAudioDecoder())
     val onDevice = LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) }
+    val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     val online =
         onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, reading ->
@@ -77,6 +81,7 @@ fun main() {
                             log,
                         ),
                         online,
+                        SpeechInput(DesktopAudioPicker(chooser, log), speech),
                     )
                 }
             App(controller, version)

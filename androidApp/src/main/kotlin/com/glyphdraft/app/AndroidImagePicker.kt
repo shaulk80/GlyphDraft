@@ -2,7 +2,6 @@ package com.glyphdraft.app
 
 import android.content.ContentResolver
 import android.net.Uri
-import android.provider.OpenableColumns
 import android.util.Log
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
@@ -37,7 +36,9 @@ class AndroidImagePicker(
 
     private fun read(uri: Uri): Outcome<ImageInput?> {
         try {
-            val (name, size) = describe(uri)
+            val details = contentResolver.detailsOf(uri, DEFAULT_NAME)
+            val name = details.name
+            val size = details.size
             if (size != null && size > ImageInput.MAX_BYTES) {
                 return Outcome.Failure(ImageInput.tooLargeMessage(name, size))
             }
@@ -63,19 +64,6 @@ class AndroidImagePicker(
     private fun failed(uri: Uri, cause: Exception): Outcome.Failure {
         Log.e(TAG, "Cannot read image $uri", cause)
         return Outcome.Failure("Cannot read the image: ${cause.message}", cause)
-    }
-
-    /** File name and size as the provider reports them; either may be missing. */
-    private fun describe(uri: Uri): Pair<String, Long?> {
-        var name: String? = null
-        var size: Long? = null
-        contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME, OpenableColumns.SIZE), null, null, null)?.use { cursor ->
-            if (cursor.moveToFirst()) {
-                name = cursor.getString(0)
-                size = if (cursor.isNull(1)) null else cursor.getLong(1)
-            }
-        }
-        return Pair(name ?: uri.lastPathSegment ?: DEFAULT_NAME, size)
     }
 
     /** Reads the whole stream, or returns null as soon as it is larger than the limit (the size may be unknown up front). */

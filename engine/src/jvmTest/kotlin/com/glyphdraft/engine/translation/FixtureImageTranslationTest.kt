@@ -6,6 +6,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.TestModels
+import com.glyphdraft.engine.speech.JvmAudioDecoder
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -54,7 +55,7 @@ class FixtureImageTranslationTest {
 
         val failures = ArrayList<String>()
         var run = 0
-        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder()).use { engine ->
+        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
             val chain = ImageTranslationChain(engine)
             for (case in cases) {
                 val missing = ImageTranslationChain.missingModels(catalog, case.from, case.to)

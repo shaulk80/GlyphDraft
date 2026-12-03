@@ -6,6 +6,7 @@ import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.glyphdraft.core.LoggingOcrEngine
+import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.ResultBridge
 import com.glyphdraft.core.knownLanguages
@@ -18,7 +19,9 @@ import com.glyphdraft.engine.ocr.AndroidImageDecoder
 import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.settings.FileSettingsStore
+import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
@@ -30,7 +33,8 @@ import kotlinx.coroutines.launch
  * (the smoke test reads it) and to the log file.
  */
 class MainViewModel(application: Application) : AndroidViewModel(application) {
-    val imageBridge = ResultBridge<String, Uri>()
+    /** The picker of images and of audio; the input is the MIME type to offer. */
+    val openBridge = ResultBridge<String, Uri>()
     val saveBridge = ResultBridge<String, Uri>()
 
     private val dataDirectory = application.filesDir.toPath()
@@ -39,7 +43,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val decoder = AndroidImageDecoder()
 
     // The models are opened on first use, so building the engine costs nothing at start.
-    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder)
+    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, AndroidAudioDecoder())
 
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     private val online =
@@ -52,7 +56,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             scope = viewModelScope,
             onDevice = LoggingOcrEngine(engine.engine, log = ::logRecognition),
             translator = engine.translator,
-            picker = AndroidImagePicker(application.contentResolver, imageBridge),
+            picker = AndroidImagePicker(application.contentResolver, openBridge),
             saver = AndroidTextSaver(application.contentResolver, saveBridge),
             catalog = engine.catalog,
             installer = engine.installer,
@@ -63,6 +67,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     fileLog,
                 ),
             online = online,
+            speech =
+                SpeechInput(
+                    AndroidAudioPicker(application.contentResolver, openBridge),
+                    LoggingSpeechRecognizer(engine.speech, ::logRecognition),
+                ),
         )
 
     init {

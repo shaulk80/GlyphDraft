@@ -21,7 +21,7 @@ import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 
-/** Pick an image, choose the language (or auto-detect), start recognition. */
+/** Pick an image or an audio file, choose the language (or auto-detect), start recognition. */
 @Composable
 fun HomeScreen(state: AppState, controller: AppController) {
     BoxWithConstraints {
@@ -29,7 +29,7 @@ fun HomeScreen(state: AppState, controller: AppController) {
         CenteredColumn {
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    ImageCard(state, controller, Modifier.weight(1f))
+                    InputCard(state, controller, Modifier.weight(1f))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         LanguageSection(state, controller)
                         TargetSection(state, controller)
@@ -37,7 +37,7 @@ fun HomeScreen(state: AppState, controller: AppController) {
                     }
                 }
             } else {
-                ImageCard(state, controller, Modifier.fillMaxWidth())
+                InputCard(state, controller, Modifier.fillMaxWidth())
                 LanguageSection(state, controller)
                 TargetSection(state, controller)
                 RecognizeSection(state, controller)
@@ -47,23 +47,45 @@ fun HomeScreen(state: AppState, controller: AppController) {
 }
 
 @Composable
-private fun ImageCard(state: AppState, controller: AppController, modifier: Modifier) {
+private fun InputCard(state: AppState, controller: AppController, modifier: Modifier) {
     Card(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text("1. Image", style = MaterialTheme.typography.titleMedium)
-            Text(describe(state.image), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(onClick = controller::pickImage, enabled = !state.busy) {
-                Text(if (state.image == null) "Choose image…" else "Choose another image…")
+            Text(if (state.takesAudio) "1. Audio" else "1. Image", style = MaterialTheme.typography.titleMedium)
+            InputChoice(state, controller)
+            Text(describeInput(state), style = MaterialTheme.typography.bodyMedium)
+            OutlinedButton(
+                onClick = if (state.takesAudio) controller::pickAudio else controller::pickImage,
+                enabled = !state.busy,
+            ) {
+                Text(pickLabel(state))
             }
         }
     }
 }
 
+private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.audio) else describe(state.image)
+
+private fun pickLabel(state: AppState): String {
+    val kind = if (state.takesAudio) "audio file" else "image"
+    return if (state.inputName == null) "Choose $kind…" else "Choose another $kind…"
+}
+
 @Composable
 private fun LanguageSection(state: AppState, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("2. Language of the text", style = MaterialTheme.typography.titleMedium)
-        LanguageDropdown(selected = state.language, state = state, enabled = !state.busy, onSelected = controller::selectLanguage)
+        Text(if (state.takesAudio) "2. Language spoken" else "2. Language of the text", style = MaterialTheme.typography.titleMedium)
+        LanguageDropdown(
+            selected = state.language,
+            state = state,
+            enabled = !state.busy,
+            onSelected = controller::selectLanguage,
+            input = state.inputKind,
+        )
+        if (state.takesAudio) {
+            val language = state.language
+            val note = if (language == null) DETECTION_NOTE else speechAccuracyNote(state, language)
+            note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+        }
     }
 }
 
@@ -87,26 +109,40 @@ private fun TargetSection(state: AppState, controller: AppController) {
     }
 }
 
-private fun targetNote(state: AppState): String =
-    when {
+private fun targetNote(state: AppState): String {
+    val source = if (state.takesAudio) "speech" else "text"
+    return when {
+        state.target == null && state.takesAudio -> "The speech is only written down, not translated."
         state.target == null -> "The text is only read, not translated."
-        state.target == state.language -> "The text is already in ${state.target.displayName}, so it will not be translated."
+        state.target == state.language -> "The $source is already in ${state.target.displayName}, so it will not be translated."
+        state.language == null && state.takesAudio -> "The route and the models it needs are shown after the speech is written down."
         state.language == null -> "The route and the models it needs are shown after the text is read."
         else -> "Translated on this device; models are downloaded once."
     }
+}
 
 @Composable
 private fun RecognizeSection(state: AppState, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("${if (state.targets.isEmpty()) 3 else 4}. Read the text", style = MaterialTheme.typography.titleMedium)
-        state.chosenReader?.let { LeavesDeviceMark(it) }
-        if (state.activity == Activity.Recognizing) {
+        val step = if (state.targets.isEmpty()) 3 else 4
+        val title = if (state.takesAudio) "Write down the speech" else "Read the text"
+        Text("$step. $title", style = MaterialTheme.typography.titleMedium)
+        if (state.takesAudio) {
+            Text(AUDIO_STAYS_NOTE, style = MaterialTheme.typography.bodySmall)
+        } else {
+            state.chosenReader?.let { LeavesDeviceMark(it) }
+        }
+        if (state.activity != Activity.Recognizing) {
+            Button(onClick = controller::recognize, enabled = state.canRecognize) {
+                Text(if (state.takesAudio) "Recognize speech" else "Recognize text")
+            }
+        } else if (state.takesAudio) {
+            SpeechProgressRow(state.speechProgress, controller::cancelRecognition)
+        } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()
                 OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
             }
-        } else {
-            Button(onClick = controller::recognize, enabled = state.canRecognize) { Text("Recognize text") }
         }
     }
 }
