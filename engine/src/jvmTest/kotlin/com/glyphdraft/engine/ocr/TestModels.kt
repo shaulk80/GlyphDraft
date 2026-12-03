@@ -5,6 +5,7 @@ import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.HttpModelInstaller
 import com.glyphdraft.engine.models.ModelManifest
 import com.glyphdraft.engine.models.PackManifest
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.TranslationManifest
 import java.io.File
 import java.nio.file.Path
@@ -20,7 +21,7 @@ internal object TestModels {
     private const val NETWORK_VARIABLE = "GLYPHDRAFT_NETWORK_TESTS"
     private const val FOLDER_VARIABLE = "GLYPHDRAFT_MODELS_DIR"
 
-    private val allPacks: List<PackManifest> = ModelManifest.packs + TranslationManifest.packs
+    private val allPacks: List<PackManifest> = ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs
 
     val fixtures = File("src/test/resources/fixtures")
 
