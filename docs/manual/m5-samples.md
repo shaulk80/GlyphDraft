@@ -5,7 +5,7 @@ The texts of the speech fixtures (`docs/plan.md`, M5 task 2): 4 clips for each o
 | Languages | Made by | Status |
 |---|---|---|
 | English, Russian, Hebrew | owner, own voice, read from the texts below; the clips are not published: they stay outside the repository (fixtures README, Private recordings) | recorded 2026-12-02 (WAV on the PC, M4A on a phone for the noisy clip 03); converted into the private folder; the words are not checked against the texts |
-| German, French, Spanish, Chinese, Japanese | synthetic voice (Qwen3-TTS, see the fixtures README), marked so in the manifest | made 2026-12-02; listened to by the owner, ok after two fixes (Gemini noise, Russian stress); not yet checked by a recognizer |
+| German, French, Spanish, Chinese, Japanese | synthetic voice (Qwen3-TTS, see the fixtures README), marked so in the manifest | made 2026-12-02; listened to by the owner, ok after two fixes (Gemini noise, Russian stress); checked by a recognizer on 2026-12-03 (fixtures README), French suspect |
 
 ## Clips as requested
 
