@@ -8,7 +8,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 5 (audio decoding). M5 (audio, `docs/plan.md`): tasks 1 (#81), 2 (#82, fixtures; the owner's clips stay private) and 3 (#83, spike and decision 0032: Whisper base plus optional small; own voice base/small: en 11/5 %, ru 21/5, he 61/35; desktop reads WAV and MP3 only) are merged. Task 4 (decision 0033): speech types in `core`, speech models listed in Settings (unused until task 7). Desktop audio decoders are **not run**; the French clips are suspect.
+**Next step:** M5 task 5 (audio decoding). M5 (audio, `docs/plan.md`): tasks 1 to 4 (#81 to #84) are merged; decision 0032: Whisper base plus optional small (own voice base/small: en 11/5 %, ru 21/5, he 61/35). The French clips were made again (Gemini voice; base 14.5 %, small 1.9 %); the owner's listening check is not recorded yet.
 
 ## M4 and issues
 

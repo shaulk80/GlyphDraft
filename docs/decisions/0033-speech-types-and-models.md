@@ -1,6 +1,6 @@
 # 0033: Speech types and models in the app
 
-Date: 2026-12-03. Status: in the pull request of M5 task 4. Builds on decision 0032.
+Date: 2026-12-03. Status: done, M5 task 4 (PR #84). Builds on decision 0032.
 
 ## Types in `core`
 

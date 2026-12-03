@@ -45,7 +45,7 @@ Mean error over the clips, in percent: words for en, ru, he, de, es, fr; charact
 | synthetic | fr | 275.6 (1/4) | 209.4 (2/4) | 283.2 (2/4) | 32.1 (2/4) |
 
 - **Chinese on tiny and base comes out in traditional characters**, which counts as errors against the simplified texts. After conversion to simplified (Windows `StrConv`, not part of the spike code): tiny 23.1, base 10.5, base fp32enc 9.5, small 2.1.
-- **French does not measure the model.** `fr-02` and `fr-03` are read badly by all three sizes (over 100 % is a repetition loop) and `fr-01` and `fr-03` are taken for English. The other two clips read at 4.3 and 2.8 % on small. The likely cause is the synthetic voice (`serena`, French), not verified: nobody has judged its accent by ear.
+- **French does not measure the model.** `fr-02` and `fr-03` are read badly by all three sizes (over 100 % is a repetition loop) and `fr-01` and `fr-03` are taken for English. The other two clips read at 4.3 and 2.8 % on small. The likely cause is the synthetic voice (`serena`, French), not verified: nobody has judged its accent by ear. *Later the same day the clips were made again with the Gemini voice: tiny 30.4, base 14.5, small 1.9, all detected as French (decision 0032). The French row above is of the first clips.*
 - **Hebrew** detection fails on the owner's voice half of the time with every size (small: `he-01` as Armenian, `he-03` as Russian), so the app must let the user give the language.
 - Four clips per language and one speaker per set: read these as a ranking and a rough level, not as exact figures.
 
