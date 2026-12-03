@@ -24,12 +24,12 @@ Date: 2026-12-03. Status: **accepted** by the owner on 2026-12-03. Evidence: `do
 | German, Spanish | experimental (9.0, 5.7) | experimental (3.7, 0.0) | synthetic |
 | Chinese | experimental (10.5, after conversion to simplified) | experimental (2.1) | synthetic |
 | Japanese | experimental (15.4) | experimental (11.6) | synthetic |
-| French | experimental, **not measured** | experimental, **not measured** | the synthetic clips are suspect |
+| French | experimental (14.5) | experimental (1.9) | synthetic, the clips of 2026-12-03 (point 7) |
 
 4. **The user can give the language**; automatic detection fails for Hebrew half of the time.
 5. **Guards** (task 6): no text when the no-speech probability is above about 0.65, an energy check for plain silence, a stop for repetition.
 6. **Formats.** Android: WAV, MP3, M4A, Ogg, FLAC through `MediaExtractor`. Desktop in `v0.4.0`: WAV and MP3 (`javamp3`, MIT; not run yet, task 5 starts with real files and checks the code's origin). **No M4A, Ogg or FLAC on the desktop** in `v0.4.0`; the app says so, and a user converts such a file to WAV or MP3 first.
-7. **French clips** are made again with the Gemini voice used for ru and he, before task 6.
+7. **French clips** are made again with the Gemini voice used for ru and he, before task 6. Done 2026-12-03: all four are detected as French; mean word error tiny 30.4, base 14.5, small 1.9 (the first clips: 275.6, 209.4, 32.1).
 
 ## Consequences
 

@@ -5,7 +5,8 @@ The texts of the speech fixtures (`docs/plan.md`, M5 task 2): 4 clips for each o
 | Languages | Made by | Status |
 |---|---|---|
 | English, Russian, Hebrew | owner, own voice, read from the texts below; the clips are not published: they stay outside the repository (fixtures README, Private recordings) | recorded 2026-12-02 (WAV on the PC, M4A on a phone for the noisy clip 03); converted into the private folder; the words are not checked against the texts |
-| German, French, Spanish, Chinese, Japanese | synthetic voice (Qwen3-TTS, see the fixtures README), marked so in the manifest | made 2026-12-02; listened to by the owner, ok after two fixes (Gemini noise, Russian stress); checked by a recognizer on 2026-12-03 (fixtures README), French suspect |
+| German, Spanish, Chinese, Japanese | synthetic voice (Qwen3-TTS, see the fixtures README), marked so in the manifest | made 2026-12-02; listened to by the owner, ok after two fixes (Gemini noise, Russian stress); checked by a recognizer on 2026-12-03 (fixtures README) |
+| French | synthetic voice (Gemini speech API, see the fixtures README) | made again 2026-12-03 (the Qwen3-TTS voice could not be read); checked by a recognizer the same day; **not yet listened to** |
 
 ## Clips as requested
 
@@ -86,6 +87,6 @@ The text is what is spoken, with normal punctuation and letter case. Numbers are
 
 ## Synthetic clips
 
-For CI there are also synthetic English and Russian clips, `en-s01` to `en-s04`, `ru-s01` to `ru-s04` and `he-s01` to `he-s04` (English: Qwen3-TTS), saying the same texts as the private recordings (the names `en-01` and so on belong to those). Hebrew and Russian are made with the Gemini speech API (Qwen3-TTS has no Hebrew and stressed Russian words wrongly).
+For CI there are also synthetic English and Russian clips, `en-s01` to `en-s04`, `ru-s01` to `ru-s04` and `he-s01` to `he-s04` (English: Qwen3-TTS), saying the same texts as the private recordings (the names `en-01` and so on belong to those). Hebrew and Russian are made with the Gemini speech API (Qwen3-TTS has no Hebrew and stressed Russian words wrongly), and so is French since 2026-12-03.
 
 Voice, model and settings are recorded in the fixtures README when they are made. Clip 03 gets its noise from the preparation script (generated noise at a signal-to-noise ratio of about 10 dB), clip 04 its pause from the same script, so every synthetic clip starts from the plain sentence. The clip `silence-01` (10 s of room noise, no speech, expected text empty) is also generated; it checks that a reader does not invent text.
