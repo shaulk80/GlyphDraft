@@ -97,6 +97,28 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun theSpeechPackIsTheLastInstalledOneThatHearsTheLanguageElseTheFirstListed() {
+        val base = ModelPack("base", "Speech", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val small = ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech)
+        val packs = listOf(latin, base, small)
+        val cases =
+            listOf(
+                Triple(emptySet<String>(), null, base),
+                Triple(setOf("latin"), null, base),
+                Triple(setOf("base"), null, base),
+                Triple(setOf("small"), null, small),
+                Triple(setOf("base", "small"), null, small),
+                Triple(setOf("base", "small"), Language.Hebrew, base),
+                Triple(setOf("small"), Language.Hebrew, base),
+                Triple(setOf("base", "small"), Language.Japanese, null),
+            )
+
+        for ((installed, language, expected) in cases) {
+            assertEquals(expected, packs.speechPack(installed, language), "installed=$installed, language=$language")
+        }
+    }
+
+    @Test
     fun theKindFollowsFromTheDirectionUnlessItIsGiven() {
         val translation = ModelPack("de-en", "German to English", emptySet(), 1, TranslationDirection(Language.German, Language.English))
 

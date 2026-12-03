@@ -7,6 +7,7 @@ import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.flatMap
+import com.glyphdraft.core.speechPack
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
 import com.glyphdraft.engine.models.SpeechManifest
@@ -34,7 +35,8 @@ class OnDeviceSpeechRecognizer(
     ): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
             val installed = catalog.installedPackIds.value
-            val files = PREFERRED_PACKS.firstOrNull { it in installed }?.let { SpeechManifest.filesOf(it) }
+            val pack = catalog.packs.speechPack(installed)?.takeIf { it.id in installed }
+            val files = pack?.let { SpeechManifest.filesOf(it.id) }
             if (files == null) {
                 Outcome.Failure(NOT_INSTALLED)
             } else {
@@ -80,7 +82,5 @@ class OnDeviceSpeechRecognizer(
 
     companion object {
         const val NOT_INSTALLED = "The speech models are not installed. Download one in Settings."
-
-        private val PREFERRED_PACKS = listOf(SpeechManifest.SMALL, SpeechManifest.BASE)
     }
 }

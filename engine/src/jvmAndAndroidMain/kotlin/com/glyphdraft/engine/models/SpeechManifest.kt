@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.Accuracy
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.PackKind
@@ -62,17 +63,33 @@ object SpeechManifest {
 
     private val models: Map<String, SpeechModelFiles> = mapOf(BASE to baseFiles, SMALL to smallFiles)
 
-    /** In the order the UI shows them. Base is experimental in every language it is not poor in (decision 0032). */
+    /** The quality marks of decision 0032: what the plan's bar gives for each model and language. */
+    private val baseAccuracy: Map<Language, Accuracy> =
+        Language.Supported.associateWith { if (it == Language.Hebrew) Accuracy.Poor else Accuracy.Experimental }
+
+    private val smallAccuracy: Map<Language, Accuracy> =
+        baseAccuracy + mapOf(Language.English to Accuracy.Good, Language.Russian to Accuracy.Good)
+
+    /**
+     * In the order the UI shows them, the less accurate first (the recognizer takes the last installed one). Base is
+     * experimental in every language it is not poor in (decision 0032).
+     */
     val packs: List<PackManifest> =
         listOf(
-            packOf(BASE, "Speech", BASE_MEMORY_BYTES, experimental = true),
-            packOf(SMALL, "Speech (more accurate)", SMALL_MEMORY_BYTES, experimental = false),
+            packOf(BASE, "Speech", BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
+            packOf(SMALL, "Speech (more accurate)", SMALL_MEMORY_BYTES, experimental = false, smallAccuracy),
         )
 
     /** The files of the speech pack [packId]; null when it is not one. */
     fun filesOf(packId: String): SpeechModelFiles? = models[packId]
 
-    private fun packOf(id: String, displayName: String, memoryBytes: Long, experimental: Boolean): PackManifest {
+    private fun packOf(
+        id: String,
+        displayName: String,
+        memoryBytes: Long,
+        experimental: Boolean,
+        accuracy: Map<Language, Accuracy>,
+    ): PackManifest {
         val files = models.getValue(id).all
         val pack =
             ModelPack(
@@ -83,6 +100,7 @@ object SpeechManifest {
                 experimental = experimental,
                 kind = PackKind.Speech,
                 memoryBytes = memoryBytes,
+                accuracy = accuracy,
             )
         return PackManifest(pack, files)
     }
