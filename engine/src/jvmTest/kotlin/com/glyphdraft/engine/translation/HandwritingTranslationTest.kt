@@ -8,6 +8,7 @@ import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.TestModels
+import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPage
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPages
 import com.glyphdraft.engine.ocr.handwriting.HandwritingScore
@@ -46,7 +47,7 @@ class HandwritingTranslationTest {
             }
         val failures = ArrayList<String>()
         val translations = ArrayList<PageTranslation>()
-        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder()).use { engine ->
+        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
             val chain = ImageTranslationChain(engine)
             for (page in runnable) {
                 when (val outcome = runBlocking { translate(chain, page) }) {

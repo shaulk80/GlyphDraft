@@ -4,6 +4,7 @@ import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.Translator
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.models.FileModelCatalog
@@ -17,6 +18,8 @@ import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.PaddleModels
 import com.glyphdraft.engine.ocr.PaddleReader
 import com.glyphdraft.engine.ocr.TesseractHebrewReader
+import com.glyphdraft.engine.speech.AudioDecoder
+import com.glyphdraft.engine.speech.OnDeviceSpeechRecognizer
 import com.glyphdraft.engine.translation.OnDeviceTranslator
 import com.glyphdraft.engine.translation.OnnxDirectionSource
 import java.nio.file.Path
@@ -26,8 +29,9 @@ import kotlinx.coroutines.withContext
 /**
  * The real engine of the apps, put together once so the two composition roots do not repeat the wiring: the model
  * catalog over `<data>/models` (reading packs, then speech packs, then one pack per translation direction), the
- * installer that downloads into it, the [OcrEngine] that reads with what is installed and the [Translator]. The models
- * are opened on first use, so building this is cheap.
+ * installer that downloads into it, the [OcrEngine] that reads with what is installed, the [SpeechRecognizer] (over the
+ * platform's [AudioDecoder]; it loads its model for one audio at a time, so [close] has nothing of it to release) and
+ * the [Translator]. The models are opened on first use, so building this is cheap.
  *
  * [close] releases the loaded models; call it when no read or translation is running. The apps keep one instance for
  * the life of the process.
@@ -35,6 +39,7 @@ import kotlinx.coroutines.withContext
 class OnDeviceEngine(
     private val modelsDirectory: Path,
     decoder: ImageDecoder,
+    audioDecoder: AudioDecoder,
 ) : AutoCloseable {
     private val fileCatalog =
         FileModelCatalog(ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs, modelsDirectory)
@@ -52,6 +57,7 @@ class OnDeviceEngine(
     val catalog: ModelCatalog = fileCatalog
     val installer: ModelInstaller = HttpModelInstaller(fileCatalog)
     val engine: OcrEngine = ocrEngine
+    val speech: SpeechRecognizer = OnDeviceSpeechRecognizer(fileCatalog, audioDecoder)
     val translator: Translator = onDeviceTranslator
 
     /**

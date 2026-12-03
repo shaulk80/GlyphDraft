@@ -1,5 +1,6 @@
 package com.glyphdraft.engine
 
+import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
@@ -11,6 +12,8 @@ import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.TestModels
+import com.glyphdraft.engine.speech.JvmAudioDecoder
+import com.glyphdraft.engine.speech.OnDeviceSpeechRecognizer
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -28,7 +31,7 @@ class OnDeviceEngineTest {
     fun anEmptyModelsFolderOffersEveryReadingSpeechAndTranslationPackAndInstallsNone() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
-            OnDeviceEngine(folder, AwtImageDecoder()).use { engine ->
+            OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
                 val expected = ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs
                 assertEquals(expected.map { it.pack }, engine.catalog.packs)
                 assertTrue(engine.catalog.installedPackIds.value.isEmpty())
@@ -42,7 +45,7 @@ class OnDeviceEngineTest {
     fun recognizingWithoutModelsIsAFailureWithAMessage() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
-            OnDeviceEngine(folder, AwtImageDecoder()).use { engine ->
+            OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
                 for (hint in listOf(null, Language.English)) {
                     val outcome = runBlocking { engine.engine.recognize(page, hint) }
 
@@ -56,10 +59,26 @@ class OnDeviceEngineTest {
     }
 
     @Test
+    fun hearingWithoutASpeechModelIsAFailureWithAMessage() {
+        val folder = Files.createTempDirectory("glyphdraft-engine")
+        try {
+            OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
+                val audio = AudioInput("talk.wav", null) { Outcome.Failure("not to be opened") }
+
+                val outcome = runBlocking { engine.speech.recognize(audio, null) }
+
+                assertEquals(Outcome.Failure(OnDeviceSpeechRecognizer.NOT_INSTALLED), outcome)
+            }
+        } finally {
+            folder.toFile().deleteRecursively()
+        }
+    }
+
+    @Test
     fun translatingWithoutTheModelIsAFailureThatNamesTheMissingModel() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
-            OnDeviceEngine(folder, AwtImageDecoder()).use { engine ->
+            OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
                 val outcome = runBlocking { engine.translator.translate("Hello", Language.English, Language.German) }
 
                 val failure = assertIs<Outcome.Failure>(outcome)
@@ -75,7 +94,7 @@ class OnDeviceEngineTest {
     fun readsAnEnglishPageWithTheRealModels() {
         TestModels.catalogWith("OnDeviceEngineTest", setOf(ModelManifest.LATIN_CJK)) ?: return
 
-        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder()).use { engine ->
+        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
             val outcome = runBlocking { engine.engine.recognize(page, null) }
 
             val result = assertIs<Outcome.Success<RecognitionResult>>(outcome).value
@@ -90,7 +109,7 @@ class OnDeviceEngineTest {
     fun translatesWithTheRealModelThroughTheFactory() {
         TestModels.catalogWith("OnDeviceEngineTest", setOf(TranslationManifest.packId(TranslationDirection(Language.English, Language.German)))) ?: return
 
-        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder()).use { engine ->
+        OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
             val outcome = runBlocking { engine.translator.translate("The house is old.", Language.English, Language.German) }
 
             val translation = assertIs<Outcome.Success<Translation>>(outcome).value
