@@ -10,7 +10,7 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 **Next step:** M5 task 10: the owner runs `docs/manual/m5.md` with new recordings, then fixes and `/release 0.4.0`. Tasks 1 to 9 are done. #92 (sentences left out by base): fixed (decision 0038; not run on Android).
 
-Task 9 found (decision 0039): unpunctuated Japanese or Chinese speech loses sentences in translation; no issue yet, the owner decides.
+#96 (unpunctuated ja/zh speech lost sentences in translation): Whisper is now asked for punctuation (decision 0040); 1 of 13 overlong Chinese windows stayed.
 
 Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 

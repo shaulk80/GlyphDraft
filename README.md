@@ -56,14 +56,14 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 | French | experimental, 15 % | experimental, 4 % | 4 AI-voiced clips |
 | Spanish | experimental, 6 % | experimental, 0 % | 4 AI-voiced clips |
 | Chinese | experimental, 8 % | experimental, 2 % | 4 AI-voiced clips |
-| Japanese | experimental, 15 % | experimental, 12 % | 4 AI-voiced clips |
+| Japanese | experimental, 15 % | experimental, 11 % | 4 AI-voiced clips |
 
 - The clips are short (10 to 60 seconds) and few, and one person's voice says little about yours. Noise, accents, several speakers and poor microphones can do much worse.
 - German, French, Spanish, Chinese and Japanese were measured only on clips **spoken by an AI voice**, which is clearer than most real speech, so they count as experimental whatever the figure.
 - **Auto-detect often fails for Hebrew** with the default model. Choose "Hebrew" as the language.
 - **Noise without speech can give a made-up sentence** with the default model ([#93](https://github.com/shaulk80/GlyphDraft/issues/93)). Quiet noise and silence give "No speech was heard".
 - Recognition mistakes carry into the translation. Compare with "Original".
-- **A translation from Japanese or Chinese speech can leave out whole sentences.** The speech models sometimes write these languages without punctuation, and the translator then takes several sentences for one and drops parts of it. If "Original" has no full stops, do not rely on the translation being complete.
+- **Check a translation from Japanese or Chinese speech where "Original" has a long stretch without a full stop.** The translator takes such a stretch for one sentence and can drop parts of it. The app asks the speech model for punctuation, which cured nearly all such stretches in the tests, but not every one.
 
 **Limits.** Measured on an Intel i5-10600K PC and on an Android emulator on that PC, not on a phone:
 
