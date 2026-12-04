@@ -43,6 +43,17 @@ Both models, the 4 short clips and 3 joined files of about 5 minutes per languag
 - Noise, melody and clicks: no prompt was echoed. Clicks gave a made-up word with base before and after (#93).
 - The other languages' figures are unchanged. Hebrew clips read without punctuation kept their content in translation.
 
+## The figures depend on the machine
+
+Everything above was measured on one PC (i5-10600K). The CI runs of 2026-12-03 and 2026-12-04 give one of two sets of speech figures for the same code, on either operating system: one equal to this PC's, one not. The cause is most likely the processor of the runner (not verified). The default model on the short clips, error in percent:
+
+| | machines like this PC, before → now | the other machines, before → now |
+|---|---|---|
+| Japanese | 15.1 → 14.8 | 12.3 → **14.1** |
+| Chinese | 7.6 → 7.6 | 10.4 → 10.4 |
+
+On the other kind of machine the Japanese prompt costs accuracy, and **whether it and the second Chinese writing give punctuation there is not known**: CI shows the error figures only, and has no model from Japanese or Chinese into another language. So the speech baseline table now has the longest sentence of the Japanese and Chinese readings, which every CI run prints.
+
 ## Left open
 
 - **Not every window is cured.** Of 13 overlong Chinese windows in the 10 minute file (small), one stayed without marks after the second writing, and its translation can still lose sentences.
