@@ -39,7 +39,7 @@ The speech models sometimes write Japanese or Chinese without any punctuation. T
 - `ja-02`, small: three sentences heard, the third (the length of the journey) is missing.
 - `ja-04`, small: the sentence about flour, sugar and the egg is missing.
 
-Both models do it. Not fixed in this task, and noted in the README and `docs/manual/m5.md`. Ideas, none tried: ask Whisper for punctuated Japanese with a prompt as for Chinese (decision 0035); cut a long run without punctuation before translating. Other languages were not looked into.
+Both models do it. Not fixed in this task; filed as #96 and fixed by decision 0040, which also has the newer figures for Japanese and Chinese.
 
 ## Not run
 
