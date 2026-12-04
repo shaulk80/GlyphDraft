@@ -2,8 +2,6 @@ package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
-import com.glyphdraft.core.RecognitionResult
-import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.TestModels
@@ -50,13 +48,12 @@ class SpeechBaselineTest {
         val rows = ArrayList<Row>()
         val times = ArrayList<String>()
         for (id in listOf(SpeechManifest.BASE, SpeechManifest.SMALL)) {
-            val catalog = FileModelCatalog(SpeechManifest.packs.filter { it.pack.id == id }, TestModels.modelsFolder())
-            if (id !in catalog.installedPackIds.value) {
+            val recognizer = installedRecognizer(id)
+            if (recognizer == null) {
                 times.add("$id: not installed, not measured.")
                 continue
             }
 
-            val recognizer = OnDeviceSpeechRecognizer(catalog, JvmAudioDecoder())
             val taken = measureTime { SpeechClips.loadAll().forEach { rows.add(read(recognizer, id, it)) } }
             times.add("$id: all clips in ${taken.inWholeSeconds} s.")
         }
@@ -66,19 +63,13 @@ class SpeechBaselineTest {
     }
 
     private fun read(recognizer: OnDeviceSpeechRecognizer, model: String, clip: SpeechClip): Row {
-        val detected = recognize(recognizer, clip, null)
-        val given = clip.language
-        val hinted = if (given == null || detected.language == given) detected else recognize(recognizer, clip, given)
+        val outcome = runBlocking { recognizer.readClip(clip) }
+        val reading = assertIs<Outcome.Success<ClipReading>>(outcome, "${clip.name}: $outcome").value
+        val text = reading.asGiven.text
         // For silence any text is an error, and the language does not count.
-        val error = score.errorRate(given ?: Language.English, clip.expected.readText(Charsets.UTF_8), hinted.text)
+        val error = score.errorRate(clip.language ?: Language.English, clip.expected.readText(Charsets.UTF_8), text)
 
-        return Row(model, clip, error, detected.language, hinted.text)
-    }
-
-    private fun recognize(recognizer: OnDeviceSpeechRecognizer, clip: SpeechClip, hint: Language?): RecognitionResult {
-        val outcome = runBlocking { recognizer.recognize(fileAudioInput(clip.audio), hint) }
-
-        return assertIs<Outcome.Success<RecognitionResult>>(outcome, "${clip.name}: $outcome").value
+        return Row(model, clip, error, reading.detected, text)
     }
 
     private fun summary(rows: List<Row>): List<String> {
