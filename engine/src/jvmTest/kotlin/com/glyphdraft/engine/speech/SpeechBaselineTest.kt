@@ -27,7 +27,7 @@ class SpeechBaselineTest {
     private val score = SpeechScore(File(TestModels.fixtures, "speech-numbers.tsv"))
 
     @Test
-    fun theChinesePromptIsWhatItSays() {
+    fun thePromptsAreWhatTheySay() {
         val catalog = TestModels.catalogWith("SpeechBaselineTest", setOf(SpeechManifest.BASE)) ?: return
         val files = SpeechManifest.filesOf(SpeechManifest.BASE)!!
         fun text(file: ModelFile) = catalog.pathOf(file).toFile().readText(Charsets.UTF_8)
@@ -36,7 +36,15 @@ class SpeechBaselineTest {
             WhisperVocabularyReader.read(text(files.vocabulary), text(files.addedTokens), text(files.generationConfig))
 
         val read = assertIs<Outcome.Success<WhisperVocabulary>>(vocabulary).value
-        assertEquals("以下是简体中文的句子。", read.text(WindowReader.SIMPLIFIED_CHINESE.toList()))
+        val prompts =
+            listOf(
+                LanguagePrompts.SIMPLIFIED_CHINESE to "以下是简体中文的句子。",
+                LanguagePrompts.PUNCTUATED_CHINESE to "好的。那么，我们开始吧。首先，有一个通知。",
+                LanguagePrompts.PUNCTUATED_JAPANESE to "そうですね。では、始めましょう。まず、お知らせがあります。",
+            )
+        for ((ids, sentence) in prompts) {
+            assertEquals(sentence, read.text(ids.toList()))
+        }
     }
 
     @Test

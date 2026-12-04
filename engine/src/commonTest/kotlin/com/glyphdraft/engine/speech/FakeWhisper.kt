@@ -17,6 +17,7 @@ internal object FakeWhisper {
     const val ARMENIAN = 16
     const val CHINESE = 17
     const val START_OF_PREVIOUS = 18
+    const val JAPANESE = 19
     private const val SIZE = 24
 
     const val HELLO = 0
@@ -27,6 +28,13 @@ internal object FakeWhisper {
     const val NEVER = 3
     const val NOT_FIRST = 4
 
+    /** "。" */
+    const val STOP = 5
+
+    /** Words that are longer than a sentence is expected to be, and a short stretch of them. */
+    const val LONG = 6
+    const val SOME = 7
+
     val vocabulary =
         WhisperVocabulary(
             WhisperIds(
@@ -36,11 +44,21 @@ internal object FakeWhisper {
                 noTimestamps = NO_TIMESTAMPS,
                 noSpeech = NO_SPEECH,
                 startOfPrevious = START_OF_PREVIOUS,
-                languageIds = mapOf("en" to ENGLISH, "he" to HEBREW, "hy" to ARMENIAN, "zh" to CHINESE),
+                languageIds = mapOf("en" to ENGLISH, "he" to HEBREW, "hy" to ARMENIAN, "zh" to CHINESE, "ja" to JAPANESE),
                 suppressed = intArrayOf(NEVER),
                 suppressedFirst = intArrayOf(NOT_FIRST),
             ),
-            mapOf(HELLO to "Hello", WORLD to "Ġworld", AGAIN to "Ġagain", NEVER to "Ġnever", NOT_FIRST to "Ġfirst"),
+            mapOf(
+                HELLO to "Hello",
+                WORLD to "Ġworld",
+                AGAIN to "Ġagain",
+                NEVER to "Ġnever",
+                NOT_FIRST to "Ġfirst",
+                // The three bytes of "。" as the byte-level vocabulary writes them.
+                STOP to "ãĢĤ",
+                LONG to "a".repeat(50),
+                SOME to "b".repeat(20),
+            ),
         )
 
     /** What the model hears in one window. */
@@ -50,6 +68,8 @@ internal object FakeWhisper {
         val language: Int = ENGLISH,
         /** Written when the model is not told to write no times. */
         val again: List<Int> = written,
+        /** Written after the punctuated Chinese sentence. */
+        val marked: List<Int> = written,
     )
 
     /** Gives the windows of [heard] in order; the last stays for any further ones. Records what it was asked. */
@@ -89,7 +109,7 @@ internal object FakeWhisper {
                 if (step < 0) {
                     if (ids.size > 1) {
                         prompts.add(ids.toList())
-                        written = if (ids.last() == NO_TIMESTAMPS) heard.written else heard.again
+                        written = writtenAfter(ids)
                     } else {
                         return Outcome.Success(firstStep())
                     }
@@ -105,6 +125,15 @@ internal object FakeWhisper {
                 scores[written.getOrElse(step) { END }] = 5f
 
                 return Outcome.Success(scores)
+            }
+
+            private fun writtenAfter(prompt: IntArray): List<Int> {
+                val punctuated = listOf(START_OF_PREVIOUS) + LanguagePrompts.PUNCTUATED_CHINESE.toList()
+                if (prompt.toList().take(punctuated.size) == punctuated) {
+                    return heard.marked
+                }
+
+                return if (prompt.last() == NO_TIMESTAMPS) heard.written else heard.again
             }
 
             private fun firstStep(): FloatArray {

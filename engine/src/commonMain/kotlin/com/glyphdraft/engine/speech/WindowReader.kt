@@ -68,19 +68,20 @@ internal class WindowReader(
         val languageId =
             ids.languageIds[language.code]
                 ?: return Outcome.Failure("The speech model does not know ${language.displayName}.")
-        val prompt = before(language) + intArrayOf(ids.start, languageId, ids.transcribe)
+        val start = intArrayOf(ids.start, languageId, ids.transcribe)
+        val prompts = LanguagePrompts.of(language).map { before(it) + start }
 
         val plain =
-            when (val written = write(window, prompt, Decoding.PLAIN)) {
+            when (val written = writeMarked(window, language, prompts, Decoding.PLAIN)) {
                 is Outcome.Failure -> return written
-                is Outcome.Success -> textOf(written.value, language)
+                is Outcome.Success -> written.value
             }
         val readings = mutableListOf(plain)
         if (again(plain)) {
             for (decoding in listOf(Decoding.TIMED, Decoding.OPEN)) {
-                when (val written = write(window, prompt, decoding)) {
+                when (val written = writeMarked(window, language, prompts, decoding)) {
                     is Outcome.Failure -> return written
-                    is Outcome.Success -> readings.add(textOf(written.value, language))
+                    is Outcome.Success -> readings.add(written.value)
                 }
             }
         }
@@ -88,19 +89,49 @@ internal class WindowReader(
         return Outcome.Success(readings)
     }
 
+    /**
+     * The window written after the first of [prompts], and after the next ones as long as it has an overlong sentence;
+     * the best marked of these.
+     */
+    private suspend fun writeMarked(
+        window: EncodedWindow,
+        language: Language,
+        prompts: List<IntArray>,
+        decoding: Decoding,
+    ): Outcome<WindowText> {
+        var best =
+            when (val written = write(window, prompts.first(), decoding)) {
+                is Outcome.Failure -> return written
+                is Outcome.Success -> textOf(written.value, language)
+            }
+        for (prompt in prompts.drop(1)) {
+            if (!LanguagePrompts.isRunOn(best.text)) {
+                break
+            }
+
+            val other =
+                when (val written = write(window, prompt, decoding)) {
+                    is Outcome.Failure -> return written
+                    is Outcome.Success -> textOf(written.value, language)
+                }
+            if (LanguagePrompts.isBetterMarked(other.text, best.text)) {
+                best = other
+            }
+        }
+
+        return Outcome.Success(best)
+    }
+
     private fun textOf(words: List<Int>, language: Language): WindowText =
         WindowText(language, vocabulary.text(words), words.size)
 
-    /**
-     * What is put before the start id. Left to itself, the model writes Chinese in traditional characters as often as
-     * not (and base without punctuation); a sentence in simplified characters before the window settles both.
-     */
-    private fun before(language: Language): IntArray {
-        if (language != Language.Chinese) {
-            return IntArray(0)
+    /** [sentence] as the text that stands before the window; nothing for an empty one. */
+    private fun before(sentence: IntArray): IntArray {
+        if (sentence.isEmpty()) {
+            return sentence
         }
 
-        return intArrayOf(ids.startOfPrevious) + SIMPLIFIED_CHINESE
+        return intArrayOf(ids.startOfPrevious) + sentence
     }
 
     private fun mostLikelyLanguage(scores: FloatArray): Language =
@@ -189,10 +220,7 @@ internal class WindowReader(
         return exp((scores[id] - highest).toDouble()) / total
     }
 
-    companion object {
-        /** The ids of "以下是简体中文的句子。" ("what follows are sentences in simplified Chinese"). */
-        val SIMPLIFIED_CHINESE = intArrayOf(3588, 4438, 1541, 11249, 222, 29485, 5975, 17174, 1546, 34592, 7626, 1543)
-
+    private companion object {
         /** Above this the window counts as having no speech (the spike saw 0.77 and more on none, 0.54 at most on speech). */
         private const val NO_SPEECH_THRESHOLD = 0.65
 

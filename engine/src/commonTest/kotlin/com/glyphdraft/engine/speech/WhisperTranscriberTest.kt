@@ -74,7 +74,7 @@ class WhisperTranscriberTest {
 
             transcribe(network, loud(3), hint = Language.Chinese)
 
-            val before = listOf(FakeWhisper.START_OF_PREVIOUS) + WindowReader.SIMPLIFIED_CHINESE.toList()
+            val before = listOf(FakeWhisper.START_OF_PREVIOUS) + LanguagePrompts.SIMPLIFIED_CHINESE.toList()
             assertEquals(listOf(before + FakeWhisper.promptFor(Language.Chinese)), network.prompts)
         }
 
