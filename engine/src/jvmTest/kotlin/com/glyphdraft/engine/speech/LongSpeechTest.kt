@@ -4,12 +4,12 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
-import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.TestModels
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.TimeSource
@@ -45,9 +45,7 @@ class LongSpeechTest {
         }
 
         val model = System.getenv(MODEL)?.takeIf { it.isNotBlank() } ?: SpeechManifest.BASE
-        val catalog = FileModelCatalog(SpeechManifest.packs.filter { it.pack.id == model }, TestModels.modelsFolder())
-        assertTrue(model in catalog.installedPackIds.value, "$model is not in ${TestModels.modelsFolder()}")
-        val recognizer = OnDeviceSpeechRecognizer(catalog, JvmAudioDecoder())
+        val recognizer = assertNotNull(installedRecognizer(model), "$model is not in ${TestModels.modelsFolder()}")
 
         reportFolder.mkdirs()
         line("## Long and failing files, $model")

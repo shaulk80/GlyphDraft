@@ -18,7 +18,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * A handwritten page to a translation with the real models ([ImageTranslationChain]), as a user would do it: auto-detect,
+ * A handwritten page to a translation with the real models ([TranslationChain]), as a user would do it: auto-detect,
  * except for Hebrew, which has to be chosen because handwritten Hebrew is not detected (decision 0023). English goes
  * into German, every other language into English. A page needs the model of its direction; one without is left out.
  *
@@ -34,7 +34,7 @@ class HandwritingTranslationTest {
 
     @Test
     fun aHandwrittenPageIsReadAndTranslated() {
-        val packs = ImageTranslationChain.READING_PACKS + ImageTranslationChain.CI_DIRECTIONS
+        val packs = TranslationChain.READING_PACKS + TranslationChain.CI_DIRECTIONS
         val catalog = TestModels.catalogWith("HandwritingTranslationTest", packs)
         if (catalog == null) {
             report.delete()
@@ -43,12 +43,12 @@ class HandwritingTranslationTest {
 
         val (runnable, notRun) =
             HandwritingPages.load().partition {
-                ImageTranslationChain.missingModels(catalog, it.language, targetOf(it.language)).isEmpty()
+                TranslationChain.missingModels(catalog, it.language, TranslationChain.targetOf(it.language)).isEmpty()
             }
         val failures = ArrayList<String>()
-        val translations = ArrayList<PageTranslation>()
+        val translations = ArrayList<TranslationRow>()
         OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
-            val chain = ImageTranslationChain(engine)
+            val chain = TranslationChain(engine)
             for (page in runnable) {
                 when (val outcome = runBlocking { translate(chain, page) }) {
                     is Outcome.Failure -> failures.add("${page.name}: ${outcome.message}")
@@ -57,7 +57,7 @@ class HandwritingTranslationTest {
             }
         }
 
-        val markdown = TranslationReport.markdown(translations, notRun.map { it.name })
+        val markdown = TranslationReport.handwriting(translations, notRun.map { it.name })
         report.parentFile.mkdirs()
         report.writeText(markdown, Charsets.UTF_8)
         println(markdown)
@@ -66,13 +66,11 @@ class HandwritingTranslationTest {
         assertTrue(failures.isEmpty(), failures.joinToString("\n"))
     }
 
-    private fun targetOf(language: Language): Language = if (language == Language.English) Language.German else Language.English
-
-    private suspend fun translate(chain: ImageTranslationChain, page: HandwritingPage): Outcome<PageTranslation> {
+    private suspend fun translate(chain: TranslationChain, page: HandwritingPage): Outcome<TranslationRow> {
         val image = ImageInput(page.image.name, page.image.readBytes())
         val expected = page.expected.readText(Charsets.UTF_8).trim()
         val hint = page.language.takeIf { it == Language.Hebrew }
-        val to = targetOf(page.language)
+        val to = TranslationChain.targetOf(page.language)
         val started = System.nanoTime()
         val outcome = chain.run(image, hint, page.language, to)
         val seconds = (System.nanoTime() - started) / NANOS_PER_SECOND
@@ -85,7 +83,7 @@ class HandwritingTranslationTest {
                     }
 
                     val note = OnDeviceOcrEngine.NO_TEXT
-                    return Outcome.Success(PageTranslation(page, to, errorRate = 1.0, chrf = 0.0, seconds, note))
+                    return Outcome.Success(row(page, to, errorRate = 1.0, chrf = 0.0, seconds, note))
                 }
                 is Outcome.Success -> outcome.value
             }
@@ -102,8 +100,11 @@ class HandwritingTranslationTest {
                 is Outcome.Success -> byLine.value
             }
 
-        return chain.chrfAgainst(lines, expected).map { chrf -> PageTranslation(page, to, errorRate, chrf, seconds, note) }
+        return chain.chrfAgainst(lines, expected).map { chrf -> row(page, to, errorRate, chrf, seconds, note) }
     }
+
+    private fun row(page: HandwritingPage, to: Language, errorRate: Double, chrf: Double, seconds: Double, note: String) =
+        TranslationRow(page.name, page.language, page.source, to, errorRate, chrf, seconds, note)
 
     private companion object {
         const val NANOS_PER_SECOND = 1_000_000_000.0

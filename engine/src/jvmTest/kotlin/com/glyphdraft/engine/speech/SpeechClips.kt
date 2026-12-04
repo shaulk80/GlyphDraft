@@ -1,6 +1,12 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.SpeechRecognizer
+import com.glyphdraft.core.map
+import com.glyphdraft.engine.models.FileModelCatalog
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.TestModels
 import java.io.File
 import kotlin.test.assertEquals
@@ -22,6 +28,36 @@ internal data class SpeechClip(
 ) {
     val audio: File get() = File(folder, "$name.wav")
     val expected: File get() = File(folder, "$name.txt")
+}
+
+/**
+ * A clip as a user would get it: [detected] is the language auto-detect found, [asGiven] the reading in the clip's own
+ * language (the detected one, or a second one with the language chosen). For silence it is the detected one.
+ */
+internal class ClipReading(val detected: Language, val asGiven: RecognitionResult)
+
+internal suspend fun SpeechRecognizer.readClip(clip: SpeechClip): Outcome<ClipReading> {
+    val first =
+        when (val outcome = recognize(fileAudioInput(clip.audio), null)) {
+            is Outcome.Failure -> return outcome
+            is Outcome.Success -> outcome.value
+        }
+    val given = clip.language
+    if (given == null || first.language == given) {
+        return Outcome.Success(ClipReading(first.language, first))
+    }
+
+    return recognize(fileAudioInput(clip.audio), given).map { ClipReading(first.language, it) }
+}
+
+/** The recognizer over one speech model of the models folder (see [TestModels]), or null when it is not installed. */
+internal fun installedRecognizer(packId: String): OnDeviceSpeechRecognizer? {
+    val catalog = FileModelCatalog(SpeechManifest.packs.filter { it.pack.id == packId }, TestModels.modelsFolder())
+    if (packId !in catalog.installedPackIds.value) {
+        return null
+    }
+
+    return OnDeviceSpeechRecognizer(catalog, JvmAudioDecoder())
 }
 
 /**

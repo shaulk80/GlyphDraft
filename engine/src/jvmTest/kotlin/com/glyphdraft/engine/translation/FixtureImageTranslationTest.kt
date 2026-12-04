@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * An image to a translation with the real models ([ImageTranslationChain]): the engine reads the fixture without being
+ * An image to a translation with the real models ([TranslationChain]): the engine reads the fixture without being
  * told the language, and the language it found goes to the translator with the target. Latin and non-Latin sources,
  * routes of one, two and three models, Hebrew in and out. Handwritten pages: [HandwritingTranslationTest].
  *
@@ -22,7 +22,7 @@ import kotlinx.coroutines.runBlocking
  * mistake costs the translation, not the quality of the translation (that is [FixtureTranslationTest]). A case needs the
  * reading pack and every model of its route; one that is not installed is left out and says so.
  *
- * On CI the cases of [ImageTranslationChain.CI_DIRECTIONS] run (English, German and French, the directions
+ * On CI the cases of [TranslationChain.CI_DIRECTIONS] run (English, German and French, the directions
  * [FixtureTranslationTest] downloads); with more models in the models folder (see [TestModels]) the others run as well.
  * `$env:GLYPHDRAFT_NETWORK_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*FixtureImageTranslationTest*"`
  */
@@ -50,15 +50,15 @@ class FixtureImageTranslationTest {
 
     @Test
     fun anImageIsReadAndTranslatedAsTheExactTextWouldBe() {
-        val packs = ImageTranslationChain.READING_PACKS + ImageTranslationChain.CI_DIRECTIONS
+        val packs = TranslationChain.READING_PACKS + TranslationChain.CI_DIRECTIONS
         val catalog = TestModels.catalogWith("FixtureImageTranslationTest", packs) ?: return
 
         val failures = ArrayList<String>()
         var run = 0
         OnDeviceEngine(TestModels.modelsFolder(), AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
-            val chain = ImageTranslationChain(engine)
+            val chain = TranslationChain(engine)
             for (case in cases) {
-                val missing = ImageTranslationChain.missingModels(catalog, case.from, case.to)
+                val missing = TranslationChain.missingModels(catalog, case.from, case.to)
                 if (missing.isNotEmpty()) {
                     println("${case.label} not run: $missing not installed.")
                     continue
@@ -75,7 +75,7 @@ class FixtureImageTranslationTest {
     }
 
     /** What is wrong with [case], or null. */
-    private fun check(chain: ImageTranslationChain, case: Case): String? {
+    private fun check(chain: TranslationChain, case: Case): String? {
         val image = ImageInput("${case.fixture}.png", File(TestModels.fixtures, "${case.fixture}.png").readBytes())
         val exactText = TestModels.expectedText(case.fixture).trim()
         val started = System.nanoTime()
@@ -91,7 +91,7 @@ class FixtureImageTranslationTest {
             }
 
         val seconds = (System.nanoTime() - started) / NANOS_PER_SECOND
-        val route = ImageTranslationChain.routeOf(translated.translation.route)
+        val route = TranslationChain.routeOf(translated.translation.route)
         println("${case.label} chrF %.1f against the exact text (route %s, %.1f s)".format(chrf, route, seconds))
         println("  read:       ${translated.recognition.text.replace("\n", " / ")}")
         println("  translated: ${translated.translation.text.replace("\n", " / ")}")

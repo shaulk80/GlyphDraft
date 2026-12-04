@@ -1,8 +1,8 @@
 # GlyphDraft
 
-AI-powered media translator: give it an image, get the text in it, in another language if you want. Runs on your device; reading online is an option you have to turn on. For Windows, Linux and Android.
+AI-powered media translator: give it an image or an audio file, get the text in it, in another language if you want. Runs on your device; reading images online is an option you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.3.0.** Text from an image and its translation into another language work (printed text and handwriting, language detected if you do not give it), with an optional online reader for difficult pages. Audio and the camera are still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.3.0.** Text from an image and its translation into another language work (printed text and handwriting, language detected if you do not give it), with an optional online reader for difficult pages. Audio to text is in the code and not in a release yet; the camera is still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
@@ -36,9 +36,36 @@ There is no switch for handwriting: a handwritten page is read like a printed on
 
 ## Audio (in development, not in a release yet)
 
-Choose "Audio" on the Home screen, pick a file and get what is said as text, on your device. On a computer the app reads WAV and MP3 (MP3 from 32 kHz up only); on Android also M4A, Ogg and FLAC.
+Choose "Audio" on the Home screen, pick a file and get what is said as text, on your device; translation works as for an image. **Your audio never leaves the device**: there is no online speech service, and the online reader concerns images only. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone.
 
-**Limits.** There are two speech models: the default one and "Speech (more accurate)", an optional download in Settings. Measured on an Intel i5-10600K PC and on an Android emulator on that PC, not on a phone:
+**Formats.**
+
+| | WAV | MP3 | M4A, Ogg, FLAC |
+|---|---|---|---|
+| Windows and Linux | yes | 32, 44.1 and 48 kHz only (others are refused: convert to WAV) | no |
+| Android | yes | yes | yes |
+
+**Quality.** There are two speech models: the default one and "Speech (more accurate)", an optional download in Settings. The figure is the share of words read wrongly (characters for Chinese and Japanese) on the test clips, with the language given; up to 10 % counts as good, up to 25 % as experimental, above that as poor.
+
+| Language | Default model | More accurate model | Measured on |
+|---|---|---|---|
+| English | experimental, 11 % | good, 5 % | 4 recordings of one person |
+| Russian | experimental, 22 % | good, 4 % | 4 recordings of one person |
+| Hebrew | **poor**, 62 % | **poor**, 35 % | 4 recordings of one person |
+| German | experimental, 12 % | experimental, 6 % | 4 AI-voiced clips |
+| French | experimental, 15 % | experimental, 4 % | 4 AI-voiced clips |
+| Spanish | experimental, 6 % | experimental, 0 % | 4 AI-voiced clips |
+| Chinese | experimental, 8 % | experimental, 2 % | 4 AI-voiced clips |
+| Japanese | experimental, 15 % | experimental, 12 % | 4 AI-voiced clips |
+
+- The clips are short (10 to 60 seconds) and few, and one person's voice says little about yours. Noise, accents, several speakers and poor microphones can do much worse.
+- German, French, Spanish, Chinese and Japanese were measured only on clips **spoken by an AI voice**, which is clearer than most real speech, so they count as experimental whatever the figure.
+- **Auto-detect often fails for Hebrew** with the default model. Choose "Hebrew" as the language.
+- **Noise without speech can give a made-up sentence** with the default model ([#93](https://github.com/shaulk80/GlyphDraft/issues/93)). Quiet noise and silence give "No speech was heard".
+- Recognition mistakes carry into the translation. Compare with "Original".
+- **A translation from Japanese or Chinese speech can leave out whole sentences.** The speech models sometimes write these languages without punctuation, and the translator then takes several sentences for one and drops parts of it. If "Original" has no full stops, do not rely on the translation being complete.
+
+**Limits.** Measured on an Intel i5-10600K PC and on an Android emulator on that PC, not on a phone:
 
 | | Default model | More accurate model |
 |---|---|---|
@@ -62,8 +89,8 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 
 ## Privacy
 
-- **Your images stay on your device unless you turn the online reader on.** By default recognition runs locally. The app has no account, no analytics and no crash reporting.
-- **Without the online reader, the only network use is the one-time download of language models**, the first time you read or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
+- **Your images stay on your device unless you turn the online reader on, and your audio always does.** By default recognition runs locally. The app has no account, no analytics and no crash reporting.
+- **Without the online reader, the only network use is the one-time download of models**, the first time you read, listen to or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
 
 **Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key.
 
@@ -81,15 +108,18 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 | Latin scripts, Chinese and Japanese (English, German, French, Spanish, Chinese, Japanese) | about 31 MB | PP-OCRv6 models by PaddlePaddle, from `huggingface.co` |
 | Russian | about 18 MB (8 MB when the pack above is installed) | PP-OCRv6 and PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
 | Hebrew | about 1 MB | Tesseract `tessdata_fast`, from `raw.githubusercontent.com` |
+| Speech, all eight languages | about 74 MB | Whisper base by OpenAI in the ONNX conversion of Xenova, from `huggingface.co` |
+| Speech (more accurate), optional | about 239 MB | Whisper small, from the same source |
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace.
 - **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (theme, default languages, where images are read, which online reader you agreed to and whether it corrects mistakes) and, if you enter one, the file with your API key. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Three things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); while an image is being decoded, a temporary copy of it in the same temp folder, deleted when decoding ends ([#69](https://github.com/shaulk80/GlyphDraft/issues/69)); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
-- **The log file** records start-up, errors, and one line per recognition: the name of the image file, the language, the number of characters, the time and, for an online reading, which service got the image. It never contains the recognized text, the translated text, the image itself or your API key. It stays on your device; if you report a problem, check it for file names you do not want to share.
+- **The log file** records start-up, errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, for an online reading, which service got the image. It never contains the recognized text, the translated text, the image or audio itself or your API key. It stays on your device; if you report a problem, check it for file names you do not want to share.
+- **The app keeps no copy of your audio.** It reads the chosen file where it is.
 
 ## Credits
 
-Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0).
+Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) by OpenAI (MIT license), converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova).
 
 ## Install
 
@@ -124,4 +154,4 @@ Packages are written to `dist/`. Without the release key (only the owner has it)
 
 ## License
 
-[Apache-2.0](LICENSE). Third-party models downloaded by the app have their own licenses (the reading models above are Apache-2.0, the translation models CC-BY 4.0, see Credits); libraries bundled in the app are checked against `config/allowed-licenses.json` at build time.
+[Apache-2.0](LICENSE). Third-party models downloaded by the app have their own licenses (the reading models above are Apache-2.0, the translation models CC-BY 4.0, the speech models MIT, see Credits); libraries bundled in the app are checked against `config/allowed-licenses.json` at build time.

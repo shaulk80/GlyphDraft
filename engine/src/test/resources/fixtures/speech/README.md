@@ -15,7 +15,7 @@ The goal is 4 clips per language: two `quiet`, one `noisy`, one `pause`. The tex
 
 ## Private recordings
 
-The owner's voice (en, he, ru) is not published. Those clips stay on the owner's machine in a folder of the same layout (manifest, `<name>.wav`, `<name>.txt`; no README), `C:\Vibe\z_tmp\GlyphDraftTests\Speechixtures`; the originals (phone M4A, PC WAV) are in `C:\Vibe\z_tmp\GlyphDraftTests\Speech`. The tests read that folder when the variable `GLYPHDRAFT_PRIVATE_SPEECH_DIR` names it, and report its clips as `real`; without it they use this folder only, so CI never sees them. `SpeechFixturesTest` fails if this folder ever holds a `real` clip.
+The owner's voice (en, he, ru) is not published. Those clips stay on the owner's machine in a folder of the same layout (manifest, `<name>.wav`, `<name>.txt`; no README), `C:\Vibe\z_tmp\GlyphDraftTests\Speech\fixtures`; the originals (phone M4A, PC WAV) are in `C:\Vibe\z_tmp\GlyphDraftTests\Speech`. The tests read that folder when the variable `GLYPHDRAFT_PRIVATE_SPEECH_DIR` names it, and report its clips as `real`; without it they use this folder only, so CI never sees them. `SpeechFixturesTest` fails if this folder ever holds a `real` clip.
 
 ## Format
 
