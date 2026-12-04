@@ -45,7 +45,7 @@ kotlin {
         inputs.property("failingSpeech", providers.environmentVariable("GLYPHDRAFT_FAILING_SPEECH").orElse(""))
         inputs.property("longSpeechModel", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH_MODEL").orElse(""))
     }
-    // HandwritingBaselineTest, HandwritingTranslationTest and SpeechBaselineTest write their tables here
+    // The handwriting and speech baseline and translation tests write their tables here
     // (scripts/build.ps1 prints them). Declared as outputs, so that a run taken from the build cache brings them.
     tasks.withType<Test>().matching { it.name == "jvmTest" }.configureEach {
         outputs.dir(layout.buildDirectory.dir("reports/handwriting")).withPropertyName("handwritingReport")
