@@ -2,11 +2,11 @@
 
 AI-powered media translator: give it an image or an audio file, get the text in it, in another language if you want. Runs on your device; reading images online is an option you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.3.0.** Text from an image and its translation into another language work (printed text and handwriting, language detected if you do not give it), with an optional online reader for difficult pages. Audio to text is in the code and not in a release yet; the camera is still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.4.0.** Text from an image (printed or handwritten) or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there is an optional online reader for difficult pages. The camera is still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
-Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image.
+Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio).
 
 **Translation.** Choose "Translate into" on the Home screen, or translate from the Result screen afterwards, and switch between the translation and the original; copy and save use the text you see. Targets: English, German, French, Spanish, Russian, Chinese and Hebrew; sources: all eight (Japanese is never a target, no usable model exists). The app translates between two languages other than English through English (and Hebrew through Russian), one model after the other, and says so in the picker ("via English", "download needed"). Quality: good between English and German, French, Spanish and Russian; weaker for Chinese as a target and for everything with Hebrew, which carry the mark "experimental" (Hebrew was read by a native speaker: fine for a hobby translation, not for sensitive documents). The translation keeps the lines of the page: a paragraph that the page wraps comes out as one line, while headings, list items and gaps stay. This is judged from where the lines are, so an unusual layout can come out wrong, and table columns are not restored. E-mail addresses and web links (beginning with `http://`, `https://` or `www.`) are kept exactly as they are. A sentence written in capitals is translated as if it were in normal letters, because the models handle capitals badly; its translation comes out in normal letters, and a name in it may begin with a small letter. Machine translation makes mistakes; check what matters.
 
@@ -34,7 +34,7 @@ There is no switch for handwriting: a handwritten page is read like a printed on
 
 **Online** (the reader below, your own API key). On the 16 photographed pages, one run on 2026-12-01: English 0.0 %, Russian 0.0 %, Hebrew 1.2 % (nearly all of it on one long page). With correction on, the text as written scored 0.0 %, 0.2 % and 2.8 %. "As written" is not guaranteed to be literal: the reader can mend a writer's mistake even with correction off, and on the long Hebrew page it left out a few words. The AI-drawn languages were not measured online.
 
-## Audio (in development, not in a release yet)
+## Audio
 
 Choose "Audio" on the Home screen, pick a file and get what is said as text, on your device; translation works as for an image. **Your audio never leaves the device**: there is no online speech service, and the online reader concerns images only. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone.
 
@@ -86,7 +86,7 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 1. ~~Text from an image (OCR); the language is detected if you do not give it.~~ (version 0.1)
 2. ~~Translation into a language you choose.~~ (version 0.2)
 3. ~~Handwritten text (see Handwriting).~~ (version 0.3)
-4. Audio to text.
+4. ~~Audio to text (see Audio).~~ (version 0.4)
 5. Android: point the camera at text and read it.
 
 ## Privacy
