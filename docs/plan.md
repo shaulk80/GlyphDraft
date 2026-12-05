@@ -36,7 +36,7 @@ Tasks:
 7. **Wiring and UI** (done, decision 0036). Both apps take audio: "Image" or "Audio" on Home, first-use model download, progress and Cancel, quality notes per language.
 8. **Long files and Android** (done, decision 0037). Long and failing files on the desktop and the emulator; limits in the README. #92 (sentences left out): a window with too little text is read again (done, decision 0038).
 9. **End to end and docs** (done, decision 0039). `FixtureSpeechTranslationTest`, README, `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m5.md`.
-10. **Hand test and v0.4.0.** Owner runs the checklist with recordings not in the fixtures; fixes; `/release 0.4.0`. Run 2026-12-05: a better default speech model was wanted (done, decision 0041); B7 and sections C and H still to run.
+10. **Hand test and v0.4.0.** Owner runs the checklist with recordings not in the fixtures; fixes; `/release 0.4.0`. Run 2026-12-05: a better default speech model was wanted (done, decision 0041); B7 and sections C and H run the same day. Findings 2 and 3 accepted. Left: merge, release.
 
 ## M6 - Android camera
 
