@@ -15,6 +15,7 @@ import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
 import com.glyphdraft.engine.keys.KeystoreKeyProtection
 import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AndroidImageDecoder
 import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
@@ -43,7 +44,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val decoder = AndroidImageDecoder()
 
     // The models are opened on first use, so building the engine costs nothing at start.
-    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, AndroidAudioDecoder())
+    // The smaller speech model is offered: the other needs memory a phone may not have (decision 0041).
+    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, AndroidAudioDecoder(), SpeechManifest.BASE)
 
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     private val online =

@@ -33,6 +33,9 @@ import kotlinx.coroutines.withContext
  * platform's [AudioDecoder]; it loads its model for one audio at a time, so [close] has nothing of it to release) and
  * the [Translator]. The models are opened on first use, so building this is cheap.
  *
+ * [preferredSpeechPack] is the speech model offered when none is installed, by its id in [SpeechManifest]: each app
+ * chooses for its platform (decision 0041); the smaller one unless it asks for another.
+ *
  * [close] releases the loaded models; call it when no read or translation is running. The apps keep one instance for
  * the life of the process.
  */
@@ -40,9 +43,13 @@ class OnDeviceEngine(
     private val modelsDirectory: Path,
     decoder: ImageDecoder,
     audioDecoder: AudioDecoder,
+    preferredSpeechPack: String = SpeechManifest.BASE,
 ) : AutoCloseable {
     private val fileCatalog =
-        FileModelCatalog(ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs, modelsDirectory)
+        FileModelCatalog(
+            ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + TranslationManifest.packs,
+            modelsDirectory,
+        )
     private val ocrEngine =
         OnDeviceOcrEngine(
             decoder = decoder,

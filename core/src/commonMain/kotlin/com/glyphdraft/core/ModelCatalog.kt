@@ -19,7 +19,7 @@ enum class Accuracy { Good, Experimental, Poor }
  * A speech pack (decision 0033) has the [languages] it hears and the [kind] [PackKind.Speech], so that it never counts
  * as a reader of images. [memoryBytes] is the memory its models take while they work; null when that is not worth saying.
  * [accuracy] says how well it hears each language, where that was measured. Speech packs are listed from the least to the
- * most accurate ([speechPack]).
+ * most accurate, and the one this device is offered first is [preferred] ([speechPack], decision 0041).
  */
 data class ModelPack(
     val id: String,
@@ -31,6 +31,7 @@ data class ModelPack(
     val kind: PackKind = if (direction == null) PackKind.Reading else PackKind.Translation,
     val memoryBytes: Long? = null,
     val accuracy: Map<Language, Accuracy> = emptyMap(),
+    val preferred: Boolean = false,
 )
 
 /** The packs that read images, in the same order. */
@@ -41,11 +42,12 @@ fun List<ModelPack>.speech(): List<ModelPack> = filter { it.kind == PackKind.Spe
 
 /**
  * The speech pack that hears [language] (null: any language): of those in [installed] the last listed, which is the most
- * accurate one; with none installed the first listed, which is the one to offer. Null when the app has none.
+ * accurate one; with none installed the one to offer, which is the [ModelPack.preferred] one, else the first listed.
+ * Null when the app has none.
  */
 fun List<ModelPack>.speechPack(installed: Set<String>, language: Language? = null): ModelPack? {
     val hearing = speech().filter { language == null || language in it.languages }
-    return hearing.lastOrNull { it.id in installed } ?: hearing.firstOrNull()
+    return hearing.lastOrNull { it.id in installed } ?: hearing.firstOrNull { it.preferred } ?: hearing.firstOrNull()
 }
 
 /** Which model packs exist and which of them are installed on this device. */

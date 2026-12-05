@@ -31,10 +31,13 @@ class OnDeviceEngineTest {
     fun anEmptyModelsFolderOffersEveryReadingSpeechAndTranslationPackAndInstallsNone() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
-            OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
-                val expected = ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs
-                assertEquals(expected.map { it.pack }, engine.catalog.packs)
-                assertTrue(engine.catalog.installedPackIds.value.isEmpty())
+            for (preferred in listOf(SpeechManifest.BASE, SpeechManifest.SMALL)) {
+                OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder(), preferred).use { engine ->
+                    val speech = SpeechManifest.packsPreferring(preferred)
+                    val expected = ModelManifest.packs + speech + TranslationManifest.packs
+                    assertEquals(expected.map { it.pack }, engine.catalog.packs, preferred)
+                    assertTrue(engine.catalog.installedPackIds.value.isEmpty(), preferred)
+                }
             }
         } finally {
             folder.toFile().deleteRecursively()

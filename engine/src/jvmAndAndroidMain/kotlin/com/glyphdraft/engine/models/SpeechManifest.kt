@@ -21,10 +21,11 @@ data class SpeechModelFiles(
 }
 
 /**
- * The speech models the app can download (decisions 0032 and 0033): Whisper base, the default, and Whisper small, the
- * optional more accurate one, both for all languages. The `Xenova` conversions, pinned like the models of
- * [ModelManifest] (URL at a fixed commit, SHA-256, size); the hub marks them Apache 2.0. To change a model, change
- * revision, hashes and sizes together.
+ * The speech models the app can download (decisions 0032 and 0033): Whisper base, the smaller one, and Whisper small,
+ * the more accurate one, both for all languages. Which of them is offered first is the app's choice (decision 0041):
+ * small on a computer, base on Android. The `Xenova` conversions, pinned like the models of [ModelManifest] (URL at a
+ * fixed commit, SHA-256, size); the hub marks them Apache 2.0. To change a model, change revision, hashes and sizes
+ * together.
  *
  * On disk: `<models>/speech/<base or small>/<file name>`.
  */
@@ -72,13 +73,17 @@ object SpeechManifest {
 
     /**
      * In the order the UI shows them, the less accurate first (the recognizer takes the last installed one). Base is
-     * experimental in every language it is not poor in (decision 0032).
+     * experimental in every language it is not poor in (decision 0032). No pack is marked as the one to offer.
      */
     val packs: List<PackManifest> =
         listOf(
-            packOf(BASE, "Speech", BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
+            packOf(BASE, "Speech (smaller)", BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
             packOf(SMALL, "Speech (more accurate)", SMALL_MEMORY_BYTES, experimental = false, smallAccuracy),
         )
+
+    /** [packs], with [preferredId] marked as the one to offer when no speech model is installed. */
+    fun packsPreferring(preferredId: String): List<PackManifest> =
+        packs.map { it.copy(pack = it.pack.copy(preferred = it.pack.id == preferredId)) }
 
     /** The files of the speech pack [packId]; null when it is not one. */
     fun filesOf(packId: String): SpeechModelFiles? = models[packId]
