@@ -4,11 +4,11 @@ Updated: 2026-12-05. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 2026-12-02 as a pre-release, after `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Hand tests: `docs/manual/m3.md`, `m4.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M5 are done. `v0.4.0` (audio) follows `v0.3.0` (handwriting, the online reader), `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Hand tests: `docs/manual/m3.md`, `m4.md`, `m5.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 ## Next
 
-**Next step:** merge PR #98, then `/release 0.4.0`; then M6. The hand test and re-test are done (2026-12-05); a computer offers speech-small first, Android base (decision 0041). Accepted: its findings 2 and 3, the MP3 refusal, #93.
+**Next step:** M6, the Android camera (not planned in tasks yet). First try `v0.4.0` on the owner's phone, speech and memory use above all. M5 hand test 2026-12-05: a computer offers speech-small first, Android base (decision 0041). Accepted: its findings 2 and 3, the MP3 refusal, #93.
 
 #92 fixed (decision 0038; not run on Android). #96: Whisper is asked for punctuation (decision 0040); 1 of 13 overlong Chinese windows stayed.
 

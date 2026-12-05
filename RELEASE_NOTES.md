@@ -1,5 +1,43 @@
 # Release notes
 
+## 0.4.0 (audio)
+
+The app now takes audio files too: get what is said as text, and translate it if you want. The camera is still to come.
+
+- **Audio to text.** Choose "Audio" on the Home screen and pick a file. Recognition runs on your device and **your audio never leaves it**: there is no online speech service. The same eight languages as for images, detected if you do not choose one. Translation, copy and save work as for an image. Progress is shown and "Cancel" stops it.
+- **Formats.** Windows and Linux: WAV, and MP3 at 32, 44.1 or 48 kHz. Android: WAV, MP3, M4A, Ogg and FLAC.
+- **Speech models**, downloaded on first use after the app has asked. Windows and Linux offer "Speech (more accurate)" (about 239 MB, up to about 3 GB of memory while it works), Android "Speech (smaller)" (about 74 MB, about 1.2 GB). The other can be downloaded in Settings; when both are installed, the more accurate one is used. The models are Whisper by OpenAI (see Credits).
+- **Quality** with the more accurate model, as the share of words read wrongly on the test clips: English 5 % and Russian 4 % (recordings of one person), Hebrew 35 % (**poor**). German, French, Spanish, Chinese and Japanese were measured on AI-voiced clips only (0 to 11 %), so they count as experimental. The smaller model is clearly worse: English 11 %, Russian 22 %, Hebrew 62 %. The README has the table.
+- **A page that looks wrong** now offers one reading with the online reader, "Read with Claude (Anthropic)", without changing your settings. It asks for the same consent and your own API key as before.
+- With auto-detect, a page that looks wrong because reading models are missing offers to install them and read it again (#51).
+- Fixed: the dashes of a list are no longer missed (#54), and a line that ends with a comma or a semicolon is translated together with the next one.
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.3.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Audio: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio: noise or music without speech can give made-up words (#93).
+- Audio: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open if you can. A phone may stop the work in the background, and one with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use the online reader for these, or check against "Original". The app does not offer it for every poor reading (not for Russian cursive).
+- A handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translating a badly read Hebrew page can take 30 to 46 seconds on the Android emulator.
+- The "This text looks wrong" card does not mention handwriting.
+- Machine translation makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- A page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator only, not on a real device.
+
 ## 0.3.0 (handwriting)
 
 The app now reads handwriting too, on your device and, if you choose, online. Audio and the camera are still to come.
