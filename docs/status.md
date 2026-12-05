@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-04. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-05. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -8,9 +8,9 @@ M0 to M4 are done. `v0.3.0` (handwriting, the online reader) was published on 20
 
 ## Next
 
-**Next step:** M5 task 10: the owner runs `docs/manual/m5.md` with new recordings, then fixes and `/release 0.4.0`. Tasks 1 to 9 are done. #92 (sentences left out by base): fixed (decision 0038; not run on Android).
+**Next step:** merge PR #98, then `/release 0.4.0`; then M6. The hand test and re-test are done (2026-12-05); a computer offers speech-small first, Android base (decision 0041). Accepted: its findings 2 and 3, the MP3 refusal, #93.
 
-#96 (unpunctuated ja/zh speech lost sentences in translation): Whisper is now asked for punctuation (decision 0040); 1 of 13 overlong Chinese windows stayed.
+#92 fixed (decision 0038; not run on Android). #96: Whisper is asked for punctuation (decision 0040); 1 of 13 overlong Chinese windows stayed.
 
 Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
@@ -28,6 +28,5 @@ Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/
 
 - Trademark search 2026-12-02: no conflict (decision 0029); repeat before a store listing.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
-- Not verified: Android on a real device (emulator API 37 only). Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
+- Not verified: Android on a real device (emulator API 37 only; the owner has a phone to use). Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
 - Android: state is lost when the OS kills the background process (only rotation is handled).
-- Hand-test how-to and results: `docs/manual-testing.md` and `docs/manual/` (one file per milestone).

@@ -45,9 +45,11 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 | Windows and Linux | yes | 32, 44.1 and 48 kHz only (others are refused: convert to WAV) | no |
 | Android | yes | yes | yes |
 
-**Quality.** There are two speech models: the default one and "Speech (more accurate)", an optional download in Settings. The figure is the share of words read wrongly (characters for Chinese and Japanese) on the test clips, with the language given; up to 10 % counts as good, up to 25 % as experimental, above that as poor.
+**Models.** There are two speech models, "Speech (smaller)" and "Speech (more accurate)". On first use Windows and Linux offer the more accurate one, Android the smaller one, which needs less than half the memory. The other can be downloaded in Settings; when both are installed, the more accurate one is used.
 
-| Language | Default model | More accurate model | Measured on |
+**Quality.** The figure is the share of words read wrongly (characters for Chinese and Japanese) on the test clips, with the language given; up to 10 % counts as good, up to 25 % as experimental, above that as poor.
+
+| Language | Smaller model | More accurate model | Measured on |
 |---|---|---|---|
 | English | experimental, 11 % | good, 5 % | 4 recordings of one person |
 | Russian | experimental, 22 % | good, 4 % | 4 recordings of one person |
@@ -60,22 +62,22 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 
 - The clips are short (10 to 60 seconds) and few, and one person's voice says little about yours. Noise, accents, several speakers and poor microphones can do much worse.
 - German, French, Spanish, Chinese and Japanese were measured only on clips **spoken by an AI voice**, which is clearer than most real speech, so they count as experimental whatever the figure.
-- **Auto-detect often fails for Hebrew** with the default model. Choose "Hebrew" as the language.
-- **Noise without speech can give a made-up sentence** with the default model ([#93](https://github.com/shaulk80/GlyphDraft/issues/93)). Quiet noise and silence give "No speech was heard".
+- **Auto-detect often fails for Hebrew**, above all with the smaller model. Choose "Hebrew" as the language.
+- **Noise or music without speech can give made-up words** with either model ([#93](https://github.com/shaulk80/GlyphDraft/issues/93)): often "Thank you." from the more accurate one, longer sentences from the smaller one. Silence and very quiet noise give "No speech was heard".
 - Recognition mistakes carry into the translation. Compare with "Original".
 - **Check a translation from Japanese or Chinese speech where "Original" has a long stretch without a full stop.** The translator takes such a stretch for one sentence and can drop parts of it. The app asks the speech model for punctuation, which cured nearly all such stretches in the tests, but not every one.
 
 **Limits.** Measured on an Intel i5-10600K PC and on an Android emulator on that PC, not on a phone:
 
-| | Default model | More accurate model |
+| | Smaller model | More accurate model |
 |---|---|---|
-| Time for 10 minutes of audio, PC | 35 to 75 s | 1.5 to 2 min |
+| Time for 10 minutes of audio, PC | 45 s to 1.5 min | 1.5 to 3 min |
 | Time for 10 minutes of audio, Android emulator | 1 to 2 min | 3 min |
 | Memory while it works, PC | about 1.5 GB | about 2.9 GB |
 | Memory while it works, Android emulator | about 1.2 GB | about 2.5 GB |
 
-- **No length limit is set.** A file is read piece by piece, so memory does not grow with its length; one hour was tried on the PC (under 4 minutes with the default model). The text appears only at the end, and "Cancel" discards it.
-- **Sentences can be missing.** The model sometimes stops early within a stretch of up to 30 seconds and leaves the rest out, without any sign in the text. The app reads a stretch again when very little text came of it, which brought back most of what was lost on joined test clips, but not all; a small loss is not noticed. It happens mainly with the default model; use the more accurate one where every sentence matters.
+- **No length limit is set.** A file is read piece by piece, so memory does not grow with its length; one hour was tried on the PC (under 4 minutes with the smaller model, 8.5 minutes with the more accurate one). The text appears only at the end, and "Cancel" discards it.
+- **Sentences can be missing.** The model sometimes stops early within a stretch of up to 30 seconds and leaves the rest out, without any sign in the text. The app reads a stretch again when very little text came of it, which brought back most of what was lost on joined test clips, but not all; a small loss is not noticed. It happens mainly with the smaller model; use the more accurate one where every sentence matters.
 - **On Android, keep the app open if you can.** The emulator went on working in the background and with the screen off; a phone may stop it to save power or memory. A phone with little free memory may close the app, above all with the more accurate model.
 - **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
 
@@ -108,8 +110,8 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 | Latin scripts, Chinese and Japanese (English, German, French, Spanish, Chinese, Japanese) | about 31 MB | PP-OCRv6 models by PaddlePaddle, from `huggingface.co` |
 | Russian | about 18 MB (8 MB when the pack above is installed) | PP-OCRv6 and PP-OCRv5 models by PaddlePaddle, from `huggingface.co` |
 | Hebrew | about 1 MB | Tesseract `tessdata_fast`, from `raw.githubusercontent.com` |
-| Speech, all eight languages | about 74 MB | Whisper base by OpenAI in the ONNX conversion of Xenova, from `huggingface.co` |
-| Speech (more accurate), optional | about 239 MB | Whisper small, from the same source |
+| Speech (more accurate), all eight languages; offered on Windows and Linux | about 239 MB | Whisper small by OpenAI in the ONNX conversion of Xenova, from `huggingface.co` |
+| Speech (smaller), all eight languages; offered on Android | about 74 MB | Whisper base, from the same source |
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace.

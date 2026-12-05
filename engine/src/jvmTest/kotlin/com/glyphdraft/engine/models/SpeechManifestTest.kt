@@ -82,6 +82,24 @@ class SpeechManifestTest {
         }
     }
 
+    /** What each app offers first (decision 0041); an id that is none of ours marks none. */
+    @Test
+    fun onlyTheAskedForPackIsPreferred() {
+        val cases =
+            listOf(
+                SpeechManifest.BASE to listOf(SpeechManifest.BASE),
+                SpeechManifest.SMALL to listOf(SpeechManifest.SMALL),
+                ModelManifest.HEBREW to emptyList(),
+            )
+
+        for ((asked, preferred) in cases) {
+            val packs = SpeechManifest.packsPreferring(asked)
+
+            assertEquals(preferred, packs.filter { it.pack.preferred }.map { it.pack.id }, asked)
+            assertEquals(manifests, packs.map { it.copy(pack = it.pack.copy(preferred = false)) }, asked)
+        }
+    }
+
     @Test
     fun speechPacksAddNoLanguageThatCanBeReadFromAnImage() {
         val folder = Files.createTempDirectory("glyphdraft-speech")

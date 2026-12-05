@@ -15,6 +15,7 @@ import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
 import com.glyphdraft.engine.keys.OwnerOnlyKeyProtection
 import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.online.AwtJpegEncoder
 import com.glyphdraft.engine.onlineReading
@@ -44,7 +45,8 @@ fun main() {
 
     // The models are opened on first use, so building the engine costs nothing at start.
     val decoder = AwtImageDecoder()
-    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, JvmAudioDecoder())
+    // A computer has the memory for the more accurate speech model, so it is the one offered (decision 0041).
+    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, JvmAudioDecoder(), SpeechManifest.SMALL)
     val onDevice = LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) }
     val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.

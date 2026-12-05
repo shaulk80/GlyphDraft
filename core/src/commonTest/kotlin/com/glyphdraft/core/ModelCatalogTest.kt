@@ -119,6 +119,28 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun thePreferredSpeechPackIsOfferedButAnInstalledOneIsUsed() {
+        val base = ModelPack("base", "Speech (smaller)", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val small =
+            ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech, preferred = true)
+        val packs = listOf(latin, base, small)
+        val cases =
+            listOf(
+                Triple(emptySet<String>(), null, small),
+                Triple(setOf("latin"), null, small),
+                Triple(setOf("base"), null, base),
+                Triple(setOf("small"), null, small),
+                Triple(setOf("base", "small"), null, small),
+                Triple(emptySet<String>(), Language.Hebrew, base),
+                Triple(emptySet<String>(), Language.Japanese, null),
+            )
+
+        for ((installed, language, expected) in cases) {
+            assertEquals(expected, packs.speechPack(installed, language), "installed=$installed, language=$language")
+        }
+    }
+
+    @Test
     fun theKindFollowsFromTheDirectionUnlessItIsGiven() {
         val translation = ModelPack("de-en", "German to English", emptySet(), 1, TranslationDirection(Language.German, Language.English))
 
