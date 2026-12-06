@@ -1,6 +1,6 @@
 # GlyphDraft: plan
 
-Milestones with a goal and a Definition of Done (DoD). The current and next milestone are in detail; closed ones are one line each, and their full text (task lists, DoD) is in `docs/history/` (`plan-M0-M1.md`, `plan-M2.md`, `plan-M3.md`, `plan-M4.md`), which is not read at session start. Task-level detail is written when a milestone starts, not before; each task is one pull request. Order follows the brief (docs/brief.md). Keep this file under 8 KB.
+Milestones with a goal and a Definition of Done (DoD). The current and next milestone are in detail; closed ones are one line each, and their full text (task lists, DoD) is in `docs/history/` (`plan-M0-M1.md`, `plan-M2.md`, `plan-M3.md`, `plan-M4.md`, `plan-M5.md`), which is not read at session start. Task-level detail is written when a milestone starts, not before; each task is one pull request. Order follows the brief (docs/brief.md). Keep this file under 8 KB.
 
 ## Closed milestones
 
@@ -9,44 +9,38 @@ Milestones with a goal and a Definition of Done (DoD). The current and next mile
 - **M2 - OCR with language detection.** PP-OCR on ONNX Runtime, Hebrew through Tesseract, language detection, model download on first use, icons, signed APK (docs/manual/m2.md). `v0.1.0` 2026-11-22.
 - **M3 - Translation.** On-device OPUS-MT on ONNX Runtime, own tokenizer, routes through English and Russian, translation UI (decisions 0012 to 0021; docs/manual/m3.md). `v0.2.0` 2026-11-26.
 - **M4 - Handwriting.** PP-OCRv6 on the device (English good, Russian experimental, Hebrew poor), handwriting fixtures, the online reader (Claude Opus 5.5, opt-in, own key) with optional correction (decisions 0022 to 0030; docs/manual/m4.md). `v0.3.0` 2026-12-02.
+- **M5 - Audio.** Whisper (base, small) on ONNX Runtime, audio decoding, long files, speech model choice and removal in Settings (decisions 0031 to 0042; docs/manual/m5.md, android-device.md). `v0.4.0` 2026-12-05. Full plan: `docs/history/plan-M5.md`.
 All pre-releases.
 - Open from M0: `stacks/kotlin-multiplatform.md` for the newproject skill is the owner's call.
-
-## M5 - Audio
-
-Goal: audio file in, text (optionally translated) out.
-
-DoD: `SpeechRecognizer` interface and on-device implementation (Whisper family; size and speed trade-off recorded); supported audio formats listed; long files processed without freezing the UI, cancellable; speech fixtures with an accuracy figure per language (warning, not gate); owner hand test on desktop and the emulator; released as `v0.4.0` (pre-release).
-
-Planned 2026-12-02; one pull request per task, `docs/status.md` updated in each. Defaults until the owner says otherwise: audio files only (no microphone); text only (no timestamps); on-device only (no online speech); the M4 quality bar as mean WER (CER for zh, ja): up to 10 % good, up to 25 % experimental, above poor; a pack stays near the 150 MB ceiling of decision 0012, a larger model for one language would be an optional marked download like `he-en`; Whisper's own translate task is not used, the OPUS-MT routes translate.
-
-Design notes from the code (2026-12-02):
-- `RecognitionResult` fits speech: Result screen, translation, copy and save stay as they are. `AudioInput` cannot be bytes like `ImageInput` (50 MB limit; an hour of WAV is 600 MB): name, size and a way to open a stream.
-- A speech pack would count in `usableLanguages()` and `missingReadingPacks` as a reader of images; `ModelPack` needs a kind first (task 4). `AppState.image` and `canRecognize` assume an image; task 7 widens them to "the input".
-- Reused: ONNX Runtime, the cache decoders of M3, manifest and installer. New: mel spectrogram, byte-level BPE (M3's tokenizer is Unigram), audio decoding.
-- The license allow-list is Apache 2.0 and MIT, which rules out the usual LGPL Java MP3 and FLAC decoders and JavaCPP's FFmpeg. Whisper is MIT.
-
-Tasks:
-1. **Online reader hint** (agreed 2026-12-02; done, decision 0031). When the on-device reading of an image looks poor (`lowQuality`), the card offers "Read with the online reader" (idea of #51; online scored 0 to 3 % CER where the device is poor). One-time read with the first reader of the list, the setting stays; no key: opens Settings; no consent: the usual question. First measure which handwriting fixtures `ReadQuality` flags (Hebrew yes; Russian cursive probably not) and record in a decision what the hint covers.
-2. **Speech fixtures.** At least 4 clips per language, 10 to 60 s, plain and noisy, one with silence; expected text as spoken, small files. Own voice for en, he, ru, kept out of the repository by the owner's choice (private folder, `GLYPHDRAFT_PRIVATE_SPEECH_DIR`, so CI does not see them); synthetic voices for de, fr, es, zh, ja (Qwen3-TTS) and, as CI copies of the private texts, for en (Qwen3-TTS), ru and he (Gemini speech API), marked synthetic as in M4. One long file (10 min or more) for task 8, out of git if over 1 MB. Opt-in test reports the figure per language, never fails on accuracy; CI shows the table.
-3. **Speech spike** (done, `docs/spikes/m5-speech.md`). Gate passed: decision 0032 (Whisper int8 on our ONNX Runtime; base, optional small; formats).
-4. **Core types and models** (done, decision 0033). Speech types and a stub in `core`, `PackKind` on `ModelPack`, pinned speech models in the Settings list.
-5. **Audio decoding** (done, decision 0034). `AudioDecoder` in `engine`; desktop WAV and MPEG-1 MP3 (lower rates refused), Android through `MediaExtractor`.
-6. **Whisper pipeline** (done, decision 0035). `OnDeviceSpeechRecognizer` in `engine`, not wired in yet; `SpeechBaselineTest` reports the error per language.
-7. **Wiring and UI** (done, decision 0036). Both apps take audio: "Image" or "Audio" on Home, first-use model download, progress and Cancel, quality notes per language.
-8. **Long files and Android** (done, decision 0037). Long and failing files on the desktop and the emulator; limits in the README. #92 (sentences left out): a window with too little text is read again (done, decision 0038).
-9. **End to end and docs** (done, decision 0039). `FixtureSpeechTranslationTest`, README, `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m5.md`.
-10. **Hand test and v0.4.0.** Owner runs the checklist with recordings not in the fixtures; fixes; `/release 0.4.0`. Run 2026-12-05: a better default speech model was wanted (done, decision 0041); B7 and sections C and H run the same day. Findings 2 and 3 accepted. Left: merge, release.
 
 ## M6 - Android camera
 
 Goal: point the camera at text, get the text.
 
-DoD: CameraX preview with permission flow; capture-and-recognise first, live recognition if performance allows; runs on a real device; the owner has tried it.
+DoD: CameraX preview with permission flow; capture-and-recognise first, live recognition if performance allows; runs on a real device; the owner has tried it; released as `v0.5.0` (pre-release).
+
+Planned 2026-12-06; one pull request per task, `docs/status.md` updated in each. Defaults until the owner says otherwise: Android only (no desktop webcam); in-app CameraX preview, not the system camera app (the brief wants the app to open the camera); the photo goes through the existing image path (`ImageInput`, `OcrEngine`, translation, online reader), so Result, translation, copy and save stay as they are; nothing is written to disk (the photo stays in memory, the app keeps no copy); the camera button appears only on a device that has a camera, the app stays installable without one; live recognition only if the spike gate says the phone can do it.
+
+Design notes from the code (2026-12-06):
+- `ImagePicker.pick()` returns an `ImageInput` from a system picker; a photo is the same value from another source. `AndroidImageDecoder` already decodes at 2048 px or less and applies EXIF orientation, so a JPEG with EXIF is enough. CameraX can write the JPEG to an `OutputStream` (in memory, EXIF included): to verify in the spike.
+- The preview is Compose on Android only, so `ui` gets a slot, not CameraX: `App` takes an optional camera composable, and `AppState` holds whether it is open (survives rotation like the pickers, `MainViewModel` owns the controller). Back closes it.
+- Photos differ from scans: perspective, blur, glare, low light. The detector levels tilt (`PageTilt`) but nothing is known of photos; M6 needs a photo fixture set first, as M4 needed handwriting fixtures.
+- New dependencies: CameraX (Apache 2.0, to check against `config/allowed-licenses.json`), `CAMERA` permission. `architecture.md` and the manifest comment say "INTERNET only": update.
+- OCR time per frame on the phone is unknown (PP-OCR on a page: measure; speech base took 5 s for 13 s of audio on the Redmi Note 11). Live recognition lives or dies on it.
+
+Tasks:
+1. **Camera spike** (`docs/spikes/m6-camera.md`, decision). CameraX license and APK growth; in-memory capture with EXIF; does the emulator's virtual scene camera run in the CI emulator; OCR time per frame on the phone and the emulator through a debug probe (like `AudioProbe`). Gate: record go or no-go for live recognition (go if a frame reads in about 1 s or less, else live is a repeated still).
+2. **Seam and state.** Camera slot in `App`, `AppState` open flag, `AppController.openCamera` and `photoTaken(ImageInput)` that sets the image like `pickImage`; "Take photo" next to "Choose image" when the host offers a camera; tests in `ui`.
+3. **CameraX capture.** `CameraScreen` in `androidApp`: permission flow (ask, rationale, denied for good: open app settings), preview, shutter, capture to memory, rotation, closed on Back; manifest (`CAMERA`, `uses-feature` not required); licenses; emulator smoke through the virtual scene if the spike allows (`scripts/smoke-android.sh`).
+4. **Photo fixtures.** Photos of print and handwriting taken with the phone (plain, dim, tilted, glare), kept in the style of the handwriting fixtures (README, the owner's content stays private if personal); opt-in test reports CER per case, never judges; compare with the scans.
+5. **Capture aids.** What the fixtures show is needed: tap to focus, torch, zoom, a review with "Use" or "Retake", and on a poor read ("looks wrong" card, decision 0011) a "Retake" next to the online-reader hint.
+6. **Live recognition** (only after a go in task 1). `ImageAnalysis`, one frame in flight, latest frame only; the text read so far shows under the preview; "Use this text" freezes it and goes to Result; no translation while live; note on battery and heat.
+7. **End to end and docs.** README, `architecture.md`, `CLAUDE.md` if needed, checklist `docs/manual/m6.md`.
+8. **Hand test and v0.5.0.** Owner runs the checklist on the phone; fixes; `/release 0.5.0`.
 
 ## Later (unscheduled, only if wanted)
 
 - Engine settings screen and further cloud engines (M4 brings the first, for reading, and the provider list; `gemini-3.5-flash-lite` was the other candidate).
 - Online translation (idea 2026-11-23, not decided): an optional `Translator` calling a cloud service with the user's own key, off by default. Gains: no gaps (en to ja, en to he), better quality, no downloads. Costs: text leaves the device (opt-in, README), key storage, provider terms. The 2026-11-27 yes to an online path covers reading only.
-- Microphone recording and live transcription (after M5), timestamps and subtitle export.
+- Microphone recording and live transcription, timestamps and subtitle export.
 - Play Store listing, Windows code signing or installer, Linux packages (deb, AppImage). Each is an optional gate; v1 does not depend on them.
