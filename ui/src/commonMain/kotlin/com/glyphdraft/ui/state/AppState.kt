@@ -27,7 +27,7 @@ enum class InputKind { Image, Audio }
  * time between "Cancel" and the engine returning from the native step it cannot interrupt. The screen is already free
  * then (not [AppState.busy]); the [AppController] makes whatever starts next wait for the engine.
  */
-enum class Activity { Idle, Picking, Installing, Recognizing, Translating, Cancelling, Saving }
+enum class Activity { Idle, Picking, Installing, Removing, Recognizing, Translating, Cancelling, Saving }
 
 /** What a download continues with once the models are installed. */
 enum class AfterInstall { Nothing, Recognize, Translate }
@@ -83,6 +83,8 @@ data class AppState(
     val packs: List<ModelPack> = emptyList(),
     val installedPackIds: Set<String> = emptySet(),
     val installPrompt: InstallPrompt? = null,
+    /** The speech pack the user is asked to confirm the removal of. */
+    val removePrompt: ModelPack? = null,
     /** The online readers the user can choose, in the order the UI shows them. */
     val onlineReaders: List<OnlineReader> = emptyList(),
     /** The stored API key of each reader, by id; no entry until it was looked up. */
@@ -158,7 +160,13 @@ data class AppState(
      * The speech pack that would hear the next audio, or that would be offered for it; its accuracy is what Home warns
      * about. Null when the app has no speech pack for the chosen language.
      */
-    val speechPackForLanguage: ModelPack? get() = packs.speechPack(installedPackIds, language)
+    val speechPackForLanguage: ModelPack? get() = packs.speechPack(installedPackIds, language, settings.speechModel)
+
+    /** The installed speech pack that hears the audio now (the chosen one, else the most accurate); null when none is installed. */
+    val activeSpeechPack: ModelPack? get() = packs.speechPack(installedPackIds, null, settings.speechModel)?.takeIf { isInstalled(it) }
+
+    /** True when two or more speech packs are installed, so that the user has something to choose between. */
+    val choosesSpeechModel: Boolean get() = packs.speech().count { isInstalled(it) } > 1
 
     /**
      * The name in the pickers; a language that needs a download before it can be read, or heard when [input] is audio,
@@ -180,7 +188,7 @@ data class AppState(
     val busy: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
-    val asking: Boolean get() = installPrompt != null || consentPrompt != null
+    val asking: Boolean get() = installPrompt != null || consentPrompt != null || removePrompt != null
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 

@@ -119,6 +119,33 @@ class ModelCatalogTest {
     }
 
     @Test
+    fun theChosenSpeechPackIsUsedWhenItIsInstalledAndHearsTheLanguage() {
+        val base = ModelPack("base", "Speech (smaller)", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val small = ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech)
+        val packs = listOf(latin, base, small)
+        val both = setOf("base", "small")
+        val cases =
+            listOf(
+                SpeechChoice("base", both, null, base),
+                SpeechChoice("small", both, null, small),
+                SpeechChoice(null, both, null, small),
+                // A choice that is not installed (removed, or never downloaded) counts as none.
+                SpeechChoice("base", setOf("small"), null, small),
+                SpeechChoice("small", setOf("base"), null, base),
+                SpeechChoice("nonsense", both, null, small),
+                // A choice that does not hear the language gives way to one that does.
+                SpeechChoice("small", both, Language.Hebrew, base),
+                SpeechChoice("base", emptySet(), null, base),
+            )
+
+        for (case in cases) {
+            assertEquals(case.expected, packs.speechPack(case.installed, case.language, case.chosen), "$case")
+        }
+    }
+
+    private data class SpeechChoice(val chosen: String?, val installed: Set<String>, val language: Language?, val expected: ModelPack)
+
+    @Test
     fun thePreferredSpeechPackIsOfferedButAnInstalledOneIsUsed() {
         val base = ModelPack("base", "Speech (smaller)", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
         val small =

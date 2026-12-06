@@ -14,10 +14,11 @@ class LoggingSpeechRecognizer(
     override suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String?,
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> {
         val started = TimeSource.Monotonic.markNow()
-        val outcome = inner.recognize(audio, languageHint, onProgress)
+        val outcome = inner.recognize(audio, languageHint, model, onProgress)
         val millis = started.elapsedNow().inWholeMilliseconds
         val request = "'${audio.name}' (language ${languageHint?.code ?: "not given"})"
         when (outcome) {

@@ -6,8 +6,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 /**
- * Removes the model files of earlier versions from the models folder, so that a replaced model does not stay on disk
- * for good. Only the files named in [paths] (relative to [modelsDirectory]) are deleted, and the folder of each when
+ * Removes model files from the models folder: those of earlier versions, so that a replaced model does not stay on disk
+ * for good, and those of a pack the user removes. Only the files named in [paths] (relative to [modelsDirectory]) are deleted, and the folder of each when
  * nothing else is left in it.
  */
 class RetiredModelFiles(
@@ -38,7 +38,7 @@ class RetiredModelFiles(
 
         val first = problems.firstOrNull() ?: return Outcome.Success(removed)
 
-        return Outcome.Failure("Old model files could not be removed: ${problems.joinToString { it.toString() }}", first)
+        return Outcome.Failure("Model files could not be removed: ${problems.joinToString { it.toString() }}", first)
     }
 
     private fun deleteIfEmpty(folder: Path) {

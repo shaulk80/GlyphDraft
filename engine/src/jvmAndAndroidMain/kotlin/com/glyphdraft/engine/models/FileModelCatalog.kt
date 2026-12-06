@@ -2,6 +2,7 @@ package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.Outcome
 import java.nio.file.Files
 import java.nio.file.Path
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +41,32 @@ class FileModelCatalog(
     fun hasFile(file: ModelFile): Boolean {
         val path = pathOf(file)
         return Files.isRegularFile(path) && Files.size(path) == file.sizeBytes
+    }
+
+    /**
+     * Deletes the files of the pack [packId] that no other installed pack needs (the text detector is shared), and the
+     * folders left empty. An unknown or not installed pack is no problem. Looks at the disk again afterwards, also after a
+     * failure, because some of the files may be gone.
+     */
+    fun remove(packId: String): Outcome<Unit> {
+        val manifest = manifestOf(packId)
+        if (manifest == null) {
+            return Outcome.Failure("Unknown model pack '$packId'.")
+        }
+
+        if (packId !in installedIds.value) {
+            return Outcome.Success(Unit)
+        }
+
+        val others = manifests.filter { it.pack.id != packId && it.pack.id in installedIds.value }
+        val needed = others.flatMapTo(mutableSetOf()) { other -> other.files.map { it.path } }
+        val paths = manifest.files.map { it.path }.filterNot { it in needed }
+        val outcome = RetiredModelFiles(modelsDirectory, paths).remove()
+        refresh()
+        return when (outcome) {
+            is Outcome.Failure -> outcome
+            is Outcome.Success -> Outcome.Success(Unit)
+        }
     }
 
     /** Looks at the disk again; called by the installer after it finished a pack. */

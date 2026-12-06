@@ -22,11 +22,14 @@ interface SpeechRecognizer {
      * `detected = true`. [onProgress] is told how much of the audio is done (it may be called from any thread).
      * A model that is not installed, a format that cannot be read, a damaged file and similar expected problems come
      * back as [Outcome.Failure] with a message for the user. Audio without speech succeeds with an empty text.
+     * [model] is the id of the speech pack to hear with ([Settings.speechModel]); null, or one that is not installed,
+     * means the most accurate installed one.
      * The call is cancellable and does its heavy work off the calling thread.
      */
     suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String? = null,
         onProgress: (SpeechProgress) -> Unit = {},
     ): Outcome<RecognitionResult>
 }

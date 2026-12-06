@@ -68,4 +68,15 @@ class StubModelInstallerTest {
             assertEquals(2, reported.size)
             assertFalse(pack.id in catalog.installedPackIds.value)
         }
+
+    @Test
+    fun removeMarksAnInstalledPackNotInstalledAndRemovingAgainSucceeds() =
+        runTest {
+            val catalog = StubModelCatalog()
+            val installer = StubModelInstaller(catalog, steps = 1, stepMillis = 1)
+
+            assertIs<Outcome.Success<Unit>>(installer.remove(pack))
+            assertFalse(pack.id in catalog.installedPackIds.value)
+            assertIs<Outcome.Success<Unit>>(installer.remove(pack))
+        }
 }

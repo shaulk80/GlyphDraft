@@ -22,6 +22,7 @@ class StubSpeechRecognizer(
     override suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String?,
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> =
         when (val first = firstRead(audio)) {

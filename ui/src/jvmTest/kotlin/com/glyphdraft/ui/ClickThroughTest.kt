@@ -137,6 +137,7 @@ private class SteppingRecognizer : SpeechRecognizer {
     override suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String?,
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> {
         onProgress(SpeechProgress(done = 12.seconds, total = 65.seconds))
@@ -373,6 +374,40 @@ class ClickThroughTest {
 
             waitForText("Installed")
             assertEquals(setOf("speech-small"), app.state.value.installedPackIds)
+        }
+
+    @Test
+    fun settingsSwitchesBetweenTwoSpeechModelsAndRemovesOneAfterTheConfirmation() =
+        runComposeUiTest {
+            val smaller = ModelPack("speech-base", "Speech (smaller)", setOf(Language.English), 74 * MB, kind = PackKind.Speech)
+            val better = ModelPack("speech-small", "Speech (more accurate)", setOf(Language.English), 238 * MB, kind = PackKind.Speech)
+            val both = StubModelCatalog(listOf(smaller, better))
+            val settings = InMemorySettingsStore()
+            val app =
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, both, StubModelInstaller(both, steps = 2, stepMillis = 0), settings)
+            showApp(app)
+
+            click("Settings")
+            waitForText("In use")
+            onNode(hasText("Use this model") and hasClickAction()).performScrollTo().performClick()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { app.state.value.settings.speechModel == "speech-base" }
+            assertEquals(smaller, app.state.value.activeSpeechPack)
+
+            onAllNodes(hasText("Remove") and hasClickAction())[1].performScrollTo().performClick()
+            waitForText("Remove \"Speech (more accurate)\"?")
+            onNodeWithText("The model is deleted from this device and 238.0 MB are freed. It can be downloaded again in Settings.").assertExists()
+            click("Cancel")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { app.state.value.removePrompt == null }
+            assertEquals(setOf("speech-base", "speech-small"), app.state.value.installedPackIds)
+
+            onAllNodes(hasText("Remove") and hasClickAction())[1].performScrollTo().performClick()
+            waitForText("Remove \"Speech (more accurate)\"?")
+            val removeButtons = onAllNodes(hasText("Remove") and hasClickAction())
+            removeButtons[removeButtons.fetchSemanticsNodes().size - 1].performClick()
+
+            waitUntil(timeoutMillis = WAIT_MILLIS) { app.state.value.installedPackIds == setOf("speech-base") }
+            waitForText("Removed Speech (more accurate).")
+            onNode(hasText("Download 238.0 MB") and hasClickAction()).assertExists()
         }
 
     @Test

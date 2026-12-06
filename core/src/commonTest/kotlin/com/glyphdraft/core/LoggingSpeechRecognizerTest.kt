@@ -33,6 +33,7 @@ class LoggingSpeechRecognizerTest {
         override suspend fun recognize(
             audio: AudioInput,
             languageHint: Language?,
+            model: String?,
             onProgress: (SpeechProgress) -> Unit,
         ): Outcome<RecognitionResult> {
             onProgress(progress)

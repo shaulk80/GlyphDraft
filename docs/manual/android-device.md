@@ -44,3 +44,15 @@ Real voice (the owner's own clips) and a 5-minute file, screen on. Times by stop
 | 4 | A file, screen off, back after a minute, with the MIUI battery setting "No restrictions" | Note whether it finished | no effect: the work paused while the screen was off | 2026-12-06 |
 
 Row 4 does not say whether Autostart and the lock in the recent-apps list were tried as well; a short repeat with them would tell.
+
+## Third round: choosing and removing a speech model (issue #100, decision 0042)
+
+On the phone, with both speech models installed (the build with the change; not in `v0.4.0`).
+
+| # | Do | Expect | Result | Date |
+|---|---|---|---|---|
+| 1 | "Settings", "Language models" | Both speech models show "In use" or "Use this model", and "Remove" | | |
+| 2 | "Use this model" on "Speech (smaller)", read a 64 s clip | 24 s as in the second round | | |
+| 3 | Close the app and open it again | The choice is kept | | |
+| 4 | "Remove" on "Speech (more accurate)", "Cancel", then "Remove" again and confirm | Cancel deletes nothing; then "Removed Speech (more accurate)."; it offers "Download 238.5 MB"; the free space grew | | |
+| 5 | "Remove" on the last speech model | The dialog warns that audio cannot be read until one is downloaded | | |

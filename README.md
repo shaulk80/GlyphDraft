@@ -45,7 +45,7 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 | Windows and Linux | yes | 32, 44.1 and 48 kHz only (others are refused: convert to WAV) | no |
 | Android | yes | yes | yes |
 
-**Models.** There are two speech models, "Speech (smaller)" and "Speech (more accurate)". On first use Windows and Linux offer the more accurate one, Android the smaller one, which needs less than half the memory. The other can be downloaded in Settings; when both are installed, the more accurate one is used.
+**Models.** There are two speech models, "Speech (smaller)" and "Speech (more accurate)". On first use Windows and Linux offer the more accurate one, Android the smaller one, which needs less than half the memory. The other can be downloaded in Settings. When both are installed, Settings, "Language models", shows which one is in use and lets you switch ("Use this model"); without a choice the more accurate one is used. "Remove" deletes a speech model from the device after a confirmation, to free its space; it can be downloaded again.
 
 **Quality.** The figure is the share of words read wrongly (characters for Chinese and Japanese) on the test clips, with the language given; up to 10 % counts as good, up to 25 % as experimental, above that as poor.
 

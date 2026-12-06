@@ -18,7 +18,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The on-device [SpeechRecognizer]: Whisper with the installed speech pack, the more accurate one when both are there.
+ * The on-device [SpeechRecognizer]: Whisper with the speech pack the user chose, else the more accurate installed one.
  * [audioDecoder] is the platform's.
  *
  * The model is loaded for one recognition and released after it: it needs 1.2 to 2.6 GB (decision 0032), which must not
@@ -31,11 +31,12 @@ class OnDeviceSpeechRecognizer(
     override suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String?,
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
             val installed = catalog.installedPackIds.value
-            val pack = catalog.packs.speechPack(installed)?.takeIf { it.id in installed }
+            val pack = catalog.packs.speechPack(installed, chosen = model)?.takeIf { it.id in installed }
             val files = pack?.let { SpeechManifest.filesOf(it.id) }
             if (files == null) {
                 Outcome.Failure(NOT_INSTALLED)

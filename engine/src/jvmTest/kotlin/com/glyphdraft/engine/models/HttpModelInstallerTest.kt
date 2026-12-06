@@ -62,6 +62,19 @@ class HttpModelInstallerTest {
     }
 
     @Test
+    fun removingAPackKeepsTheFileAnotherInstalledPackNeeds() = blocking {
+        installer.install(latin.pack) {}
+        installer.install(russian.pack) {}
+
+        val outcome = installer.remove(latin.pack)
+
+        assertIs<Outcome.Success<*>>(outcome)
+        assertEquals(setOf("ru"), catalog.installedPackIds.value)
+        assertFalse(Files.exists(folder.resolve("latin/model.onnx")))
+        assertTrue(Files.isRegularFile(folder.resolve("det/model.onnx")))
+    }
+
+    @Test
     fun installingAnInstalledPackSucceedsWithoutANetworkRequest() = blocking {
         installer.install(latin.pack) {}
         server.requests.clear()

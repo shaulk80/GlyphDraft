@@ -26,6 +26,10 @@ class StubModelCatalog(
         installedIds.value = installedIds.value + packId
     }
 
+    fun markRemoved(packId: String) {
+        installedIds.value = installedIds.value - packId
+    }
+
     companion object {
         private const val MB = 1024L * 1024L
 

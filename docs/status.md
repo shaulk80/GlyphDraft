@@ -8,9 +8,11 @@ M0 to M5 are done. `v0.4.0` (audio) follows `v0.3.0` (handwriting, the online re
 
 ## Next
 
-**Next step:** M6 (camera, unplanned). `v0.4.0` on the owner's phone 2026-12-06 (Redmi Note 11, 6 GB; `docs/manual/android-device.md`): OCR, translation, download, audio ok. 5 min of English: smaller 1:19, accurate 3:33, no crash. Audio pauses with the screen off (accepted, README); choosing/removing a speech model: #100; Hebrew model spike: #101. Accepted: M5 findings 2, 3, MP3 refusal, #93.
+**Next step:** M6 (camera). `v0.4.0` on the owner's phone 2026-12-06 (Redmi Note 11, 6 GB; `docs/manual/android-device.md`): OCR, translation, download, audio ok; 5 min of English: smaller 1:19, accurate 3:33. Audio pauses with the screen off (accepted, README). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
 
-#92 fixed (decision 0038; not run on Android). #96: Whisper is asked for punctuation (decision 0040); 1 of 13 overlong Chinese windows stayed.
+#100 (decision 0042): in Settings choose the speech model in use and remove one; phone hand test: `android-device.md`. Reading and translation models stay (#100 open).
+
+#92 fixed (decision 0038; not run on Android). #96: punctuation asked of Whisper (decision 0040).
 
 Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
@@ -27,5 +29,5 @@ Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/
 
 - Trademark search 2026-12-02: no conflict (decision 0029); repeat before a store listing.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
-- Android on a real device: one phone, summary only (see Next); other devices and long audio not verified. Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
+- Android on a real device: one phone only. Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
 - Android: state is lost when the OS kills the background process (only rotation is handled).

@@ -41,13 +41,17 @@ fun List<ModelPack>.reading(): List<ModelPack> = filter { it.kind == PackKind.Re
 fun List<ModelPack>.speech(): List<ModelPack> = filter { it.kind == PackKind.Speech }
 
 /**
- * The speech pack that hears [language] (null: any language): of those in [installed] the last listed, which is the most
- * accurate one; with none installed the one to offer, which is the [ModelPack.preferred] one, else the first listed.
- * Null when the app has none.
+ * The speech pack that hears [language] (null: any language): the [chosen] one when it is installed, else of those in
+ * [installed] the last listed, which is the most accurate one; with none installed the one to offer, which is the
+ * [ModelPack.preferred] one, else the first listed. Null when the app has none.
  */
-fun List<ModelPack>.speechPack(installed: Set<String>, language: Language? = null): ModelPack? {
+fun List<ModelPack>.speechPack(installed: Set<String>, language: Language? = null, chosen: String? = null): ModelPack? {
     val hearing = speech().filter { language == null || language in it.languages }
-    return hearing.lastOrNull { it.id in installed } ?: hearing.firstOrNull { it.preferred } ?: hearing.firstOrNull()
+    val installedHearing = hearing.filter { it.id in installed }
+    return installedHearing.firstOrNull { it.id == chosen }
+        ?: installedHearing.lastOrNull()
+        ?: hearing.firstOrNull { it.preferred }
+        ?: hearing.firstOrNull()
 }
 
 /** Which model packs exist and which of them are installed on this device. */

@@ -30,6 +30,11 @@ class StubModelInstaller(
         return Outcome.Success(Unit)
     }
 
+    override suspend fun remove(pack: ModelPack): Outcome<Unit> {
+        catalog.markRemoved(pack.id)
+        return Outcome.Success(Unit)
+    }
+
     companion object {
         const val DEFAULT_STEPS = 10
         const val DEFAULT_STEP_MILLIS = 100L
