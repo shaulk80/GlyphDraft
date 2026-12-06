@@ -82,6 +82,8 @@ internal class FakeInstaller(private val catalog: () -> StubModelCatalog) : Mode
     var outcomes = ArrayDeque<Outcome<Unit>>()
     var gate: CompletableDeferred<Unit>? = null
     val installed = ArrayList<String>()
+    val removed = ArrayList<String>()
+    var removeOutcome: Outcome<Unit> = Outcome.Success(Unit)
 
     override suspend fun install(pack: ModelPack, onProgress: (InstallProgress) -> Unit): Outcome<Unit> {
         onProgress(InstallProgress(pack.sizeBytes / 2, pack.sizeBytes))
@@ -93,6 +95,15 @@ internal class FakeInstaller(private val catalog: () -> StubModelCatalog) : Mode
         }
 
         return outcome
+    }
+
+    override suspend fun remove(pack: ModelPack): Outcome<Unit> {
+        if (removeOutcome is Outcome.Success) {
+            removed.add(pack.id)
+            catalog().markRemoved(pack.id)
+        }
+
+        return removeOutcome
     }
 }
 

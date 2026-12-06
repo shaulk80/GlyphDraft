@@ -17,6 +17,7 @@ import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.speech
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AfterInstall
 import com.glyphdraft.ui.state.AppState
@@ -194,7 +195,7 @@ fun ModelPackSection(state: AppState, controller: AppController) {
                     PackDetail(pack)
                 }
                 if (state.isInstalled(pack)) {
-                    Text("Installed")
+                    InstalledActions(pack, state, controller)
                 } else {
                     OutlinedButton(onClick = { controller.requestInstall(pack) }, enabled = !state.busy) {
                         Text("Download ${megabytes(pack.sizeBytes)}")
@@ -203,4 +204,56 @@ fun ModelPackSection(state: AppState, controller: AppController) {
             }
         }
     }
+}
+
+/**
+ * What an installed pack offers: "Installed"; for a speech pack also "Remove", and, when another speech pack is installed
+ * too, which of them hears the audio ("In use", or "Use this model" to switch).
+ */
+@Composable
+private fun InstalledActions(pack: ModelPack, state: AppState, controller: AppController) {
+    if (pack.kind != PackKind.Speech) {
+        Text("Installed")
+        return
+    }
+
+    Column(horizontalAlignment = Alignment.End) {
+        if (!state.choosesSpeechModel) {
+            Text("Installed")
+        } else if (state.activeSpeechPack == pack) {
+            Text("In use")
+        } else {
+            OutlinedButton(onClick = { controller.selectSpeechModel(pack.id) }, enabled = !state.busy) { Text("Use this model") }
+        }
+        TextButton(onClick = { controller.requestRemove(pack) }, enabled = !state.busy && !state.asking) { Text("Remove") }
+    }
+}
+
+/** The confirmation of a removal; shows nothing without a pack to remove. */
+@Composable
+fun RemoveDialog(state: AppState, controller: AppController) {
+    val pack = state.removePrompt
+    if (pack == null) {
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = controller::dismissRemove,
+        title = { Text("Remove \"${pack.displayName}\"?") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { removeNotes(pack, state).forEach { Text(it) } } },
+        confirmButton = { TextButton(onClick = controller::confirmRemove) { Text("Remove") } },
+        dismissButton = { TextButton(onClick = controller::dismissRemove) { Text("Cancel") } },
+    )
+}
+
+/** What the removal means: the space it frees, that the model can be downloaded again, and what stops working. */
+internal fun removeNotes(pack: ModelPack, state: AppState): List<String> {
+    val freed = megabytes(pack.sizeBytes)
+    val notes = mutableListOf("The model is deleted from this device and $freed are freed. It can be downloaded again in Settings.")
+    val others = state.packs.speech().filter { it != pack && state.isInstalled(it) }
+    if (others.isEmpty()) {
+        notes.add("Audio cannot be read until a speech model is downloaded again.")
+    }
+
+    return notes
 }

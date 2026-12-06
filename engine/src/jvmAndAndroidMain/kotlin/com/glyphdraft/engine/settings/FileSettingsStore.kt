@@ -71,6 +71,7 @@ class FileSettingsStore(
             onlineReader = readerId(stored.getProperty(ONLINE_READER)),
             onlineConsents = consents.mapNotNull { readerId(it) }.toSet(),
             correctMistakes = stored.getProperty(CORRECT_MISTAKES)?.trim() == true.toString(),
+            speechModel = stored.getProperty(SPEECH_MODEL)?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
 
@@ -97,6 +98,7 @@ class FileSettingsStore(
         if (settings.correctMistakes) {
             stored.setProperty(CORRECT_MISTAKES, true.toString())
         }
+        settings.speechModel?.let { stored.setProperty(SPEECH_MODEL, it) }
         return stored
     }
 
@@ -107,6 +109,7 @@ class FileSettingsStore(
         const val ONLINE_READER = "onlineReader"
         const val ONLINE_CONSENTS = "onlineConsents"
         const val CORRECT_MISTAKES = "correctMistakes"
+        const val SPEECH_MODEL = "speechModel"
         const val LIST_SEPARATOR = ","
     }
 }

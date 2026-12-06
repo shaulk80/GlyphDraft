@@ -37,6 +37,7 @@ class FileSettingsStoreTest {
                     Settings(onlineConsents = setOf("anthropic")),
                     Settings(onlineReader = "anthropic", correctMistakes = true),
                     Settings(correctMistakes = true),
+                    Settings(speechModel = "speech-base"),
                 )
 
             for (settings in cases) {
@@ -64,6 +65,8 @@ class FileSettingsStoreTest {
                     "onlineConsents=\n" to Settings(),
                     "correctMistakes=true\n" to Settings(correctMistakes = true),
                     "correctMistakes=yes\n" to Settings(),
+                    "speechModel= speech-small \n" to Settings(speechModel = "speech-small"),
+                    "speechModel=\n" to Settings(),
                 )
 
             for ((content, expected) in cases) {

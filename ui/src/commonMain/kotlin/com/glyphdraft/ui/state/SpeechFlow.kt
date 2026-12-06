@@ -34,7 +34,7 @@ internal class SpeechFlow(
     suspend fun recognize(audio: AudioInput): Outcome<RecognitionResult> {
         state.update { it.copy(speechProgress = null) }
         try {
-            return speech.recognizer.recognize(audio, state.value.language) { progress ->
+            return speech.recognizer.recognize(audio, state.value.language, state.value.settings.speechModel) { progress ->
                 // The engine reports from its own thread, and may still do so after Cancel.
                 state.update { if (it.activity == Activity.Recognizing) it.copy(speechProgress = progress) else it }
             }

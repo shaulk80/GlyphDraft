@@ -39,6 +39,7 @@ fun App(controller: AppController, version: String, onDarkThemeResolved: (Boolea
         Surface(modifier = Modifier.fillMaxSize()) {
             AppScaffold(state, controller, version)
             InstallDialog(state, controller)
+            RemoveDialog(state, controller)
             ConsentDialog(state, controller)
         }
     }

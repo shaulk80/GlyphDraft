@@ -16,6 +16,7 @@ import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
+import com.glyphdraft.ui.removeNotes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -52,14 +53,17 @@ private class FakeRecognizer(var outcome: Outcome<RecognitionResult> = Outcome.S
     var lateReport: SpeechProgress? = null
     var calls = 0
     var lastHint: Language? = null
+    var lastModel: String? = null
 
     override suspend fun recognize(
         audio: AudioInput,
         languageHint: Language?,
+        model: String?,
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> {
         calls++
         lastHint = languageHint
+        lastModel = model
         progress?.let(onProgress)
         withContext(NonCancellable) { gate?.await() }
         lateReport?.let(onProgress)
@@ -312,5 +316,119 @@ class AppControllerAudioTest {
 
             assertEquals("German", state.labelOf(Language.German, InputKind.Image))
             assertEquals("German (download needed)", state.labelOf(Language.German, InputKind.Audio))
+        }
+
+    @Test
+    fun theChosenSpeechModelIsSavedAndGoesToTheRecognizer() =
+        runTest {
+            catalog = catalogWith(baseSpeech.id, smallSpeech.id)
+            val controller = controllerWithAudio()
+            val cases = listOf<String?>(null, baseSpeech.id, smallSpeech.id)
+
+            for (chosen in cases) {
+                controller.selectSpeechModel(chosen)
+                controller.recognize()
+                advanceUntilIdle()
+
+                assertEquals(chosen, recognizer.lastModel)
+                assertEquals(chosen, settingsStore.saves.last().speechModel)
+            }
+        }
+
+    @Test
+    fun twoInstalledSpeechModelsMakeAChoiceAndTheMoreAccurateOneIsInUseUnlessAnotherIsChosen() =
+        runTest {
+            catalog = catalogWith(baseSpeech.id, smallSpeech.id)
+            val controller = controller()
+            advanceUntilIdle()
+            assertEquals(true, controller.state.value.choosesSpeechModel)
+            assertEquals(smallSpeech, controller.state.value.activeSpeechPack)
+
+            controller.selectSpeechModel(baseSpeech.id)
+
+            assertEquals(baseSpeech, controller.state.value.activeSpeechPack)
+        }
+
+    @Test
+    fun aSpeechModelIsRemovedOnlyAfterTheConfirmationAndTheChoiceOfItIsForgotten() =
+        runTest {
+            catalog = catalogWith(baseSpeech.id, smallSpeech.id)
+            val controller = controller()
+            controller.selectSpeechModel(smallSpeech.id)
+            advanceUntilIdle()
+
+            controller.requestRemove(smallSpeech)
+            advanceUntilIdle()
+            assertEquals(smallSpeech, controller.state.value.removePrompt)
+            assertEquals(emptyList(), installer.removed)
+
+            controller.dismissRemove()
+            controller.requestRemove(smallSpeech)
+            controller.confirmRemove()
+            advanceUntilIdle()
+
+            val state = controller.state.value
+            assertEquals(listOf(smallSpeech.id), installer.removed)
+            assertNull(state.removePrompt)
+            assertEquals(false, state.isInstalled(smallSpeech))
+            assertEquals(true, state.isInstalled(baseSpeech))
+            assertNull(state.settings.speechModel)
+            assertEquals(Notice("Removed Speech (more accurate).", isError = false), state.notice)
+        }
+
+    @Test
+    fun aFailedRemovalIsShownAndTheChoiceStays() =
+        runTest {
+            catalog = catalogWith(baseSpeech.id, smallSpeech.id)
+            installer.removeOutcome = Outcome.Failure("Model files could not be removed: locked")
+            val controller = controller()
+            controller.selectSpeechModel(smallSpeech.id)
+
+            controller.requestRemove(smallSpeech)
+            controller.confirmRemove()
+            advanceUntilIdle()
+
+            val state = controller.state.value
+            assertEquals(Notice("Model files could not be removed: locked", isError = true), state.notice)
+            assertEquals(smallSpeech.id, state.settings.speechModel)
+            assertEquals(Activity.Idle, state.activity)
+        }
+
+    @Test
+    fun onlyAnInstalledSpeechPackCanBeRemovedAndNotWhileBusy() =
+        runTest {
+            catalog = catalogWith(baseSpeech.id)
+            val controller = controllerWithAudio()
+            val refused = listOf(smallSpeech, germanModel, StubModelCatalog.defaultPacks().first())
+
+            for (pack in refused) {
+                controller.requestRemove(pack)
+
+                assertNull(controller.state.value.removePrompt, pack.id)
+            }
+
+            recognizer.gate = CompletableDeferred()
+            controller.recognize()
+            runCurrent()
+            controller.requestRemove(baseSpeech)
+
+            assertNull(controller.state.value.removePrompt)
+            recognizer.gate?.complete(Unit)
+            advanceUntilIdle()
+        }
+
+    @Test
+    fun theRemovalNotesSayWhatStopsWorkingOnlyForTheLastSpeechModel() =
+        runTest {
+            val cases = mapOf(setOf(baseSpeech.id) to true, setOf(baseSpeech.id, smallSpeech.id) to false)
+
+            for ((installed, warns) in cases) {
+                catalog = catalogWith(*installed.toTypedArray())
+                val state = controller().state.value
+
+                val notes = removeNotes(baseSpeech, state)
+
+                assertEquals(warns, notes.any { "cannot be read" in it }, "installed=$installed")
+            }
         }
 }

@@ -13,7 +13,10 @@ data class InstallProgress(val bytesDone: Long, val bytesTotal: Long) {
         }
 }
 
-/** Downloads and installs model packs. Successful installs show up in [ModelCatalog.installedPackIds]. */
+/**
+ * Downloads and installs model packs, and removes them again. Successful installs and removals show up in
+ * [ModelCatalog.installedPackIds].
+ */
 interface ModelInstaller {
     /**
      * Installs [pack], reporting progress through [onProgress] (may be called from any thread).
@@ -24,4 +27,11 @@ interface ModelInstaller {
      * and a later call starts again.
      */
     suspend fun install(pack: ModelPack, onProgress: (InstallProgress) -> Unit): Outcome<Unit>
+
+    /**
+     * Deletes the files of [pack] from the device, except the ones that another installed pack needs too. Removing a pack
+     * that is not installed succeeds at once. A file that cannot be deleted comes back as [Outcome.Failure]; the pack
+     * counts as not installed then, if any of its files is gone.
+     */
+    suspend fun remove(pack: ModelPack): Outcome<Unit>
 }

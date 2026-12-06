@@ -11,6 +11,7 @@ import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SelectableOcrEngine
 import com.glyphdraft.core.SettingsStore
@@ -41,8 +42,8 @@ class AppController(
     private val translator: Translator,
     private val picker: ImagePicker,
     private val saver: TextSaver,
-    catalog: ModelCatalog,
-    installer: ModelInstaller,
+    private val catalog: ModelCatalog,
+    private val installer: ModelInstaller,
     private val settingsStore: SettingsStore,
     online: OnlineReading = OnlineReading.None,
     speech: SpeechInput? = null,
@@ -226,6 +227,51 @@ class AppController(
         }
 
         installFlow.offer(listOf(pack), AfterInstall.Nothing)
+    }
+
+    /** Chooses the speech model that hears the next audio; null for the most accurate installed one. */
+    fun selectSpeechModel(packId: String?) {
+        mutableState.update { it.copy(settings = it.settings.copy(speechModel = packId)) }
+        persistSettings()
+    }
+
+    /** Asks to confirm the removal of the installed speech [pack]; other packs are not removed from the screen yet (issue 100). */
+    fun requestRemove(pack: ModelPack) {
+        val current = state.value
+        if (current.busy || current.asking || !current.isInstalled(pack) || pack.kind != PackKind.Speech) {
+            return
+        }
+
+        mutableState.update { it.copy(removePrompt = pack) }
+    }
+
+    fun dismissRemove() {
+        mutableState.update { it.copy(removePrompt = null) }
+    }
+
+    /** The user agreed to remove the pack that [requestRemove] named: its files are deleted, a choice of it is forgotten. */
+    fun confirmRemove() {
+        val pack = state.value.removePrompt ?: return
+        mutableState.update { it.copy(removePrompt = null) }
+        launchExclusive(Activity.Removing) { removeInstalled(pack) }
+    }
+
+    private suspend fun removeInstalled(pack: ModelPack) {
+        val outcome = installer.remove(pack)
+        mutableState.update { it.copy(installedPackIds = catalog.installedPackIds.value) }
+        when (outcome) {
+            is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            is Outcome.Success -> {
+                forgetSpeechChoice(pack)
+                showNotice("Removed ${pack.displayName}.", isError = false)
+            }
+        }
+    }
+
+    private fun forgetSpeechChoice(pack: ModelPack) {
+        if (state.value.settings.speechModel == pack.id) {
+            selectSpeechModel(null)
+        }
     }
 
     /** The user agreed to the download of the offered pack (or asked to retry a failed one). */
