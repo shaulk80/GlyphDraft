@@ -83,6 +83,10 @@ Retest of the first round's findings: the dialog should now be the current Windo
 | Choose Dark, then Light | The whole window switches at once; "System" follows Windows |
 | Set Default language to "Hebrew", go Back | Home dropdown shows Hebrew |
 | Restart the app | Theme and default language are kept (`<data>/settings.properties`) |
+| With one speech model installed, look at "Language models" | The installed speech model says "Installed" and has "Remove"; the other offers "Download" |
+| With both speech models installed | Each says "In use" or has "Use this model"; "Use this model" switches at once and survives a restart; recognizing audio then uses the chosen one (the time shows it) |
+| Click "Remove" on a speech model, then "Cancel" | Nothing is deleted. The same with "Remove": the dialog names the model, the space freed and, for the last speech model, that audio cannot be read; afterwards the notice "Removed ..." appears, the model offers "Download" again and its folder under `<data>/models/speech` is gone |
+| Remove the model that was chosen | The other one is in use; after downloading the removed one again the more accurate one is used (the choice was forgotten) |
 
 ### 6. Window size
 
