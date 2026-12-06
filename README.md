@@ -78,7 +78,7 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 
 - **No length limit is set.** A file is read piece by piece, so memory does not grow with its length; one hour was tried on the PC (under 4 minutes with the smaller model, 8.5 minutes with the more accurate one). The text appears only at the end, and "Cancel" discards it.
 - **Sentences can be missing.** The model sometimes stops early within a stretch of up to 30 seconds and leaves the rest out, without any sign in the text. The app reads a stretch again when very little text came of it, which brought back most of what was lost on joined test clips, but not all; a small loss is not noticed. It happens mainly with the smaller model; use the more accurate one where every sentence matters.
-- **On Android, keep the app open if you can.** The emulator went on working in the background and with the screen off; a phone may stop it to save power or memory. A phone with little free memory may close the app, above all with the more accurate model.
+- **On Android, keep the app open and the screen on while audio is read.** The emulator went on working in the background and with the screen off, but on a real phone (Redmi Note 11, Android 13) the work paused with the screen off, even with the battery setting "No restrictions", and the system sometimes closed the app. Turn off the screen timeout, or stay in the app, for a long file. A phone with little free memory may close the app, above all with the more accurate model.
 - **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
 
 ## Planned features (in order)

@@ -128,7 +128,7 @@ $sdk = "C:\Users\Admin\AppData\Local\Android\Sdk"
 
 ### Known gaps (Android)
 
-- Not tried on a real device yet; the emulator is API 37.
+- Tried on one real phone (Redmi Note 11, Android 13, `v0.4.0`, results in `docs/manual/android-device.md`); the emulator is API 37.
 - State is lost when Android kills the app process in the background (only rotation is handled).
 - Theme and default language are kept (since M2); the real checks are in `docs/manual/m2.md`.
 
