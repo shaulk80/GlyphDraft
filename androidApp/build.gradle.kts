@@ -96,11 +96,16 @@ dependencies {
     implementation(project(":ui"))
     implementation(project(":engine"))
     implementation(libs.androidx.activity.compose)
-    // M6 spike (docs/spikes/m6-camera.md): CameraX in debug builds only, for CameraProbeActivity.
-    debugImplementation(libs.androidx.camera.core)
-    debugImplementation(libs.androidx.camera.camera2)
-    debugImplementation(libs.androidx.camera.lifecycle)
-    debugImplementation(libs.androidx.camera.view)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    // The camera screen (decision 0043); `checkLicense` sees these now that they are not debug-only.
+    implementation(libs.androidx.camera.core)
+    implementation(libs.androidx.camera.camera2)
+    implementation(libs.androidx.camera.lifecycle)
+    implementation(libs.androidx.camera.view)
+    // The camera screen is Compose: `ui` keeps these to itself.
+    implementation(libs.compose.foundation)
+    implementation(libs.compose.ui)
+    implementation(libs.compose.material3)
     // Native libraries of the JavaCPP presets, one jar per ABI of the filter above.
     for (platform in listOf("android-arm64", "android-x86_64")) {
         runtimeOnly("${libs.javacpp.get()}:$platform")

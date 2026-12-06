@@ -13,6 +13,7 @@ tesseract = "5.5.3-1.5.14"
 leptonica = "1.87.0-1.5.14"
 javamp3 = "1.0.1"
 camerax = "1.7.0"
+androidx-lifecycle = "2.9.4"
 
 [libraries]
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose" }
@@ -35,6 +36,7 @@ androidx-camera-core = { module = "androidx.camera:camera-core", version.ref = "
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "camerax" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "camerax" }
 androidx-camera-view = { module = "androidx.camera:camera-view", version.ref = "camerax" }
+androidx-lifecycle-runtime-compose = { module = "androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
 androidx-activity-compose ={ module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 
 [plugins]

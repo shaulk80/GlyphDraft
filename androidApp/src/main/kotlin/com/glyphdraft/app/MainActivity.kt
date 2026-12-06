@@ -35,7 +35,12 @@ class MainActivity : ComponentActivity() {
             val state by controller.state.collectAsState()
             // The system Back key cancels a running recognition or goes one screen back; on Home it leaves the app.
             BackHandler(enabled = state.handlesBack, onBack = controller::handleBack)
-            App(controller, BuildConfig.VERSION_NAME, onDarkThemeResolved = ::matchStatusBarToTheme)
+            App(
+                controller,
+                BuildConfig.VERSION_NAME,
+                onDarkThemeResolved = ::matchStatusBarToTheme,
+                camera = { onPhoto, onFailed -> CameraScreen(onPhoto, onFailed) },
+            )
         }
     }
 

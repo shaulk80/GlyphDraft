@@ -5,6 +5,13 @@
          image to read (engine/online); nothing else uses the network. -->
     <uses-permission android:name="android.permission.INTERNET" />
 
+    <!-- The camera screen (M6) photographs text. The permission is asked when the screen opens, never at start. The photo
+         stays in memory. A device without a camera can still install the app; it just has no "Take photo" button. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.any" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
+
     <application
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"

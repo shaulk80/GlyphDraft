@@ -4,15 +4,15 @@ Updated: 2026-12-06. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M5 are done. `v0.4.0` (audio) follows `v0.3.0` (handwriting, the online reader), `v0.2.0` (on-device translation, decisions 0012 to 0021) and `v0.1.0` (text from an image); the Releases page shows what is published. Hand tests: `docs/manual/m3.md`, `m4.md`, `m5.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M5 are done; the latest release is `v0.4.0` (audio), the Releases page lists the rest. Hand tests: `docs/manual/m3.md`, `m4.md`, `m5.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 ## Next
 
-**Next step:** M6 (camera), task 1 (spike, decision 0043, `docs/spikes/m6-camera.md`) is merged (decision 0043): CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Task 2 (the seam in `ui`: `Screen.Camera`, `openCamera`, `photoTaken`, `CameraSlot`, "Take photo" on Home when the host offers a camera) is in a PR; no host offers one yet. Next: task 3 (CameraX screen). `v0.4.0` on the owner's phone 2026-12-06 (`docs/manual/android-device.md`): all ok; audio pauses with the screen off (accepted). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
+**Next step:** M6 (camera). Task 1 (spike, decision 0043, `docs/spikes/m6-camera.md`) and task 2 (the seam in `ui`) are merged: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Task 3 (CameraX screen in `androidApp`, `CAMERA` permission) is in a PR: run on the emulator and in `smoke-android.sh` (release APK); not yet on a phone or in CI. Next: task 4 (photo fixtures, needs the owner's phone photos). `v0.4.0` on the owner's phone 2026-12-06 (`docs/manual/android-device.md`): all ok. Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
 
-#100 (decision 0042): in Settings choose the speech model in use and remove one; phone hand test: `android-device.md`. Reading and translation models stay (#100 open).
+#100 (decision 0042, open): choose the speech model in use and remove one in Settings; phone hand test in `android-device.md`.
 
-Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
+Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz.
 
 ## M4 and issues
 
@@ -27,5 +27,5 @@ Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/
 
 - Trademark search 2026-12-02: no conflict (decision 0029); repeat before a store listing.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
-- Android on a real device: one phone only. Linux was hand-tested on 2026-11-22 (package in WSL) and 2026-11-25 (M3).
+- Android on a real device: one phone only. Linux hand-tested 2026-11-22 and 2026-11-25.
 - Android: state is lost when the OS kills the background process (only rotation is handled).

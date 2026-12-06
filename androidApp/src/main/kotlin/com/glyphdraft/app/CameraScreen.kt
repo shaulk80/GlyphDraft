@@ -1,0 +1,142 @@
+package com.glyphdraft.app
+
+import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.provider.Settings
+import android.util.Log
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.glyphdraft.core.ImageInput
+
+private const val TAG = "GlyphDraft"
+
+/**
+ * The camera screen: asks for the camera permission, then shows the live preview with a shutter (`CameraPreview`).
+ * A photo goes to [onPhoto] as a JPEG in memory; a camera that cannot be used goes to [onFailed] (the UI closes the
+ * screen and tells the user). Back is handled by the UI, not here.
+ *
+ * The permission flow: ask once on opening; after a first "no" explain and offer to ask again; after a final "no"
+ * (Android shows no dialog any more) send the user to the app settings, and pick the grant up when they return.
+ */
+@Composable
+fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
+    val context = LocalContext.current
+    var access by rememberSaveable { mutableStateOf(if (hasCameraPermission(context)) CameraAccess.Granted else CameraAccess.Asking) }
+    val request =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            access = if (granted) CameraAccess.Granted else accessAfterDenial(shouldExplain(context))
+        }
+
+    LaunchedEffect(Unit) {
+        if (access == CameraAccess.Asking) {
+            request.launch(Manifest.permission.CAMERA)
+        }
+    }
+
+    // The user may have granted the permission in the app settings and come back.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    DisposableEffect(lifecycleOwner) {
+        val observer =
+            LifecycleEventObserver { _, event ->
+                if (event == Lifecycle.Event.ON_RESUME && access != CameraAccess.Granted && hasCameraPermission(context)) {
+                    access = CameraAccess.Granted
+                }
+            }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    when (access) {
+        CameraAccess.Granted -> CameraPreview(onPhoto, onFailed)
+        CameraAccess.Asking -> Unit
+        CameraAccess.Rationale ->
+            PermissionPrompt(
+                text = "GlyphDraft needs the camera to photograph the text you want to read. The photo stays on this device and is not saved.",
+                buttonLabel = "Allow camera",
+                onClick = { request.launch(Manifest.permission.CAMERA) },
+            )
+        CameraAccess.Blocked ->
+            PermissionPrompt(
+                text = "The camera is turned off for GlyphDraft. Turn it on under Permissions in the app settings, then come back.",
+                buttonLabel = "Open app settings",
+                onClick = { openAppSettings(context) },
+            )
+    }
+}
+
+@Composable
+private fun PermissionPrompt(text: String, buttonLabel: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxSize().padding(24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+        Button(onClick = onClick) {
+            Text(buttonLabel)
+        }
+    }
+}
+
+private fun hasCameraPermission(context: Context): Boolean =
+    ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+
+private fun shouldExplain(context: Context): Boolean {
+    val activity = context.findActivity()
+    if (activity == null) {
+        return false
+    }
+
+    return activity.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
+}
+
+private fun openAppSettings(context: Context) {
+    val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+    try {
+        context.startActivity(intent)
+    } catch (e: android.content.ActivityNotFoundException) {
+        Log.e(TAG, "No app can open the app settings", e)
+    }
+}
+
+internal fun Context.findActivity(): Activity? {
+    var current: Context = this
+    while (current is ContextWrapper) {
+        if (current is Activity) {
+            return current
+        }
+
+        current = current.baseContext
+    }
+
+    return null
+}
