@@ -1,9 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
+    <!-- The M6 camera spike only; the product camera brings its own declaration in the main manifest. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
     <!-- Debug builds only: probes that run a part of the engine on a device. TranslationProbe measures the translator,
          AudioProbe decodes audio files. -->
     <application>
+        <activity
+            android:name="com.glyphdraft.app.CameraProbeActivity"
+            android:exported="true" />
         <provider
             android:name="com.glyphdraft.app.TranslationProbe"
             android:authorities="${applicationId}.probe"

@@ -8,11 +8,9 @@ M0 to M5 are done. `v0.4.0` (audio) follows `v0.3.0` (handwriting, the online re
 
 ## Next
 
-**Next step:** M6 (camera). `v0.4.0` on the owner's phone 2026-12-06 (Redmi Note 11, 6 GB; `docs/manual/android-device.md`): OCR, translation, download, audio ok; 5 min of English: smaller 1:19, accurate 3:33. Audio pauses with the screen off (accepted, README). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
+**Next step:** M6 (camera), task 1 (spike, decision 0043, `docs/spikes/m6-camera.md`) is in a PR: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Next: task 2. `v0.4.0` on the owner's phone 2026-12-06 (`docs/manual/android-device.md`): all ok; audio pauses with the screen off (accepted). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
 
 #100 (decision 0042): in Settings choose the speech model in use and remove one; phone hand test: `android-device.md`. Reading and translation models stay (#100 open).
-
-#92 fixed (decision 0038; not run on Android). #96: punctuation asked of Whisper (decision 0040).
 
 Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35; es on 10 min: 7/0. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz (kept for `v0.4.0`).
 
