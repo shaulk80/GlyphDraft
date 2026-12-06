@@ -21,23 +21,36 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.glyphdraft.core.ImageInput
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
 
 /**
+ * What the host draws on the camera screen: the preview and the shutter. It reports a photo through `onPhoto` and a
+ * failure through `onFailed`; both close the screen. Back closes it too, the UI owns that.
+ */
+typealias CameraSlot = @Composable (onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) -> Unit
+
+/**
  * The whole UI, shared by the desktop and Android apps.
  * [onDarkThemeResolved] lets the platform match its system bars to the theme actually shown.
+ * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller).
  */
 @Composable
-fun App(controller: AppController, version: String, onDarkThemeResolved: (Boolean) -> Unit = {}) {
+fun App(
+    controller: AppController,
+    version: String,
+    onDarkThemeResolved: (Boolean) -> Unit = {},
+    camera: CameraSlot? = null,
+) {
     val state by controller.state.collectAsState()
     val dark = isDarkTheme(state.settings.theme)
     SideEffect { onDarkThemeResolved(dark) }
 
     GlyphDraftTheme(dark) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            AppScaffold(state, controller, version)
+            AppScaffold(state, controller, version, camera)
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
             ConsentDialog(state, controller)
@@ -47,7 +60,7 @@ fun App(controller: AppController, version: String, onDarkThemeResolved: (Boolea
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppScaffold(state: AppState, controller: AppController, version: String) {
+private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraSlot?) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -65,6 +78,14 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
             )
         },
     ) { padding ->
+        if (state.screen == Screen.Camera) {
+            // The preview fills the screen and does not scroll.
+            Box(Modifier.padding(padding).fillMaxSize()) {
+                camera?.invoke(controller::photoTaken, controller::cameraFailed)
+            }
+            return@Scaffold
+        }
+
         val scrollState = rememberScrollState()
         // The on-screen keyboard shrinks the content, so a text field stays reachable above it.
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
@@ -76,6 +97,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
                     Screen.Home -> HomeScreen(state, controller)
                     Screen.Result -> ResultScreen(state, controller)
                     Screen.Settings -> SettingsScreen(state, controller, version)
+                    Screen.Camera -> Unit // drawn above, outside the scrolling column
                 }
             }
             if (scrollState.canScrollForward || scrollState.canScrollBackward) {
@@ -90,4 +112,5 @@ private fun titleOf(screen: Screen): String =
         Screen.Home -> "GlyphDraft"
         Screen.Result -> "Result"
         Screen.Settings -> "Settings"
+        Screen.Camera -> "Take photo"
     }

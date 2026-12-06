@@ -8,7 +8,7 @@ M0 to M5 are done. `v0.4.0` (audio) follows `v0.3.0` (handwriting, the online re
 
 ## Next
 
-**Next step:** M6 (camera), task 1 (spike, decision 0043, `docs/spikes/m6-camera.md`) is in a PR: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Next: task 2. `v0.4.0` on the owner's phone 2026-12-06 (`docs/manual/android-device.md`): all ok; audio pauses with the screen off (accepted). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
+**Next step:** M6 (camera), task 1 (spike, decision 0043, `docs/spikes/m6-camera.md`) is merged (decision 0043): CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Task 2 (the seam in `ui`: `Screen.Camera`, `openCamera`, `photoTaken`, `CameraSlot`, "Take photo" on Home when the host offers a camera) is in a PR; no host offers one yet. Next: task 3 (CameraX screen). `v0.4.0` on the owner's phone 2026-12-06 (`docs/manual/android-device.md`): all ok; audio pauses with the screen off (accepted). Hebrew speech model spike: #101. Accepted: M5 findings 2, 3, MP3, #93.
 
 #100 (decision 0042): in Settings choose the speech model in use and remove one; phone hand test: `android-device.md`. Reading and translation models stay (#100 open).
 

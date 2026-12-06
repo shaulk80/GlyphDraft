@@ -59,6 +59,11 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
             ) {
                 Text(pickLabel(state))
             }
+            if (state.offersCamera && !state.takesAudio) {
+                OutlinedButton(onClick = controller::openCamera, enabled = !state.busy && !state.asking) {
+                    Text("Take photo")
+                }
+            }
         }
     }
 }

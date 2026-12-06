@@ -47,6 +47,7 @@ class AppController(
     private val settingsStore: SettingsStore,
     online: OnlineReading = OnlineReading.None,
     speech: SpeechInput? = null,
+    offersCamera: Boolean = false,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -55,6 +56,7 @@ class AppController(
                 installedPackIds = catalog.installedPackIds.value,
                 onlineReaders = online.readers,
                 offersAudio = speech != null,
+                offersCamera = offersCamera,
             ),
         )
     private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReader?.id }
@@ -82,6 +84,43 @@ class AppController(
             when (val outcome = picker.pick()) {
                 is Outcome.Success -> acceptPickedImage(outcome)
                 is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            }
+        }
+    }
+
+    /**
+     * Opens the camera screen, where the host's camera takes the photo (see [photoTaken]). Only from Home, with an image
+     * as the input, when the app has a camera and nothing runs. Back closes it like any screen.
+     */
+    fun openCamera() {
+        mutableState.update { current ->
+            val refused = !current.offersCamera || current.takesAudio || current.screen != Screen.Home || current.busy || current.asking
+            if (refused) {
+                current
+            } else {
+                current.copy(backStack = current.backStack + Screen.Camera, notice = null)
+            }
+        }
+    }
+
+    /** A photo from the camera screen becomes the image to read, like a picked one, and the camera closes. */
+    fun photoTaken(photo: ImageInput) {
+        mutableState.update { current ->
+            if (current.screen == Screen.Camera) {
+                current.copy(image = photo, result = null, translation = null, backStack = current.backStack.dropLast(1), notice = null)
+            } else {
+                current
+            }
+        }
+    }
+
+    /** The camera screen could not go on (no camera, the capture failed): it closes and the user is told. */
+    fun cameraFailed(message: String) {
+        mutableState.update { current ->
+            if (current.screen == Screen.Camera) {
+                current.copy(backStack = current.backStack.dropLast(1), notice = Notice(message, isError = true))
+            } else {
+                current
             }
         }
     }
