@@ -17,7 +17,7 @@ import com.glyphdraft.core.speech
 import com.glyphdraft.core.speechPack
 import com.glyphdraft.core.valueOrNull
 
-enum class Screen { Home, Result, Settings }
+enum class Screen { Home, Result, Settings, Camera }
 
 /** What the text comes from: the text in an image, or the speech in an audio file. */
 enum class InputKind { Image, Audio }
@@ -58,6 +58,8 @@ data class AppState(
     val backStack: List<Screen> = listOf(Screen.Home),
     /** False when the app was given nothing to take audio with: Home then asks for images only. */
     val offersAudio: Boolean = false,
+    /** False when the app has no camera to offer (a desktop, a phone without one): Home then has no "Take photo". */
+    val offersCamera: Boolean = false,
     /** What Home works with. [image] and [audio] are both kept, so switching back and forth loses neither. */
     val inputKind: InputKind = InputKind.Image,
     val image: ImageInput? = null,
