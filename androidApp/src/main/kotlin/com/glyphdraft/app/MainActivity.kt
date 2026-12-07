@@ -39,7 +39,7 @@ class MainActivity : ComponentActivity() {
                 controller,
                 BuildConfig.VERSION_NAME,
                 onDarkThemeResolved = ::matchStatusBarToTheme,
-                camera = { onPhoto, onFailed -> CameraScreen(onPhoto, onFailed) },
+                camera = viewModel.camera,
             )
         }
     }

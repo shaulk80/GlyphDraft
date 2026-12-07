@@ -63,6 +63,10 @@ data class AppState(
     /** What Home works with. [image] and [audio] are both kept, so switching back and forth loses neither. */
     val inputKind: InputKind = InputKind.Image,
     val image: ImageInput? = null,
+    /** True when [image] was taken with the camera, not picked. */
+    val imageIsPhoto: Boolean = false,
+    /** The photo on the camera screen that is neither used nor retaken yet; null while the preview shows. */
+    val shot: ImageInput? = null,
     val audio: AudioInput? = null,
     /** How far the running recognition of speech is; null before its first report and when none runs. */
     val speechProgress: SpeechProgress? = null,
@@ -138,6 +142,12 @@ data class AppState(
         get() =
             result?.lowQuality == true && result.detected && language == null && !readsOnline && !takesAudio && image != null &&
                 missingReadingPacks.isNotEmpty()
+
+    /** True when the doubted [result] was read from a photo of the camera, which can be taken again. */
+    val canRetake: Boolean get() = result?.lowQuality == true && !takesAudio && imageIsPhoto
+
+    /** True when the screen shown is one that the camera can be opened from. */
+    val offersCameraHere: Boolean get() = offersCamera && (screen == Screen.Home && !takesAudio || screen == Screen.Result && canRetake)
 
     /** True when images are read by an online service, so they leave the device. */
     val readsOnline: Boolean get() = settings.onlineReader != null

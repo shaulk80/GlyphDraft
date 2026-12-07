@@ -63,6 +63,10 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
     if (result.lowQuality) {
         HintCard(LOW_QUALITY_HINT) {
+            if (state.canRetake) {
+                Button(onClick = controller::openCamera, enabled = !state.busy && !state.asking) { Text(RETAKE_LABEL) }
+                Text(RETAKE_NOTE, style = MaterialTheme.typography.bodySmall)
+            }
             if (state.canInstallMissingReaders) {
                 Button(onClick = controller::installMissingReaders, enabled = !state.busy && !state.asking) {
                     Text(installMissingLabel(state.missingReadingPacks))
@@ -125,6 +129,10 @@ private fun ResultText(text: String, modifier: Modifier = Modifier) {
 internal const val LOW_QUALITY_HINT =
     "This text looks wrong. The language models for this image may not be installed, or another language was chosen. " +
         "Install the models in Settings or choose the language of the image, then read it again."
+
+internal const val RETAKE_LABEL = "Retake photo"
+
+internal const val RETAKE_NOTE = "A dark or blurred photo reads badly: take it again in more light and hold the phone steady."
 
 internal fun installMissingLabel(packs: List<ModelPack>): String =
     "Install ${packs.joinToString { it.displayName }} (${megabytes(packs.sumOf { it.sizeBytes })}) and read again"

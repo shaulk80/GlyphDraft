@@ -89,13 +89,12 @@ class AppController(
     }
 
     /**
-     * Opens the camera screen, where the host's camera takes the photo (see [photoTaken]). Only from Home, with an image
-     * as the input, when the app has a camera and nothing runs. Back closes it like any screen.
+     * Opens the camera screen, where the host's camera takes the photo (see [photoTaken]): from Home with an image as
+     * the input, or from a doubted Result of a photo to take it again; only when the app has a camera and nothing runs.
      */
     fun openCamera() {
         mutableState.update { current ->
-            val refused = !current.offersCamera || current.takesAudio || current.screen != Screen.Home || current.busy || current.asking
-            if (refused) {
+            if (!current.offersCameraHere || current.busy || current.asking) {
                 current
             } else {
                 current.copy(backStack = current.backStack + Screen.Camera, notice = null)
@@ -103,26 +102,44 @@ class AppController(
         }
     }
 
-    /** A photo from the camera screen becomes the image to read, like a picked one, and the camera closes. */
+    /** The camera took a photo: it is shown on the camera screen until the user uses or retakes it. */
     fun photoTaken(photo: ImageInput) {
-        mutableState.update { current ->
-            if (current.screen == Screen.Camera) {
-                current.copy(image = photo, result = null, translation = null, backStack = current.backStack.dropLast(1), notice = null)
-            } else {
+        updateOnCameraScreen { it.copy(shot = photo, notice = null) }
+    }
+
+    /** The photo on the camera screen becomes the image to read, like a picked one; the app goes to Home. */
+    fun usePhoto() {
+        updateOnCameraScreen { current ->
+            val photo = current.shot
+            if (photo == null) {
                 current
+            } else {
+                current.copy(
+                    image = photo,
+                    imageIsPhoto = true,
+                    shot = null,
+                    result = null,
+                    translation = null,
+                    backStack = listOf(Screen.Home),
+                    notice = null,
+                )
             }
         }
     }
 
+    /** Drops the photo on the camera screen; the preview shows again. */
+    fun retakePhoto() {
+        updateOnCameraScreen { it.copy(shot = null) }
+    }
+
     /** The camera screen could not go on (no camera, the capture failed): it closes and the user is told. */
     fun cameraFailed(message: String) {
-        mutableState.update { current ->
-            if (current.screen == Screen.Camera) {
-                current.copy(backStack = current.backStack.dropLast(1), notice = Notice(message, isError = true))
-            } else {
-                current
-            }
-        }
+        updateOnCameraScreen { it.copy(shot = null, backStack = it.backStack.dropLast(1), notice = Notice(message, isError = true)) }
+    }
+
+    /** Applies [change] while the camera screen shows; a late report of a closed camera changes nothing. */
+    private fun updateOnCameraScreen(change: (AppState) -> AppState) {
+        mutableState.update { current -> if (current.screen == Screen.Camera) change(current) else current }
     }
 
     /** Takes the next text from an image or from audio. The result of the other kind goes, both chosen files stay. */
@@ -446,11 +463,16 @@ class AppController(
         }
     }
 
-    /** Pops one screen; Home stays. Ignored while busy so a running action never finishes on a screen the user left. */
+    /**
+     * Pops one screen; Home stays. A photo that is being looked at is dropped first, back to the preview. Ignored while
+     * busy so a running action never finishes on a screen the user left.
+     */
     fun back() {
         mutableState.update { current ->
             if (current.busy || current.backStack.size < 2) {
                 current
+            } else if (current.shot != null) {
+                current.copy(shot = null)
             } else {
                 current.copy(backStack = current.backStack.dropLast(1), notice = null)
             }
@@ -637,7 +659,7 @@ class AppController(
             return
         }
 
-        mutableState.update { it.copy(image = image, result = null, translation = null) }
+        mutableState.update { it.copy(image = image, imageIsPhoto = false, result = null, translation = null) }
     }
 
     private fun navigateTo(screen: Screen) {

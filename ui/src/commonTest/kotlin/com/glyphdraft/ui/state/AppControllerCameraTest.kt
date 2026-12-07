@@ -1,6 +1,9 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.Language
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -62,8 +65,35 @@ class AppControllerCameraTest {
             assertNull(controller.state.value.image)
         }
 
+    private fun AppController.takeAndUse(photo: ImageInput) {
+        openCamera()
+        photoTaken(photo)
+        usePhoto()
+    }
+
+    /** Reads a photo taken with the camera; the engine doubts the reading when [doubted] is set. */
+    private fun TestScope.readPhoto(controller: AppController, doubted: Boolean) {
+        engine.outcome = Outcome.Success(RecognitionResult(", . 4", Language.English, detected = true, lowQuality = doubted))
+        controller.takeAndUse(shot)
+        controller.recognize()
+        advanceUntilIdle()
+    }
+
     @Test
-    fun aPhotoBecomesTheImageToReadAndClosesTheCamera() =
+    fun aPhotoIsShownOnTheCameraScreenUntilItIsUsed() =
+        runTest {
+            val controller = controller()
+            controller.openCamera()
+
+            controller.photoTaken(shot)
+
+            assertEquals(Screen.Camera, controller.state.value.screen)
+            assertEquals(shot, controller.state.value.shot)
+            assertNull(controller.state.value.image)
+        }
+
+    @Test
+    fun aUsedPhotoBecomesTheImageToReadAndClosesTheCamera() =
         runTest {
             val controller = controller()
             controller.pickImage()
@@ -71,29 +101,88 @@ class AppControllerCameraTest {
             controller.recognize()
             advanceUntilIdle()
             controller.back()
-            controller.openCamera()
 
-            controller.photoTaken(shot)
+            controller.takeAndUse(shot)
 
             val state = controller.state.value
             assertEquals(Screen.Home, state.screen)
             assertEquals(shot, state.image)
+            assertNull(state.shot)
             assertNull(state.result)
             assertEquals(true, state.canRecognize)
+        }
+
+    @Test
+    fun retakeAndBackDropThePhotoAndStayOnTheCamera() =
+        runTest {
+            val controller = controller()
+            controller.openCamera()
+
+            for (drop in listOf(controller::retakePhoto, controller::back, controller::handleBack)) {
+                controller.photoTaken(shot)
+
+                drop()
+
+                assertEquals(Screen.Camera, controller.state.value.screen)
+                assertNull(controller.state.value.shot)
+                assertNull(controller.state.value.image)
+            }
         }
 
     @Test
     fun aPhotoIsReadLikeAPickedImage() =
         runTest {
             val controller = controller()
-            controller.openCamera()
-            controller.photoTaken(shot)
+            controller.takeAndUse(shot)
 
             controller.recognize()
             advanceUntilIdle()
 
             assertEquals(Screen.Result, controller.state.value.screen)
             assertNotNull(controller.state.value.result)
+        }
+
+    @Test
+    fun aDoubtedPhotoCanBeTakenAgainFromTheResult() =
+        runTest {
+            val controller = controller()
+            readPhoto(controller, doubted = true)
+
+            assertEquals(true, controller.state.value.canRetake)
+            controller.openCamera()
+            assertEquals(Screen.Camera, controller.state.value.screen)
+
+            // Back keeps the reading that was there.
+            controller.back()
+            assertEquals(Screen.Result, controller.state.value.screen)
+            assertNotNull(controller.state.value.result)
+
+            controller.takeAndUse(ImageInput("again.jpg", byteArrayOf(9)))
+
+            assertEquals(listOf(Screen.Home), controller.state.value.backStack)
+            assertEquals("again.jpg", controller.state.value.image?.name)
+            assertNull(controller.state.value.result)
+        }
+
+    @Test
+    fun aTrustedPhotoOrADoubtedPickedImageOffersNoRetake() =
+        runTest {
+            val controller = controller()
+            readPhoto(controller, doubted = false)
+            assertEquals(false, controller.state.value.canRetake)
+            controller.openCamera()
+            assertEquals(Screen.Result, controller.state.value.screen)
+
+            controller.back()
+            engine.outcome = Outcome.Success(RecognitionResult(", . 4", Language.English, detected = true, lowQuality = true))
+            controller.pickImage()
+            advanceUntilIdle()
+            controller.recognize()
+            advanceUntilIdle()
+
+            assertEquals(false, controller.state.value.canRetake)
+            controller.openCamera()
+            assertEquals(Screen.Result, controller.state.value.screen)
         }
 
     @Test
@@ -114,8 +203,10 @@ class AppControllerCameraTest {
             val controller = controller()
 
             controller.photoTaken(shot)
+            controller.usePhoto()
             controller.cameraFailed("late")
 
+            assertNull(controller.state.value.shot)
             assertNull(controller.state.value.image)
             assertNull(controller.state.value.notice)
         }

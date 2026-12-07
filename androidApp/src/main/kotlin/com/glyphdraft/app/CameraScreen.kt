@@ -41,8 +41,8 @@ private const val TAG = "GlyphDraft"
 
 /**
  * The camera screen: asks for the camera permission, then shows the live preview with a shutter (`CameraPreview`).
- * A photo goes to [onPhoto] as a JPEG in memory; a camera that cannot be used goes to [onFailed] (the UI closes the
- * screen and tells the user). Back is handled by the UI, not here.
+ * A photo goes to [onPhoto] as a JPEG in memory (the UI then asks to use or retake it); a camera that cannot be used
+ * goes to [onFailed] (the UI closes the screen and tells the user). Back is handled by the UI, not here.
  *
  * The permission flow: ask once on opening; after a first "no" explain and offer to ask again; after a final "no"
  * (Android shows no dialog any more) send the user to the app settings, and pick the grant up when they return.
