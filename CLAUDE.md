@@ -13,7 +13,7 @@ desktopApp/  JVM application (Windows, Linux): main, data folder, file log, jpac
 androidApp/  Android application: MainActivity, manifest, icon resources, signing.
 engine/      KMP library (jvm + android): implementations of the interfaces: reading, speech recognition (`speech/`) and translation on the device (ONNX Runtime, Tesseract), the online reader (`online/`), API keys, settings, models.
 config/      allowed-licenses.json (license allow-list for `checkLicense`)
-scripts/     build.ps1 (the one build script for CI and local) + Common/Checksums/Package/Smoke.ps1, smoke-android.sh, icons/GenerateIcons.java, fixtures/PrepareHandwriting.java (the only way a photo enters the handwriting fixtures), fixtures/PrepareSpeech.java (the same for speech clips)
+scripts/     build.ps1 (the one build script for CI and local) + Common/Checksums/Package/Smoke.ps1, smoke-android.sh, icons/GenerateIcons.java, fixtures/PrepareHandwriting.java (the only way a photo enters the handwriting and photo fixtures), fixtures/AddGlare.java (the synthetic glare photos), fixtures/PrepareSpeech.java (the only way a clip enters the speech fixtures)
 docs/        status.md, plan.md, brief.md, decisions/
 ```
 

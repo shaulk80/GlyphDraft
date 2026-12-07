@@ -54,9 +54,9 @@ function New-TargetPackage {
 }
 
 function Show-AccuracyReports {
-    # Accuracy is reported, never judged: HandwritingBaselineTest, HandwritingTranslationTest, SpeechBaselineTest and
+    # Accuracy is reported, never judged: HandwritingBaselineTest, HandwritingTranslationTest, PhotoBaselineTest, SpeechBaselineTest and
     # FixtureSpeechTranslationTest (engine) write the tables. On CI they also go to the job's summary page.
-    foreach ($name in @('handwriting/baseline.md', 'handwriting/translation.md', 'speech/baseline.md', 'speech/translation.md')) {
+    foreach ($name in @('handwriting/baseline.md', 'handwriting/translation.md', 'photos/baseline.md', 'speech/baseline.md', 'speech/translation.md')) {
         $report = Join-Path $script:RepoRoot "engine/build/reports/$name"
         if (-not (Test-Path -LiteralPath $report)) {
             Write-Warning "No accuracy report was written to $report."
