@@ -1,12 +1,12 @@
 # GlyphDraft
 
-AI-powered media translator: give it an image or an audio file, get the text in it, in another language if you want. Runs on your device; reading images online is an option you have to turn on. For Windows, Linux and Android.
+AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online is an option you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.4.0.** Text from an image (printed or handwritten) or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there is an optional online reader for difficult pages. The camera is still to come. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.4.0.** Text from an image (printed or handwritten) or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there is an optional online reader for difficult pages. The camera on Android (see Camera) is new since 0.4.0 and not released yet. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
-Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio).
+Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio), and on Android you can photograph the text instead of picking a picture (see Camera).
 
 **Translation.** Choose "Translate into" on the Home screen, or translate from the Result screen afterwards, and switch between the translation and the original; copy and save use the text you see. Targets: English, German, French, Spanish, Russian, Chinese and Hebrew; sources: all eight (Japanese is never a target, no usable model exists). The app translates between two languages other than English through English (and Hebrew through Russian), one model after the other, and says so in the picker ("via English", "download needed"). Quality: good between English and German, French, Spanish and Russian; weaker for Chinese as a target and for everything with Hebrew, which carry the mark "experimental" (Hebrew was read by a native speaker: fine for a hobby translation, not for sensitive documents). The translation keeps the lines of the page: a paragraph that the page wraps comes out as one line, while headings, list items and gaps stay. This is judged from where the lines are, so an unusual layout can come out wrong, and table columns are not restored. E-mail addresses and web links (beginning with `http://`, `https://` or `www.`) are kept exactly as they are. A sentence written in capitals is translated as if it were in normal letters, because the models handle capitals badly; its translation comes out in normal letters, and a name in it may begin with a small letter. Machine translation makes mistakes; check what matters.
 
@@ -81,13 +81,25 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 - **On Android, keep the app open and the screen on while audio is read.** The emulator went on working in the background and with the screen off, but on a real phone (Redmi Note 11, Android 13) the work paused with the screen off, even with the battery setting "No restrictions", and the system sometimes closed the app. Turn off the screen timeout, or stay in the app, for a long file. A phone with little free memory may close the app, above all with the more accurate model.
 - **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
 
+## Camera
+
+On Android, choose "Take photo" on the Home screen. The phone asks for the camera the first time, not before. Tap to focus, pinch to zoom, and use "Light" in a dim room (on a camera with a flash). After "Capture" you see the photo and choose "Use photo" or "Retake"; a used photo is then read like a chosen picture, with the same languages, translation, online reader, copy and save. If the app doubts what it read from a photo, it offers "Retake photo". There is no live reading of the camera picture, and the Windows and Linux apps do not use a webcam. The app does not save the photo and does not add it to your gallery: it is gone when you close the app.
+
+**What a photo costs in quality.** Measured on photos of test pages taken with one phone's own camera app, not through this app, against a scan (print) or a well-lit photo (handwriting) of the same text:
+
+- **Print** read almost as well as the scan: about 0.2 % of characters wrong in plain light and with the phone tilted, none in a dim room (4 to 8 photos each, in English, German, Russian and Hebrew).
+- **A bright reflection** over the text loses some of it (6.6 % on average, 26 % on the Hebrew page; the reflection was painted onto the photos).
+- **Handwriting** suffers in poor light (3 pages: English 1.1 to 4.2 %, Russian 25.7 to 54.3 %, Hebrew 78.8 % to unreadable). Use more light, or "Light".
+
+How long reading takes on a phone has not been measured.
+
 ## Planned features (in order)
 
 1. ~~Text from an image (OCR); the language is detected if you do not give it.~~ (version 0.1)
 2. ~~Translation into a language you choose.~~ (version 0.2)
 3. ~~Handwritten text (see Handwriting).~~ (version 0.3)
 4. ~~Audio to text (see Audio).~~ (version 0.4)
-5. Android: point the camera at text and read it.
+5. ~~Android: point the camera at text and read it (see Camera).~~ (version 0.5, not released yet)
 
 ## Privacy
 
@@ -118,6 +130,7 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 - **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (theme, default languages, where images are read, which online reader you agreed to and whether it corrects mistakes) and, if you enter one, the file with your API key. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Three things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); while an image is being decoded, a temporary copy of it in the same temp folder, deleted when decoding ends ([#69](https://github.com/shaulk80/GlyphDraft/issues/69)); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
 - **The log file** records start-up, errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, for an online reading, which service got the image. It never contains the recognized text, the translated text, the image or audio itself or your API key. It stays on your device; if you report a problem, check it for file names you do not want to share.
 - **The app keeps no copy of your audio.** It reads the chosen file where it is.
+- **Nor of your photos.** The Android camera permission is used only while the camera screen is open. The photo is kept in memory; the camera library (CameraX) passes it through a temporary file in the app's private cache and deletes it right away. It leaves the device only if you read it with the online reader, as any image does.
 
 ## Credits
 

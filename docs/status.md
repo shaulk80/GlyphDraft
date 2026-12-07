@@ -6,22 +6,19 @@ Updated: 2026-12-07. Keep under 3 KB; history belongs in git, pull requests and 
 
 M0 to M5 are done; the latest release is `v0.4.0` (audio), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m5.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
+M6 (camera): tasks 1 to 5 and 7 are done (CameraX screen; photo fixtures: print reads well; tilted Hebrew, #108, decision 0044; focus, light, zoom, use or retake; docs). Task 6 (live reading) is dropped (decision 0043). The camera has not run on a phone.
+
 ## Next
 
-**Next step:** M6 (camera). Task 1 (spike, decision 0043) and task 2 (the seam in `ui`) are merged: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Tasks 3 (CameraX screen), 4 (photo fixtures: print reads well; #108, tilted Hebrew, fixed by decision 0044) and 5 (focus, light, zoom, use or retake) are done; the camera is not yet run on a phone. Next: task 6 (live reading) or drop it, the owner's call (decision 0043), then task 7. `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`). Hebrew speech: #101. Accepted: M5 findings 2, 3, MP3, #93.
+**Next step:** M6 task 8, the owner's hand test (`docs/manual/m6.md`, which says how to get the APK) and `v0.5.0`. Found in task 7, undecided: closing the camera question without an answer shows "turned off for GlyphDraft"; CameraX passes each photo through a temporary file in the app's cache (decision 0043).
 
-#100 (decision 0042, open): choose the speech model in use and remove one in Settings; phone hand test in `android-device.md`.
+## Other work and known limits
 
-Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz.
-
-## M4 and issues
-
-- M4, handwriting: tasks in `docs/plan.md`; the gate (reader per language, provider list) is in decision 0022.
-- Tasks 1 to 11 are done (6 and 7 were dropped). Quality on the device (decision 0023, README): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); de, fr, es, zh, ja under 2 on AI-drawn pages only, so experimental.
-- Tasks 8 to 10 (decisions 0024 to 0026): the online reader (Claude Opus 5.5), off by default; checked on the real API 2026-12-01 (CER: English 0.0 %, Russian 0.0 to 0.2, Hebrew 1.2 to 2.8).
-- Task 12: hand test 2026-12-01, 7 findings. Fixed and re-tested ok 2026-12-02: translating capitals (decision 0028), mouse selection of Hebrew on the desktop, confirmation before key removal, the Settings note. The rest are known issues (README).
-- Decision 0030 (PR #78): #54 (list dashes) fixed with `MarkRoom` (found on the Linux font); a comma at the end of a line continues the sentence; #51: the "looks wrong" card offers the missing reading models (hand-tested on desktop and emulator 2026-12-02, `docs/manual/m4.md` I). Finding 4 (`de-03`) stays a known issue: layout cannot tell it from a list.
-- Issues from the hand tests: #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.
+- `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`).
+- #100 (decision 0042, open): choose and remove a speech model in Settings; phone hand test in `android-device.md`.
+- Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. Hebrew speech: #101. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz. Accepted: M5 findings 2, 3, MP3, #93.
+- Handwriting on the device (decision 0023): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); the online reader (decisions 0024 to 0026) is off by default. `de-03` stays a known issue (decision 0030).
+- #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.
 
 ## Open
 
