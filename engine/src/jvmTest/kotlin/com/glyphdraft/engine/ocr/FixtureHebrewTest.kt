@@ -29,6 +29,36 @@ class FixtureHebrewTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
+    /** A hand-held shot is easily tilted; without levelling Tesseract found no text from about 10 degrees (#108). */
+    @Test
+    fun theHebrewPageIsReadWhenItIsTilted() {
+        val catalog = TestModels.catalogWith("FixtureHebrewTest", setOf(ModelManifest.HEBREW))
+        if (catalog == null) {
+            return
+        }
+
+        val page = TestModels.decodeFixture("he-clean")
+        val expected = TestModels.expectedText("he-clean")
+        val problems =
+            TesseractHebrewReader(catalog).use { reader ->
+                TILTS.mapNotNull { degrees ->
+                    val tilted = turned(page, degrees)
+                    val confidence = (runBlocking { reader.probe(tilted) } as? Outcome.Success)?.value ?: 0f
+                    val read = runBlocking { reader.read(tilted) }
+                    val text = (read as? Outcome.Success)?.value?.joinToString("\n") { it.text }.orEmpty()
+                    val rate = Cer.of(expected, text)
+                    println("he-clean turned by $degrees degrees: confidence $confidence, CER $rate, read: $text")
+                    if (rate > MAX_TILTED_CER || confidence < OnDeviceOcrEngine.HEBREW_PROBE_THRESHOLD) {
+                        "$degrees degrees: confidence $confidence, CER $rate, read as: $text"
+                    } else {
+                        null
+                    }
+                }
+            }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
     private fun checkHebrew(reader: HebrewReader): List<String> {
         val page = TestModels.decodeFixture("he-clean")
         val confidence = (runBlocking { reader.probe(page) } as? Outcome.Success)?.value
@@ -61,6 +91,11 @@ class FixtureHebrewTest {
         }
 
     private companion object {
+        val TILTS = listOf(-40.0, -28.0, -10.0, -5.0, 3.0, 10.0, 15.0, 28.0, 40.0)
+
+        /** Two turns of resampling blur the page a little. */
+        const val MAX_TILTED_CER = 0.05
+
         val OTHERS =
             listOf(
                 "en-clean", "en-skew", "de-clean", "de-blur", "ru-clean", "ru-noise", "zh-clean", "zh-noise", "ja-clean", "mixed-clean",

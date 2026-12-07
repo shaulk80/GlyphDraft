@@ -17,7 +17,7 @@ object ImageOps {
             val sy = (y + 0.5) * scaleY - 0.5
             for (x in 0 until width) {
                 val sx = (x + 0.5) * scaleX - 0.5
-                pixels[y * width + x] = sample(source, sx, sy, clamp = true)
+                pixels[y * width + x] = sample(source, sx, sy, outside = null)
             }
         }
 
@@ -74,9 +74,9 @@ object ImageOps {
 
     /**
      * Cuts the oriented [box] out of [source] and turns it upright: the result is `length` by `thickness` pixels and
-     * its rows run along the text. Parts of the box outside the image are white.
+     * its rows run along the text. Parts of the box outside the image have the colour [outside].
      */
-    fun cropUpright(source: PixelImage, box: TextBox): PixelImage {
+    fun cropUpright(source: PixelImage, box: TextBox, outside: Int = PixelImage.WHITE): PixelImage {
         val width = max(1, box.length.roundToInt())
         val height = max(1, box.thickness.roundToInt())
         val cos = cos(box.angle)
@@ -88,7 +88,7 @@ object ImageOps {
                 val u = x + 0.5 - width / 2.0
                 val sx = box.cx + u * cos - v * sin
                 val sy = box.cy + u * sin + v * cos
-                pixels[y * width + x] = sample(source, sx, sy, clamp = false)
+                pixels[y * width + x] = sample(source, sx, sy, outside)
             }
         }
 
@@ -96,10 +96,10 @@ object ImageOps {
     }
 
     /**
-     * Bilinear value at [x], [y] (pixel centres at integers). Outside the image the nearest edge pixel counts when
-     * [clamp] is set, else white.
+     * Bilinear value at [x], [y] (pixel centres at integers). Outside the image the colour [outside] counts, or the
+     * nearest edge pixel when that is null.
      */
-    private fun sample(image: PixelImage, x: Double, y: Double, clamp: Boolean): Int {
+    private fun sample(image: PixelImage, x: Double, y: Double, outside: Int?): Int {
         val x0 = floor(x).toInt()
         val y0 = floor(y).toInt()
         val fx = x - x0
@@ -110,7 +110,7 @@ object ImageOps {
         for (dy in 0..1) {
             for (dx in 0..1) {
                 val weight = (if (dx == 0) 1 - fx else fx) * (if (dy == 0) 1 - fy else fy)
-                val color = pixelAt(image, x0 + dx, y0 + dy, clamp)
+                val color = pixelAt(image, x0 + dx, y0 + dy, outside)
                 red += weight * ((color shr 16) and 0xFF)
                 green += weight * ((color shr 8) and 0xFF)
                 blue += weight * (color and 0xFF)
@@ -120,14 +120,14 @@ object ImageOps {
         return (red.roundToInt() shl 16) or (green.roundToInt() shl 8) or blue.roundToInt()
     }
 
-    private fun pixelAt(image: PixelImage, x: Int, y: Int, clamp: Boolean): Int {
-        if (clamp) {
+    private fun pixelAt(image: PixelImage, x: Int, y: Int, outside: Int?): Int {
+        if (outside == null) {
             return image.pixels[y.coerceIn(0, image.height - 1) * image.width + x.coerceIn(0, image.width - 1)]
         }
 
         val inside = x >= 0 && y >= 0 && x < image.width && y < image.height
         if (!inside) {
-            return PixelImage.WHITE
+            return outside
         }
 
         return image.pixels[y * image.width + x]

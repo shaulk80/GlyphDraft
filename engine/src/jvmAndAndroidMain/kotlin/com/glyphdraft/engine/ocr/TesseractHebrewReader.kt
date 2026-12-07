@@ -13,6 +13,7 @@ import org.bytedeco.tesseract.global.tesseract
 /**
  * Reads Hebrew with Tesseract (`heb` from `tessdata_fast`) through the JavaCPP presets, the same code on the desktop and
  * on Android. Tesseract is opened on first use and kept until [close]; it is not thread safe, so calls are one at a time.
+ * A tilted page is turned level first ([PageLeveller]), so the places of the lines are those on the level page.
  *
  * [probe] and [read] both need a full recognition. The engine calls them one after the other with the same image, so the
  * result of the last page is kept and the second call costs nothing.
@@ -72,7 +73,8 @@ class TesseractHebrewReader(private val catalog: FileModelCatalog) : HebrewReade
                     is Outcome.Success -> opened.value
                 }
 
-            tesseractApi.SetImage(image.toRgbBytes(), image.width, image.height, RGB_BYTES_PER_PIXEL, image.width * RGB_BYTES_PER_PIXEL)
+            val level = PageLeveller.level(image)
+            tesseractApi.SetImage(level.toRgbBytes(), level.width, level.height, RGB_BYTES_PER_PIXEL, level.width * RGB_BYTES_PER_PIXEL)
             // The decoded image has no resolution; without this Tesseract guesses one and logs it for every page.
             tesseractApi.SetSourceResolution(SOURCE_DPI)
             if (tesseractApi.Recognize(null) != 0) {
