@@ -21,16 +21,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import com.glyphdraft.core.ImageInput
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
-
-/**
- * What the host draws on the camera screen: the preview and the shutter. It reports a photo through `onPhoto` and a
- * failure through `onFailed`; both close the screen. Back closes it too, the UI owns that.
- */
-typealias CameraSlot = @Composable (onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) -> Unit
 
 /**
  * The whole UI, shared by the desktop and Android apps.
@@ -42,7 +35,7 @@ fun App(
     controller: AppController,
     version: String,
     onDarkThemeResolved: (Boolean) -> Unit = {},
-    camera: CameraSlot? = null,
+    camera: CameraHost? = null,
 ) {
     val state by controller.state.collectAsState()
     val dark = isDarkTheme(state.settings.theme)
@@ -60,7 +53,7 @@ fun App(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraSlot?) {
+private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraHost?) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -80,8 +73,10 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
     ) { padding ->
         if (state.screen == Screen.Camera) {
             // The preview fills the screen and does not scroll.
-            Box(Modifier.padding(padding).fillMaxSize()) {
-                camera?.invoke(controller::photoTaken, controller::cameraFailed)
+            Box(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
+                if (camera != null) {
+                    CameraStep(state, controller, camera)
+                }
             }
             return@Scaffold
         }

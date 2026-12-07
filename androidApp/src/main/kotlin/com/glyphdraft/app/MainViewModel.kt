@@ -22,6 +22,7 @@ import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
+import com.glyphdraft.ui.CameraHost
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.Dispatchers
@@ -43,6 +44,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val fileLog = FileLog(dataDirectory.resolve("logs").resolve("glyphdraft.log"))
 
     private val decoder = AndroidImageDecoder()
+
+    /** What the camera screen draws; it shows a taken photo with the decoder that also reads it. */
+    val camera: CameraHost = AndroidCameraHost { bytes -> decoder.decodeUpright(bytes, REVIEW_MAX_SIDE) }
 
     // The models are opened on first use, so building the engine costs nothing at start.
     // The smaller speech model is offered: the other needs memory a phone may not have (decision 0041).
@@ -134,5 +138,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val TAG = "GlyphDraft"
+
+        /** Longer side of the photo shown for review: enough for a phone screen to show whether the text is sharp. */
+        const val REVIEW_MAX_SIDE = 2048
     }
 }

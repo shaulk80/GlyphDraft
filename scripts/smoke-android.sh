@@ -48,7 +48,7 @@ fi
 
 # The camera screen (M6, decision 0043). The emulator of CI may have no camera: then the button must be hidden. With a
 # camera: the button opens the preview (the permission is granted first, the dialog is not what is tested here), the
-# shutter takes a photo, and Home shows it. Screens are read with uiautomator.
+# shutter takes a photo, "Use photo" accepts it, and Home shows it. Screens are read with uiautomator.
 screen_text() {
   # MSYS_NO_PATHCONV: Git Bash on Windows would turn /sdcard into a Windows path before adb sees it (no effect on Linux).
   MSYS_NO_PATHCONV=1 adb shell uiautomator dump /sdcard/glyphdraft-ui.xml > /dev/null
@@ -87,8 +87,16 @@ if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   fi
 
   sleep 8
+  if ! tap_text "Use photo"; then
+    echo "No photo came back to be used or retaken"
+    screen_text | grep -o 'text="[^"]*"' | head -n 30
+    adb logcat -d -s GlyphDraft:V | tail -n 30
+    exit 1
+  fi
+
+  sleep 2
   if ! screen_text | grep -q 'text="photo.jpg ('; then
-    echo "No photo came back from the camera screen"
+    echo "The used photo is not on Home"
     screen_text | grep -o 'text="[^"]*"' | head -n 30
     adb logcat -d -s GlyphDraft:V | tail -n 30
     exit 1
