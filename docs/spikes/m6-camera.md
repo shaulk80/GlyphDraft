@@ -20,7 +20,7 @@ adb logcat -d -s GlyphDraftProbe:V
 |---|---|
 | CameraX license | Version 1.7.0 (Google Maven, stable since 2026-11-18). All modules and their dependencies (guava-android, concurrent-futures, lifecycle, viewfinder) are Apache 2.0; `camera-core` also lists the 3-clause BSD license. `checkLicense` passes with CameraX as `implementation`. **It does not look at `debugImplementation`**, so the check says nothing until task 3 moves CameraX to `implementation`. |
 | APK growth | Debug APK 124.1 MB (2026-12-05) to 128.6 MB: about 4.5 MB. Native libraries: three, 100 KB for both ABIs. Release size is measured in task 3. |
-| Capture into memory | Works: `OutputFileOptions.Builder(OutputStream)`, nothing on disk. The JPEG carries EXIF (orientation 6 for a portrait phone); `AndroidImageDecoder` applies it, so a still goes into `ImageInput` as it is. Emulator: 1280x960, 198 KB. First photo 3 to 7 s (the camera warms up), later 0.8 to 2.3 s with `CAPTURE_MODE_MINIMIZE_LATENCY`. |
+| Capture into memory | Works: `OutputFileOptions.Builder(OutputStream)`. No file stays, but CameraX goes through a temporary one (corrected 2026-12-07, decision 0043). The JPEG carries EXIF (orientation 6 for a portrait phone); `AndroidImageDecoder` applies it, so a still goes into `ImageInput` as it is. Emulator: 1280x960, 198 KB. First photo 3 to 7 s (the camera warms up), later 0.8 to 2.3 s with `CAPTURE_MODE_MINIMIZE_LATENCY`. |
 | Frames | `ImageAnalysis` gave 1280x960 (4:3; the 16:9 request was not met on the emulator), `rotationDegrees` 90. `ImageProxy.toBitmap()`, rotation and JPEG at 90 % take 0.05 to 0.2 s. |
 | Emulator camera | Preview, capture and analysis ran together on the back camera (`virtualscene`) and on the front one. The virtual scene shows a room, not text: its poster could not be steered in front of the camera headless (the orientation sensor did not move it), so **no photo of text was read**. That is task 4's work, with phone photos. |
 | Camera in the CI emulator | **Not tried** (CI creates its own AVD, `hw.camera.back` is not known to be `virtualscene`). Task 3 finds out in the first CI run; if there is no camera, the smoke test checks only that the app starts. |
@@ -35,5 +35,5 @@ adb logcat -d -s GlyphDraftProbe:V
 
 ## Open
 
-- OCR time and camera behaviour on the Redmi Note 11 (`CameraProbeActivity` runs there; it needs the debug APK, which replaces the release APK and its models: a different signature).
+- OCR time and camera behaviour on the Redmi Note 11 (`CameraProbeActivity` runs there; it needs the debug APK, which replaces the release APK and its models: a different signature). Live recognition was dropped without this figure (2026-12-07, decision 0043).
 - The photo fixtures (task 4) will say how well photos read at all.

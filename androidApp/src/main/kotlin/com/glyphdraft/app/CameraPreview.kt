@@ -61,8 +61,9 @@ private val SHUTTER_SIZE = 48.dp
 /**
  * The live preview, its aids and the shutter: a tap focuses on that spot, a pinch zooms, and a camera with a flash has
  * a light switch for dim rooms (the zoom and the light stay as they are over a retake). The photo is taken with CameraX `ImageCapture` into a memory stream: the JPEG
- * carries its EXIF orientation (`AndroidImageDecoder` applies it) and nothing is written to disk. The preview is
- * fitted, not cropped, so the user sees all of what the photo will hold.
+ * carries its EXIF orientation (`AndroidImageDecoder` applies it) and the app writes no file (CameraX itself goes through
+ * a temporary one in the app's cache, decision 0043). The preview is fitted, not cropped, so the user sees all of what
+ * the photo will hold.
  */
 @Composable
 internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
