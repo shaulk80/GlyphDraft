@@ -11,18 +11,29 @@ enum class CameraAccess {
     /** The user said no and Android will not show the dialog again: only the app settings can grant it. */
     Blocked,
 
+    /**
+     * No access, and it cannot be told whether Android would ask again: the dialog was closed without an answer, or it
+     * did not appear because of an earlier refusal for good. The screen offers both ways.
+     */
+    Unclear,
+
     Granted,
 }
 
 /**
- * The state after the system dialog was answered with "no". Android reports `shouldShowRequestPermissionRationale`
- * as true after the first refusal and as false after a refusal that is final ("Don't allow" twice, or "Don't ask
- * again"), so false after a request means that asking again does nothing.
+ * The state after a request that did not grant the camera, from `shouldShowRequestPermissionRationale` before the
+ * request ([explainedBefore]) and after it ([explainsNow]). It is true while the user has refused and can still be
+ * asked. It is false both before any refusal and after a final one ("Don't allow" twice, or "Don't ask again"), and a
+ * dialog that is closed without an answer changes nothing. So only the step from true to false shows a final refusal.
  */
-fun accessAfterDenial(shouldShowRationale: Boolean): CameraAccess {
-    if (shouldShowRationale) {
+fun accessAfterDenial(explainedBefore: Boolean, explainsNow: Boolean): CameraAccess {
+    if (explainsNow) {
         return CameraAccess.Rationale
     }
 
-    return CameraAccess.Blocked
+    if (explainedBefore) {
+        return CameraAccess.Blocked
+    }
+
+    return CameraAccess.Unclear
 }

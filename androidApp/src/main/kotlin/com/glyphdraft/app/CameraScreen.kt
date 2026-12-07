@@ -45,20 +45,26 @@ private const val TAG = "GlyphDraft"
  * goes to [onFailed] (the UI closes the screen and tells the user). Back is handled by the UI, not here.
  *
  * The permission flow: ask once on opening; after a first "no" explain and offer to ask again; after a final "no"
- * (Android shows no dialog any more) send the user to the app settings, and pick the grant up when they return.
+ * (Android shows no dialog any more) send the user to the app settings, and pick the grant up when they return. When it
+ * cannot be told which of the two it is (see [accessAfterDenial]), offer both.
  */
 @Composable
 fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
     val context = LocalContext.current
     var access by rememberSaveable { mutableStateOf(if (hasCameraPermission(context)) CameraAccess.Granted else CameraAccess.Asking) }
+    var explainedBefore by rememberSaveable { mutableStateOf(false) }
     val request =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            access = if (granted) CameraAccess.Granted else accessAfterDenial(shouldExplain(context))
+            access = if (granted) CameraAccess.Granted else accessAfterDenial(explainedBefore, shouldExplain(context))
         }
+    val ask = {
+        explainedBefore = shouldExplain(context)
+        request.launch(Manifest.permission.CAMERA)
+    }
 
     LaunchedEffect(Unit) {
         if (access == CameraAccess.Asking) {
-            request.launch(Manifest.permission.CAMERA)
+            ask()
         }
     }
 
@@ -79,31 +85,47 @@ fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
         CameraAccess.Granted -> CameraPreview(onPhoto, onFailed)
         CameraAccess.Asking -> Unit
         CameraAccess.Rationale ->
-            PermissionPrompt(
-                text = "GlyphDraft needs the camera to photograph the text you want to read. The photo stays on this device and is not saved.",
-                buttonLabel = "Allow camera",
-                onClick = { request.launch(Manifest.permission.CAMERA) },
-            )
+            PermissionPrompt("GlyphDraft needs the camera to photograph the text you want to read. The photo stays on this device and is not saved.") {
+                AllowCameraButton(ask)
+            }
         CameraAccess.Blocked ->
+            PermissionPrompt("The camera is turned off for GlyphDraft. Turn it on under Permissions in the app settings, then come back.") {
+                AppSettingsButton(context)
+            }
+        CameraAccess.Unclear ->
             PermissionPrompt(
-                text = "The camera is turned off for GlyphDraft. Turn it on under Permissions in the app settings, then come back.",
-                buttonLabel = "Open app settings",
-                onClick = { openAppSettings(context) },
-            )
+                "GlyphDraft has no access to the camera. Allow it below; if Android does not ask, turn the camera on under " +
+                    "Permissions in the app settings.",
+            ) {
+                AllowCameraButton(ask)
+                AppSettingsButton(context)
+            }
     }
 }
 
 @Composable
-private fun PermissionPrompt(text: String, buttonLabel: String, onClick: () -> Unit) {
+private fun PermissionPrompt(text: String, buttons: @Composable () -> Unit) {
     Column(
         modifier = Modifier.fillMaxSize().padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
-        Button(onClick = onClick) {
-            Text(buttonLabel)
-        }
+        buttons()
+    }
+}
+
+@Composable
+private fun AllowCameraButton(onClick: () -> Unit) {
+    Button(onClick = onClick) {
+        Text("Allow camera")
+    }
+}
+
+@Composable
+private fun AppSettingsButton(context: Context) {
+    Button(onClick = { openAppSettings(context) }) {
+        Text("Open app settings")
     }
 }
 
