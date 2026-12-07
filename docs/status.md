@@ -8,7 +8,7 @@ M0 to M5 are done; the latest release is `v0.4.0` (audio), the Releases page lis
 
 ## Next
 
-**Next step:** M6 (camera). Task 1 (spike, decision 0043) and task 2 (the seam in `ui`) are merged: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Task 3 (CameraX screen, `CAMERA` permission) is merged; not yet run on a phone. Task 4 (photo fixtures, `fixtures/photos/README.md`) is done: print reads well. #108 (tilted Hebrew found no text) is fixed by turning the page level before Tesseract (decision 0044). Next: task 5. `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`). Hebrew speech: #101. Accepted: M5 findings 2, 3, MP3, #93.
+**Next step:** M6 (camera). Task 1 (spike, decision 0043) and task 2 (the seam in `ui`) are merged: CameraX fits, capture in memory works, live reading is no-go (0.8 to 2.3 s a frame on the emulator; phone not measured). Tasks 3 (CameraX screen), 4 (photo fixtures: print reads well; #108, tilted Hebrew, fixed by decision 0044) and 5 (focus, light, zoom, use or retake) are done; the camera is not yet run on a phone. Next: task 6 (live reading) or drop it, the owner's call (decision 0043), then task 7. `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`). Hebrew speech: #101. Accepted: M5 findings 2, 3, MP3, #93.
 
 #100 (decision 0042, open): choose the speech model in use and remove one in Settings; phone hand test in `android-device.md`.
 
