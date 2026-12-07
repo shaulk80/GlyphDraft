@@ -5,24 +5,28 @@ import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.map
 import java.io.ByteArrayInputStream
 import java.io.IOException
 
 /**
  * [ImageDecoder] for Android: `BitmapFactory` (PNG, JPEG, GIF, BMP, WebP, and HEIF where the device has the codec).
  * A phone photo is 12 to 50 MP, which as a bitmap would be 50 to 200 MB, so the image is decoded at a smaller size
- * ([MAX_SIDE] pixels on the longer side, a power-of-two fraction of the original); the detector scales the image down
+ * ([MAX_SIDE] pixels on the longer side at most, a power-of-two fraction of the original); the detector scales the image down
  * anyway. The EXIF orientation of photos is applied, and transparent pixels are put on white.
  */
 class AndroidImageDecoder : ImageDecoder {
-    override fun decode(bytes: ByteArray): Outcome<PixelImage> {
+    override fun decode(bytes: ByteArray): Outcome<PixelImage> = decodeUpright(bytes).map(::toPixels)
+
+    /** The image of [bytes] as an upright bitmap whose longer side is [maxSide] or less; also for showing a photo. */
+    fun decodeUpright(bytes: ByteArray, maxSide: Int = MAX_SIDE): Outcome<Bitmap> {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
             return Outcome.Failure("The file is not an image this app can read (it reads PNG, JPEG, GIF, BMP and WebP).")
         }
 
-        val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight) }
+        val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxSide) }
         val bitmap =
             try {
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
@@ -34,13 +38,13 @@ class AndroidImageDecoder : ImageDecoder {
             return Outcome.Failure("The image could not be read.")
         }
 
-        return Outcome.Success(toPixels(upright(bitmap, orientationOf(bytes))))
+        return Outcome.Success(upright(bitmap, orientationOf(bytes)))
     }
 
-    /** The smallest power of two that brings the longer side to [MAX_SIDE] or less. */
-    private fun sampleSizeFor(width: Int, height: Int): Int {
+    /** The smallest power of two that brings the longer side to [maxSide] or less. */
+    private fun sampleSizeFor(width: Int, height: Int, maxSide: Int): Int {
         var sample = 1
-        while (maxOf(width, height) / sample > MAX_SIDE) {
+        while (maxOf(width, height) / sample > maxSide) {
             sample *= 2
         }
 
