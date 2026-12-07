@@ -74,8 +74,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 
-private const val WAIT_MILLIS = 5_000L
-
 /** How far inside the edge of a letter the mouse is put, in pixels. */
 private const val EDGE = 1f
 
@@ -199,15 +197,6 @@ class ClickThroughTest {
                 App(shown, "test")
             }
         }
-    }
-
-    private fun ComposeUiTest.waitForText(text: String, substring: Boolean = false) {
-        waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(text, substring = substring)).fetchSemanticsNodes().isNotEmpty() }
-    }
-
-    /** Clicks the clickable element showing [text]; a label of the same text elsewhere (a pack row) does not count. */
-    private fun ComposeUiTest.click(text: String) {
-        onNode(hasText(text) and hasClickAction()).performClick()
     }
 
     @Test
