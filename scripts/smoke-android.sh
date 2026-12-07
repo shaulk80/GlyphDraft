@@ -10,6 +10,10 @@ APK="$(ls dist/*.apk | head -n 1)"
 echo "Installing $APK"
 adb install -r "$APK"
 
+# A device that ran this before remembers how the camera question was answered; start as a new install does.
+adb shell pm revoke "$APP_ID" android.permission.CAMERA
+adb shell pm clear-permission-flags "$APP_ID" android.permission.CAMERA user-set user-fixed
+
 adb logcat -c
 adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
 sleep 8
@@ -47,8 +51,8 @@ if ! adb logcat -d -s GlyphDraft:I | grep -q "tesseract self-test: ok"; then
 fi
 
 # The camera screen (M6, decision 0043). The emulator of CI may have no camera: then the button must be hidden. With a
-# camera: the button opens the preview (the permission is granted first, the dialog is not what is tested here), the
-# shutter takes a photo, "Use photo" accepts it, and Home shows it. Screens are read with uiautomator.
+# camera: every answer to the camera question leads to its screen; then, with the permission granted, the button opens
+# the preview, the shutter takes a photo, "Use photo" accepts it, and Home shows it. Screens are read with uiautomator.
 screen_text() {
   # MSYS_NO_PATHCONV: Git Bash on Windows would turn /sdcard into a Windows path before adb sees it (no effect on Linux).
   MSYS_NO_PATHCONV=1 adb shell uiautomator dump /sdcard/glyphdraft-ui.xml > /dev/null
@@ -69,38 +73,83 @@ tap_text() {
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
 
+# Waits until an element has exactly this text (a regular expression); false when it does not come.
+wait_text() {
+  local attempt
+  for attempt in 1 2 3 4 5 6 7 8 9 10; do
+    if screen_text | grep -q "text=\"$1\""; then
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  return 1
+}
+
+# Ends the smoke test with the reason and what the screen shows.
+fail_on_screen() {
+  echo "$1"
+  screen_text | grep -o 'text="[^"]*"' | head -n 30
+  adb logcat -d -s GlyphDraft:V | tail -n 30
+  exit 1
+}
+
+expect_text() {
+  wait_text "$1" || fail_on_screen "$2"
+}
+
+# Taps the element as soon as the screen has it.
+tap_when_shown() {
+  expect_text "$1" "$2"
+  sleep 1
+  tap_text "$1"
+}
+
+press_back() {
+  adb shell input keyevent KEYCODE_BACK
+}
+
+# Every answer to the camera question: closed without an answer, refused, refused for good, and opened again after
+# that. Android tells a closed question and a refusal for good apart only when a refusal came just before.
+check_camera_question() {
+  local deny='Don[^"]*t allow'
+  local no_access='GlyphDraft has no access to the camera[^"]*'
+
+  tap_when_shown "Take photo" "The device has a camera but Home has no Take photo button"
+  expect_text "$deny" "The camera question did not appear"
+  press_back
+  expect_text "$no_access" "A closed camera question does not lead to the no-access screen"
+
+  tap_when_shown "Allow camera" "The no-access screen cannot ask again"
+  tap_when_shown "$deny" "The camera question did not appear again"
+  expect_text "GlyphDraft needs the camera[^\"]*" "A first refusal is not followed by the explanation"
+
+  tap_when_shown "Allow camera" "The explanation cannot ask again"
+  tap_when_shown "$deny" "The camera question did not appear after the explanation"
+  expect_text "The camera is turned off for GlyphDraft[^\"]*" "A second refusal does not send the user to the app settings"
+
+  press_back
+  tap_when_shown "Take photo" "Back did not lead to Home"
+  expect_text "$no_access" "A camera refused for good, opened again, does not lead to the no-access screen"
+  expect_text "Open app settings" "The no-access screen does not offer the app settings"
+
+  press_back
+  echo "Camera question: every answer led to its screen"
+}
+
 if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   echo "The emulator has a camera: checking the camera screen"
+  check_camera_question
   adb shell pm grant "$APP_ID" android.permission.CAMERA
-  if ! tap_text "Take photo"; then
-    echo "The device has a camera but Home has no Take photo button"
-    screen_text | grep -o 'text="[^"]*"' | head -n 30
-    exit 1
-  fi
+  tap_when_shown "Take photo" "Home has no Take photo button after the camera question"
 
   sleep 4
-  if ! tap_text "Capture"; then
-    echo "The camera screen shows no Capture button"
-    screen_text | grep -o 'text="[^"]*"' | head -n 30
-    adb logcat -d -s GlyphDraft:V | tail -n 30
-    exit 1
-  fi
+  tap_when_shown "Capture" "The camera screen shows no Capture button"
 
-  sleep 8
-  if ! tap_text "Use photo"; then
-    echo "No photo came back to be used or retaken"
-    screen_text | grep -o 'text="[^"]*"' | head -n 30
-    adb logcat -d -s GlyphDraft:V | tail -n 30
-    exit 1
-  fi
-
-  sleep 2
-  if ! screen_text | grep -q 'text="photo.jpg ('; then
-    echo "The used photo is not on Home"
-    screen_text | grep -o 'text="[^"]*"' | head -n 30
-    adb logcat -d -s GlyphDraft:V | tail -n 30
-    exit 1
-  fi
+  sleep 4
+  tap_when_shown "Use photo" "No photo came back to be used or retaken"
+  expect_text 'photo.jpg ([^"]*' "The used photo is not on Home"
 
   echo "Camera screen: a photo was taken and is on Home"
 else

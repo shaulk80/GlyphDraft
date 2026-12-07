@@ -10,7 +10,7 @@ M6 (camera): tasks 1 to 5 and 7 are done (CameraX screen; photo fixtures: print 
 
 ## Next
 
-**Next step:** M6 task 8, the owner's hand test (`docs/manual/m6.md`, which says how to get the APK) and `v0.5.0`. Found in task 7, undecided: closing the camera question without an answer shows "turned off for GlyphDraft"; CameraX passes each photo through a temporary file in the app's cache (decision 0043).
+**Next step:** M6 task 8, the owner's hand test (`docs/manual/m6.md`, which says how to get the APK) and `v0.5.0`. Task 7 found that a closed camera question said "turned off" (fixed, checked by the smoke test) and, still to be decided, that CameraX passes each photo through a temporary file in the app's cache (decision 0043).
 
 ## Other work and known limits
 
