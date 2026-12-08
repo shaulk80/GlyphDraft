@@ -91,7 +91,9 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 - **A bright reflection** over the text loses some of it (6.6 % on average, 26 % on the Hebrew page; the reflection was painted onto the photos).
 - **Handwriting** suffers in poor light (3 pages: English 1.1 to 4.2 %, Russian 25.7 to 54.3 %, Hebrew 78.8 % to unreadable). Use more light, or "Light".
 
-How long reading takes on a phone has not been measured.
+**Which way up.** The photo is turned the way the screen is turned. With the phone held flat over a page and sideways (or, probably, with auto-rotate off) it comes out on its side, and a page on its side is not read well: check the photo before "Use photo".
+
+**Time on a phone** (one phone, Redmi Note 11): reading a photo took an acceptable time, not measured; translating a book page from Hebrew into Russian took about 45 seconds.
 
 ## Planned features (in order)
 
