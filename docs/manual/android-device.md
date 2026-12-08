@@ -47,12 +47,12 @@ Row 4 does not say whether Autostart and the lock in the recent-apps list were t
 
 ## Third round: choosing and removing a speech model (issue #100, decision 0042)
 
-On the phone, with both speech models installed (the build with the change; not in `v0.4.0`).
+On the phone, with both speech models installed (the build with the change; not in `v0.4.0`). Run on the M6 build; all ok, reported 2026-12-08.
 
 | # | Do | Expect | Result | Date |
 |---|---|---|---|---|
-| 1 | "Settings", "Language models" | Both speech models show "In use" or "Use this model", and "Remove" | | |
-| 2 | "Use this model" on "Speech (smaller)", read a 64 s clip | 24 s as in the second round | | |
-| 3 | Close the app and open it again | The choice is kept | | |
-| 4 | "Remove" on "Speech (more accurate)", "Cancel", then "Remove" again and confirm | Cancel deletes nothing; then "Removed Speech (more accurate)."; it offers "Download 238.5 MB"; the free space grew | | |
-| 5 | "Remove" on the last speech model | The dialog warns that audio cannot be read until one is downloaded | | |
+| 1 | "Settings", "Language models" | Both speech models show "In use" or "Use this model", and "Remove" | ok | |
+| 2 | "Use this model" on "Speech (smaller)", read a 64 s clip | 24 s as in the second round | ok | |
+| 3 | Close the app and open it again | The choice is kept | ok | |
+| 4 | "Remove" on "Speech (more accurate)", "Cancel", then "Remove" again and confirm | Cancel deletes nothing; then "Removed Speech (more accurate)."; it offers "Download 238.5 MB"; the free space grew | ok | |
+| 5 | "Remove" on the last speech model | The dialog warns that audio cannot be read until one is downloaded | ok | |

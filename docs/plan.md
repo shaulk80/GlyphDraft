@@ -33,14 +33,14 @@ Tasks:
 2. **Seam and state** (done 2026-12-06; the open flag is a `Screen.Camera` on the back stack, so Back and rotation come for free). Camera slot in `App`, `AppState` open flag, `AppController.openCamera` and `photoTaken(ImageInput)` that sets the image like `pickImage`; "Take photo" next to "Choose image" when the host offers a camera; tests in `ui`.
 3. **CameraX capture** (done 2026-12-06; the CI emulator may have no camera, `smoke-android.sh` handles both). `CameraScreen` in `androidApp`: permission flow (ask, rationale, denied for good: open app settings), preview, shutter, capture to memory, rotation, closed on Back; manifest (`CAMERA`, `uses-feature` not required); licenses; emulator smoke through the virtual scene if the spike allows (`scripts/smoke-android.sh`).
 4. **Photo fixtures** (done 2026-12-07; glare is synthetic; Hebrew found no text when tilted, #108, fixed by decision 0044). Photos of print and handwriting taken with the phone (plain, dim, tilted, glare), kept in the style of the handwriting fixtures (README, the owner's content stays private if personal); opt-in test reports CER per case, never judges; compare with the scans.
-5. **Capture aids** (done 2026-12-07; not yet run on a phone). Tap to focus, torch, pinch zoom, a review with "Use photo" or "Retake", and on a poor read of a photo ("looks wrong" card, decision 0011) a "Retake photo" next to the online-reader hint.
+5. **Capture aids** (done 2026-12-07). Tap to focus, torch, pinch zoom, a review with "Use photo" or "Retake", and on a poor read of a photo ("looks wrong" card, decision 0011) a "Retake photo" next to the online-reader hint.
 6. **Live recognition**: dropped by the owner 2026-12-07 (decision 0043).
 7. **End to end and docs** (done 2026-12-07). README, `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m6.md`; the camera screen was run on the emulator.
-8. **Hand test and v0.5.0.** Owner runs the checklist on the phone; fixes; `/release 0.5.0`.
+8. **Hand test and v0.5.0.** Owner runs the checklist on the phone (done 2026-12-08, no fixes needed); `/release 0.5.0` (open).
 
 ## Later (unscheduled, only if wanted)
 
 - Engine settings screen and further cloud engines (M4 brings the first, for reading, and the provider list; `gemini-3.5-flash-lite` was the other candidate).
-- Online translation (idea 2026-11-23, not decided): an optional `Translator` calling a cloud service with the user's own key, off by default. Gains: no gaps (en to ja, en to he), better quality, no downloads. Costs: text leaves the device (opt-in, README), key storage, provider terms. The 2026-11-27 yes to an online path covers reading only.
+- Online translation (#114; wanted by the owner 2026-12-08, not scheduled): an optional `Translator` calling a cloud service with the user's own key, off by default. Gains: faster on a phone, no gaps (en to ja, en to he), better quality, no downloads. Costs: text leaves the device (opt-in, README), key storage, provider terms.
 - Microphone recording and live transcription, timestamps and subtitle export.
 - Play Store listing, Windows code signing or installer, Linux packages (deb, AppImage). Each is an optional gate; v1 does not depend on them.
