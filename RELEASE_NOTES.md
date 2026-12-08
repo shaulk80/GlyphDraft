@@ -1,5 +1,43 @@
 # Release notes
 
+## 0.5.0 (camera)
+
+The Android app can now photograph the text for you: take a photo, get what is written, and translate it if you want.
+
+- **Camera on Android.** "Take photo" on the Home screen opens the camera inside the app: tap to focus, pinch to zoom, use "Light" in a dim room, then "Use photo" or "Retake". A used photo is read like a chosen picture, with the same languages, translation, online reader, copy and save. If the app doubts what it read, it offers "Retake photo". It asks for the camera the first time you use it, not before, does not save the photo and does not add it to your gallery. Windows and Linux do not use a webcam.
+- **What to expect from a photo**, measured on photos of test pages taken with one phone's own camera app: print reads almost as well as a scan (about 0.2 % of characters wrong in plain light), handwriting much worse in poor light. The README has the figures.
+- **Speech models** can be chosen and removed: when both are installed, Settings, "Language models", switches between them, and "Remove" deletes one to free its space (#100).
+- Fixed: a Hebrew page tilted by about 10 degrees or more gave no text at all (#108).
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.4.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Camera: the photo is turned the way the screen is turned. With the phone held flat over a page and sideways it comes out on its side, and a page on its side is not read well: check the photo before "Use photo".
+- Camera: a bright reflection over the text loses some of it, and handwriting needs good light.
+- Camera: there is no live reading of the camera picture.
+- Audio: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio: noise or music without speech can give made-up words (#93).
+- Audio: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open and the screen on. On a real phone the work paused with the screen off, and a phone with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use the online reader for these, or check against "Original". The app does not offer it for every poor reading (not for Russian cursive).
+- A handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translation can be slow on a phone: a book page from Hebrew into Russian took about 45 seconds.
+- The "This text looks wrong" card does not mention handwriting.
+- Machine translation makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- A page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator and one phone (Redmi Note 11, Android 13).
+
 ## 0.4.0 (audio)
 
 The app now takes audio files too: get what is said as text, and translate it if you want. The camera is still to come.
