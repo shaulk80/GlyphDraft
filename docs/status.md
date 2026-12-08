@@ -4,13 +4,13 @@ Updated: 2026-12-08. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M5 are done; the latest release is `v0.4.0` (audio), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m6.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M6 are done; the latest release is `v0.5.0` (camera), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m6.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-M6 (camera): tasks 1 to 5 and 7 are done (CameraX screen; photo fixtures: print reads well; tilted Hebrew, #108, decision 0044; focus, light, zoom, use or retake; docs). Task 6 (live reading) is dropped (decision 0043). The owner's hand test on the phone is done (2026-12-08): nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
+M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
 
 ## Next
 
-**Next step:** `/release 0.5.0`, the rest of M6 task 8.
+**Next step:** not chosen; the brief's features are all built. Candidates: #114 (online translation), #101 (Hebrew speech).
 
 ## Other work and known limits
 
