@@ -10,7 +10,7 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-**Next step:** M7, online translation (#114), plan in `docs/plan.md`. Task 1 (spike, gate) done 2026-12-09: go with Haiku 5.5 at effort low, answer in numbered lines (decision 0045, `docs/spikes/m7-online-translation.md`); Haiku alone sometimes returns the source unchanged, the markers prevent it. Task 2 (shared `ClaudeClient`, behaviour unchanged) is in a pull request. Next task 3: the seam in `core`. Other candidate: #101 (Hebrew speech).
+**Next step:** M7, online translation (#114), plan in `docs/plan.md`. Task 1 (spike, gate) done 2026-12-09: go with Haiku 5.5 at effort low, answer in numbered lines (decision 0045, `docs/spikes/m7-online-translation.md`); Haiku alone sometimes returns the source unchanged, the markers prevent it. Task 2 (shared `ClaudeClient`, behaviour unchanged) merged as PR #119. Task 3 (the seam: `OnlineTranslator`, `OnlineTranslation`, `SelectableTranslator`, `Settings.onlineTranslator` and `translationConsents`, saved by `FileSettingsStore`, `OnlineTranslatorList`) is in a pull request; nothing uses it yet. Next task 4: `AnthropicTranslator`. Other candidate: #101 (Hebrew speech).
 
 ## Other work and known limits
 

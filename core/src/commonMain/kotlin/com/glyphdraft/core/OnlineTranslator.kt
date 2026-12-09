@@ -1,0 +1,38 @@
+package com.glyphdraft.core
+
+/**
+ * One online service that can translate text, as the user gets to know it (decision 0045). The [id] is that of the
+ * [OnlineReader] of the same service when there is one, so the API key in the [ApiKeyStore] serves both. The consent is
+ * not shared: agreeing to send images is not agreeing to send text.
+ */
+data class OnlineTranslator(
+    /** Kept in the settings and with the key, so it never changes. */
+    val id: String,
+    val name: String,
+    /** The model that translates, as the provider calls it. */
+    val model: String,
+    val termsUrl: String,
+    /** What happens to a text that is sent there, for the user to read before the first translation. */
+    val dataUse: String,
+)
+
+/** An [OnlineTranslator] together with the [Translator] that translates with it. */
+class OnlineTranslationProvider(
+    val translator: OnlineTranslator,
+    val engine: Translator,
+)
+
+/** The online translation an app offers: its providers, in the order the user sees them. The keys are those of [OnlineReading]. */
+class OnlineTranslation(
+    val providers: List<OnlineTranslationProvider>,
+) {
+    val translators: List<OnlineTranslator> get() = providers.map { it.translator }
+
+    /** The engine of each translator, by its id. */
+    val engines: Map<String, Translator> get() = providers.associate { it.translator.id to it.engine }
+
+    companion object {
+        /** An app that translates on the device only. */
+        val None: OnlineTranslation get() = OnlineTranslation(emptyList())
+    }
+}
