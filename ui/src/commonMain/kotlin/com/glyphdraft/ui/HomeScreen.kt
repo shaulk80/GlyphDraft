@@ -111,6 +111,12 @@ private fun TargetSection(state: AppState, controller: AppController) {
             onSelected = controller::selectTarget,
         )
         Text(targetNote(state), style = MaterialTheme.typography.bodySmall)
+        state.nextTranslator?.takeIf { state.target != null && state.target != state.language }?.let {
+            HintCard(translationLeavesDeviceNote(it))
+        }
+        if (state.takesAudio && state.chosenTranslator != null) {
+            Text(AUDIO_TRANSLATED_HERE_NOTE, style = MaterialTheme.typography.bodySmall)
+        }
     }
 }
 
@@ -120,6 +126,7 @@ private fun targetNote(state: AppState): String {
         state.target == null && state.takesAudio -> "The speech is only written down, not translated."
         state.target == null -> "The text is only read, not translated."
         state.target == state.language -> "The $source is already in ${state.target.displayName}, so it will not be translated."
+        state.translatesOnline -> "Translated online; no models are needed."
         state.language == null && state.takesAudio -> "The route and the models it needs are shown after the speech is written down."
         state.language == null -> "The route and the models it needs are shown after the text is read."
         else -> "Translated on this device; models are downloaded once."

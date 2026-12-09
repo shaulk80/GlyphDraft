@@ -1,0 +1,129 @@
+package com.glyphdraft.ui
+
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.v2.runComposeUiTest
+import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImagePicker
+import com.glyphdraft.core.Language
+import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineTranslation
+import com.glyphdraft.core.OnlineTranslationProvider
+import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.TextSaver
+import com.glyphdraft.core.Translation
+import com.glyphdraft.core.Translator
+import com.glyphdraft.core.stub.InMemorySettingsStore
+import com.glyphdraft.core.stub.StubModelCatalog
+import com.glyphdraft.core.stub.StubModelInstaller
+import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.KeyStatus
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+private val translatorInfo = OnlineTranslator("fake", "Fake translator", "fake-model", "https://example.test/terms", "The text goes to a fake.")
+
+private class PickedImage : ImagePicker {
+    override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(ImageInput("scan.png", byteArrayOf(1, 2, 3)))
+}
+
+private class NothingSaved : TextSaver {
+    override suspend fun save(suggestedName: String, text: String): Outcome<Boolean> = Outcome.Success(false)
+}
+
+private class ReadsEnglish : OcrEngine {
+    override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
+        Outcome.Success(RecognitionResult("Good morning.", Language.English, detected = true))
+}
+
+/** Answers like a service that translates every pair; counts its calls. */
+private class FakeOnlineTranslator : Translator {
+    var calls = 0
+
+    override suspend fun translate(text: String, from: Language, to: Language): Outcome<Translation> {
+        calls++
+        return Outcome.Success(Translation("[online ${to.code}] $text", from, to, listOf(from, to)))
+    }
+}
+
+/** The way the owner clicks through online translation: choose it, pick a target the models cannot reach, agree once, see the marks. */
+@OptIn(ExperimentalTestApi::class)
+class OnlineTranslationClickThroughTest {
+    private val online = FakeOnlineTranslator()
+    private val catalog = StubModelCatalog()
+    private val controller =
+        AppController(
+            CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
+            ReadsEnglish(),
+            // The device would not translate anything: it has no translation model.
+            FakeOnlineTranslator(),
+            PickedImage(),
+            NothingSaved(),
+            catalog,
+            StubModelInstaller(catalog, steps = 2, stepMillis = 0),
+            InMemorySettingsStore(),
+            onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo, online))),
+        )
+
+    @Test
+    fun chooseOnlineTranslationAgreeOnceAndSeeWhereEveryStepWent() =
+        runComposeUiTest {
+            setContent { App(controller, "test") }
+
+            click("Settings")
+            waitForText("Translation")
+            onNodeWithText(TRANSLATE_ON_DEVICE_NOTE).assertExists()
+            click(onlineTranslationLabel(translatorInfo))
+            waitForText(translationLeavesDeviceNote(translatorInfo))
+            onNodeWithText(translatorInfo.dataUse).assertExists()
+            onNodeWithText(translationKeyLine(KeyStatus.Missing)).assertExists()
+            onNodeWithText(TRANSLATE_ON_DEVICE_NOTE).assertDoesNotExist()
+            click("← Back")
+
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertDoesNotExist()
+            // Japanese is not a target of any model; the online translator takes it.
+            click(NO_TRANSLATION_LABEL)
+            click("Japanese")
+            waitForText(translationLeavesDeviceNote(translatorInfo))
+
+            click("Recognize text")
+            waitForText(translationConsentTitle(translatorInfo))
+            click("Cancel")
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(translationConsentTitle(translatorInfo))).fetchSemanticsNodes().isEmpty() }
+            assertEquals(0, online.calls)
+            onNodeWithText(READ_HERE_LINE).assertExists()
+
+            click("Translate")
+            waitForText(translationConsentTitle(translatorInfo))
+            click("Send")
+            waitForText("[online ja] Good morning.")
+
+            onNodeWithText(READ_HERE_LINE).assertExists()
+            onNodeWithText("Translated from English to Japanese").assertExists()
+            onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            onNodeWithText("Translate").assertIsNotEnabled()
+            assertEquals(1, online.calls)
+
+            // Agreed once: another translation sends without asking.
+            click("← Back")
+            click("Recognize text")
+            waitForText("[online ja] Good morning.")
+            onNodeWithText(translationConsentTitle(translatorInfo)).assertDoesNotExist()
+            assertEquals(2, online.calls)
+
+            click("← Back")
+            click("Settings")
+            click(TRANSLATE_ON_DEVICE_LABEL)
+            click("← Back")
+            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertDoesNotExist()
+        }
+}

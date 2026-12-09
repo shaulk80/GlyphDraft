@@ -27,8 +27,13 @@ data class RouteInfo(
             )
 }
 
-/** The route from [from] to [to] over the models the app knows, installed or not; null when the pair has none. */
+/** The route from [from] to [to] over the models the app knows, installed or not (or the direct one of an online translator); null when the pair has none. */
 fun AppState.routeInfo(from: Language, to: Language): RouteInfo? {
+    // An online translator takes every pair directly: no models, no pivot language.
+    if (translatesOnline) {
+        return RouteInfo(via = emptyList(), missing = emptyList(), experimental = false)
+    }
+
     val steps = translationRoutes.steps(from, to)
     if (steps == null) {
         return null

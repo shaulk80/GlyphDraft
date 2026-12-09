@@ -6,6 +6,7 @@ import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
@@ -102,6 +103,12 @@ data class AppState(
      * reading, decision 0031). Set only while that reading runs or waits for the consent; the settings do not change.
      */
     val onceReader: OnlineReader? = null,
+    /** The reader that read [result] online; null when it was read on the device or heard in audio. */
+    val readBy: OnlineReader? = null,
+    /** The online translators the user can choose, in the order the UI shows them. */
+    val onlineTranslators: List<OnlineTranslator> = emptyList(),
+    /** Set while the user is asked whether text may be sent to this translator. */
+    val translationConsentPrompt: OnlineTranslator? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
@@ -119,8 +126,11 @@ data class AppState(
      */
     val shownText: PageText? get() = correctedText?.takeUnless { showsAsWritten } ?: result?.asWritten
 
-    /** Languages the text can be translated into, whether the models are installed or not. */
-    val targets: List<Language> get() = translationRoutes.targets.toList()
+    /**
+     * Languages the text can be translated into: the ones the models can reach, installed or not, or every language the
+     * app knows while the next translation goes online (a service is not bound to the directions of the models).
+     */
+    val targets: List<Language> get() = if (translatesOnline) languages else translationRoutes.targets.toList()
 
     /** Routes over every translation model the app knows, installed or not. */
     val translationRoutes: TranslationRoutes
@@ -161,6 +171,21 @@ data class AppState(
     /** The reader of the next image as long as the user has not agreed to send images to it. */
     val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.onlineConsents }
 
+    /** The online translator that the user chose; null when the text is translated on the device. */
+    val chosenTranslator: OnlineTranslator? get() = onlineTranslators.firstOrNull { it.id == settings.onlineTranslator }
+
+    /** The online translator that translates the next text. Never one for audio: its text stays on the device. */
+    val nextTranslator: OnlineTranslator? get() = chosenTranslator.takeUnless { takesAudio }
+
+    /** True when the next translation sends the text to an online service. */
+    val translatesOnline: Boolean get() = nextTranslator != null
+
+    /** The translator of the next text as long as the user has not agreed to send text to it. */
+    val translatorWithoutConsent: OnlineTranslator? get() = nextTranslator?.takeIf { it.id !in settings.translationConsents }
+
+    /** The online translator that made [translation]; null when it was made on the device. */
+    val translatedBy: OnlineTranslator? get() = translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }
+
     /** The reader that the hint of a doubted reading offers: the first of the list. */
     val hintReader: OnlineReader? get() = onlineReaders.firstOrNull()
 
@@ -200,7 +225,8 @@ data class AppState(
     val busy: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
-    val asking: Boolean get() = installPrompt != null || consentPrompt != null || removePrompt != null
+    val asking: Boolean
+        get() = installPrompt != null || consentPrompt != null || translationConsentPrompt != null || removePrompt != null
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 

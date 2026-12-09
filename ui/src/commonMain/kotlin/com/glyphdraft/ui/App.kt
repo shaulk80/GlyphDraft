@@ -47,6 +47,7 @@ fun App(
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
             ConsentDialog(state, controller)
+            TranslationConsentDialog(state, controller)
         }
     }
 }

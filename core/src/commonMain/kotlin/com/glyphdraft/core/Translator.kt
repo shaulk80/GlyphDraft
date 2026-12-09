@@ -6,13 +6,15 @@ data class TranslationDirection(val from: Language, val to: Language)
 /**
  * Translated text. [route] lists the languages the text went through, source first and target last; a pair without a
  * direct model has the pivot languages in between (de, en, ru, he), a direct pair has just two, and a text that needed
- * no translation (source equals target) has one.
+ * no translation (source equals target) has one. [onlineService] is the [OnlineTranslator.id] of the service the text was
+ * sent to; null when the text was translated on the device.
  */
 data class Translation(
     val text: String,
     val from: Language,
     val to: Language,
     val route: List<Language>,
+    val onlineService: String? = null,
 ) {
     /** The pivot languages between source and target; empty for a direct pair. The UI shows them as "via English". */
     val via: List<Language> get() = route.drop(1).dropLast(1)

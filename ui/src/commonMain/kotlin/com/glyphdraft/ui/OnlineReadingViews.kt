@@ -114,11 +114,17 @@ internal fun LeavesDeviceMark(reader: OnlineReader) {
 /** What happens to an image at [reader], which model reads it and where the terms are. */
 @Composable
 private fun ReaderTerms(reader: OnlineReader) {
+    ServiceTerms(reader.dataUse, reader.model, reader.termsUrl)
+}
+
+/** What happens to what is sent, which model works on it and where the terms are; shared by reading and translating. */
+@Composable
+internal fun ServiceTerms(dataUse: String, model: String, termsUrl: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(reader.dataUse)
-        Text("Model: ${reader.model}", style = MaterialTheme.typography.bodySmall)
+        Text(dataUse)
+        Text("Model: $model", style = MaterialTheme.typography.bodySmall)
         // Selectable, so the address can be copied into a browser.
-        SelectionContainer { Text("Terms: ${reader.termsUrl}", style = MaterialTheme.typography.bodySmall) }
+        SelectionContainer { Text("Terms: $termsUrl", style = MaterialTheme.typography.bodySmall) }
     }
 }
 

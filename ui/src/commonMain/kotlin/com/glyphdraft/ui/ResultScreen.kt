@@ -56,6 +56,7 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
     val shownText = shownTranslation?.text ?: original.text
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
+    Text(readStepLine(state), style = MaterialTheme.typography.bodyMedium)
     // The language of speech is often detected, so what to expect of it is said here too.
     if (state.takesAudio) {
         speechAccuracyNote(state, result.language)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }

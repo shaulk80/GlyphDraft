@@ -4,14 +4,18 @@ import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineTranslation
+import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.engine.keys.FileApiKeyStore
 import com.glyphdraft.engine.keys.KeyProtection
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.ocr.ImageDecoder
 import com.glyphdraft.engine.online.AnthropicOcrEngine
+import com.glyphdraft.engine.online.AnthropicTranslator
 import com.glyphdraft.engine.online.JpegEncoder
 import com.glyphdraft.engine.online.OnlineReaderList
+import com.glyphdraft.engine.online.OnlineTranslatorList
 import java.nio.file.Path
 
 /**
@@ -34,3 +38,10 @@ fun onlineReading(
 
     return OnlineReading(engines.map { (reader, engine) -> OnlineProvider(reader, wrap(reader, engine)) }, keys)
 }
+
+/**
+ * The online translation of the apps: an engine for every translator of the provider list. It uses the keys of the
+ * online reading, so one key serves both. Nothing is sent here; the app sends text only after the user's consent.
+ */
+fun onlineTranslation(reading: OnlineReading): OnlineTranslation =
+    OnlineTranslation(listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic, AnthropicTranslator(reading.keys))))
