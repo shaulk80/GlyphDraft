@@ -2,12 +2,14 @@ package com.glyphdraft.engine.settings
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.online.OnlineReaderList
+import com.glyphdraft.engine.online.OnlineTranslatorList
 import java.nio.file.Path
 import java.util.Properties
 import kotlinx.coroutines.CoroutineDispatcher
@@ -17,7 +19,8 @@ import kotlinx.coroutines.withContext
 /**
  * [Settings] as a small properties file in the data folder (`settings.properties`). Unknown keys and values are
  * ignored so that a file from another version still loads; a language code that [languages] does not know counts as
- * "auto-detect", and an online reader that [readers] does not hold as reading on the device (and as not agreed to). A
+ * "auto-detect", and an online reader that [readers] does not hold as reading on the device (and as not agreed to); an
+ * online translator that [translators] does not hold counts the same way for translation. A
  * failed save leaves the previous settings intact ([PropertiesFile]).
  */
 class FileSettingsStore(
@@ -26,6 +29,7 @@ class FileSettingsStore(
     private val log: FileLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val readers: List<OnlineReader> = OnlineReaderList.all,
+    private val translators: List<OnlineTranslator> = OnlineTranslatorList.all,
 ) : SettingsStore {
     private val properties = PropertiesFile(file)
 
@@ -64,6 +68,7 @@ class FileSettingsStore(
     private fun parse(stored: Properties): Settings {
         val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
         val consents = stored.getProperty(ONLINE_CONSENTS).orEmpty().split(LIST_SEPARATOR)
+        val translationConsents = stored.getProperty(TRANSLATION_CONSENTS).orEmpty().split(LIST_SEPARATOR)
         return Settings(
             theme = theme,
             defaultLanguage = language(stored, DEFAULT_LANGUAGE),
@@ -71,6 +76,8 @@ class FileSettingsStore(
             onlineReader = readerId(stored.getProperty(ONLINE_READER)),
             onlineConsents = consents.mapNotNull { readerId(it) }.toSet(),
             correctMistakes = stored.getProperty(CORRECT_MISTAKES)?.trim() == true.toString(),
+            onlineTranslator = translatorId(stored.getProperty(ONLINE_TRANSLATOR)),
+            translationConsents = translationConsents.mapNotNull { translatorId(it) }.toSet(),
             speechModel = stored.getProperty(SPEECH_MODEL)?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
@@ -79,6 +86,12 @@ class FileSettingsStore(
     private fun readerId(stored: String?): String? {
         val id = stored?.trim()
         return readers.firstOrNull { it.id == id }?.id
+    }
+
+    /** [stored] as the id of a translator of this version; null when it is none. */
+    private fun translatorId(stored: String?): String? {
+        val id = stored?.trim()
+        return translators.firstOrNull { it.id == id }?.id
     }
 
     private fun language(stored: Properties, key: String): Language? {
@@ -98,6 +111,10 @@ class FileSettingsStore(
         if (settings.correctMistakes) {
             stored.setProperty(CORRECT_MISTAKES, true.toString())
         }
+        settings.onlineTranslator?.let { stored.setProperty(ONLINE_TRANSLATOR, it) }
+        if (settings.translationConsents.isNotEmpty()) {
+            stored.setProperty(TRANSLATION_CONSENTS, settings.translationConsents.sorted().joinToString(LIST_SEPARATOR))
+        }
         settings.speechModel?.let { stored.setProperty(SPEECH_MODEL, it) }
         return stored
     }
@@ -109,6 +126,8 @@ class FileSettingsStore(
         const val ONLINE_READER = "onlineReader"
         const val ONLINE_CONSENTS = "onlineConsents"
         const val CORRECT_MISTAKES = "correctMistakes"
+        const val ONLINE_TRANSLATOR = "onlineTranslator"
+        const val TRANSLATION_CONSENTS = "translationConsents"
         const val SPEECH_MODEL = "speechModel"
         const val LIST_SEPARATOR = ","
     }

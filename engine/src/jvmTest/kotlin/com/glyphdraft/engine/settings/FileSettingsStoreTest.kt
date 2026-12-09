@@ -38,6 +38,11 @@ class FileSettingsStoreTest {
                     Settings(onlineReader = "anthropic", correctMistakes = true),
                     Settings(correctMistakes = true),
                     Settings(speechModel = "speech-base"),
+                    Settings(onlineTranslator = "anthropic"),
+                    Settings(onlineTranslator = "anthropic", translationConsents = setOf("anthropic")),
+                    // The consent for text is kept apart from the consent for images, both ways.
+                    Settings(onlineConsents = setOf("anthropic")),
+                    Settings(translationConsents = setOf("anthropic")),
                 )
 
             for (settings in cases) {
@@ -67,6 +72,13 @@ class FileSettingsStoreTest {
                     "correctMistakes=yes\n" to Settings(),
                     "speechModel= speech-small \n" to Settings(speechModel = "speech-small"),
                     "speechModel=\n" to Settings(),
+                    "onlineTranslator=anthropic\n" to Settings(onlineTranslator = "anthropic"),
+                    // A translator of another version: the text stays on the device.
+                    "theme=Dark\nonlineTranslator=someone-else\n" to Settings(ThemeMode.Dark),
+                    "translationConsents=someone-else, anthropic,\n" to Settings(translationConsents = setOf("anthropic")),
+                    "translationConsents=\n" to Settings(),
+                    // A reader's consent is not a translation consent.
+                    "onlineConsents=anthropic\n" to Settings(onlineConsents = setOf("anthropic")),
                 )
 
             for ((content, expected) in cases) {
