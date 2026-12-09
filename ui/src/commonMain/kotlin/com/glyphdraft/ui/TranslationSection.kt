@@ -42,7 +42,7 @@ internal fun TranslationControls(result: RecognitionResult, state: AppState, con
             onSelected = controller::selectTarget,
         )
         if (state.activity == Activity.Translating) {
-            TranslatingRow(controller)
+            TranslatingRow(state, controller)
         } else {
             TranslateRow(result, state, controller)
         }
@@ -50,10 +50,10 @@ internal fun TranslationControls(result: RecognitionResult, state: AppState, con
 }
 
 @Composable
-private fun TranslatingRow(controller: AppController) {
+private fun TranslatingRow(state: AppState, controller: AppController) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         CircularProgressIndicator()
-        Text("Translating…")
+        Text(translatingLine(state.nextTranslator))
         OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
     }
 }
@@ -80,6 +80,7 @@ internal fun TranslationHeader(translation: Translation, state: AppState, showOr
             FilterChip(selected = showOriginal, onClick = { onShowOriginal(true) }, label = { Text("Original") })
         }
         Text(routeLine(translation, info?.viaPhrase), style = MaterialTheme.typography.bodyMedium)
+        Text(translationStepLine(state), style = MaterialTheme.typography.bodyMedium)
         if (info?.experimental == true) {
             HintCard(EXPERIMENTAL_HINT)
         }

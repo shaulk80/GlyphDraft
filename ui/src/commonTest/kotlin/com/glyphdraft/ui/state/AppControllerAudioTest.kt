@@ -7,6 +7,9 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineTranslation
+import com.glyphdraft.core.OnlineTranslationProvider
+import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
@@ -430,5 +433,34 @@ class AppControllerAudioTest {
 
                 assertEquals(warns, notes.any { "cannot be read" in it }, "installed=$installed")
             }
+        }
+
+    @Test
+    fun theTextOfAudioIsNeverSentToAnOnlineTranslator() =
+        runTest {
+            val info = OnlineTranslator("fake", "Fake translator", "fake-model", "https://example.test/terms", "The text goes to a fake.")
+            val onlineTranslator = FakeTranslator()
+            settingsStore.stored = Settings(onlineTranslator = info.id, translationConsents = setOf(info.id))
+            val controller =
+                AppController(
+                    this, engine, translator, picker, saver, catalog, installer, settingsStore,
+                    speech = SpeechInput(audioPicker, recognizer),
+                    onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(info, onlineTranslator))),
+                )
+            advanceUntilIdle()
+            controller.chooseInput(InputKind.Audio)
+            controller.pickAudio()
+            advanceUntilIdle()
+            controller.selectTarget(Language.German)
+
+            controller.recognize()
+            advanceUntilIdle()
+
+            val state = controller.state.value
+            assertEquals(false, state.translatesOnline)
+            assertNull(state.translationConsentPrompt)
+            assertEquals(0, onlineTranslator.calls.size)
+            assertEquals(listOf(Triple("good morning", Language.English, Language.German)), translator.calls)
+            assertNull(state.translation?.onlineService)
         }
 }

@@ -10,10 +10,12 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SelectableOcrEngine
+import com.glyphdraft.core.SelectableTranslator
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.ThemeMode
@@ -32,14 +34,15 @@ import kotlinx.coroutines.sync.withLock
  * Holds the screen state and runs the user's actions. Not tied to any UI framework or lifecycle library.
  * Call it from one thread (the UI thread); [scope] decides where the work runs, the engines are suspending.
  *
- * [onDevice] reads unless the settings name one of the [online] readers. The choice is taken from the state, so that it
- * is what the screen shows even when it could not be saved. With [speech] the app takes audio files too; speech is
- * recognized on the device only, whatever reader the settings name.
+ * [onDevice] reads unless the settings name one of the [online] readers, and [translator] translates unless they name one
+ * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
+ * when it could not be saved. With [speech] the app takes audio files too; speech is recognized on the device only, and
+ * its text is translated on the device only, whatever the settings name.
  */
 class AppController(
     private val scope: CoroutineScope,
     onDevice: OcrEngine,
-    private val translator: Translator,
+    translator: Translator,
     private val picker: ImagePicker,
     private val saver: TextSaver,
     private val catalog: ModelCatalog,
@@ -48,6 +51,7 @@ class AppController(
     online: OnlineReading = OnlineReading.None,
     speech: SpeechInput? = null,
     offersCamera: Boolean = false,
+    onlineTranslation: OnlineTranslation = OnlineTranslation.None,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -55,11 +59,13 @@ class AppController(
                 packs = catalog.packs,
                 installedPackIds = catalog.installedPackIds.value,
                 onlineReaders = online.readers,
+                onlineTranslators = onlineTranslation.translators,
                 offersAudio = speech != null,
                 offersCamera = offersCamera,
             ),
         )
     private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReader?.id }
+    private val translating = SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslator?.id }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val speechFlow = speech?.let { SpeechFlow(mutableState, it) }
@@ -262,9 +268,34 @@ class AppController(
         mutableState.update { it.copy(consentPrompt = null, onceReader = null) }
     }
 
+    /** The user agreed that text is sent to the translator that was asked about; the translation goes on. */
+    fun confirmTranslationConsent() {
+        val translator = state.value.translationConsentPrompt
+        if (translator == null) {
+            return
+        }
+
+        mutableState.update {
+            it.copy(
+                translationConsentPrompt = null,
+                settings = it.settings.copy(translationConsents = it.settings.translationConsents + translator.id),
+            )
+        }
+        persistSettings()
+        translate()
+    }
+
+    /** The user did not agree: nothing is sent, the text stays as it is, and the next translation asks again. */
+    fun dismissTranslationConsent() {
+        mutableState.update {
+            it.copy(translationConsentPrompt = null, notice = Notice("Nothing was sent, so the text was not translated.", isError = false))
+        }
+    }
+
     /**
      * Translates the current result into the chosen target (also after the target was changed on the Result screen);
-     * offers the download of the models of the route first, with their total size.
+     * offers the download of the models of the route first, with their total size. An online translator needs no models,
+     * but asks for the user's consent before the first text is sent to it.
      */
     fun translate() {
         val result = state.value.result
@@ -441,6 +472,13 @@ class AppController(
         lookUpChosenKey()
     }
 
+    /** Translates text with the online translator [translatorId] from now on; null translates it on the device. */
+    fun chooseTranslator(translatorId: String?) {
+        mutableState.update { it.copy(settings = it.settings.copy(onlineTranslator = translatorId)) }
+        persistSettings()
+        lookUpChosenKey()
+    }
+
     /** Stores the API key of [readerId]; [onSaved] runs once it is stored, so that the screen can drop what was typed. */
     fun saveApiKey(readerId: String, key: String, onSaved: () -> Unit) {
         scope.launch {
@@ -487,6 +525,7 @@ class AppController(
         when {
             state.value.installPrompt != null -> dismissInstall()
             state.value.consentPrompt != null -> dismissConsent()
+            state.value.translationConsentPrompt != null -> dismissTranslationConsent()
             state.value.activity == Activity.Recognizing || state.value.activity == Activity.Translating -> cancelRecognition()
             else -> back()
         }
@@ -557,8 +596,9 @@ class AppController(
         }
 
         val current = state.value
+        val reader = current.nextReader
         when (val outcome = engine.recognize(image, current.language, current.settings.correctMistakes)) {
-            is Outcome.Success -> readSucceeded(outcome.value)
+            is Outcome.Success -> readSucceeded(outcome.value, reader)
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
         }
     }
@@ -610,19 +650,27 @@ class AppController(
         showNotice(text, isError = false)
     }
 
-    /** Shows the text, then translates it when a target is chosen and the engine trusts what it read. */
-    private suspend fun readSucceeded(result: RecognitionResult) {
-        showResult(result)
+    /** Shows the text, then translates it when a target is chosen and the engine trusts what it read; [readBy] is the online reader, if any. */
+    private suspend fun readSucceeded(result: RecognitionResult, readBy: OnlineReader? = null) {
+        showResult(result, readBy)
         val target = state.value.target
         if (target != null && !result.lowQuality) {
             translateResult(result, target)
         }
     }
 
-    /** Translates [result] into [target]: says so when nothing is to do, offers the missing models, else runs the route. */
+    /**
+     * Translates [result] into [target]: says so when nothing is to do, offers the missing models, else runs the route.
+     * An online translator takes every pair and needs no models.
+     */
     private suspend fun translateResult(result: RecognitionResult, target: Language) {
         if (result.language == target) {
             showNotice("The text is already in ${target.displayName}.", isError = false)
+            return
+        }
+
+        if (state.value.translatesOnline) {
+            runTranslation(result, target)
             return
         }
 
@@ -637,9 +685,16 @@ class AppController(
     }
 
     private suspend fun runTranslation(result: RecognitionResult, target: Language) {
+        // The one gate before text can leave the device. Nothing suspends between it and the engine's choice of translator.
+        val unasked = state.value.translatorWithoutConsent
+        if (unasked != null) {
+            mutableState.update { it.copy(translationConsentPrompt = unasked) }
+            return
+        }
+
         mutableState.update { it.copy(activity = Activity.Translating, translation = null) }
         val shown = state.value.shownText ?: result.asWritten
-        when (val outcome = translator.translate(shown.runningText, result.language, target)) {
+        when (val outcome = translating.translate(shown.runningText, result.language, target)) {
             is Outcome.Success -> mutableState.update { it.copy(translation = outcome.value) }
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
         }
@@ -647,9 +702,10 @@ class AppController(
 
     private fun lookUpChosenKey() {
         // Reading on the device still shows the key field of the reader that the hint offers (decision 0031).
-        val readerId = state.value.settings.onlineReader ?: state.value.hintReader?.id
-        if (readerId != null) {
-            scope.launch { keyFlow.lookUp(readerId) }
+        val current = state.value
+        val ids = listOfNotNull(current.settings.onlineReader ?: current.hintReader?.id, current.settings.onlineTranslator).distinct()
+        for (id in ids) {
+            scope.launch { keyFlow.lookUp(id) }
         }
     }
 
@@ -672,11 +728,11 @@ class AppController(
         }
     }
 
-    private fun showResult(result: RecognitionResult) {
+    private fun showResult(result: RecognitionResult, readBy: OnlineReader?) {
         // A second reading from the Result screen (the hints) replaces the result there instead of stacking a second screen.
         mutableState.update {
             val stack = if (it.screen == Screen.Result) it.backStack else it.backStack + Screen.Result
-            it.copy(result = result, showsAsWritten = false, translation = null, backStack = stack)
+            it.copy(result = result, readBy = readBy, showsAsWritten = false, translation = null, backStack = stack)
         }
     }
 

@@ -10,12 +10,13 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.core.ThemeMode
 
-/** Where images are read, the theme, the default language and translation, and the language models. */
+/** Where images are read and text is translated, the theme, the default language and translation, and the language models. */
 @Composable
 fun SettingsScreen(state: AppState, controller: AppController, version: String) {
     CenteredColumn {
         // First, because it decides whether images leave the device.
         ReadingSection(state, controller)
+        OnlineTranslationSection(state, controller)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text("Theme", style = MaterialTheme.typography.titleMedium)
             for (mode in ThemeMode.entries) {

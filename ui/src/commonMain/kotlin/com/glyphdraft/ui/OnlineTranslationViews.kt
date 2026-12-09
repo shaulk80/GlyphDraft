@@ -1,0 +1,131 @@
+package com.glyphdraft.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.KeyStatus
+
+internal const val TRANSLATE_ON_DEVICE_LABEL = "Translate on this device"
+
+internal const val TRANSLATE_ON_DEVICE_NOTE = "Text is translated on this device; only the language models are downloaded, once."
+
+internal const val TRANSLATION_ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to translating on this device."
+
+internal const val AUDIO_TRANSLATED_HERE_NOTE = "Text from an audio file is never sent: it is translated on this device."
+
+internal const val TRANSLATED_HERE_LINE = "Translated on this device."
+
+internal const val READ_HERE_LINE = "Read on this device."
+
+internal const val HEARD_HERE_LINE = "Heard on this device; the audio was not sent."
+
+internal fun onlineTranslationLabel(translator: OnlineTranslator): String = "Online translation: ${translator.name}"
+
+internal fun translationLeavesDeviceNote(translator: OnlineTranslator): String =
+    "Online translation: the text is sent to ${translator.name}."
+
+internal fun translationConsentTitle(translator: OnlineTranslator): String = "Send text to ${translator.name}?"
+
+internal fun translatingLine(translator: OnlineTranslator?): String =
+    if (translator == null) "Translating…" else "Translating online with ${translator.name}…"
+
+internal fun translatedOnlineLine(translator: OnlineTranslator): String =
+    "Translated online by ${translator.name}: the text was sent there."
+
+internal fun readOnlineLine(readerName: String): String = "Read online by $readerName: the image was sent there."
+
+internal fun translationKeyLine(status: KeyStatus?): String =
+    when (status) {
+        null -> "Looking for a stored key…"
+        KeyStatus.Stored -> "The key stored for reading online is used."
+        KeyStatus.Missing -> "No key is stored. Enter your own key under Reading above."
+        KeyStatus.Unreadable -> "The stored key cannot be read. Enter it again under Reading above."
+    }
+
+/** Where text is translated: on the device (the default) or by an online translator. Shown when the app offers one. */
+@Composable
+internal fun OnlineTranslationSection(state: AppState, controller: AppController) {
+    if (state.onlineTranslators.isEmpty()) {
+        return
+    }
+
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Translation", style = MaterialTheme.typography.titleMedium)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            RadioOption(TRANSLATE_ON_DEVICE_LABEL, selected = state.chosenTranslator == null, onSelect = { controller.chooseTranslator(null) })
+            for (translator in state.onlineTranslators) {
+                RadioOption(
+                    onlineTranslationLabel(translator),
+                    selected = translator == state.chosenTranslator,
+                    onSelect = { controller.chooseTranslator(translator.id) },
+                )
+            }
+        }
+        val translator = state.chosenTranslator
+        if (translator == null) {
+            Text(TRANSLATE_ON_DEVICE_NOTE)
+        } else {
+            HintCard(translationLeavesDeviceNote(translator))
+            if (state.offersAudio) {
+                Text(AUDIO_TRANSLATED_HERE_NOTE)
+            }
+            ServiceTerms(translator.dataUse, translator.model, translator.termsUrl)
+            // One key serves reading and translating (the ids are the same), and it is entered once.
+            Text(translationKeyLine(state.keys[translator.id]), style = MaterialTheme.typography.bodySmall)
+        }
+    }
+}
+
+/** Asks before the first text goes to a translator. Shows nothing without a question. */
+@Composable
+internal fun TranslationConsentDialog(state: AppState, controller: AppController) {
+    val translator = state.translationConsentPrompt
+    if (translator == null) {
+        return
+    }
+
+    AlertDialog(
+        onDismissRequest = controller::dismissTranslationConsent,
+        title = { Text(translationConsentTitle(translator)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ServiceTerms(translator.dataUse, translator.model, translator.termsUrl)
+                if (state.offersAudio) {
+                    Text(AUDIO_TRANSLATED_HERE_NOTE)
+                }
+                Text(TRANSLATION_ASKED_ONCE_NOTE)
+            }
+        },
+        confirmButton = { TextButton(onClick = controller::confirmTranslationConsent) { Text("Send") } },
+        dismissButton = { TextButton(onClick = controller::dismissTranslationConsent) { Text("Cancel") } },
+    )
+}
+
+/** What the Result screen says about the step that read the text, in plain words. */
+internal fun readStepLine(state: AppState): String =
+    when {
+        state.takesAudio -> HEARD_HERE_LINE
+        state.readBy != null -> readOnlineLine(state.readBy.name)
+        else -> READ_HERE_LINE
+    }
+
+/** What the Result screen says about the step that translated the text, in plain words. */
+internal fun translationStepLine(state: AppState): String {
+    val translator = state.translatedBy
+    if (translator == null) {
+        return TRANSLATED_HERE_LINE
+    }
+
+    return translatedOnlineLine(translator)
+}
