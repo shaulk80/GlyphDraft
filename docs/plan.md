@@ -36,7 +36,7 @@ Design notes from the code (2026-12-09):
 - The target picker can offer pairs the device cannot do (en to ja, en to he, direct) while online translation is on.
 
 Tasks (one pull request each, `docs/status.md` updated in each):
-1. **Spike and gate** (`docs/spikes/m7-online-translation.md`, decision 0045). Current prices; Haiku 5.5 (then Sonnet 5.5 if needed) against OPUS-MT on the fixtures: quality, cost and time per page, long texts (chunking), the Hebrew to Russian page that took 45 s on the phone. Prompt and failure cases (empty, refused, cut). Gate: go or no-go, the model, the prompt.
+1. **Spike and gate** (`docs/spikes/m7-online-translation.md`, decision 0045). **Done 2026-12-09: go, Haiku 5.5 at effort low, numbered lines; Sonnet not needed.** Current prices; Haiku 5.5 (then Sonnet 5.5 if needed) against OPUS-MT on the fixtures: quality, cost and time per page, long texts (chunking), the Hebrew to Russian page that took 45 s on the phone. Prompt and failure cases (empty, refused, cut). Gate: go or no-go, the model, the prompt.
 2. **Shared Claude client**, behaviour unchanged: key check, headers, post, error text out of `AnthropicOcrEngine`.
 3. **Seam in `core`**: description of an online translator, `SelectableTranslator` (no fallback, like `SelectableOcrEngine`), `Settings` fields (chosen translator, translation consents), stubs, tests.
 4. **`AnthropicTranslator`** in `engine`: request, chunking of long texts, cancel, errors, fake-server tests; `RealAnthropicTranslateTest` (paid, only on the owner's word, `GLYPHDRAFT_ONLINE_TESTS=1`).
