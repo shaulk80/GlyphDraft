@@ -68,6 +68,26 @@ class SelectableTranslatorTest {
         }
 
     @Test
+    fun onlyATranslationThatWentOnlineNamesItsService() =
+        runTest {
+            // chosen, expected service, target
+            val cases =
+                listOf(
+                    Triple(null, null, Language.German),
+                    Triple("first", "first", Language.German),
+                    Triple("first", null, Language.English),
+                )
+
+            for ((chosen, service, target) in cases) {
+                val translator = SelectableTranslator(NamedTranslator("device"), mapOf("first" to NamedTranslator("first"))) { chosen }
+
+                val outcome = translator.translate("text", Language.English, target)
+
+                assertEquals(service, (outcome as Outcome.Success).value.onlineService, "chosen $chosen, target ${target.code}")
+            }
+        }
+
+    @Test
     fun noOnlineTranslationOffersNothing() {
         assertEquals(emptyList(), OnlineTranslation.None.translators)
         assertEquals(emptyMap(), OnlineTranslation.None.engines)
