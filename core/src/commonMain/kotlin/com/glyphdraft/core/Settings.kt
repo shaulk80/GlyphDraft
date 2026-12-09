@@ -15,6 +15,10 @@ data class Settings(
     val onlineConsents: Set<String> = emptySet(),
     /** Asks an online reader for a text with the writer's mistakes corrected, too; reading on the device ignores it. */
     val correctMistakes: Boolean = false,
+    /** [OnlineTranslator.id] of the service that translates text; null means it is translated on the device. */
+    val onlineTranslator: String? = null,
+    /** [OnlineTranslator.id]s the user agreed to send text to; each is asked once, apart from the consent for images. */
+    val translationConsents: Set<String> = emptySet(),
     /**
      * [ModelPack.id] of the speech model the user chose; null means the most accurate one that is installed. A choice that
      * is not installed (removed since) counts as none.
