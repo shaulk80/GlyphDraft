@@ -166,4 +166,51 @@ if adb logcat -d | grep -q "FATAL EXCEPTION"; then
   exit 1
 fi
 
+# Swipes the screen up until an element has exactly this text (a regular expression); false when it never shows.
+scroll_to_text() {
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    if screen_text | grep -q "text=\"$1\""; then
+      return 0
+    fi
+
+    adb shell input swipe 540 1800 540 600 300
+    sleep 1
+  done
+
+  return 1
+}
+
+# Online translation (M7, decisions 0045 and 0046). A real call needs a key, which CI does not have, so this checks the
+# screens: Settings offers the choice, choosing it says that the text leaves the device, the key line says no key is
+# stored, and the choice survives leaving Settings (Home says it only beside a target language, which the controller
+# tests cover). The choice is put back, so a device that ran this keeps translating on the device.
+check_online_translation_screens() {
+  local online='Online translation: Claude (Anthropic)'
+  local on_device='Translate on this device'
+
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_to_text "$online" || fail_on_screen "Settings does not offer online translation"
+  tap_text "$online"
+  expect_text 'Online translation: the text is sent to Claude (Anthropic)\.' "Choosing online translation does not say that the text is sent"
+  scroll_to_text 'No key is stored\. Enter your own key under Reading above\.' || fail_on_screen "Online translation without a key does not say that a key is needed"
+
+  press_back
+  tap_when_shown "Settings" "Back from Settings did not lead to Home, or the choice was not kept"
+  scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "The choice of online translation was not kept"
+  scroll_to_text "$on_device" || fail_on_screen "Settings cannot go back to translating on the device"
+  tap_text "$on_device"
+  expect_text "Text is translated on this device[^\"]*" "Going back does not say that the text stays on the device"
+  press_back
+  echo "Online translation: Settings says where the text goes"
+}
+
+check_online_translation_screens
+
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then
+  echo "App crashed on the translation settings"
+  adb logcat -d | grep -A 20 "FATAL EXCEPTION"
+  exit 1
+fi
+
 echo "Android smoke test passed"
