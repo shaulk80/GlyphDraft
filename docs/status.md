@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-08. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-09. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,13 +10,13 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-**Next step:** not chosen; the brief's features are all built. Candidates: #114 (online translation), #101 (Hebrew speech).
+**Next step:** M7, online translation (#114), plan in `docs/plan.md`. Task 1 (spike, gate) done 2026-12-09: go with Haiku 5.5 at effort low, answer in numbered lines (decision 0045, `docs/spikes/m7-online-translation.md`); Haiku alone sometimes returns the source unchanged, the markers prevent it. Next task 2: shared Claude client. Other candidate: #101 (Hebrew speech).
 
 ## Other work and known limits
 
 - `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`).
 - #100 (decision 0042, closed): choose and remove a speech model in Settings; ok on the phone 2026-12-08.
-- #114: online translation, wanted, not scheduled.
+- #114: online translation, now M7 (plan decided 2026-12-09; only the spike is done, nothing in the app yet).
 - Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. Hebrew speech: #101. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz. Accepted: M5 findings 2, 3, MP3, #93.
 - Handwriting on the device (decision 0023): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); the online reader (decisions 0024 to 0026) is off by default. `de-03` stays a known issue (decision 0030).
 - #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.

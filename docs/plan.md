@@ -1,6 +1,6 @@
 # GlyphDraft: plan
 
-Milestones with a goal and a Definition of Done (DoD). The current and next milestone are in detail; closed ones are one line each, and their full text (task lists, DoD) is in `docs/history/` (`plan-M0-M1.md`, `plan-M2.md`, `plan-M3.md`, `plan-M4.md`, `plan-M5.md`), which is not read at session start. Task-level detail is written when a milestone starts, not before; each task is one pull request. Order follows the brief (docs/brief.md). Keep this file under 8 KB.
+Milestones with a goal and a Definition of Done (DoD). The current and next milestone are in detail; closed ones are one line each, and their full text (task lists, DoD) is in `docs/history/` (`plan-M0-M1.md`, `plan-M2.md`, `plan-M3.md`, `plan-M4.md`, `plan-M5.md`, `plan-M6.md`), which is not read at session start. Task-level detail is written when a milestone starts, not before; each task is one pull request. Order follows the brief (docs/brief.md). Keep this file under 8 KB.
 
 ## Closed milestones
 
@@ -10,37 +10,44 @@ Milestones with a goal and a Definition of Done (DoD). The current and next mile
 - **M3 - Translation.** On-device OPUS-MT on ONNX Runtime, own tokenizer, routes through English and Russian, translation UI (decisions 0012 to 0021; docs/manual/m3.md). `v0.2.0` 2026-11-26.
 - **M4 - Handwriting.** PP-OCRv6 on the device (English good, Russian experimental, Hebrew poor), handwriting fixtures, the online reader (Claude Opus 5.5, opt-in, own key) with optional correction (decisions 0022 to 0030; docs/manual/m4.md). `v0.3.0` 2026-12-02.
 - **M5 - Audio.** Whisper (base, small) on ONNX Runtime, audio decoding, long files, speech model choice and removal in Settings (decisions 0031 to 0042; docs/manual/m5.md, android-device.md). `v0.4.0` 2026-12-05. Full plan: `docs/history/plan-M5.md`.
+- **M6 - Android camera.** CameraX capture with permission flow, tap to focus, zoom, light, review; photo fixtures; no live reading (decisions 0043, 0044; docs/manual/m6.md). `v0.5.0` 2026-12-08. Full plan: `docs/history/plan-M6.md`.
+
 All pre-releases.
 - Open from M0: `stacks/kotlin-multiplatform.md` for the newproject skill is the owner's call.
 
-## M6 - Android camera
+## M7 - Online translation (#114)
 
-Goal: point the camera at text, get the text.
+Goal: translate with a cloud model and the user's own key, as an option next to the on-device translation.
 
-DoD: CameraX preview with permission flow; capture-and-recognise (no live recognition, decision 0043); runs on a real device; the owner has tried it; released as `v0.5.0` (pre-release).
+DoD: off by default; the text is sent only after a consent for translation; the app says in text, wherever it happens, that a step is online; the on-device translation is unchanged and works offline; runs on a real device; the owner has tried it; released as `v0.6.0` (pre-release).
 
-Planned 2026-12-06; one pull request per task, `docs/status.md` updated in each. Defaults until the owner says otherwise: Android only (no desktop webcam); in-app CameraX preview, not the system camera app (the brief wants the app to open the camera); the photo goes through the existing image path (`ImageInput`, `OcrEngine`, translation, online reader), so Result, translation, copy and save stay as they are; the app writes no file (the photo stays in memory; CameraX's own temporary file is in decision 0043); the camera button appears only on a device that has a camera, the app stays installable without one; no live recognition (dropped 2026-12-07, decision 0043).
+Decided by the owner 2026-12-09:
+- **Text from an audio file is never sent.** It is translated on the device, with a notice saying so. The README's "never leaves the device" is narrowed to what it is true of: anything done by the local models; once online translation exists the README says what can be sent (image, text of an image) and what cannot (audio, text of audio).
+- **A visible mark whenever a step is online**: the Result screen says in plain text which step went to which service (read, translated), and Settings and the Home screen say that online is on. Checked for reading too (decision 0025), made consistent.
+- **Claude only for now** (the provider list stays, so another service fits later). Later: a setting to choose among a few models; not decided, not in M7.
+- **Start with Haiku 5.5** (`claude-haiku-5-5`), move to Sonnet 5.5 only if the spike shows Haiku is not good enough. Cost counts, quality decides.
 
-Design notes from the code (2026-12-06):
-- `ImagePicker.pick()` returns an `ImageInput` from a system picker; a photo is the same value from another source. `AndroidImageDecoder` already decodes at 2048 px or less and applies EXIF orientation, so a JPEG with EXIF is enough. CameraX can write the JPEG to an `OutputStream` (in memory, EXIF included): to verify in the spike.
-- The preview is Compose on Android only, so `ui` gets a slot, not CameraX: `App` takes an optional camera composable, and `AppState` holds whether it is open (survives rotation like the pickers, `MainViewModel` owns the controller). Back closes it.
-- Photos differ from scans: perspective, blur, glare, low light. The detector levels tilt (`PageTilt`) but nothing is known of photos; M6 needs a photo fixture set first, as M4 needed handwriting fixtures.
-- New dependencies: CameraX (Apache 2.0, to check against `config/allowed-licenses.json`), `CAMERA` permission. `architecture.md` and the manifest comment say "INTERNET only": update.
-- OCR time on the phone was never measured (speech base took 5 s for 13 s of audio on the Redmi Note 11): note it in the hand test.
+Design notes from the code (2026-12-09):
+- `Translator` in `core` already fits: `translate(text, from, to)`; `Translation.route` is `[from, to]` for a direct online call. `AppController.runTranslation` calls it; `translateResult` first offers model downloads, which an online translation skips.
+- Reuse: key storage (`ApiKeyStore`, the `anthropic` key serves reading and translating), the HTTP poster, retries, `FakeClaudeServer`. `AnthropicOcrEngine` holds the key check, headers and error text: move these into a shared client first (no duplication).
+- `OnlineReader` and `OnlineProvider` are about images; translation gets its own description and its own consent set in `Settings` (consent to send images is not consent to send text).
+- The translated text is data, not instructions: the prompt must say so (prompt injection). Layout (line breaks, lists, gaps), e-mail addresses and links must come back as sent.
+- Quality figures cannot use the fixture chrF: its reference is the OPUS-MT output of the exact lines (decision 0027), which rewards copying it. The spike needs a native reader or a judge for a few ru, he and ja pages.
+- The target picker can offer pairs the device cannot do (en to ja, en to he, direct) while online translation is on.
 
-Tasks:
-1. **Camera spike** (`docs/spikes/m6-camera.md`, decision 0043; done 2026-12-06: live is no-go as continuous reading, phone figures open). CameraX license and APK growth; in-memory capture with EXIF; does the emulator's virtual scene camera run in the CI emulator; OCR time per frame on the phone and the emulator through a debug probe (like `AudioProbe`). Gate: record go or no-go for live recognition (go if a frame reads in about 1 s or less, else live is a repeated still).
-2. **Seam and state** (done 2026-12-06; the open flag is a `Screen.Camera` on the back stack, so Back and rotation come for free). Camera slot in `App`, `AppState` open flag, `AppController.openCamera` and `photoTaken(ImageInput)` that sets the image like `pickImage`; "Take photo" next to "Choose image" when the host offers a camera; tests in `ui`.
-3. **CameraX capture** (done 2026-12-06; the CI emulator may have no camera, `smoke-android.sh` handles both). `CameraScreen` in `androidApp`: permission flow (ask, rationale, denied for good: open app settings), preview, shutter, capture to memory, rotation, closed on Back; manifest (`CAMERA`, `uses-feature` not required); licenses; emulator smoke through the virtual scene if the spike allows (`scripts/smoke-android.sh`).
-4. **Photo fixtures** (done 2026-12-07; glare is synthetic; Hebrew found no text when tilted, #108, fixed by decision 0044). Photos of print and handwriting taken with the phone (plain, dim, tilted, glare), kept in the style of the handwriting fixtures (README, the owner's content stays private if personal); opt-in test reports CER per case, never judges; compare with the scans.
-5. **Capture aids** (done 2026-12-07). Tap to focus, torch, pinch zoom, a review with "Use photo" or "Retake", and on a poor read of a photo ("looks wrong" card, decision 0011) a "Retake photo" next to the online-reader hint.
-6. **Live recognition**: dropped by the owner 2026-12-07 (decision 0043).
-7. **End to end and docs** (done 2026-12-07). README, `architecture.md`, `CLAUDE.md`, checklist `docs/manual/m6.md`; the camera screen was run on the emulator.
-8. **Hand test and v0.5.0.** Owner runs the checklist on the phone (done 2026-12-08, no fixes needed); `/release 0.5.0` (open).
+Tasks (one pull request each, `docs/status.md` updated in each):
+1. **Spike and gate** (`docs/spikes/m7-online-translation.md`, decision 0045). **Done 2026-12-09: go, Haiku 5.5 at effort low, numbered lines; Sonnet not needed.** Current prices; Haiku 5.5 (then Sonnet 5.5 if needed) against OPUS-MT on the fixtures: quality, cost and time per page, long texts (chunking), the Hebrew to Russian page that took 45 s on the phone. Prompt and failure cases (empty, refused, cut). Gate: go or no-go, the model, the prompt.
+2. **Shared Claude client**, behaviour unchanged: key check, headers, post, error text out of `AnthropicOcrEngine`.
+3. **Seam in `core`**: description of an online translator, `SelectableTranslator` (no fallback, like `SelectableOcrEngine`), `Settings` fields (chosen translator, translation consents), stubs, tests.
+4. **`AnthropicTranslator`** in `engine`: request, chunking of long texts, cancel, errors, fake-server tests; `RealAnthropicTranslateTest` (paid, only on the owner's word, `GLYPHDRAFT_ONLINE_TESTS=1`).
+5. **UI**: Settings section (choice, key field shared with the reader, what is sent), the consent at the one gate before the call, no model-download offer, audio text kept on the device with its notice, the online marks on Home and Result, extra targets.
+6. **End to end and docs**: README (privacy, translation, limits, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m7.md`; the screens run on the emulator (`smoke-android.sh` as far as a key allows), a real call checked by the owner.
+7. **Hand test and `v0.6.0`.** Owner runs the checklist on the phone; `/release 0.6.0`.
 
 ## Later (unscheduled, only if wanted)
 
-- Engine settings screen and further cloud engines (M4 brings the first, for reading, and the provider list; `gemini-3.5-flash-lite` was the other candidate).
-- Online translation (#114; wanted by the owner 2026-12-08, not scheduled): an optional `Translator` calling a cloud service with the user's own key, off by default. Gains: faster on a phone, no gaps (en to ja, en to he), better quality, no downloads. Costs: text leaves the device (opt-in, README), key storage, provider terms.
+- Engine settings screen and a choice among a few Claude models (and other services); `gemini-3.5-flash-lite` was the other candidate.
+- Online speech recognition is not planned (audio stays on the device).
+- Hebrew speech (#101).
 - Microphone recording and live transcription, timestamps and subtitle export.
 - Play Store listing, Windows code signing or installer, Linux packages (deb, AppImage). Each is an optional gate; v1 does not depend on them.
