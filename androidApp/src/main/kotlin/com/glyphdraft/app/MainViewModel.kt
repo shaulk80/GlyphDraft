@@ -20,6 +20,7 @@ import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AndroidImageDecoder
 import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
+import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.ui.CameraHost
@@ -74,6 +75,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     fileLog,
                 ),
             online = online,
+            onlineTranslation = onlineTranslation(online),
             offersCamera = application.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY),
             speech =
                 SpeechInput(

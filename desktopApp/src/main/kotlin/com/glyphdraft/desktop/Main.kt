@@ -19,6 +19,7 @@ import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.online.AwtJpegEncoder
 import com.glyphdraft.engine.onlineReading
+import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
@@ -84,6 +85,7 @@ fun main() {
                         ),
                         online,
                         SpeechInput(DesktopAudioPicker(chooser, log), speech),
+                        onlineTranslation = onlineTranslation(online),
                     )
                 }
             App(controller, version)
