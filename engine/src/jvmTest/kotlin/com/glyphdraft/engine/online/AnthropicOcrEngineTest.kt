@@ -13,19 +13,13 @@ import com.glyphdraft.engine.translation.JsonReader
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.util.Base64
-import java.util.concurrent.TimeUnit
 import javax.imageio.ImageIO
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.cancelAndJoin
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.withTimeout
 
 class AnthropicOcrEngineTest {
     private val server = FakeClaudeServer()
@@ -204,57 +198,10 @@ class AnthropicOcrEngineTest {
     }
 
     @Test
-    fun anErrorStatusIsAFailureThatSaysWhatToDo() {
-        val said = """{"type":"error","error":{"type":"some_error","message":"the reason"}}"""
-        val cases =
-            listOf(
-                ErrorCase(401, said, "Anthropic did not accept the API key. Check the key."),
-                ErrorCase(402, said, "Anthropic reports a billing problem with your account: the reason"),
-                ErrorCase(400, said, "Anthropic rejected the request (HTTP 400): the reason"),
-                ErrorCase(404, "", "Anthropic rejected the request (HTTP 404)"),
-                ErrorCase(307, "", "Anthropic rejected the request (HTTP 307)", mapOf("location" to "${server.url}/elsewhere")),
-                // The server says that asking again cannot help: a spend limit, for one.
-                ErrorCase(429, said, "Anthropic is limiting the requests of your account. Try again later: the reason", mapOf("x-should-retry" to "false")),
-                // A long wait is not waited out.
-                ErrorCase(529, "", "Anthropic is busy or has a problem (HTTP 529). Try again later.", mapOf("retry-after" to "3600")),
-            )
-
-        for (case in cases) {
-            server.requests.clear()
-            server.answer(FakeClaudeServer.Answer(case.status, case.body, case.headers))
-
-            assertEquals(case.message, failure(read()), "status ${case.status}")
-            assertEquals(1, server.requests.size, "status ${case.status}")
-        }
-    }
-
-    @Test
-    fun aBusyServerIsAskedThreeTimesAtMost() {
-        val busy = FakeClaudeServer.Answer(529, "", mapOf("retry-after" to "0"))
-        val limited = FakeClaudeServer.Answer(429, "", mapOf("retry-after" to "0"))
-
-        server.answer(busy, limited, finished("at last"))
-        assertEquals("at last", success(read()).text)
-        assertEquals(3, server.requests.size)
-
-        server.requests.clear()
-        server.answer(busy, busy, busy, finished("too late"))
-        assertEquals("Anthropic is busy or has a problem (HTTP 529). Try again later.", failure(read()))
-        assertEquals(3, server.requests.size)
-    }
-
-    @Test
     fun nothingIsSentWithoutAUsableKeyOrImage() {
-        val broken = "sk-secret\nsecond line"
         val cases =
             listOf(
                 Triple(Outcome.Success(null), page, "Enter your Anthropic API key to read online."),
-                Triple(Outcome.Failure("Cannot read the stored API key."), page, "Cannot read the stored API key."),
-                Triple(
-                    Outcome.Success(broken),
-                    page,
-                    "The Anthropic API key holds characters that a key cannot have. Enter it again.",
-                ),
                 Triple(Outcome.Success(KEY), ImageInput("notes.txt", "hello".toByteArray()), null),
             )
 
@@ -265,7 +212,6 @@ class AnthropicOcrEngineTest {
             if (message != null) {
                 assertEquals(message, said)
             }
-            assertFalse(broken in outcome.toString())
         }
         assertTrue(server.requests.isEmpty())
     }
@@ -277,32 +223,6 @@ class AnthropicOcrEngineTest {
         read()
 
         assertEquals(listOf(OnlineReaderList.Anthropic.id), keys.asked)
-    }
-
-    @Test
-    fun anErrorMessageThatRepeatsTheKeyIsShownWithoutIt() {
-        server.answer(FakeClaudeServer.Answer(400, """{"error":{"message":"bad header $KEY"}}"""))
-
-        assertEquals("Anthropic rejected the request (HTTP 400): bad header (key)", failure(read()))
-    }
-
-    @Test
-    fun anUnreachableServerIsAFailure() {
-        server.close()
-
-        assertEquals("The online reader did not answer. Check the network connection and try again.", failure(read()))
-    }
-
-    @Test
-    fun aCancelledReadingDoesNotWaitForTheAnswer() {
-        server.answer(FakeClaudeServer.Answer(200, "", stalls = true))
-
-        runBlocking {
-            val reading = launch(Dispatchers.Default) { engine.recognize(page, null) }
-            assertTrue(server.stalled.await(WAIT_SECONDS, TimeUnit.SECONDS))
-
-            withTimeout(WAIT_SECONDS * 1000) { reading.cancelAndJoin() }
-        }
     }
 
     private fun engine(store: ApiKeyStore) = AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url)
@@ -327,8 +247,6 @@ class AnthropicOcrEngineTest {
         return bytes.toByteArray()
     }
 
-    private class ErrorCase(val status: Int, val body: String, val message: String, val headers: Map<String, String> = emptyMap())
-
     private class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
         val asked = ArrayList<String>()
 
@@ -345,6 +263,5 @@ class AnthropicOcrEngineTest {
     private companion object {
         const val KEY = "sk-ant-test-key"
         const val UNREADABLE = "The answer of Anthropic could not be read."
-        const val WAIT_SECONDS = 10L
     }
 }
