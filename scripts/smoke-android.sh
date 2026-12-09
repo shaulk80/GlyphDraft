@@ -90,7 +90,7 @@ wait_text() {
 # Ends the smoke test with the reason and what the screen shows.
 fail_on_screen() {
   echo "$1"
-  screen_text | grep -o 'text="[^"]*"' | head -n 30
+  screen_text | grep -o 'text="[^"]\+"' | head -n 30
   adb logcat -d -s GlyphDraft:V | tail -n 30
   exit 1
 }
@@ -162,6 +162,84 @@ fi
 
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then
   echo "App crashed on the camera screen"
+  adb logcat -d | grep -A 20 "FATAL EXCEPTION"
+  exit 1
+fi
+
+# Width and height of the screen in pixels, as "WxH".
+screen_size() {
+  adb shell wm size | grep -o '[0-9]*x[0-9]*' | tail -n 1 | tr -d '\r'
+}
+
+# Swipes the content up by this many percent of the screen height (a fling can carry it a little further, so the steps
+# stay well under a screen).
+swipe_up() {
+  local size width height
+  size="$(screen_size)"
+  width="${size%x*}"
+  height="${size#*x}"
+  adb shell input swipe $((width / 2)) $((height * 75 / 100)) $((width / 2)) $((height * (75 - $1) / 100)) 500
+}
+
+# Swipes the screen up until an element has exactly this text (a regular expression); false when it never shows.
+scroll_to_text() {
+  local attempt
+  for attempt in 1 2 3 4 5 6; do
+    if screen_text | grep -q "text=\"$1\""; then
+      return 0
+    fi
+
+    swipe_up 40
+    sleep 1
+  done
+
+  return 1
+}
+
+# Scrolls to an element and taps it. An element in the lowest part of the screen is lifted first, because a tap there can
+# fall on the navigation bar.
+scroll_and_tap() {
+  scroll_to_text "$1" || return 1
+
+  local bottom size height
+  size="$(screen_size)"
+  height="${size#*x}"
+  bottom="$(screen_text | grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | head -n 1 | grep -o '\]\[[0-9]*,[0-9]*\]' | grep -o '[0-9]*$')"
+  if [ -n "$bottom" ] && [ "$bottom" -gt $((height * 85 / 100)) ]; then
+    swipe_up 15
+    sleep 1
+  fi
+
+  tap_text "$1"
+}
+
+# Online translation (M7, decisions 0045 and 0046). A real call needs a key, which CI does not have, so this checks the
+# screens: Settings offers the choice, choosing it says that the text leaves the device, the key line says no key is
+# stored, and the choice survives leaving Settings (Home says it only beside a target language, which the controller
+# tests cover). The choice is put back, so a device that ran this keeps translating on the device.
+check_online_translation_screens() {
+  local online='Online translation: Claude (Anthropic)'
+  local on_device='Translate on this device'
+
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_and_tap "$online" || fail_on_screen "Settings does not offer online translation"
+  # The card sits below the options, and on a short screen below the fold.
+  scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "Choosing online translation does not say that the text is sent"
+  scroll_to_text 'No key is stored\. Enter your own key under Reading above\.' || fail_on_screen "Online translation without a key does not say that a key is needed"
+
+  press_back
+  tap_when_shown "Settings" "Back from Settings did not lead to Home, or the choice was not kept"
+  scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "The choice of online translation was not kept"
+  scroll_and_tap "$on_device" || fail_on_screen "Settings cannot go back to translating on the device"
+  scroll_to_text "Text is translated on this device[^\"]*" || fail_on_screen "Going back does not say that the text stays on the device"
+  press_back
+  echo "Online translation: Settings says where the text goes"
+}
+
+check_online_translation_screens
+
+if adb logcat -d | grep -q "FATAL EXCEPTION"; then
+  echo "App crashed on the translation settings"
   adb logcat -d | grep -A 20 "FATAL EXCEPTION"
   exit 1
 fi
