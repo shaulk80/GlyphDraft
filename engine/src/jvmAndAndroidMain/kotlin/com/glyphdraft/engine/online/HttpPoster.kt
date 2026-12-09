@@ -35,6 +35,8 @@ internal class HttpAnswer(
  * a cancelled caller is released at once and the request ends by itself, at the latest at the read timeout.
  */
 internal class HttpPoster(
+    /** What the user knows the call by ("online reader"), for the message of a failure. */
+    private val subject: String = "online reader",
     private val connectTimeoutMillis: Int = CONNECT_TIMEOUT_MILLIS,
     private val readTimeoutMillis: Int = READ_TIMEOUT_MILLIS,
 ) {
@@ -124,10 +126,10 @@ internal class HttpPoster(
 
     private fun describe(e: IOException): String {
         if (e.isUnreachable()) {
-            return "The online reader did not answer. Check the network connection and try again."
+            return "The $subject did not answer. Check the network connection and try again."
         }
 
-        return "The request to the online reader failed: ${e.message}"
+        return "The request to the $subject failed: ${e.message}"
     }
 
     private companion object {

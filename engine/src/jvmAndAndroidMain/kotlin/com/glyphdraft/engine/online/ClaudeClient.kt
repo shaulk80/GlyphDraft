@@ -13,7 +13,9 @@ internal class ClaudeClient(
     private val keys: ApiKeyStore,
     private val keyId: String,
     private val baseUrl: String = BASE_URL,
-    private val poster: HttpPoster = HttpPoster(),
+    /** What the user knows the call by, in the message for a network failure. */
+    subject: String = "online reader",
+    private val poster: HttpPoster = HttpPoster(subject),
 ) {
     /**
      * Posts the request that [body] makes and gives the body of a 200 answer. [body] is called once the key is known to

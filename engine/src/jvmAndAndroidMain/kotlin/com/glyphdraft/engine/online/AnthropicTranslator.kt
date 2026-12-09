@@ -1,0 +1,84 @@
+package com.glyphdraft.engine.online
+
+import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.Language
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Translation
+import com.glyphdraft.core.Translator
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The online [Translator] of [OnlineTranslatorList.Anthropic]: sends the text to the Claude API with the user's own key
+ * (decision 0045). Every pair of the eight languages is one direct request, so [Translation.route] is `[from, to]`. A long
+ * text goes in parts ([TranslationChunks]), one request each, in order; the first failure ends the translation, because
+ * a text with a part missing is worse than a message. A part whose answer does not keep the lines is asked once more.
+ *
+ * Whether the user agreed to send text is decided by the caller, at one gate before the call (M7 task 5); this class
+ * sends what it is given.
+ */
+class AnthropicTranslator(
+    keys: ApiKeyStore,
+    baseUrl: String = ClaudeClient.BASE_URL,
+) : Translator {
+    private val provider = OnlineTranslatorList.Anthropic
+    private val client = ClaudeClient(keys, provider.id, baseUrl, subject = "online translator")
+
+    override suspend fun translate(text: String, from: Language, to: Language): Outcome<Translation> {
+        if (from == to) {
+            return Outcome.Success(Translation(text, from, to, listOf(from)))
+        }
+        if (text.isBlank()) {
+            return Outcome.Failure(NO_TEXT)
+        }
+
+        return withContext(Dispatchers.Default) { translateParts(text, from, to) }
+    }
+
+    private suspend fun translateParts(text: String, from: Language, to: Language): Outcome<Translation> {
+        val parts = TranslationChunks.split(text)
+        val translated = ArrayList<String>()
+        for ((index, part) in parts.withIndex()) {
+            when (val outcome = translatePart(part, from, to)) {
+                is Outcome.Failure -> return Outcome.Failure(whichPart(outcome.message, index, parts.size), outcome.cause)
+                is Outcome.Success -> translated.add(outcome.value)
+            }
+        }
+
+        return Outcome.Success(Translation(translated.joinToString("\n"), from, to, listOf(from, to)))
+    }
+
+    /** The answer is asked for again once when its lines do not match; any other failure is final at once. */
+    private suspend fun translatePart(part: String, from: Language, to: Language): Outcome<String> {
+        val marked = MarkedText(part)
+        var outcome = ask(marked, from, to)
+        if (outcome is Outcome.Failure && outcome.message == MarkedText.WRONG_MARKERS) {
+            outcome = ask(marked, from, to)
+        }
+
+        return outcome
+    }
+
+    private suspend fun ask(marked: MarkedText, from: Language, to: Language): Outcome<String> {
+        val answer = client.send(MISSING_KEY) { Outcome.Success(ClaudeTranslation.request(provider.model, from, to, marked.marked)) }
+        val text =
+            when (answer) {
+                is Outcome.Failure -> return answer
+                is Outcome.Success -> ClaudeTranslation.answerOf(answer.value)
+            }
+
+        return when (text) {
+            is Outcome.Failure -> text
+            is Outcome.Success -> marked.translated(text.value)
+        }
+    }
+
+    private fun whichPart(message: String, index: Int, count: Int): String =
+        if (count == 1) message else "$message (part ${index + 1} of $count)"
+
+    companion object {
+        const val NO_TEXT = "There is no text to translate."
+
+        private const val MISSING_KEY = "Enter your Anthropic API key to translate online."
+    }
+}
