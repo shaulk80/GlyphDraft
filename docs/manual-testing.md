@@ -2,7 +2,7 @@
 
 Steps for the owner to click through the app. Automated tests cover the logic and a scripted desktop click-through of the screens with fake pickers (`.\gradlew jvmTest :desktopApp:test testAndroidHostTest`); this file covers what only a person can judge: the real file dialogs, the look and feel, the layout at different sizes.
 
-Status of this file: written during M1, updated after task 6 (Android pickers). The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`. Update the "Known gaps" lists as tasks land.
+Status of this file: written during M1, updated after task 6 (Android pickers). The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`, the one for online translation `m7.md`. Update the "Known gaps" lists as tasks land.
 
 While reviewing, write down every change you want (wording, layout, flow, missing screen). M1 is done when each one is done or filed as a GitHub issue.
 
