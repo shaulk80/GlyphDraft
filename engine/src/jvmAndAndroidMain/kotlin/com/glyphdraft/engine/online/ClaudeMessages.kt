@@ -42,8 +42,6 @@ internal object ClaudeMessages {
     /** Room for the thinking and the text, twice over when it is corrected; a fixture page took under 1500 tokens a text. */
     private const val MAX_TOKENS = 16_000
 
-    private const val FINISHED = "end_turn"
-
     fun request(model: String, jpeg: ByteArray, correct: Boolean): String {
         val source = mapOf("type" to "base64", "media_type" to "image/jpeg", "data" to Base64.getEncoder().encodeToString(jpeg))
         val prompt = if (correct) CORRECTING_PROMPT else PROMPT
@@ -68,7 +66,7 @@ internal object ClaudeMessages {
      * failure with a message for the user. A missing corrected text leaves the reading usable ([Transcript.corrected]).
      */
     fun transcriptOf(body: String, correct: Boolean): Outcome<Transcript> =
-        textOf(body).flatMap { answer ->
+        textOf(body, ::problemWith).flatMap { answer ->
             val transcript = if (correct) split(answer) else Transcript(answer)
             if (transcript.written.isEmpty()) {
                 Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
@@ -85,8 +83,11 @@ internal object ClaudeMessages {
         return error?.get("message") as? String
     }
 
-    /** The text of a finished answer, trimmed; it may be empty. */
-    private fun textOf(body: String): Outcome<String> {
+    /**
+     * The text of a finished answer, trimmed; it may be empty. [problemWith] gives the message for a stop reason that is
+     * not a finished answer, and null for a finished one.
+     */
+    fun textOf(body: String, problemWith: (String?) -> String?): Outcome<String> {
         val answer =
             when (val parsed = JsonReader.parse(body)) {
                 is Outcome.Failure -> return unreadable(parsed.cause)
@@ -135,6 +136,9 @@ internal object ClaudeMessages {
             "max_tokens" -> "The page holds more text than the online reader returns at once."
             else -> "Anthropic did not finish reading the image (stop reason: $stopReason)."
         }
+
+    /** The stop reason of a finished answer, for the callers that have their own messages. */
+    const val FINISHED = "end_turn"
 
     private fun unreadable(cause: Throwable?): Outcome.Failure = Outcome.Failure("The answer of Anthropic could not be read.", cause)
 }
