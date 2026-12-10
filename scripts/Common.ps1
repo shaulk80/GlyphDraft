@@ -33,7 +33,8 @@ function Get-AppVersion {
 }
 
 # Failures that say the dependency server, not our code, was the problem (Maven Central answers 429 to busy CI runners).
-# For a plugin that cannot be downloaded Gradle prints only "could not resolve plugin artifact", not the server's answer.
+# For a plugin that cannot be downloaded Gradle prints only "could not resolve plugin artifact", not the server's answer;
+# the answer ("Failed to get resource: GET. [HTTP 429: <url>]") is printed with --info only, so the retry runs with it.
 $script:TransientGradleFailure = 'Received status code 429|Too Many Requests|Read timed out|Connect timed out|Connection reset|could not resolve plugin artifact'
 $script:GradleRetryDelaySeconds = 30
 
@@ -66,7 +67,8 @@ function Invoke-GradleOnce {
 function Invoke-Gradle {
     # Returns $true on success; the caller decides what a failure means.
     # A run that failed because a dependency or plugin download failed is repeated once (logged); any other failure,
-    # a failing test for example, is final at once.
+    # a failing test for example, is final at once. The second run logs with --info: if it fails too, the log then
+    # names the server and its answer.
     param([string[]]$GradleArguments)
     $log = [System.IO.Path]::GetTempFileName()
     try {
@@ -80,7 +82,7 @@ function Invoke-Gradle {
 
         Write-Host "RETRY: gradle failed on a dependency or plugin download; waiting $($script:GradleRetryDelaySeconds) s and trying once more." -ForegroundColor Yellow
         Start-Sleep -Seconds $script:GradleRetryDelaySeconds
-        return (Invoke-GradleOnce $GradleArguments $log)
+        return (Invoke-GradleOnce ($GradleArguments + '--info') $log)
     }
     finally {
         Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
