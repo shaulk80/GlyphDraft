@@ -2,7 +2,7 @@
 
 AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online and translating text online are options you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.5.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there is an optional online reader for difficult pages. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.6.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages and an optional online translation. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
@@ -110,6 +110,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 3. ~~Handwritten text (see Handwriting).~~ (version 0.3)
 4. ~~Audio to text (see Audio).~~ (version 0.4)
 5. ~~Android: point the camera at text and read it (see Camera).~~ (version 0.5)
+6. ~~Online translation with your own API key (see "Online translation").~~ (version 0.6)
 
 ## Privacy
 
