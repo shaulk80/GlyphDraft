@@ -5,6 +5,7 @@ ru-clean	ru	Cyrillic
 zh-clean	zh	Han
 ja-clean	ja	Japanese
 he-clean	he	Hebrew
+he-latin	he	Hebrew
 mixed-clean	en+ru	Latin+Cyrillic
 en-skew	en	Latin
 ru-noise	ru	Cyrillic

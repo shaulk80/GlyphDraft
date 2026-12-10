@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 /**
- * Tesseract `heb` on the fixtures with the real data file (1 MB, see [TestModels]; does nothing without it): the Hebrew
+ * Tesseract on the fixtures with the real data files (5 MB, see [TestModels]; does nothing without it): the Hebrew
  * page is read at 0.0 % CER and probes above the threshold of the engine, every other page probes below it.
  * `$env:GLYPHDRAFT_NETWORK_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*FixtureHebrewTest*"`
  */
@@ -27,6 +27,20 @@ class FixtureHebrewTest {
         }
 
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
+    /** The `heb` data has no Latin letters; they come from a second reading with `eng` (decision 0047). */
+    @Test
+    fun theLatinWordsOfAHebrewPageAreRead() {
+        val catalog = TestModels.catalogWith("FixtureHebrewTest", setOf(ModelManifest.HEBREW))
+        if (catalog == null) {
+            return
+        }
+
+        val read = TesseractHebrewReader(catalog).use { reader -> runBlocking { reader.read(TestModels.decodeFixture("he-latin")) } }
+        val lines = (read as? Outcome.Success)?.value?.map { it.text }
+
+        assertEquals(TestModels.expectedText("he-latin").trim().lines(), lines, "he-latin was read as: $read")
     }
 
     /** A hand-held shot is easily tilted; without levelling Tesseract found no text from about 10 degrees (#108). */

@@ -43,6 +43,7 @@ class FixtureEngineTest {
             Case("ja-clean", Language.Japanese, 0.02),
             Case("mixed-clean", Language.Russian, 0.05),
             Case("he-clean", Language.Hebrew, 0.02),
+            Case("he-latin", Language.Hebrew, 0.02),
         )
 
     @Test

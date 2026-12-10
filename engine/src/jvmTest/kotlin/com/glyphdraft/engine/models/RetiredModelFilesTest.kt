@@ -70,6 +70,7 @@ class RetiredModelFilesTest {
                 Case("Latin before", listOf(latin, "ppocrv5/det/inference.onnx"), setOf(ModelManifest.LATIN_CJK), listOf(latin, cjk)),
                 Case("Chinese before", listOf(cjk), setOf(ModelManifest.LATIN_CJK), listOf(latin, cjk)),
                 Case("Russian before", listOf(eslav, "ppocrv5/det/inference.onnx"), setOf(ModelManifest.ESLAV), emptyList()),
+                Case("Hebrew before", listOf(ModelManifest.hebrewData.path), setOf(ModelManifest.HEBREW), emptyList()),
             )
 
         for (case in cases) {

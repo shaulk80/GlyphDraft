@@ -6,8 +6,6 @@ import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelManifest
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.bytedeco.tesseract.ResultIterator
-import org.bytedeco.tesseract.TessBaseAPI
 import org.bytedeco.tesseract.global.tesseract
 
 /**
@@ -15,14 +13,18 @@ import org.bytedeco.tesseract.global.tesseract
  * on Android. Tesseract is opened on first use and kept until [close]; it is not thread safe, so calls are one at a time.
  * A tilted page is turned level first ([PageLeveller]), so the places of the lines are those on the level page.
  *
+ * On a printed page the words that `heb` cannot be trusted with are read again with `eng`, each stretch on its own, for
+ * the Latin letters inside the Hebrew ([LatinWords], decision 0047). Handwriting is left as `heb` reads it.
+ *
  * [probe] and [read] both need a full recognition. The engine calls them one after the other with the same image, so the
  * result of the last page is kept and the second call costs nothing.
  *
  * The JavaCPP cache folder has to be set before the first use (`JavaCppNativeLibraries.prepare` on the desktop).
  */
-class TesseractHebrewReader(private val catalog: FileModelCatalog) : HebrewReader {
+class TesseractHebrewReader(catalog: FileModelCatalog) : HebrewReader {
     private val lock = Any()
-    private var api: TessBaseAPI? = null
+    private val hebrew = TesseractModel(catalog, ModelManifest.hebrewData, "heb")
+    private val english = TesseractModel(catalog, ModelManifest.englishData, "eng", tesseract.PSM_SINGLE_WORD)
     private var last: PageRead? = null
 
     override suspend fun probe(image: PixelImage): Outcome<Float> =
@@ -43,9 +45,8 @@ class TesseractHebrewReader(private val catalog: FileModelCatalog) : HebrewReade
 
     override fun close() {
         synchronized(lock) {
-            api?.End()
-            api?.close()
-            api = null
+            hebrew.close()
+            english.close()
             last = null
         }
     }
@@ -67,24 +68,19 @@ class TesseractHebrewReader(private val catalog: FileModelCatalog) : HebrewReade
 
     private fun recognize(image: PixelImage): Outcome<PageRead> {
         try {
-            val tesseractApi =
-                when (val opened = openApi()) {
-                    is Outcome.Failure -> return opened
-                    is Outcome.Success -> opened.value
+            val level = PageLeveller.level(image)
+            val page =
+                when (val read = hebrew.read(level)) {
+                    is Outcome.Failure -> return read
+                    is Outcome.Success -> read.value
+                }
+            val lines =
+                when (val restored = withLatinWords(level, page)) {
+                    is Outcome.Failure -> return restored
+                    is Outcome.Success -> restored.value
                 }
 
-            val level = PageLeveller.level(image)
-            tesseractApi.SetImage(level.toRgbBytes(), level.width, level.height, RGB_BYTES_PER_PIXEL, level.width * RGB_BYTES_PER_PIXEL)
-            // The decoded image has no resolution; without this Tesseract guesses one and logs it for every page.
-            tesseractApi.SetSourceResolution(SOURCE_DPI)
-            if (tesseractApi.Recognize(null) != 0) {
-                return Outcome.Failure("Tesseract could not read the image.")
-            }
-
-            val lines = readLines(tesseractApi)
-            val confidence = tesseractApi.MeanTextConf() / PERCENT
-            tesseractApi.Clear()
-            return Outcome.Success(PageRead(image, lines, confidence))
+            return Outcome.Success(PageRead(image, lines.mapNotNull(::placed), page.confidence))
         } catch (e: UnsatisfiedLinkError) {
             return Outcome.Failure("Tesseract native library could not be loaded: ${e.message}", e)
         } catch (e: NoClassDefFoundError) {
@@ -95,83 +91,39 @@ class TesseractHebrewReader(private val catalog: FileModelCatalog) : HebrewReade
         }
     }
 
-    private fun openApi(): Outcome<TessBaseAPI> {
-        val open = api
-        if (open != null) {
-            return Outcome.Success(open)
+    /** The lines of [page], read from [image], with the Latin words of a printed page put back. */
+    private fun withLatinWords(image: PixelImage, page: TesseractPage): Outcome<List<ReadLine>> {
+        if (page.confidence < MIN_PRINT_CONFIDENCE) {
+            return Outcome.Success(page.lines)
         }
 
-        if (!catalog.hasFile(ModelManifest.hebrewData)) {
-            return Outcome.Failure("The model file ${ModelManifest.hebrewData.path} is not installed.")
+        val spots = page.lines.map(LatinWords::spots)
+        val areas = spots.flatten().map { it.area }
+        if (areas.isEmpty()) {
+            return Outcome.Success(page.lines)
         }
 
-        val dataFolder = catalog.pathOf(ModelManifest.hebrewData).parent.toAbsolutePath().toString()
-        val created = TessBaseAPI()
-        if (created.Init(dataFolder, LANGUAGE) != 0) {
-            created.close()
-            return Outcome.Failure("Tesseract could not load the Hebrew data from $dataFolder.")
-        }
-
-        created.SetPageSegMode(tesseract.PSM_AUTO)
-        api = created
-        return Outcome.Success(created)
-    }
-
-    /**
-     * The text lines of the recognized page. Tesseract also groups them into paragraphs, but splits a page where the
-     * image has no gap (the Hebrew fixture), so only the places of the lines are used.
-     */
-    private fun readLines(tesseractApi: TessBaseAPI): List<PlacedLine> {
-        val iterator = tesseract.TessBaseAPIGetIterator(tesseractApi)
-        if (iterator == null || iterator.isNull) {
-            return emptyList()
-        }
-
-        try {
-            val lines = ArrayList<PlacedLine>()
-            do {
-                readLine(iterator)?.let(lines::add)
-            } while (tesseract.TessResultIteratorNext(iterator, tesseract.RIL_TEXTLINE))
-
-            return lines
-        } finally {
-            tesseract.TessResultIteratorDelete(iterator)
-        }
-    }
-
-    /** The line [iterator] stands on, or null when it has no text. */
-    private fun readLine(iterator: ResultIterator): PlacedLine? {
-        val pointer = tesseract.TessResultIteratorGetUTF8Text(iterator, tesseract.RIL_TEXTLINE)
-        if (pointer == null || pointer.isNull) {
-            return null
-        }
-
-        val text =
-            try {
-                pointer.string
-            } finally {
-                tesseract.TessDeleteText(pointer)
+        return when (val read = english.readAreas(image, areas)) {
+            is Outcome.Failure -> read
+            is Outcome.Success -> {
+                val texts = read.value.iterator()
+                val restored =
+                    page.lines.mapIndexed { index, line ->
+                        val readings = spots[index].map { it to texts.next() }
+                        line.copy(text = LatinWords.restore(line, readings))
+                    }
+                Outcome.Success(restored)
             }
-
-        val left = IntArray(1)
-        val top = IntArray(1)
-        val right = IntArray(1)
-        val bottom = IntArray(1)
-        val place = tesseract.TessResultIteratorGetPageIterator(iterator)
-        if (!tesseract.TessPageIteratorBoundingBox(place, tesseract.RIL_TEXTLINE, left, top, right, bottom)) {
-            return null
         }
-
-        return hebrewLine(text, left[0], top[0], right[0], bottom[0])
     }
+
+    private fun placed(line: ReadLine): PlacedLine? = hebrewLine(line.text, line.box.left, line.box.top, line.box.right, line.box.bottom)
 
     private class PageRead(val image: PixelImage, val lines: List<PlacedLine>, val confidence: Float)
 
     private companion object {
-        const val LANGUAGE = "heb"
-        const val RGB_BYTES_PER_PIXEL = 3
-        const val PERCENT = 100f
-        const val SOURCE_DPI = 300
+        /** Mean `heb` confidence from which a page is print: handwriting measured 0.34 to 0.63, mixed print 0.70 and more. */
+        const val MIN_PRINT_CONFIDENCE = 0.65f
     }
 }
 
@@ -192,16 +144,4 @@ internal fun hebrewLine(text: String, left: Int, top: Int, right: Int, bottom: I
         center = (top + bottom) / 2.0,
         height = (bottom - top).toDouble(),
     )
-}
-
-/** The pixels as bytes R, G, B per pixel, row by row: the layout `TessBaseAPI.SetImage` takes with 3 bytes per pixel. */
-internal fun PixelImage.toRgbBytes(): ByteArray {
-    val bytes = ByteArray(pixels.size * 3)
-    for (index in pixels.indices) {
-        bytes[index * 3] = red(index).toByte()
-        bytes[index * 3 + 1] = green(index).toByte()
-        bytes[index * 3 + 2] = blue(index).toByte()
-    }
-
-    return bytes
 }
