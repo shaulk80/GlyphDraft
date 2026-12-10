@@ -1,5 +1,48 @@
 # Release notes
 
+## 0.6.0 (online translation)
+
+Translation can now be done online by Claude, if you want it: better text, every pair of the eight languages, nothing to download. It is off by default, and translation on your device works as before.
+
+- **Online translation** (off by default). Turn it on in Settings, "Translation", "Online translation: Claude (Anthropic)". It uses your own API key, the same one as for the online reader, and Anthropic bills your account. The app asks for your consent before the first text is sent, apart from the consent for images. While it is chosen, Home and Settings say that the text leaves your device, and the Result screen says which step went where (#114).
+- **Every language into every other** of the eight, also those the device cannot do (into Japanese, English into Hebrew) and Hebrew into Russian in one step. No models are downloaded for it.
+- **Quality, time and cost.** On 30 test sentences it scored higher than the on-device models in all 16 pairs the device can do (for example English to German 93 against 82 on the chrF scale, Russian to English 89 against 73). The reference translations were written by Claude, which favours Claude: read it as "clearly better, not perfect". A page of 300 words took 1 to 5 seconds from a computer and costs about 0.05 US cents at the list prices of 2026-12-09.
+- **Your audio, and the text read from it, are never sent.** That text is translated on your device even while online translation is chosen.
+- **No fallback.** A failed online translation is reported, not redone on your device, and a text with a part missing is never shown.
+- Fixed: Latin letters and words inside printed Hebrew came out as other symbols when read on your device. Most are read right now. The app asks you to download the Hebrew model again (about 5 MB).
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.5.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Online translation needs the network and your own API key. A translation you cancel may still finish on the server and be billed.
+- Online translation: an instruction written in the text is translated, not obeyed. This held in the tests, but it is not a guarantee.
+- Hebrew read on your device: numbers can lose digits (30 read as 0) and parts of lines can be lost (#125). Some single Latin letters are still read wrong. Check against the page.
+- Camera: the photo is turned the way the screen is turned. With the phone held flat over a page and sideways it comes out on its side, and a page on its side is not read well: check the photo before "Use photo".
+- Camera: a bright reflection over the text loses some of it, and handwriting needs good light.
+- Camera: there is no live reading of the camera picture.
+- Audio: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio: noise or music without speech can give made-up words (#93).
+- Audio: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open and the screen on. On a real phone the work paused with the screen off, and a phone with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use the online reader for these, or check against "Original". The app does not offer it for every poor reading (not for Russian cursive).
+- The "This text looks wrong" card does not mention handwriting.
+- Translation on your device: a handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translation on your device can be slow on a phone: a book page from Hebrew into Russian took about 45 seconds (online: about 3 seconds).
+- Translation on your device makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- Translation on your device: a page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator and one phone (Redmi Note 11, Android 13).
+
 ## 0.5.0 (camera)
 
 The Android app can now photograph the text for you: take a photo, get what is written, and translate it if you want.
