@@ -16,6 +16,7 @@ M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by defa
 
 ## Other work and known limits
 
+- #129 (decision 0048): builds ask Google's mirror of Maven Central first, and the retry logs with `--info`. If the flake returns, the log of the retry names the server.
 - `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`).
 - #100 (decision 0042, closed): choose and remove a speech model in Settings; ok on the phone 2026-12-08.
 - Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. Hebrew speech: #101. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz. Accepted: M5 findings 2, 3, MP3, #93.
