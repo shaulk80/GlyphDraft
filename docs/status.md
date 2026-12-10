@@ -10,7 +10,7 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-**Next step:** M7, online translation (#114), plan in `docs/plan.md`. Done: spike (go with Haiku 5.5 at effort low, numbered lines; decision 0045), shared `ClaudeClient` (PR #119), the seam in `core` (#120), `AnthropicTranslator` (#121), the UI (decision 0046, #123). Task 6 (end to end and docs, PR #124). Task 7: hand test run 2026-12-10, all ok but Latin letters inside printed Hebrew, fixed by reading the doubtful words again with `eng` (decision 0047; the Hebrew pack is now 5 MB and is offered again after the update). Next: after the merge, try the owner's Hebrew book page on the phone with "On this device", then `/release 0.6.0`. Seen on that page, not fixed: `heb` misreads some numbers (30 as 0) and loses parts of lines (#125). Other candidate: #101 (Hebrew speech).
+**Next step:** M7, online translation (#114), plan in `docs/plan.md`. Done: spike (go with Haiku 5.5 at effort low, numbered lines; decision 0045), shared `ClaudeClient` (PR #119), the seam in `core` (#120), `AnthropicTranslator` (#121), the UI (decision 0046, #123). Task 6 (end to end and docs, PR #124). Task 7: hand test run 2026-12-10, all ok but Latin letters inside printed Hebrew, fixed by reading the doubtful words again with `eng` (decision 0047; the Hebrew pack is now 5 MB and is offered again after the update). Merged (PR #126) and tried on the owner's page on the computer and the phone: ok. Next: `/release 0.6.0`. Seen on that page, not fixed: `heb` misreads some numbers (30 as 0) and loses parts of lines (#125). Other candidate: #101 (Hebrew speech).
 
 ## Other work and known limits
 

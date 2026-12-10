@@ -22,7 +22,7 @@ Rendered Hebrew lines with Latin letters (Arial, Times New Roman, Tahoma) and th
 
 ## Not covered
 
-- Measured on rendered pages, one fixture and one photographed book page of the owner (5 of 6 Latin letters right; `B` behind a maqaf stayed `3`). Not yet run on the phone.
+- Measured on rendered pages, one fixture and one photographed book page of the owner (5 of 6 Latin letters right; `B` behind a maqaf stayed `3`). The owner then read it on the computer and the phone: OK (2026-12-10).
 - On that page `heb` alone also read `30` as `0` and `100` as `0`, and lost parts of three lines (#125). This change does not touch that.
 - The full stop right after an e-mail or web address at the end of a sentence can be lost, as can a `?` behind a Latin word.
 - A word that `eng` reads right but doubts, seen before a `?` or a full stop in some fonts (`Wi-Fi`, `ב-Windows.`), stays as `heb` wrote it: junk is easier to see than a wrong word.
