@@ -62,13 +62,10 @@ object ModelManifest {
     val retiredPaths: List<String> =
         listOf("ppocrv5/det", "ppocrv5/latin", "ppocrv5/cjk").flatMap { listOf("$it/inference.onnx", "$it/inference.yml") }
 
-    val hebrewData =
-        ModelFile(
-            path = "tessdata/heb.traineddata",
-            url = "$TESSERACT_BASE/$TESSDATA_FAST_REVISION/heb.traineddata",
-            sha256 = "11f9e43ab227f786352a50f75c94c2e9906f1baba86d93276da19da7ce0904db",
-            sizeBytes = 961_404,
-        )
+    val hebrewData = tesseractFile("heb", "11f9e43ab227f786352a50f75c94c2e9906f1baba86d93276da19da7ce0904db", 961_404)
+
+    /** For the Latin letters inside a Hebrew page, which `heb` cannot read (decision 0047). */
+    val englishData = tesseractFile("eng", "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2", 4_113_088)
 
     /** In the order the UI shows them. The download size of a pack includes the shared detector. */
     val packs: List<PackManifest> =
@@ -89,7 +86,14 @@ object ModelManifest {
                 // Its recognizer is the same as before M4, the detector it needs is not.
                 earlierPaths = listOf(eslavModel.path),
             ),
-            packOf(HEBREW, "Hebrew", setOf(Language.Hebrew), listOf(hebrewData)),
+            packOf(
+                HEBREW,
+                "Hebrew",
+                setOf(Language.Hebrew),
+                listOf(hebrewData, englishData),
+                // Up to 0.5 the pack was the Hebrew data alone.
+                earlierPaths = listOf(hebrewData.path),
+            ),
         )
 
     private fun packOf(
@@ -99,6 +103,9 @@ object ModelManifest {
         files: List<ModelFile>,
         earlierPaths: List<String> = emptyList(),
     ): PackManifest = PackManifest(ModelPack(id, displayName, languages, files.sumOf { it.sizeBytes }), files, earlierPaths)
+
+    private fun tesseractFile(language: String, sha256: String, sizeBytes: Long): ModelFile =
+        ModelFile("tessdata/$language.traineddata", "$TESSERACT_BASE/$TESSDATA_FAST_REVISION/$language.traineddata", sha256, sizeBytes)
 
     private fun paddleFile(path: String, repo: String, revision: String, remoteName: String, sha256: String, sizeBytes: Long): ModelFile =
         ModelFile(path, "$PADDLE_BASE/$repo/resolve/$revision/$remoteName", sha256, sizeBytes)

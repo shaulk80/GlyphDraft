@@ -56,6 +56,12 @@ object Fixtures {
             "השועל החום המהיר קופץ מעל הכלב העצלן.",
             "הפגישה נדחתה ליום חמישי בשעה עשר וחצי.",
             "אנא הביאו איתכם תעודת זהות.")),
+        FixtureSpec("he-latin", "he", "Hebrew", "arial.ttf", listOf(
+            "קבוצה A מול קבוצה B מתחילה היום.",
+            "ההרצאה של כיתה C תתקיים בחדר 12 בשעה 9:00.",
+            "שלחו אל anna.k@example.com את התשובה.",
+            "ההתקנה ב-Windows הסתיימה בהצלחה.",
+            "אנא הביאו איתכם תעודת זהות.")),
         FixtureSpec("mixed-clean", "en+ru", "Latin+Cyrillic", "arial.ttf", listOf(
             "Hello, мир! This sign reads Добро пожаловать.",
             "Exit / Выход, gate 7 / ворота 7.")),
