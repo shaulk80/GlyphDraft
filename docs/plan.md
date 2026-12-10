@@ -42,7 +42,7 @@ Tasks (one pull request each, `docs/status.md` updated in each):
 4. **`AnthropicTranslator`** (done 2026-12-09, except the paid run) in `engine`: request, chunking of long texts, cancel, errors, fake-server tests; `RealAnthropicTranslateTest` (paid, only on the owner's word, `GLYPHDRAFT_ONLINE_TESTS=1`).
 5. **UI** (done 2026-12-09, decision 0046): Settings section (choice, key field shared with the reader, what is sent), the consent at the one gate before the call, no model-download offer, audio text kept on the device with its notice, the online marks on Home and Result, extra targets.
 6. **End to end and docs** (done 2026-12-09; the real call through the screens is left to the owner's hand test): README (privacy, translation, limits, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m7.md`; the screens run on the emulator (`smoke-android.sh` as far as a key allows), a real call checked by the owner.
-7. **Hand test and `v0.6.0`.** Owner runs the checklist on the phone; `/release 0.6.0`.
+7. **Hand test and `v0.6.0`.** Owner runs the checklist on the phone (done 2026-12-10; one finding, Latin letters in printed Hebrew, fixed by decision 0047); `/release 0.6.0`.
 
 ## Later (unscheduled, only if wanted)
 
