@@ -238,8 +238,41 @@ check_online_translation_screens() {
 
 check_online_translation_screens
 
+# Opens Settings from Home, scrolls to an element and taps it, and goes back to Home. Opening it anew starts at the top,
+# so an element above the one tapped before is found by scrolling down only.
+tap_in_settings() {
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_and_tap "$1" || fail_on_screen "Settings does not offer: $1"
+  press_back
+}
+
+# The Claude model of an online step (M8, decision 0049): the models are listed once the step is online, the model id
+# under the list follows the tap, and the choice survives leaving Settings. No call is made, so no key is needed. The
+# default model and then the on-device choice are put back.
+check_model_choice() {
+  local online="$1" on_device="$2" title="$3" other="$4" other_id="$5" default="$6"
+
+  tap_in_settings "$online"
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_to_text "$title" || fail_on_screen "Settings has no list of models: $title"
+  scroll_and_tap "$other" || fail_on_screen "Settings does not offer the model $other"
+  scroll_to_text "Model: $other_id" || fail_on_screen "Choosing $other does not make it the model"
+  press_back
+
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_to_text "Model: $other_id" || fail_on_screen "The choice of $other was not kept"
+  press_back
+
+  tap_in_settings "$default"
+  tap_in_settings "$on_device"
+  echo "$title: $other was chosen and kept"
+}
+
+check_model_choice 'Online: Claude (Anthropic)' 'On this device' 'Model that reads' 'Haiku 5.5' 'claude-haiku-5-5' 'Opus 5.5'
+check_model_choice 'Online translation: Claude (Anthropic)' 'Translate on this device' 'Model that translates' 'Sonnet 5.5' 'claude-sonnet-5-5' 'Haiku 5.5'
+
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-  echo "App crashed on the translation settings"
+  echo "App crashed on the online settings"
   adb logcat -d | grep -A 20 "FATAL EXCEPTION"
   exit 1
 fi
