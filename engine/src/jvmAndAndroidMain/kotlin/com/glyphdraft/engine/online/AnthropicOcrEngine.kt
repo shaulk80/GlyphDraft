@@ -5,6 +5,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.flatMap
@@ -18,7 +19,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The online [OcrEngine] of [OnlineReaderList.Anthropic]: sends the image to the Claude API with the user's own key
- * (decision 0024). The image goes as pixels only, upright, at most [LONG_SIDE] pixels on the longer side and without
+ * (decision 0024). One engine reads with one [model]. The image goes as pixels only, upright, at most [LONG_SIDE] pixels on the longer side and without
  * metadata. The answer is the text with its lines but without their places, so [RecognitionResult.runningText] is
  * judged from the characters ([UnplacedLayout]) and the language is told from the text.
  */
@@ -28,6 +29,7 @@ class AnthropicOcrEngine(
     private val keys: ApiKeyStore,
     private val languageDetector: LanguageDetector,
     private val baseUrl: String = ClaudeClient.BASE_URL,
+    private val model: OnlineModel = OnlineReaderList.Anthropic.models.default,
 ) : OcrEngine {
     private val reader = OnlineReaderList.Anthropic
     private val client = ClaudeClient(keys, reader.id, baseUrl)
@@ -35,7 +37,7 @@ class AnthropicOcrEngine(
     /** With [correct], the one request asks for both texts (decision 0026). */
     override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
-            val answer = client.send(MISSING_KEY) { prepared(image).map { ClaudeMessages.request(reader.model, it, correct) } }
+            val answer = client.send(MISSING_KEY) { prepared(image).map { ClaudeMessages.request(model, it, correct) } }
             when (answer) {
                 is Outcome.Failure -> answer
                 is Outcome.Success -> read(answer.value, languageHint, correct)

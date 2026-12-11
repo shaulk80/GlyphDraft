@@ -80,7 +80,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
             if (state.offersAudio) {
                 Text(AUDIO_TRANSLATED_HERE_NOTE)
             }
-            ServiceTerms(translator.dataUse, translator.model, translator.termsUrl)
+            ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
             // One key serves reading and translating (the ids are the same), and it is entered once.
             Text(translationKeyLine(state.keys[translator.id]), style = MaterialTheme.typography.bodySmall)
         }
@@ -100,7 +100,7 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
         title = { Text(translationConsentTitle(translator)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ServiceTerms(translator.dataUse, translator.model, translator.termsUrl)
+                ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
                 if (state.offersAudio) {
                     Text(AUDIO_TRANSLATED_HERE_NOTE)
                 }

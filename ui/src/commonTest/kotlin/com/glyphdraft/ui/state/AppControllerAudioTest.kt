@@ -4,6 +4,8 @@ import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -173,8 +175,8 @@ class AppControllerAudioTest {
     @Test
     fun recognizingAudioSendsTheHintOpensTheResultAndNeverAsksTheImageEngines() =
         runTest {
-            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "Goes to a fake.")
-            val online = OnlineReading(listOf(OnlineProvider(reader, engine)), InMemoryApiKeyStore())
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "Goes to a fake.")
+            val online = OnlineReading(listOf(OnlineProvider(reader) { engine }), InMemoryApiKeyStore())
             // With an online reader chosen and not yet agreed to, audio is still heard on the device without a question.
             val cases = listOf<Language?>(null, Language.Russian)
             settingsStore.stored = Settings(onlineReader = reader.id)
@@ -438,14 +440,14 @@ class AppControllerAudioTest {
     @Test
     fun theTextOfAudioIsNeverSentToAnOnlineTranslator() =
         runTest {
-            val info = OnlineTranslator("fake", "Fake translator", "fake-model", "https://example.test/terms", "The text goes to a fake.")
+            val info = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
             val onlineTranslator = FakeTranslator()
             settingsStore.stored = Settings(onlineTranslator = info.id, translationConsents = setOf(info.id))
             val controller =
                 AppController(
                     this, engine, translator, picker, saver, catalog, installer, settingsStore,
                     speech = SpeechInput(audioPicker, recognizer),
-                    onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(info, onlineTranslator))),
+                    onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(info) { onlineTranslator })),
                 )
             advanceUntilIdle()
             controller.chooseInput(InputKind.Audio)

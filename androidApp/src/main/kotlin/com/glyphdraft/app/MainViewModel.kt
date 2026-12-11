@@ -55,8 +55,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     private val online =
-        onlineReading(dataDirectory, decoder, AndroidJpegEncoder(), KeystoreKeyProtection(), fileLog) { reader, reading ->
-            LoggingOcrEngine(reading, reader.id, ::logRecognition)
+        onlineReading(dataDirectory, decoder, AndroidJpegEncoder(), KeystoreKeyProtection(), fileLog) { reader, model, reading ->
+            LoggingOcrEngine(reading, "${reader.id}, model ${model.id}", ::logRecognition)
         }
 
     val controller =

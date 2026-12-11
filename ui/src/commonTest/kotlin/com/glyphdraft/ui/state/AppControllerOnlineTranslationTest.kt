@@ -1,6 +1,8 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -21,8 +23,8 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val translatorInfo = OnlineTranslator("fake", "Fake translator", "fake-model", "https://example.test/terms", "The text goes to a fake.")
-private val readerInfo = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+private val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
+private val readerInfo = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 
 private val chosenOnly = Settings(onlineTranslator = translatorInfo.id)
 private val chosenAndAgreed = Settings(onlineTranslator = translatorInfo.id, translationConsents = setOf(translatorInfo.id))
@@ -38,9 +40,13 @@ class AppControllerOnlineTranslationTest {
     private val installer = FakeInstaller { catalog }
     private val settingsStore = FakeSettingsStore()
 
-    private fun TestScope.controller(stored: Settings, target: Language? = Language.German): AppController {
+    private fun TestScope.controller(
+        stored: Settings,
+        target: Language? = Language.German,
+        provider: OnlineTranslationProvider = OnlineTranslationProvider(translatorInfo) { online },
+    ): AppController {
         settingsStore.stored = stored
-        val translation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo, online)))
+        val translation = OnlineTranslation(listOf(provider))
         val controller =
             AppController(this, reading, onDevice, picker, saver, catalog, installer, settingsStore, onlineTranslation = translation)
         controller.pickImage()
@@ -75,6 +81,26 @@ class AppControllerOnlineTranslationTest {
             assertEquals(translatorInfo, done.translatedBy)
             assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().translationConsents)
             assertEquals(0, onDevice.calls.size)
+        }
+
+    @Test
+    fun theModelOfTheSettingsTranslatesTheText() =
+        runTest {
+            val big = OnlineModel("big-model", "Big model")
+            val twoModels = translatorInfo.copy(models = OnlineModels(translatorInfo.models.default, listOf(big)))
+            // stored model, the model that translates
+            val cases = listOf(null to translatorInfo.models.default, big.id to big, "gone-model" to translatorInfo.models.default)
+
+            for ((stored, expected) in cases) {
+                val engines = twoModels.models.all.associateWith { FakeTranslator() }
+                val provider = OnlineTranslationProvider(twoModels) { engines.getValue(it) }
+                val controller = controller(chosenAndAgreed.copy(translationModel = stored), provider = provider)
+
+                controller.recognize()
+                advanceUntilIdle()
+
+                assertEquals(listOf(expected), engines.filterValues { it.calls.isNotEmpty() }.keys.toList(), "stored $stored")
+            }
         }
 
     @Test
@@ -192,7 +218,7 @@ class AppControllerOnlineTranslationTest {
 
             for ((chosen, expected) in cases) {
                 settingsStore.stored = Settings(onlineReader = chosen, onlineConsents = setOf(readerInfo.id))
-                val reader = OnlineReading(listOf(OnlineProvider(readerInfo, FakeEngine())), InMemoryApiKeyStore())
+                val reader = OnlineReading(listOf(OnlineProvider(readerInfo) { FakeEngine() }), InMemoryApiKeyStore())
                 val controller = AppController(this, reading, onDevice, picker, saver, catalog, installer, settingsStore, reader)
                 controller.pickImage()
                 advanceUntilIdle()

@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
@@ -42,22 +43,25 @@ internal object ClaudeMessages {
     /** Room for the thinking and the text, twice over when it is corrected; a fixture page took under 1500 tokens a text. */
     private const val MAX_TOKENS = 16_000
 
-    fun request(model: String, jpeg: ByteArray, correct: Boolean): String {
+    fun request(model: OnlineModel, jpeg: ByteArray, correct: Boolean): String {
         val source = mapOf("type" to "base64", "media_type" to "image/jpeg", "data" to Base64.getEncoder().encodeToString(jpeg))
         val prompt = if (correct) CORRECTING_PROMPT else PROMPT
         val content = listOf(mapOf("type" to "image", "source" to source), mapOf("type" to "text", "text" to prompt))
 
-        return JsonWriter.write(
-            mapOf(
-                "model" to model,
-                "max_tokens" to MAX_TOKENS,
-                "system" to SYSTEM_PROMPT,
-                "output_config" to mapOf("effort" to EFFORT),
+        val body =
+            buildMap {
+                put("model", model.id)
+                put("max_tokens", MAX_TOKENS)
+                put("system", SYSTEM_PROMPT)
+                put("output_config", mapOf("effort" to EFFORT))
                 // A request that the model's classifiers decline is answered by the model Anthropic names for the case.
-                "fallbacks" to "default",
-                "messages" to listOf(mapOf("role" to "user", "content" to content)),
-            ),
-        )
+                if (ClaudeModels.hasFallback(model)) {
+                    put("fallbacks", "default")
+                }
+                put("messages", listOf(mapOf("role" to "user", "content" to content)))
+            }
+
+        return JsonWriter.write(body)
     }
 
     /**

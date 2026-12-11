@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineTranslator
 
 /** The provider list for translation (decision 0045): every online translator the app offers. Claude only for now. */
@@ -9,7 +10,7 @@ object OnlineTranslatorList {
         OnlineTranslator(
             id = OnlineReaderList.Anthropic.id,
             name = "Claude (Anthropic)",
-            model = "claude-haiku-5-5",
+            models = OnlineModels(ClaudeModels.Haiku, listOf(ClaudeModels.Sonnet, ClaudeModels.Opus)),
             termsUrl = OnlineReaderList.Anthropic.termsUrl,
             dataUse =
                 "The text is sent to Anthropic and translated with your own API key, which is billed for it. Anthropic " +

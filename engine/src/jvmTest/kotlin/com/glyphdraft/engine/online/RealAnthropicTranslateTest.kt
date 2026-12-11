@@ -14,12 +14,13 @@ import kotlinx.coroutines.runBlocking
  * Translates a few short texts through the real Claude API with the app's translator and prints them. Costs money (a
  * cent or less for all cases at the list price of 2026-11-03), so it runs only when asked, never on CI:
  * `$env:GLYPHDRAFT_ONLINE_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*RealAnthropicTranslateTest*"`
- * with the key in `CLAUDE_API_KEY`. Quality never fails the test; an answer that is not a translation that keeps the
+ * with the key in `CLAUDE_API_KEY`; `GLYPHDRAFT_ONLINE_MODEL` names another model than the default by its id. Quality never fails the test; an answer that is not a translation that keeps the
  * lines does. After a change of the prompt, the model or the markers, run it and read the printed texts.
  */
 class RealAnthropicTranslateTest {
     private val key = System.getenv("CLAUDE_API_KEY")
-    private val translator = AnthropicTranslator(EnvironmentKey())
+    private val model by lazy { onlineTestModel(OnlineTranslatorList.Anthropic.models) }
+    private val translator by lazy { AnthropicTranslator(EnvironmentKey(), model = model) }
 
     @Test
     fun theCasesAreTranslatedWithTheirLinesKept() {
@@ -30,7 +31,7 @@ class RealAnthropicTranslateTest {
         for (case in CASES) {
             val translation = translate(case)
 
-            println("RealAnthropicTranslateTest: ${case.name} (${case.from.code} to ${case.to.code})")
+            println("RealAnthropicTranslateTest: ${case.name} (${case.from.code} to ${case.to.code}) with ${model.id}")
             println(translation.text)
             assertEquals(case.text.lines().map { it.isBlank() }, translation.text.lines().map { it.isBlank() }, case.name)
             assertNotEquals(case.text, translation.text, case.name)

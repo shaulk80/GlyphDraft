@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 
 /**
@@ -15,10 +16,10 @@ internal object ClaudeTranslation {
     /** A part of at most [TranslationChunks.MAX_CHARACTERS] characters needs under 10,000 tokens; the rest is room for thinking. */
     private const val MAX_TOKENS = 32_000
 
-    fun request(model: String, from: Language, to: Language, marked: String): String =
+    fun request(model: OnlineModel, from: Language, to: Language, marked: String): String =
         JsonWriter.write(
             mapOf(
-                "model" to model,
+                "model" to model.id,
                 "max_tokens" to MAX_TOKENS,
                 "system" to system(from, to),
                 "output_config" to mapOf("effort" to EFFORT),

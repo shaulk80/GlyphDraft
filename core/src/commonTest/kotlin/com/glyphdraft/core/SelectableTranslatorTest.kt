@@ -21,8 +21,8 @@ class SelectableTranslatorTest {
 
             for ((chosen, expected, called) in cases) {
                 calls.clear()
-                val online = mapOf("first" to NamedTranslator("first"), "failing" to NamedTranslator("failing", fails = true))
-                val translator = SelectableTranslator(NamedTranslator("device"), online) { chosen }
+                val online = mapOf("first" to engines(NamedTranslator("first")), "failing" to engines(NamedTranslator("failing", fails = true)))
+                val translator = SelectableTranslator(NamedTranslator("device"), online) { chosen?.let { OnlineChoice(it) } }
 
                 val outcome = translator.translate("text", Language.English, Language.German)
 
@@ -40,7 +40,8 @@ class SelectableTranslatorTest {
     fun theChoiceIsAskedOnEveryCall() =
         runTest {
             var chosen: String? = null
-            val translator = SelectableTranslator(NamedTranslator("device"), mapOf("first" to NamedTranslator("first"))) { chosen }
+            val online = mapOf("first" to engines(NamedTranslator("first")))
+            val translator = SelectableTranslator(NamedTranslator("device"), online) { chosen?.let { OnlineChoice(it) } }
 
             translator.translate("text", Language.English, Language.German)
             chosen = "first"
@@ -61,7 +62,7 @@ class SelectableTranslatorTest {
                     }
                 }
 
-            SelectableTranslator(NamedTranslator("device"), mapOf("first" to recording)) { "first" }
+            SelectableTranslator(NamedTranslator("device"), mapOf("first" to engines(recording))) { OnlineChoice("first") }
                 .translate("one\n\ntwo", Language.Russian, Language.Hebrew)
 
             assertEquals(listOf(Triple("one\n\ntwo", Language.Russian, Language.Hebrew)), seen)
@@ -79,11 +80,30 @@ class SelectableTranslatorTest {
                 )
 
             for ((chosen, service, target) in cases) {
-                val translator = SelectableTranslator(NamedTranslator("device"), mapOf("first" to NamedTranslator("first"))) { chosen }
+                val online = mapOf("first" to engines(NamedTranslator("first")))
+                val translator = SelectableTranslator(NamedTranslator("device"), online) { chosen?.let { OnlineChoice(it) } }
 
                 val outcome = translator.translate("text", Language.English, target)
 
                 assertEquals(service, (outcome as Outcome.Success).value.onlineService, "chosen $chosen, target ${target.code}")
+            }
+        }
+
+    @Test
+    fun theEngineOfTheChosenModelTranslates() =
+        runTest {
+            val models = OnlineModels(OnlineModel("small", "Small"), listOf(OnlineModel("big", "Big")))
+            val online = mapOf("first" to ModelEngines<Translator>(models) { NamedTranslator(it.id) })
+            // chosen model, the translator that translates
+            val cases = listOf(null to "small", "small" to "small", "big" to "big", "gone" to "small")
+
+            for ((model, called) in cases) {
+                calls.clear()
+                val translator = SelectableTranslator(NamedTranslator("device"), online) { OnlineChoice("first", model) }
+
+                translator.translate("text", Language.English, Language.German)
+
+                assertEquals(listOf(called), calls, "model $model")
             }
         }
 
@@ -100,16 +120,21 @@ class SelectableTranslatorTest {
         val online =
             OnlineTranslation(
                 listOf(
-                    OnlineTranslationProvider(describe("first"), first),
-                    OnlineTranslationProvider(describe("second"), second),
+                    OnlineTranslationProvider(describe("first")) { first },
+                    OnlineTranslationProvider(describe("second")) { second },
                 ),
             )
 
         assertEquals(listOf("first", "second"), online.translators.map { it.id })
-        assertEquals(mapOf("first" to first, "second" to second), online.engines)
+        assertEquals(listOf(first, second), listOf("first", "second").map { online.engines.getValue(it).of(null) })
     }
 
-    private fun describe(id: String) = OnlineTranslator(id, "Service $id", "model-$id", "https://example.com/terms", "data use")
+    private fun describe(id: String) =
+        OnlineTranslator(id, "Service $id", OnlineModels(OnlineModel("model-$id", "Model $id")), "https://example.com/terms", "data use")
+
+    /** The engines of a service with one model; its engine is [translator]. */
+    private fun engines(translator: Translator): ModelEngines<Translator> =
+        ModelEngines(OnlineModels(OnlineModel("model", "Model"))) { translator }
 
     private inner class NamedTranslator(private val name: String, private val fails: Boolean = false) : Translator {
         override suspend fun translate(text: String, from: Language, to: Language): Outcome<Translation> {

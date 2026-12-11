@@ -52,8 +52,8 @@ fun main() {
     val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     val online =
-        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, reading ->
-            LoggingOcrEngine(reading, reader.id) { message, cause -> logOutcome(log, message, cause) }
+        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, model, reading ->
+            LoggingOcrEngine(reading, "${reader.id}, model ${model.id}") { message, cause -> logOutcome(log, message, cause) }
         }
     removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)

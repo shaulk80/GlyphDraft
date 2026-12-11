@@ -37,6 +37,8 @@ import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -466,12 +468,12 @@ class ClickThroughTest {
     @Test
     fun theHintOffersOneOnlineReadingAskingForTheKeyAndTheConsentAndLeavingTheSettingAlone() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
             val online = FixedEngine(RecognitionResult("Read by the fake.", Language.Hebrew, detected = false))
             val keys = InMemoryApiKeyStore()
             val engine = FixedEngine(RecognitionResult("junk", Language.Hebrew, detected = false, lowQuality = true))
             val app =
-                AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), keys))
+                AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), keys))
             showApp(app)
 
             click("Choose image…")
@@ -787,12 +789,12 @@ class ClickThroughTest {
     @Test
     fun chooseTheOnlineReaderSaveAKeyAgreeOnceAndReadWithoutAnyModel() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
             val online = FixedEngine(RecognitionResult("Read by the fake.", Language.English, detected = true))
             val keys = InMemoryApiKeyStore()
             val empty = StubModelCatalog(installed = emptySet())
             val app =
-                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, empty, StubModelInstaller(empty, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), keys))
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, empty, StubModelInstaller(empty, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), keys))
             showApp(app)
 
             click("Settings")
@@ -845,10 +847,10 @@ class ClickThroughTest {
     @Test
     fun removeKeyAsksFirstAndCancelKeepsTheKey() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
             val keys = InMemoryApiKeyStore()
             runBlocking { keys.save(reader.id, "secret-key") }
-            val online = OnlineReading(listOf(OnlineProvider(reader, FixedEngine(RecognitionResult("never read", Language.English, detected = true)))), keys)
+            val online = OnlineReading(listOf(OnlineProvider(reader) { FixedEngine(RecognitionResult("never read", Language.English, detected = true)) }), keys)
             val app =
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), online)
             showApp(app)
@@ -874,11 +876,11 @@ class ClickThroughTest {
     @Test
     fun switchCorrectionOnThenChooseBetweenTheTextAsWrittenAndTheCorrectedOne() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
             val online = CorrectingEngine(Outcome.Success(PageText("I have a dog.", "I have a dog.")))
             val catalog = translatingCatalog()
             val app =
-                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader, online)), InMemoryApiKeyStore()))
+                AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), InMemoryApiKeyStore()))
             showApp(app)
 
             click("Settings")

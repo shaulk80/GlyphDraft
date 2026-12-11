@@ -6,8 +6,8 @@ import kotlin.time.TimeSource
  * Passes every call to [inner] and reports how it went to [log]: one line per recognition, with the file name, the
  * language, the number of characters and the time, and the message and cause of a failure. The text itself is never
  * logged. The app composition roots wrap their engines in this, so a failure that the user sees as a short notice is
- * also in the log file with its exception. [onlineReader] is the id of the service an online engine sends the image to,
- * so that the log says which images left the device.
+ * also in the log file with its exception. [onlineReader] names the service and the model an online engine sends the image
+ * to, so that the log says which images left the device.
  */
 class LoggingOcrEngine(
     private val inner: OcrEngine,

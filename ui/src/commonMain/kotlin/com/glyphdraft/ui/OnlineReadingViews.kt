@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
@@ -83,7 +84,7 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
             state.hintReader?.let { HintReaderKey(it, state.keys[it.id], controller) }
         } else {
             LeavesDeviceMark(reader)
-            ReaderTerms(reader)
+            ReaderTerms(reader, state.settings.readingModel)
             ApiKeyField(reader, state.keys[reader.id], controller)
             CorrectionSetting(state, controller)
         }
@@ -113,16 +114,16 @@ internal fun LeavesDeviceMark(reader: OnlineReader) {
 
 /** What happens to an image at [reader], which model reads it and where the terms are. */
 @Composable
-private fun ReaderTerms(reader: OnlineReader) {
-    ServiceTerms(reader.dataUse, reader.model, reader.termsUrl)
+private fun ReaderTerms(reader: OnlineReader, model: String?) {
+    ServiceTerms(reader.dataUse, reader.models.chosen(model), reader.termsUrl)
 }
 
 /** What happens to what is sent, which model works on it and where the terms are; shared by reading and translating. */
 @Composable
-internal fun ServiceTerms(dataUse: String, model: String, termsUrl: String) {
+internal fun ServiceTerms(dataUse: String, model: OnlineModel, termsUrl: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(dataUse)
-        Text("Model: $model", style = MaterialTheme.typography.bodySmall)
+        Text("Model: ${model.id}", style = MaterialTheme.typography.bodySmall)
         // Selectable, so the address can be copied into a browser.
         SelectionContainer { Text("Terms: $termsUrl", style = MaterialTheme.typography.bodySmall) }
     }
@@ -190,7 +191,7 @@ internal fun ConsentDialog(state: AppState, controller: AppController) {
         title = { Text(consentTitle(reader)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ReaderTerms(reader)
+                ReaderTerms(reader, state.settings.readingModel)
                 Text(ASKED_ONCE_NOTE)
             }
         },

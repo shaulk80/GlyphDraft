@@ -1,15 +1,16 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 
-/** The provider list (decision 0022): every online reader the app offers, each with an engine of its own. */
+/** The provider list (decision 0022): every online reader the app offers, each with an engine for each model. */
 object OnlineReaderList {
     /** Read by [AnthropicOcrEngine]. The data terms are those of Anthropic's documentation on 2026-11-29. */
     val Anthropic =
         OnlineReader(
             id = "anthropic",
             name = "Claude (Anthropic)",
-            model = "claude-opus-5-5",
+            models = OnlineModels(ClaudeModels.Opus, listOf(ClaudeModels.Sonnet, ClaudeModels.Haiku)),
             termsUrl = "https://www.anthropic.com/legal/commercial-terms",
             dataUse =
                 "The image is sent to Anthropic and read with your own API key, which is billed for it. Anthropic does " +

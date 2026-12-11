@@ -3,6 +3,7 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
@@ -31,7 +32,7 @@ class AnthropicOcrEngineTest {
     fun close() = server.close()
 
     @Test
-    fun oneRequestAsksTheModelOfTheProviderListToTranscribeTheImage() {
+    fun oneRequestAsksTheDefaultModelOfTheProviderListToTranscribeTheImage() {
         server.answer(finished("Hello"))
 
         read()
@@ -55,6 +56,26 @@ class AnthropicOcrEngineTest {
         assertEquals("image/jpeg", source["media_type"])
         val sent = ImageIO.read(Base64.getDecoder().decode(source["data"] as String).inputStream())
         assertEquals(2048 to 512, sent.width to sent.height)
+    }
+
+    @Test
+    fun theRequestOfEachModelAsksForAFallbackOnlyWhereThereIsOne() {
+        // model, its fallbacks
+        val cases = listOf(ClaudeModels.Opus to "default", ClaudeModels.Sonnet to "default", ClaudeModels.Haiku to null)
+        assertEquals(OnlineReaderList.Anthropic.models.all, cases.map { it.first })
+
+        for ((model, fallbacks) in cases) {
+            server.answer(finished("Hello"))
+
+            runBlocking { engine(keys, model).recognize(page, null) }
+
+            val body = json(server.requests.last().body)
+            assertEquals(
+                listOf(model.id, mapOf("effort" to "low"), fallbacks),
+                listOf(body["model"], body["output_config"], body["fallbacks"]),
+                model.id,
+            )
+        }
     }
 
     @Test
@@ -225,7 +246,8 @@ class AnthropicOcrEngineTest {
         assertEquals(listOf(OnlineReaderList.Anthropic.id), keys.asked)
     }
 
-    private fun engine(store: ApiKeyStore) = AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url)
+    private fun engine(store: ApiKeyStore, model: OnlineModel = OnlineReaderList.Anthropic.models.default) =
+        AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url, model)
 
     private fun read(hint: Language? = null, correct: Boolean = false): Outcome<RecognitionResult> =
         runBlocking { engine.recognize(page, hint, correct) }
