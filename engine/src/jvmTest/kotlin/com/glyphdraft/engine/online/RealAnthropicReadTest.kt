@@ -1,6 +1,5 @@
 package com.glyphdraft.engine.online
 
-import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
@@ -38,7 +37,7 @@ class RealAnthropicReadTest {
     private val correct = System.getenv("GLYPHDRAFT_ONLINE_CORRECT") == "1"
     private val model by lazy { onlineTestModel(OnlineReaderList.Anthropic.models) }
     private val engine by lazy {
-        AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), EnvironmentKey(), TextLanguageDetector(), model = model)
+        AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), EnvironmentKey(key), TextLanguageDetector(), onlineTestBaseUrl(), model)
     }
 
     @Test
@@ -102,14 +101,6 @@ class RealAnthropicReadTest {
             println("RealAnthropicReadTest: $name corrected")
             println(corrected.runningText)
         }
-    }
-
-    private inner class EnvironmentKey : ApiKeyStore {
-        override suspend fun load(readerId: String): Outcome<String?> = Outcome.Success(key)
-
-        override suspend fun save(readerId: String, key: String): Outcome<Unit> = Outcome.Failure("The test saves no key.")
-
-        override suspend fun remove(readerId: String): Outcome<Unit> = Outcome.Failure("The test removes no key.")
     }
 
     private companion object {
