@@ -479,6 +479,18 @@ class AppController(
         lookUpChosenKey()
     }
 
+    /** Reads online with the model [modelId] from now on. */
+    fun chooseReadingModel(modelId: String) {
+        mutableState.update { it.copy(settings = it.settings.copy(readingModel = modelId)) }
+        persistSettings()
+    }
+
+    /** Translates online with the model [modelId] from now on. */
+    fun chooseTranslationModel(modelId: String) {
+        mutableState.update { it.copy(settings = it.settings.copy(translationModel = modelId)) }
+        persistSettings()
+    }
+
     /** Stores the API key of [readerId]; [onSaved] runs once it is stored, so that the screen can drop what was typed. */
     fun saveApiKey(readerId: String, key: String, onSaved: () -> Unit) {
         scope.launch {

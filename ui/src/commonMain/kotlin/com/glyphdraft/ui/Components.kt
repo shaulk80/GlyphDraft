@@ -148,15 +148,20 @@ internal fun HintCard(text: String, action: @Composable () -> Unit = {}) {
     }
 }
 
-/** One choice of a group where exactly one is selected. */
+/** One choice of a group where exactly one is selected; a [note] under the label says more about it. */
 @Composable
-internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit) {
+internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String = "") {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(label, modifier = Modifier.padding(start = 8.dp))
+        Column(Modifier.padding(start = 8.dp)) {
+            Text(label)
+            if (note.isNotEmpty()) {
+                Text(note, style = MaterialTheme.typography.bodySmall)
+            }
+        }
     }
 }
 

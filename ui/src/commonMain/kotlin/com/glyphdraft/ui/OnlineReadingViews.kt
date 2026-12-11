@@ -26,6 +26,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
@@ -39,6 +40,8 @@ internal const val HANDWRITING_NOTE =
     "Handwriting read on this device is experimental in Russian, German, French, Spanish, Chinese and Japanese, and poor in Hebrew."
 
 internal const val ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to reading on this device."
+
+internal const val READING_MODEL_TITLE = "Model that reads"
 
 internal const val API_KEY_LABEL = "API key"
 
@@ -84,9 +87,26 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
             state.hintReader?.let { HintReaderKey(it, state.keys[it.id], controller) }
         } else {
             LeavesDeviceMark(reader)
+            ModelChoice(READING_MODEL_TITLE, reader.models, state.settings.readingModel, controller::chooseReadingModel)
             ReaderTerms(reader, state.settings.readingModel)
             ApiKeyField(reader, state.keys[reader.id], controller)
             CorrectionSetting(state, controller)
+        }
+    }
+}
+
+/** The models of a service to choose between for one step; shows nothing when there is only one. */
+@Composable
+internal fun ModelChoice(title: String, models: OnlineModels, chosenId: String?, onSelect: (String) -> Unit) {
+    if (models.others.isEmpty()) {
+        return
+    }
+
+    val chosen = models.chosen(chosenId)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall)
+        for (model in models.all) {
+            RadioOption(model.name, selected = model == chosen, onSelect = { onSelect(model.id) }, note = model.note)
         }
     }
 }

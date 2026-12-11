@@ -104,6 +104,22 @@ class AppControllerOnlineTranslationTest {
         }
 
     @Test
+    fun aTranslationModelChosenOnScreenTranslatesTheNextTextAndIsSaved() =
+        runTest {
+            val big = OnlineModel("big-model", "Big model")
+            val twoModels = translatorInfo.copy(models = OnlineModels(translatorInfo.models.default, listOf(big)))
+            val engines = twoModels.models.all.associateWith { FakeTranslator() }
+            val controller = controller(chosenAndAgreed, provider = OnlineTranslationProvider(twoModels) { engines.getValue(it) })
+
+            controller.chooseTranslationModel(big.id)
+            controller.recognize()
+            advanceUntilIdle()
+
+            assertEquals(listOf(big), engines.filterValues { it.calls.isNotEmpty() }.keys.toList())
+            assertEquals(listOf(chosenAndAgreed.copy(translationModel = big.id)), settingsStore.saves)
+        }
+
+    @Test
     fun anAgreedTranslatorIsNotAskedAgain() =
         runTest {
             val controller = controller(chosenAndAgreed)
