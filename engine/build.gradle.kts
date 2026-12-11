@@ -38,6 +38,9 @@ kotlin {
         inputs.property("onlinePages", providers.environmentVariable("GLYPHDRAFT_ONLINE_PAGES").orElse(""))
         inputs.property("onlineCorrect", providers.environmentVariable("GLYPHDRAFT_ONLINE_CORRECT").orElse(""))
         inputs.property("onlineModel", providers.environmentVariable("GLYPHDRAFT_ONLINE_MODEL").orElse(""))
+        inputs.property("onlineSet", providers.environmentVariable("GLYPHDRAFT_ONLINE_SET").orElse(""))
+        inputs.property("onlinePairs", providers.environmentVariable("GLYPHDRAFT_ONLINE_PAIRS").orElse(""))
+        inputs.property("onlineRecorder", providers.environmentVariable("GLYPHDRAFT_ONLINE_RECORDER_PORT").orElse(""))
         inputs.dir("src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
         // The folder of private speech recordings (fixtures/speech/README.md).
         inputs.property("privateSpeech", providers.environmentVariable("GLYPHDRAFT_PRIVATE_SPEECH_DIR").orElse(""))

@@ -16,3 +16,14 @@ internal fun onlineTestModel(models: OnlineModels): OnlineModel {
 
     return assertNotNull(models.all.firstOrNull { it.id == id }, "GLYPHDRAFT_ONLINE_MODEL names no offered model: $id")
 }
+
+/**
+ * Where the tests with the real API send their calls: the API itself, or the recorder of a spike on this computer
+ * (`spikes/model-choice/record.py`) when `GLYPHDRAFT_ONLINE_RECORDER_PORT` names its port. Only a port can be named, so
+ * the key cannot be sent to another computer.
+ */
+internal fun onlineTestBaseUrl(): String {
+    val port = System.getenv("GLYPHDRAFT_ONLINE_RECORDER_PORT")?.toIntOrNull() ?: return ClaudeClient.BASE_URL
+
+    return "http://127.0.0.1:$port"
+}

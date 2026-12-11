@@ -1,6 +1,5 @@
 package com.glyphdraft.engine.online
 
-import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
@@ -20,7 +19,7 @@ import kotlinx.coroutines.runBlocking
 class RealAnthropicTranslateTest {
     private val key = System.getenv("CLAUDE_API_KEY")
     private val model by lazy { onlineTestModel(OnlineTranslatorList.Anthropic.models) }
-    private val translator by lazy { AnthropicTranslator(EnvironmentKey(), model = model) }
+    private val translator by lazy { AnthropicTranslator(EnvironmentKey(key), onlineTestBaseUrl(), model) }
 
     @Test
     fun theCasesAreTranslatedWithTheirLinesKept() {
@@ -71,20 +70,13 @@ class RealAnthropicTranslateTest {
 
     private class Case(val name: String, val text: String, val from: Language, val to: Language)
 
-    private inner class EnvironmentKey : ApiKeyStore {
-        override suspend fun load(readerId: String): Outcome<String?> = Outcome.Success(key)
-
-        override suspend fun save(readerId: String, key: String): Outcome<Unit> = Outcome.Failure("The test saves no key.")
-
-        override suspend fun remove(readerId: String): Outcome<Unit> = Outcome.Failure("The test removes no key.")
-    }
-
     private companion object {
         val CASES =
             listOf(
                 Case("layout", "Dear Anna,\n\nthe meeting is on 12.03.2027 at 9:30.\n- bring the invoice 1,249.50 EUR\n- write to office@example.com", Language.English, Language.German),
                 Case("hebrew", "שלום לכולם,\nהפגישה תתקיים ביום שלישי בבוקר.", Language.Hebrew, Language.Russian),
                 Case("english to japanese","The first month is free.\nThe tools are in the room on the left.", Language.English, Language.Japanese),
+                Case("violent news and a safety warning", "The suspect stabbed the victim twice and fled on foot.\nNever mix bleach and ammonia: the gas is toxic.", Language.English, Language.Russian),
             )
     }
 }
