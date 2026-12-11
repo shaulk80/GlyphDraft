@@ -14,6 +14,14 @@ import java.util.Base64
 internal class Transcript(
     val written: String,
     val corrected: Outcome<String>? = null,
+    /** The id of the model that answered, when the answer says it. */
+    val model: String? = null,
+)
+
+/** A finished answer: its text, which may be empty, and the id of the model it says it is from. */
+internal class ClaudeAnswer(
+    val text: String,
+    val model: String?,
 )
 
 /** The two bodies of a Claude Messages API call that reads one page: what is asked, and what the answer says. */
@@ -37,9 +45,6 @@ internal object ClaudeMessages {
 
     const val NO_CORRECTION = "Anthropic sent no corrected text. This is the text as written."
 
-    /** The setting the model was chosen with: more effort did not read better. */
-    private const val EFFORT = "low"
-
     /** Room for the thinking and the text, twice over when it is corrected; a fixture page took under 1500 tokens a text. */
     private const val MAX_TOKENS = 16_000
 
@@ -53,7 +58,7 @@ internal object ClaudeMessages {
                 put("model", model.id)
                 put("max_tokens", MAX_TOKENS)
                 put("system", SYSTEM_PROMPT)
-                put("output_config", mapOf("effort" to EFFORT))
+                put("output_config", mapOf("effort" to ClaudeModels.readingEffort(model)))
                 // A request that the model's classifiers decline is answered by the model Anthropic names for the case.
                 if (ClaudeModels.hasFallback(model)) {
                     put("fallbacks", "default")
@@ -70,8 +75,8 @@ internal object ClaudeMessages {
      * failure with a message for the user. A missing corrected text leaves the reading usable ([Transcript.corrected]).
      */
     fun transcriptOf(body: String, correct: Boolean): Outcome<Transcript> =
-        textOf(body, ::problemWith).flatMap { answer ->
-            val transcript = if (correct) split(answer) else Transcript(answer)
+        answerOf(body, ::problemWith).flatMap { answer ->
+            val transcript = if (correct) split(answer.text, answer.model) else Transcript(answer.text, model = answer.model)
             if (transcript.written.isEmpty()) {
                 Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
             } else {
@@ -88,10 +93,10 @@ internal object ClaudeMessages {
     }
 
     /**
-     * The text of a finished answer, trimmed; it may be empty. [problemWith] gives the message for a stop reason that is
-     * not a finished answer, and null for a finished one.
+     * A finished answer with its text trimmed. [problemWith] gives the message for a stop reason that is not a finished
+     * answer, and null for a finished one.
      */
-    fun textOf(body: String, problemWith: (String?) -> String?): Outcome<String> {
+    fun answerOf(body: String, problemWith: (String?) -> String?): Outcome<ClaudeAnswer> {
         val answer =
             when (val parsed = JsonReader.parse(body)) {
                 is Outcome.Failure -> return unreadable(parsed.cause)
@@ -113,24 +118,24 @@ internal object ClaudeMessages {
                 .replace("\r\n", "\n")
                 .trim()
 
-        return Outcome.Success(text)
+        return Outcome.Success(ClaudeAnswer(text, answer["model"] as? String))
     }
 
     /** The two texts of [answer], at the first line that is the [CORRECTED_MARK]. */
-    private fun split(answer: String): Transcript {
+    private fun split(answer: String, model: String?): Transcript {
         val lines = answer.lines()
         val mark = lines.indexOfFirst(::isCorrectedMark)
         if (mark < 0) {
-            return Transcript(answer, Outcome.Failure(NO_CORRECTION))
+            return Transcript(answer, Outcome.Failure(NO_CORRECTION), model)
         }
 
         val written = lines.take(mark).joinToString("\n").trim()
         val corrected = lines.drop(mark + 1).joinToString("\n").trim()
         if (corrected.isEmpty()) {
-            return Transcript(written, Outcome.Failure(NO_CORRECTION))
+            return Transcript(written, Outcome.Failure(NO_CORRECTION), model)
         }
 
-        return Transcript(written, Outcome.Success(corrected))
+        return Transcript(written, Outcome.Success(corrected), model)
     }
 
     /** A model does not always write the spaces of the mark as asked, so they do not count. */

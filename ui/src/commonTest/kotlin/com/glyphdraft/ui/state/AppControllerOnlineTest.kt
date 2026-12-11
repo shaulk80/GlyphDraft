@@ -96,6 +96,22 @@ class AppControllerOnlineTest {
         }
 
     @Test
+    fun aReadingModelChosenOnScreenReadsTheNextImageAndIsSaved() =
+        runTest {
+            val big = OnlineModel("big-model", "Big model")
+            val twoModels = reader.copy(models = OnlineModels(reader.models.default, listOf(big)))
+            val engines = twoModels.models.all.associateWith { FakeEngine(Outcome.Success(onlineResult)) }
+            val controller = controller(chosenAndAgreed, OnlineProvider(twoModels) { engines.getValue(it) })
+
+            controller.chooseReadingModel(big.id)
+            controller.recognize()
+            advanceUntilIdle()
+
+            assertEquals(listOf(big), engines.filterValues { it.calls > 0 }.keys.toList())
+            assertEquals(listOf(chosenAndAgreed.copy(readingModel = big.id)), settingsStore.saves)
+        }
+
+    @Test
     fun theFirstReadingAsksAndSendsNothingUntilTheUserAgrees() =
         runTest {
             val controller = controller(chosenOnly)

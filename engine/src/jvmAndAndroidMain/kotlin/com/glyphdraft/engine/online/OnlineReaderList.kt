@@ -10,7 +10,14 @@ object OnlineReaderList {
         OnlineReader(
             id = "anthropic",
             name = "Claude (Anthropic)",
-            models = OnlineModels(ClaudeModels.Opus, listOf(ClaudeModels.Sonnet, ClaudeModels.Haiku)),
+            models =
+                OnlineModels(
+                    ClaudeModels.Opus.copy(note = "Reads handwriting best. Costs the most."),
+                    listOf(
+                        ClaudeModels.Sonnet.copy(note = "Weaker than Opus on handwritten Hebrew and on corrections. Costs less."),
+                        ClaudeModels.Haiku.copy(note = "Costs the least. Poor on handwritten Hebrew."),
+                    ),
+                ),
             termsUrl = "https://www.anthropic.com/legal/commercial-terms",
             dataUse =
                 "The image is sent to Anthropic and read with your own API key, which is billed for it. Anthropic does " +

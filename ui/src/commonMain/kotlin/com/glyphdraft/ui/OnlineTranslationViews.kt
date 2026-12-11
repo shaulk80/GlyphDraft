@@ -22,6 +22,8 @@ internal const val TRANSLATE_ON_DEVICE_NOTE = "Text is translated on this device
 
 internal const val TRANSLATION_ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to translating on this device."
 
+internal const val TRANSLATION_MODEL_TITLE = "Model that translates"
+
 internal const val AUDIO_TRANSLATED_HERE_NOTE = "Text from an audio file is never sent: it is translated on this device."
 
 internal const val TRANSLATED_HERE_LINE = "Translated on this device."
@@ -40,10 +42,20 @@ internal fun translationConsentTitle(translator: OnlineTranslator): String = "Se
 internal fun translatingLine(translator: OnlineTranslator?): String =
     if (translator == null) "Translating…" else "Translating online with ${translator.name}…"
 
-internal fun translatedOnlineLine(translator: OnlineTranslator): String =
-    "Translated online by ${translator.name}: the text was sent there."
+/** [models] are the names of those that answered; none leaves the model out. */
+internal fun translatedOnlineLine(translator: OnlineTranslator, models: List<String> = emptyList()): String =
+    "Translated online by ${translator.name}${withModels(models)}: the text was sent there."
 
-internal fun readOnlineLine(readerName: String): String = "Read online by $readerName: the image was sent there."
+internal fun readOnlineLine(readerName: String, model: String? = null): String =
+    "Read online by $readerName${withModels(listOfNotNull(model))}: the image was sent there."
+
+private fun withModels(models: List<String>): String {
+    if (models.isEmpty()) {
+        return ""
+    }
+
+    return ", model ${models.joinToString(" and ")}"
+}
 
 internal fun translationKeyLine(status: KeyStatus?): String =
     when (status) {
@@ -80,6 +92,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
             if (state.offersAudio) {
                 Text(AUDIO_TRANSLATED_HERE_NOTE)
             }
+            ModelChoice(TRANSLATION_MODEL_TITLE, translator.models, state.settings.translationModel, controller::chooseTranslationModel)
             ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
             // One key serves reading and translating (the ids are the same), and it is entered once.
             Text(translationKeyLine(state.keys[translator.id]), style = MaterialTheme.typography.bodySmall)
@@ -116,7 +129,7 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 internal fun readStepLine(state: AppState): String =
     when {
         state.takesAudio -> HEARD_HERE_LINE
-        state.readBy != null -> readOnlineLine(state.readBy.name)
+        state.readBy != null -> readOnlineLine(state.readBy.name, state.result?.onlineModel)
         else -> READ_HERE_LINE
     }
 
@@ -127,5 +140,5 @@ internal fun translationStepLine(state: AppState): String {
         return TRANSLATED_HERE_LINE
     }
 
-    return translatedOnlineLine(translator)
+    return translatedOnlineLine(translator, state.translation?.onlineModels.orEmpty())
 }

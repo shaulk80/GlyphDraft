@@ -16,19 +16,25 @@ internal object ClaudeTranslation {
     /** A part of at most [TranslationChunks.MAX_CHARACTERS] characters needs under 10,000 tokens; the rest is room for thinking. */
     private const val MAX_TOKENS = 32_000
 
-    fun request(model: OnlineModel, from: Language, to: Language, marked: String): String =
-        JsonWriter.write(
-            mapOf(
-                "model" to model.id,
-                "max_tokens" to MAX_TOKENS,
-                "system" to system(from, to),
-                "output_config" to mapOf("effort" to EFFORT),
-                "messages" to listOf(mapOf("role" to "user", "content" to user(from, to, marked))),
-            ),
-        )
+    fun request(model: OnlineModel, from: Language, to: Language, marked: String): String {
+        val body =
+            buildMap {
+                put("model", model.id)
+                put("max_tokens", MAX_TOKENS)
+                put("system", system(from, to))
+                put("output_config", mapOf("effort" to EFFORT))
+                // A request that the model's classifiers decline is answered by the model Anthropic names for the case.
+                if (ClaudeModels.hasFallback(model)) {
+                    put("fallbacks", "default")
+                }
+                put("messages", listOf(mapOf("role" to "user", "content" to user(from, to, marked))))
+            }
 
-    /** The text of the answer, a failure with a message for the user when it is not a finished one. */
-    fun answerOf(body: String): Outcome<String> = ClaudeMessages.textOf(body, ::problemWith)
+        return JsonWriter.write(body)
+    }
+
+    /** The answer, a failure with a message for the user when it is not a finished one. */
+    fun answerOf(body: String): Outcome<ClaudeAnswer> = ClaudeMessages.answerOf(body, ::problemWith)
 
     internal fun system(from: Language, to: Language): String =
         "You translate text from ${from.displayName} to ${to.displayName}. " +
