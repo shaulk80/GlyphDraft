@@ -44,7 +44,7 @@ Tasks (one pull request each, `docs/status.md` updated in each):
 
 ## Roadmap (order agreed 2026-12-10)
 
-Each is detailed when it starts.
+Each is detailed when it starts. Release cadence (owner, 2026-12-11): M8 is released as `v0.7.0`; M9 and M10 are hand-tested one by one (`docs/manual/m9.md`, `m10.md`) but released together as `v0.8.0` after M10; M11 is released in steps if it is large (for example desktop UI, then phone UI), not in one piece at the end.
 
 1. **M9 - Online speech recognition**, as an option. Starts with a spike to pick the service (Claude takes no audio, checked 2026-12-10). Decided by the owner: the recognised text may be translated online, with its own consent. This replaces "audio and its text are never sent" (M5, M7) and needs a decision record.
 2. **M10 - Other services** for reading and translating, all of them; which ones is chosen when it starts.
