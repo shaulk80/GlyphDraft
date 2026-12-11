@@ -4,15 +4,15 @@ Updated: 2026-12-11. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M7 are done; the latest release is `v0.6.0` (online translation), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m7.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M8 are done; the latest release is `v0.7.0` (choice of the Claude model), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m8.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
 
 ## Next
 
-M8 (Claude model choice, `plan.md`) tasks 1 to 5 done except the release. Hand test 2026-12-11 (`docs/manual/m8.md`): all 25 rows OK, no findings, about 10 cents; Sonnet and Opus take about 2 s. Settings offers Haiku, Sonnet and Opus for online reading and, apart from it, for online translation, with a note each; the Result screen names the model that answered. Decision 0049 is in: Sonnet reads at effort `medium`, translating with Sonnet or Opus asks for a fallback. Measured: `docs/spikes/m8-model-choice.md`. The paid real-API tests have not run with these requests, but the hand test made real calls through them (C1 to D4).
+M8 (Claude model choice) is released as `v0.7.0`. Hand test 2026-12-11 (`docs/manual/m8.md`): all 25 rows OK, no findings, about 10 cents. Settings offers Haiku, Sonnet and Opus for online reading and, apart from it, for online translation; the Result screen names the model that answered. Decision 0049; measured: `docs/spikes/m8-model-choice.md`. The paid real-API tests have not run with the final requests, but the hand test made real calls through them.
 
-**Next step:** `/release 0.7.0` (M8 task 5). Unscheduled: #125 (on the device `heb` misreads some numbers, 30 as 0, and loses parts of lines), #101 (Hebrew speech).
+**Next step:** M9 (online speech recognition, `plan.md` Roadmap) starts with a spike to pick the service; M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (on the device `heb` misreads some numbers, 30 as 0, and loses parts of lines), #101 (Hebrew speech).
 
 M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by default; text from audio is never sent. Hand test 2026-12-10: one finding (Latin letters inside printed Hebrew), fixed and ok on the computer and the phone.
 
