@@ -1,5 +1,53 @@
 # Release notes
 
+## 0.7.0 (choice of the Claude model)
+
+You can now choose which Claude model reads your images online and, separately, which one translates your text online. Nothing changes unless you choose: reading stays with Opus 5.5 and translating with Haiku 5.5, and both stay off until you turn them on.
+
+- **Model for reading and model for translating.** In Settings, "Model that reads" under "Reading" and "Model that translates" under "Translation" offer Haiku 5.5, Sonnet 5.5 and Opus 5.5, each with a short note. The two choices are separate and are kept. Changing the model does not ask for your consent again, because what you send goes to the same company with the same key.
+- **The Result screen names the model that did each step**, the one that answered, not only the one you chose.
+- **Measured on handwriting** (16 photographed pages, characters read wrongly): Opus 0.0 % English, up to 0.2 % Russian, 1.2 to 2.6 % Hebrew; Sonnet 0.1 to 0.5 %, 0.2 to 0.4 %, 5.2 to 5.6 %; Haiku 0.1 %, 2.7 %, **25.1 %**. Do not use Haiku for handwritten Hebrew. Sonnet corrects fewer of a writer's mistakes than Opus (3 of 6 against 6).
+- **Measured on translation** (30 test sentences): Opus was no better than Sonnet, and both were a few points ahead of Haiku in some directions (English to German 93 to 98 against 93, English to Japanese 71 to 77 against 66); into English the three were about the same. The reference translations were written by Claude, so read it as a rough guide.
+- **Cost.** A token costs 20 times (Sonnet) and 40 times (Opus) what it does with Haiku. A page of handwriting costs about 1.1 US cents to read with Opus, 0.5 with Sonnet and 0.05 with Haiku; 1,500 words into Hebrew cost 5.8 cents with Sonnet and 11.4 with Opus (28 and 37 seconds), against about 0.3 cents with Haiku. These are list prices of 2026-12-11, counted from the tokens used. The README has the tables.
+- **Another Claude model may answer.** If Anthropic declines a request to Opus or Sonnet, another Claude model may answer it, and the Result screen then names that one. Haiku has no such fallback, so its request fails with a message. The data-use text of online translation says so.
+- Fixed: the online reader's correction mark written without spaces is accepted.
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.6.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Online reading with Haiku: handwritten Hebrew is read badly, and about 4 in 10 of its Hebrew words were not on the page. The note in Settings says so.
+- Online reading with Sonnet: weaker than Opus on handwritten Hebrew and on corrections. Printed pages were not measured with Sonnet or Haiku.
+- Online translation with Sonnet or Opus is slower and costs much more than with Haiku, with little gain; a long text can take half a minute.
+- The paid tests that call the real API have not been run with the final requests; the hand test of 2026-12-11 made real calls with all three models through them.
+- Online translation needs the network and your own API key. A translation you cancel may still finish on the server and be billed.
+- Online translation: an instruction written in the text is translated, not obeyed. This held in the tests, but it is not a guarantee.
+- Hebrew read on your device: numbers can lose digits (30 read as 0) and parts of lines can be lost (#125). Some single Latin letters are still read wrong. Check against the page.
+- Camera: the photo is turned the way the screen is turned. With the phone held flat over a page and sideways it comes out on its side, and a page on its side is not read well: check the photo before "Use photo".
+- Camera: a bright reflection over the text loses some of it, and handwriting needs good light.
+- Camera: there is no live reading of the camera picture.
+- Audio: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio: noise or music without speech can give made-up words (#93).
+- Audio: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open and the screen on. On a real phone the work paused with the screen off, and a phone with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use the online reader for these, or check against "Original". The app does not offer it for every poor reading (not for Russian cursive).
+- The "This text looks wrong" card does not mention handwriting.
+- Translation on your device: a handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translation on your device can be slow on a phone: a book page from Hebrew into Russian took about 45 seconds (online: about 3 seconds).
+- Translation on your device makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- Translation on your device: a page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator and one phone (Redmi Note 11, Android 13).
+
 ## 0.6.0 (online translation)
 
 Translation can now be done online by Claude, if you want it: better text, every pair of the eight languages, nothing to download. It is off by default, and translation on your device works as before.
