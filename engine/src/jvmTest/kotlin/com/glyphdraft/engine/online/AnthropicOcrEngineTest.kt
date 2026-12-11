@@ -59,22 +59,47 @@ class AnthropicOcrEngineTest {
     }
 
     @Test
-    fun theRequestOfEachModelAsksForAFallbackOnlyWhereThereIsOne() {
-        // model, its fallbacks
-        val cases = listOf(ClaudeModels.Opus to "default", ClaudeModels.Sonnet to "default", ClaudeModels.Haiku to null)
-        assertEquals(OnlineReaderList.Anthropic.models.all, cases.map { it.first })
+    fun theRequestOfEachModelHasItsEffortAndAsksForAFallbackOnlyWhereThereIsOne() {
+        // model, its effort, its fallbacks
+        val cases =
+            listOf(
+                Triple(ClaudeModels.Opus, "low", "default"),
+                Triple(ClaudeModels.Sonnet, "medium", "default"),
+                Triple(ClaudeModels.Haiku, "low", null),
+            )
+        assertEquals(cases.map { it.first.id }, OnlineReaderList.Anthropic.models.all.map { it.id })
 
-        for ((model, fallbacks) in cases) {
+        for ((model, effort, fallbacks) in cases) {
             server.answer(finished("Hello"))
 
             runBlocking { engine(keys, model).recognize(page, null) }
 
             val body = json(server.requests.last().body)
             assertEquals(
-                listOf(model.id, mapOf("effort" to "low"), fallbacks),
+                listOf(model.id, mapOf("effort" to effort), fallbacks),
                 listOf(body["model"], body["output_config"], body["fallbacks"]),
                 model.id,
             )
+        }
+    }
+
+    @Test
+    fun theReadingNamesTheModelThatTheAnswerSaysItIsFrom() {
+        // the model of the answer, the name that is kept with the reading
+        val cases =
+            listOf(
+                "claude-sonnet-5-5" to "Sonnet 5.5",
+                "claude-opus-5-5" to "Opus 5.5",
+                "claude-opus-4-8" to "claude-opus-4-8",
+                null to "Sonnet 5.5",
+            )
+
+        for ((answered, name) in cases) {
+            server.answer(finished("Hello", answered))
+
+            val result = success(runBlocking { engine(keys, ClaudeModels.Sonnet).recognize(page, null) })
+
+            assertEquals(name, result.onlineModel, "answered by $answered")
         }
     }
 
@@ -93,6 +118,7 @@ class AnthropicOcrEngineTest {
                 language = Language.Russian,
                 detected = true,
                 runningText = "Мы всегда рады новым участникам, опыт не нужен.",
+                onlineModel = "Opus 5.5",
             )
         assertEquals(expected, result)
     }
@@ -129,6 +155,7 @@ class AnthropicOcrEngineTest {
                 detected = true,
                 runningText = "We are allways glad to see new members, no experience is needed.",
                 corrected = Outcome.Success(corrected),
+                onlineModel = "Opus 5.5",
             )
         assertEquals(expected, result)
     }
@@ -269,8 +296,14 @@ class AnthropicOcrEngineTest {
 
     private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
 
-    private fun finished(text: String): FakeClaudeServer.Answer {
-        val body = mapOf("stop_reason" to "end_turn", "content" to listOf(mapOf("type" to "text", "text" to text)))
+    private fun finished(text: String, model: String? = null): FakeClaudeServer.Answer {
+        val content = listOf(mapOf("type" to "text", "text" to text))
+        val body =
+            buildMap {
+                put("stop_reason", "end_turn")
+                put("content", content)
+                model?.let { put("model", it) }
+            }
         return FakeClaudeServer.Answer(200, JsonWriter.write(body))
     }
 

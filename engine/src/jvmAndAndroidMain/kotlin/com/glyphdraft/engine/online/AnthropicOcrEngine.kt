@@ -64,6 +64,7 @@ class AnthropicOcrEngine(
             detected = languageHint == null,
             runningText = page.runningText,
             corrected = transcript.corrected?.map(UnplacedLayout::compose),
+            onlineModel = ClaudeModels.nameOfAnswer(transcript.model, model),
         )
     }
 

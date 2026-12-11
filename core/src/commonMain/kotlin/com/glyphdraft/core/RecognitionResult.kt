@@ -9,7 +9,8 @@ package com.glyphdraft.core
  * page's language are not installed or another language was chosen: the screen then tells the user so instead of showing
  * the text as a result. [corrected] is the same page with the writer's mistakes corrected (decision 0026): null unless
  * that was asked for and the engine can correct, and a failure with a message for the user when it was asked for and no
- * corrected text came.
+ * corrected text came. [onlineModel] is the name of the model that answered an online reading, which is not always the
+ * one that was asked (a declined request is answered by another); null for reading on the device.
  */
 data class RecognitionResult(
     val text: String,
@@ -18,6 +19,7 @@ data class RecognitionResult(
     val lowQuality: Boolean = false,
     val runningText: String = text,
     val corrected: Outcome<PageText>? = null,
+    val onlineModel: String? = null,
 ) {
     /** The text as the engine read it, the writer's mistakes included. */
     val asWritten: PageText get() = PageText(text, runningText)

@@ -6,6 +6,8 @@ import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.Translator
+import com.glyphdraft.core.flatMap
+import com.glyphdraft.core.map
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -40,18 +42,24 @@ class AnthropicTranslator(
     private suspend fun translateParts(text: String, from: Language, to: Language): Outcome<Translation> {
         val parts = TranslationChunks.split(text)
         val translated = ArrayList<String>()
+        val answeredBy = LinkedHashSet<String>()
         for ((index, part) in parts.withIndex()) {
             when (val outcome = translatePart(part, from, to)) {
                 is Outcome.Failure -> return Outcome.Failure(whichPart(outcome.message, index, parts.size), outcome.cause)
-                is Outcome.Success -> translated.add(outcome.value)
+                is Outcome.Success -> {
+                    translated.add(outcome.value.text)
+                    answeredBy.add(ClaudeModels.nameOfAnswer(outcome.value.model, model))
+                }
             }
         }
 
-        return Outcome.Success(Translation(translated.joinToString("\n"), from, to, listOf(from, to)))
+        return Outcome.Success(
+            Translation(translated.joinToString("\n"), from, to, listOf(from, to), onlineModels = answeredBy.toList()),
+        )
     }
 
     /** The answer is asked for again once when its lines do not match; any other failure is final at once. */
-    private suspend fun translatePart(part: String, from: Language, to: Language): Outcome<String> {
+    private suspend fun translatePart(part: String, from: Language, to: Language): Outcome<ClaudeAnswer> {
         val marked = MarkedText(part)
         var outcome = ask(marked, from, to)
         if (outcome is Outcome.Failure && outcome.message == MarkedText.WRONG_MARKERS) {
@@ -61,19 +69,11 @@ class AnthropicTranslator(
         return outcome
     }
 
-    private suspend fun ask(marked: MarkedText, from: Language, to: Language): Outcome<String> {
-        val answer = client.send(MISSING_KEY) { Outcome.Success(ClaudeTranslation.request(model, from, to, marked.marked)) }
-        val text =
-            when (answer) {
-                is Outcome.Failure -> return answer
-                is Outcome.Success -> ClaudeTranslation.answerOf(answer.value)
-            }
-
-        return when (text) {
-            is Outcome.Failure -> text
-            is Outcome.Success -> marked.translated(text.value)
-        }
-    }
+    /** The translated lines of one part and the model that answered with them. */
+    private suspend fun ask(marked: MarkedText, from: Language, to: Language): Outcome<ClaudeAnswer> =
+        client.send(MISSING_KEY) { Outcome.Success(ClaudeTranslation.request(model, from, to, marked.marked)) }
+            .flatMap(ClaudeTranslation::answerOf)
+            .flatMap { answer -> marked.translated(answer.text).map { ClaudeAnswer(it, answer.model) } }
 
     private fun whichPart(message: String, index: Int, count: Int): String =
         if (count == 1) message else "$message (part ${index + 1} of $count)"
