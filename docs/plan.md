@@ -38,7 +38,7 @@ Design notes from the code (2026-12-11):
 Tasks (one pull request each, `docs/status.md` updated in each):
 1. **Models in `core` and `engine`:** model lists, one engine per model, the request per model, the two settings fields; fake-server tests; `GLYPHDRAFT_ONLINE_MODEL` for the `RealAnthropic*` tests. The app behaves as before.
 2. **Paid comparison and gate** (`docs/spikes/m8-model-choice.md`, decision 0049): the 16 real handwriting pages with Haiku and Sonnet, as written and corrected, through the app's engine; the M7 sentence set and a long text with Opus. Gate: the notes per model, fallbacks for translation.
-3. **UI:** the choices under Reading and Translation, notes, the model on the Result screen; controller tests, click-through, emulator.
+3. **UI:** the choices under Reading and Translation, notes, the model on the Result screen; controller tests, click-through, emulator. With it, decision 0049: Sonnet reads at effort `medium`; a translation asks for a fallback with Sonnet and Opus, the data-use text says so, and the Result screen names the model that answered.
 4. **End to end and docs:** README (models, costs, handwriting), `architecture.md`, `CLAUDE.md`, `docs/manual/m8.md`.
 5. **Hand test and `v0.7.0`.**
 
