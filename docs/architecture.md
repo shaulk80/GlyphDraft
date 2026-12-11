@@ -1,6 +1,6 @@
 # GlyphDraft: architecture
 
-Short on purpose. It says what is decided and what is already in code (up to M6 task 7), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
+Short on purpose. It says what is decided and what is already in code (up to M8 task 4), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
 
 ## Modules
 
@@ -31,6 +31,8 @@ The engine interfaces live in `core`, one per capability: text from an image (`O
 - Calls are suspending and return `Outcome<T>`: failure is a value with a message, not an exception. Long work is cancellable.
 - Inputs are plain data (encoded image bytes or an audio file to open, an optional language hint), never a platform class; the engine decodes the input itself.
 - On-device is the default (decision 0001). An online reader is a second implementation of `OcrEngine`, chosen in the settings through `SelectableOcrEngine` (decisions 0024 and 0025); an online translator is a second implementation of `Translator`, chosen the same way through `SelectableTranslator` (decisions 0045 and 0046). Neither falls back to the device when it fails, and nothing from audio goes to an online engine: no online speech recognizer exists, and the text of speech is translated by the on-device translator.
+
+**Which model an online service uses** (M8, decision 0049). Each service has its `OnlineModels` for each step, a default and the others, with the note Settings shows (`OnlineReaderList`, `OnlineTranslatorList`). `ModelEngines` holds an engine for each model, so `OcrEngine` and `Translator` do not know of the choice; `SelectableOcrEngine` and `SelectableTranslator` ask the screen state for an `OnlineChoice` (service and model) at the time of the call. What differs per model in a request, the effort of a reading and whether a server-side fallback is asked for, is in `ClaudeModels`. Because a fallback can answer, the answer's `model` field travels with the result (`RecognitionResult.onlineModel`, `Translation.onlineModels`, more than one for a long text) and the Result screen shows that, not the current setting.
 
 ## Data flow (M2 read, M3 translation, M4 handwriting and online reading)
 
