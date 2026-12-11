@@ -133,6 +133,19 @@ class AnthropicOcrEngineTest {
         assertEquals(expected, result)
     }
 
+    /** Sonnet 5.5 wrote the mark without its spaces on a fixture page (M8 task 2). */
+    @Test
+    fun theMarkCountsWithOtherSpacesInIt() {
+        for (mark in listOf("===corrected===", "=== corrected===", "===  Corrected  ===")) {
+            server.answer(finished("I has a dog.\n$mark\nI have a dog."))
+
+            val result = success(read(correct = true))
+
+            val corrected: Outcome<PageText> = Outcome.Success(PageText("I have a dog.", "I have a dog."))
+            assertEquals("I has a dog." to corrected, result.text to result.corrected, "mark $mark")
+        }
+    }
+
     @Test
     fun withoutACorrectedTextTheTextAsWrittenIsStillRead() {
         val missing: Outcome<PageText> = Outcome.Failure("Anthropic sent no corrected text. This is the text as written.")

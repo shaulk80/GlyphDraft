@@ -119,7 +119,7 @@ internal object ClaudeMessages {
     /** The two texts of [answer], at the first line that is the [CORRECTED_MARK]. */
     private fun split(answer: String): Transcript {
         val lines = answer.lines()
-        val mark = lines.indexOfFirst { it.trim().equals(CORRECTED_MARK, ignoreCase = true) }
+        val mark = lines.indexOfFirst(::isCorrectedMark)
         if (mark < 0) {
             return Transcript(answer, Outcome.Failure(NO_CORRECTION))
         }
@@ -132,6 +132,11 @@ internal object ClaudeMessages {
 
         return Transcript(written, Outcome.Success(corrected))
     }
+
+    /** A model does not always write the spaces of the mark as asked, so they do not count. */
+    private fun isCorrectedMark(line: String): Boolean = withoutSpaces(line).equals(withoutSpaces(CORRECTED_MARK), ignoreCase = true)
+
+    private fun withoutSpaces(text: String): String = text.filterNot { it.isWhitespace() }
 
     private fun problemWith(stopReason: String?): String? =
         when (stopReason) {
