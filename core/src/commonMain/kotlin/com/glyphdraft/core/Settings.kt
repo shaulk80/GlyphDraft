@@ -11,12 +11,16 @@ data class Settings(
     val defaultTarget: Language? = null,
     /** [OnlineReader.id] of the service that reads images; null means they are read on the device. */
     val onlineReader: String? = null,
+    /** [OnlineModel.id] that reads online; null, or one that the reader does not offer, means its default. */
+    val readingModel: String? = null,
     /** [OnlineReader.id]s the user agreed to send images to; each is asked once, before its first upload. */
     val onlineConsents: Set<String> = emptySet(),
     /** Asks an online reader for a text with the writer's mistakes corrected, too; reading on the device ignores it. */
     val correctMistakes: Boolean = false,
     /** [OnlineTranslator.id] of the service that translates text; null means it is translated on the device. */
     val onlineTranslator: String? = null,
+    /** [OnlineModel.id] that translates online; null, or one that the translator does not offer, means its default. */
+    val translationModel: String? = null,
     /** [OnlineTranslator.id]s the user agreed to send text to; each is asked once, apart from the consent for images. */
     val translationConsents: Set<String> = emptySet(),
     /**

@@ -23,8 +23,8 @@ class SelectableOcrEngineTest {
 
             for ((chosen, expected, called) in cases) {
                 calls.clear()
-                val online = mapOf("first" to NamedEngine("first"), "failing" to NamedEngine("failing", fails = true))
-                val engine = SelectableOcrEngine(NamedEngine("device"), online) { chosen }
+                val online = mapOf("first" to engines("first"), "failing" to engines("failing", fails = true))
+                val engine = SelectableOcrEngine(NamedEngine("device"), online) { chosen?.let { OnlineChoice(it) } }
 
                 val outcome = engine.recognize(image, Language.German)
 
@@ -42,7 +42,7 @@ class SelectableOcrEngineTest {
     fun theChoiceIsAskedOnEveryCall() =
         runTest {
             var chosen: String? = null
-            val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to NamedEngine("first"))) { chosen }
+            val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to engines("first"))) { chosen?.let { OnlineChoice(it) } }
 
             engine.recognize(image, null)
             chosen = "first"
@@ -57,7 +57,7 @@ class SelectableOcrEngineTest {
             for (chosen in listOf(null, "first")) {
                 for (correct in listOf(false, true)) {
                     corrections.clear()
-                    val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to NamedEngine("first"))) { chosen }
+                    val engine = SelectableOcrEngine(NamedEngine("device"), mapOf("first" to engines("first"))) { chosen?.let { OnlineChoice(it) } }
 
                     engine.recognize(image, null, correct)
 
@@ -65,6 +65,28 @@ class SelectableOcrEngineTest {
                 }
             }
         }
+
+    @Test
+    fun theEngineOfTheChosenModelReads() =
+        runTest {
+            val models = OnlineModels(OnlineModel("small", "Small"), listOf(OnlineModel("big", "Big")))
+            val online = mapOf("first" to ModelEngines<OcrEngine>(models) { NamedEngine(it.id) })
+            // chosen model, the engine that reads
+            val cases = listOf(null to "small", "small" to "small", "big" to "big", "gone" to "small")
+
+            for ((model, called) in cases) {
+                calls.clear()
+                val engine = SelectableOcrEngine(NamedEngine("device"), online) { OnlineChoice("first", model) }
+
+                engine.recognize(image, null)
+
+                assertEquals(listOf(called), calls, "model $model")
+            }
+        }
+
+    /** The engines of a service with one model; its engine is called [name]. */
+    private fun engines(name: String, fails: Boolean = false): ModelEngines<OcrEngine> =
+        ModelEngines(OnlineModels(OnlineModel("model", "Model"))) { NamedEngine(name, fails) }
 
     private inner class NamedEngine(private val name: String, private val fails: Boolean = false) : OcrEngine {
         override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {

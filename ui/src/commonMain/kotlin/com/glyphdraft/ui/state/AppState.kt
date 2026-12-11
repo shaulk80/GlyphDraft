@@ -5,6 +5,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.OnlineChoice
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.PageText
@@ -168,6 +169,9 @@ data class AppState(
     /** The online reader that reads the next image: the one of a one-time reading, else the chosen one; null on the device. */
     val nextReader: OnlineReader? get() = onceReader ?: chosenReader
 
+    /** What the next image goes online with; null when it is read on the device. */
+    val nextReading: OnlineChoice? get() = nextReader?.let { OnlineChoice(it.id, settings.readingModel) }
+
     /** The reader of the next image as long as the user has not agreed to send images to it. */
     val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.onlineConsents }
 
@@ -176,6 +180,9 @@ data class AppState(
 
     /** The online translator that translates the next text. Never one for audio: its text stays on the device. */
     val nextTranslator: OnlineTranslator? get() = chosenTranslator.takeUnless { takesAudio }
+
+    /** What the next text goes online with to be translated; null when it is translated on the device. */
+    val nextTranslating: OnlineChoice? get() = nextTranslator?.let { OnlineChoice(it.id, settings.translationModel) }
 
     /** True when the next translation sends the text to an online service. */
     val translatesOnline: Boolean get() = nextTranslator != null

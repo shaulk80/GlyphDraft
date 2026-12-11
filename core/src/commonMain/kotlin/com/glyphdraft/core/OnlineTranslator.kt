@@ -9,18 +9,20 @@ data class OnlineTranslator(
     /** Kept in the settings and with the key, so it never changes. */
     val id: String,
     val name: String,
-    /** The model that translates, as the provider calls it. */
-    val model: String,
+    /** The models that can translate, as the user chooses between them. */
+    val models: OnlineModels,
     val termsUrl: String,
     /** What happens to a text that is sent there, for the user to read before the first translation. */
     val dataUse: String,
 )
 
-/** An [OnlineTranslator] together with the [Translator] that translates with it. */
+/** An [OnlineTranslator] together with the [Translator]s that translate with it, one for each of its models. */
 class OnlineTranslationProvider(
     val translator: OnlineTranslator,
-    val engine: Translator,
-)
+    engineOf: (OnlineModel) -> Translator,
+) {
+    val engines: ModelEngines<Translator> = ModelEngines(translator.models, engineOf)
+}
 
 /** The online translation an app offers: its providers, in the order the user sees them. The keys are those of [OnlineReading]. */
 class OnlineTranslation(
@@ -28,8 +30,8 @@ class OnlineTranslation(
 ) {
     val translators: List<OnlineTranslator> get() = providers.map { it.translator }
 
-    /** The engine of each translator, by its id. */
-    val engines: Map<String, Translator> get() = providers.associate { it.translator.id to it.engine }
+    /** The engines of each translator, by its id. */
+    val engines: Map<String, ModelEngines<Translator>> get() = providers.associate { it.translator.id to it.engines }
 
     companion object {
         /** An app that translates on the device only. */

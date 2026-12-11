@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-10. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-11. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,7 +10,9 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-**Next step:** not chosen. Candidates: #125 (on the device `heb` misreads some numbers, 30 as 0, and loses parts of lines), #101 (Hebrew speech).
+M8 (Claude model choice, `plan.md`) task 1 done: model lists, one engine per model, `readingModel` and `translationModel` in the settings; no choice on screen yet, so the app behaves as before.
+
+**Next step:** M8 task 2, the paid comparison and the gate (also: whether a translation asks for a fallback; today it does not). Unscheduled: #125 (on the device `heb` misreads some numbers, 30 as 0, and loses parts of lines), #101 (Hebrew speech).
 
 M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by default; text from audio is never sent. Hand test 2026-12-10: one finding (Latin letters inside printed Hebrew), fixed and ok on the computer and the phone.
 

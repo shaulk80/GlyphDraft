@@ -2,6 +2,8 @@ package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -18,7 +20,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private val reader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+private val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 private val onlineResult = RecognitionResult("read online", Language.English, detected = true)
 
 private val chosenAndAgreed = Settings(onlineReader = reader.id, onlineConsents = setOf(reader.id))
@@ -44,9 +46,9 @@ class AppControllerOnlineTest {
     private val settingsStore = FakeSettingsStore()
     private var keys: ApiKeyStore = InMemoryApiKeyStore()
 
-    private fun TestScope.controller(stored: Settings): AppController {
+    private fun TestScope.controller(stored: Settings, provider: OnlineProvider = OnlineProvider(reader) { online }): AppController {
         settingsStore.stored = stored
-        val reading = OnlineReading(listOf(OnlineProvider(reader, online)), keys)
+        val reading = OnlineReading(listOf(provider), keys)
         val controller = AppController(this, onDevice, FakeTranslator(), picker, saver, catalog, installer, settingsStore, reading)
         controller.pickImage()
         advanceUntilIdle()
@@ -70,6 +72,26 @@ class AppControllerOnlineTest {
                 assertEquals(onlineCalls, online.calls, "$settings")
                 assertEquals(0, onDevice.calls, "$settings")
                 assertNull(controller.state.value.consentPrompt, "$settings")
+            }
+        }
+
+    @Test
+    fun theModelOfTheSettingsReadsTheImage() =
+        runTest {
+            val big = OnlineModel("big-model", "Big model")
+            val twoModels = reader.copy(models = OnlineModels(reader.models.default, listOf(big)))
+            // stored model, the model that reads
+            val cases = listOf(null to reader.models.default, big.id to big, "gone-model" to reader.models.default)
+
+            for ((stored, expected) in cases) {
+                val engines = twoModels.models.all.associateWith { FakeEngine(Outcome.Success(onlineResult)) }
+                val provider = OnlineProvider(twoModels) { engines.getValue(it) }
+                val controller = controller(chosenAndAgreed.copy(readingModel = stored), provider)
+
+                controller.recognize()
+                advanceUntilIdle()
+
+                assertEquals(listOf(expected), engines.filterValues { it.calls > 0 }.keys.toList(), "stored $stored")
             }
         }
 

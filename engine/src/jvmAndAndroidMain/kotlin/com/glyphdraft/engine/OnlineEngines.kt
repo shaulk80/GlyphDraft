@@ -1,6 +1,7 @@
 package com.glyphdraft.engine
 
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -20,9 +21,9 @@ import java.nio.file.Path
 
 /**
  * The online reading of the apps, put together once so the two composition roots do not repeat the wiring, like
- * [OnDeviceEngine]: an engine for every reader of the provider list and the key store in `<data>/keys.properties`.
- * The platform gives the [decoder], the [encoder] and the [protection] of the keys; [wrap] lets the app put something
- * around each engine (its log). Nothing is read or sent here.
+ * [OnDeviceEngine]: an engine for every model of every reader of the provider list and the key store in
+ * `<data>/keys.properties`. The platform gives the [decoder], the [encoder] and the [protection] of the keys; [wrap]
+ * lets the app put something around each engine (its log). Nothing is read or sent here.
  */
 fun onlineReading(
     dataDirectory: Path,
@@ -30,18 +31,24 @@ fun onlineReading(
     encoder: JpegEncoder,
     protection: KeyProtection,
     log: FileLog,
-    wrap: (OnlineReader, OcrEngine) -> OcrEngine,
+    wrap: (OnlineReader, OnlineModel, OcrEngine) -> OcrEngine,
 ): OnlineReading {
     val keys = FileApiKeyStore(dataDirectory.resolve("keys.properties"), protection, log)
-    val anthropic = AnthropicOcrEngine(decoder, encoder, keys, TextLanguageDetector())
-    val engines = mapOf<OnlineReader, OcrEngine>(OnlineReaderList.Anthropic to anthropic)
+    val languageDetector = TextLanguageDetector()
+    val reader = OnlineReaderList.Anthropic
+    val anthropic =
+        OnlineProvider(reader) { model ->
+            wrap(reader, model, AnthropicOcrEngine(decoder, encoder, keys, languageDetector, model = model))
+        }
 
-    return OnlineReading(engines.map { (reader, engine) -> OnlineProvider(reader, wrap(reader, engine)) }, keys)
+    return OnlineReading(listOf(anthropic), keys)
 }
 
 /**
- * The online translation of the apps: an engine for every translator of the provider list. It uses the keys of the
- * online reading, so one key serves both. Nothing is sent here; the app sends text only after the user's consent.
+ * The online translation of the apps: an engine for every model of every translator of the provider list. It uses the
+ * keys of the online reading, so one key serves both. Nothing is sent here; the app sends text only after the user's consent.
  */
 fun onlineTranslation(reading: OnlineReading): OnlineTranslation =
-    OnlineTranslation(listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic, AnthropicTranslator(reading.keys))))
+    OnlineTranslation(
+        listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic) { model -> AnthropicTranslator(reading.keys, model = model) }),
+    )

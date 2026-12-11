@@ -2,6 +2,8 @@ package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
@@ -21,7 +23,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val hintReader = OnlineReader("fake", "Fake reader", "fake-model", "https://example.test/terms", "The image goes to a fake.")
+private val hintReader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 private val doubted = RecognitionResult("garbage", Language.Hebrew, detected = false, lowQuality = true)
 private val readOnline = RecognitionResult("read online", Language.Hebrew, detected = false)
 
@@ -46,7 +48,7 @@ class AppControllerOnlineHintTest {
     /** An app that has read the image on the device already. */
     private fun TestScope.controllerAfterReading(settings: Settings = Settings(onlineConsents = setOf(hintReader.id)), readers: Boolean = true): AppController {
         settingsStore.stored = settings
-        val reading = if (readers) OnlineReading(listOf(OnlineProvider(hintReader, online)), keys) else OnlineReading.None
+        val reading = if (readers) OnlineReading(listOf(OnlineProvider(hintReader) { online }), keys) else OnlineReading.None
         val controller = AppController(this, onDevice, FakeTranslator(), FakePicker(), FakeSaver(), catalog, FakeInstaller { catalog }, settingsStore, reading)
         controller.pickImage()
         advanceUntilIdle()

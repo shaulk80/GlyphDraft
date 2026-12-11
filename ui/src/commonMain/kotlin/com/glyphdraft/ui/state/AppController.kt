@@ -64,8 +64,8 @@ class AppController(
                 offersCamera = offersCamera,
             ),
         )
-    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReader?.id }
-    private val translating = SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslator?.id }
+    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReading }
+    private val translating = SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslating }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val speechFlow = speech?.let { SpeechFlow(mutableState, it) }

@@ -43,6 +43,9 @@ class FileSettingsStoreTest {
                     // The consent for text is kept apart from the consent for images, both ways.
                     Settings(onlineConsents = setOf("anthropic")),
                     Settings(translationConsents = setOf("anthropic")),
+                    Settings(readingModel = "claude-haiku-5-5"),
+                    Settings(translationModel = "claude-opus-5-5"),
+                    Settings(readingModel = "claude-sonnet-5-5", translationModel = "claude-sonnet-5-5"),
                 )
 
             for (settings in cases) {
@@ -77,6 +80,10 @@ class FileSettingsStoreTest {
                     "theme=Dark\nonlineTranslator=someone-else\n" to Settings(ThemeMode.Dark),
                     "translationConsents=someone-else, anthropic,\n" to Settings(translationConsents = setOf("anthropic")),
                     "translationConsents=\n" to Settings(),
+                    "readingModel= claude-sonnet-5-5 \ntranslationModel=claude-opus-5-5\n" to
+                        Settings(readingModel = "claude-sonnet-5-5", translationModel = "claude-opus-5-5"),
+                    // A model that this version does not offer: the default one.
+                    "theme=Dark\nreadingModel=claude-old\ntranslationModel=\n" to Settings(ThemeMode.Dark),
                     // A reader's consent is not a translation consent.
                     "onlineConsents=anthropic\n" to Settings(onlineConsents = setOf("anthropic")),
                 )

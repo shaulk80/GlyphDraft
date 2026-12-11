@@ -2,6 +2,7 @@ package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.Translator
@@ -10,7 +11,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The online [Translator] of [OnlineTranslatorList.Anthropic]: sends the text to the Claude API with the user's own key
- * (decision 0045). Every pair of the eight languages is one direct request, so [Translation.route] is `[from, to]`. A long
+ * (decision 0045). One translator asks one [model]. Every pair of the eight languages is one direct request, so [Translation.route] is `[from, to]`. A long
  * text goes in parts ([TranslationChunks]), one request each, in order; the first failure ends the translation, because
  * a text with a part missing is worse than a message. A part whose answer does not keep the lines is asked once more.
  *
@@ -20,6 +21,7 @@ import kotlinx.coroutines.withContext
 class AnthropicTranslator(
     keys: ApiKeyStore,
     baseUrl: String = ClaudeClient.BASE_URL,
+    private val model: OnlineModel = OnlineTranslatorList.Anthropic.models.default,
 ) : Translator {
     private val provider = OnlineTranslatorList.Anthropic
     private val client = ClaudeClient(keys, provider.id, baseUrl, subject = "online translator")
@@ -60,7 +62,7 @@ class AnthropicTranslator(
     }
 
     private suspend fun ask(marked: MarkedText, from: Language, to: Language): Outcome<String> {
-        val answer = client.send(MISSING_KEY) { Outcome.Success(ClaudeTranslation.request(provider.model, from, to, marked.marked)) }
+        val answer = client.send(MISSING_KEY) { Outcome.Success(ClaudeTranslation.request(model, from, to, marked.marked)) }
         val text =
             when (answer) {
                 is Outcome.Failure -> return answer

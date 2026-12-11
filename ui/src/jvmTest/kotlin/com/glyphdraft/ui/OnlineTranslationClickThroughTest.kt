@@ -9,6 +9,8 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
@@ -28,7 +30,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private val translatorInfo = OnlineTranslator("fake", "Fake translator", "fake-model", "https://example.test/terms", "The text goes to a fake.")
+private val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
 
 private class PickedImage : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(ImageInput("scan.png", byteArrayOf(1, 2, 3)))
@@ -69,7 +71,7 @@ class OnlineTranslationClickThroughTest {
             catalog,
             StubModelInstaller(catalog, steps = 2, stepMillis = 0),
             InMemorySettingsStore(),
-            onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo, online))),
+            onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo) { online })),
         )
 
     @Test
