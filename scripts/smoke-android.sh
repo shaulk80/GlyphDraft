@@ -238,10 +238,30 @@ check_online_translation_screens() {
 
 check_online_translation_screens
 
-# Opens Settings from Home, scrolls to an element and taps it, and goes back to Home. Opening it anew starts at the top,
-# so an element above the one tapped before is found by scrolling down only.
-tap_in_settings() {
+# Opens Settings from Home at the top of the page. The screens share one scroll position, so on a short screen Settings
+# opens where it or Home was left, and an element above that is out of reach for scroll_to_text, which only goes down.
+open_settings() {
   tap_when_shown "Settings" "Home has no Settings button"
+
+  local attempt size width height
+  size="$(screen_size)"
+  width="${size%x*}"
+  height="${size#*x}"
+  for attempt in 1 2 3 4 5 6 7 8; do
+    if screen_text | grep -q 'text="Reading"'; then
+      return 0
+    fi
+
+    adb shell input swipe $((width / 2)) $((height * 35 / 100)) $((width / 2)) $((height * 75 / 100)) 500
+    sleep 1
+  done
+
+  fail_on_screen "Settings cannot be scrolled to its top"
+}
+
+# Opens Settings, scrolls to an element and taps it, and goes back to Home.
+tap_in_settings() {
+  open_settings
   scroll_and_tap "$1" || fail_on_screen "Settings does not offer: $1"
   press_back
 }
@@ -253,13 +273,13 @@ check_model_choice() {
   local online="$1" on_device="$2" title="$3" other="$4" other_id="$5" default="$6"
 
   tap_in_settings "$online"
-  tap_when_shown "Settings" "Home has no Settings button"
+  open_settings
   scroll_to_text "$title" || fail_on_screen "Settings has no list of models: $title"
   scroll_and_tap "$other" || fail_on_screen "Settings does not offer the model $other"
   scroll_to_text "Model: $other_id" || fail_on_screen "Choosing $other does not make it the model"
   press_back
 
-  tap_when_shown "Settings" "Home has no Settings button"
+  open_settings
   scroll_to_text "Model: $other_id" || fail_on_screen "The choice of $other was not kept"
   press_back
 
