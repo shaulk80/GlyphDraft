@@ -33,6 +33,10 @@ data class Settings(
      * is not installed (removed since) counts as none.
      */
     val speechModel: String? = null,
+    /** [OnlineRecognizer.id] of the service that writes down speech; null means it is heard on the device. */
+    val onlineRecognizer: String? = null,
+    /** [OnlineRecognizer.id]s the user agreed to send audio to; each is asked once, before its first upload. */
+    val recognitionConsents: Set<String> = emptySet(),
 )
 
 /**

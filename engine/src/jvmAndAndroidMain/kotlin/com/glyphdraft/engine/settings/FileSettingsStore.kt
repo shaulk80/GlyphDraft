@@ -3,6 +3,7 @@ package com.glyphdraft.engine.settings
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Settings
@@ -10,6 +11,7 @@ import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.online.OnlineReaderList
+import com.glyphdraft.engine.online.OnlineRecognizerList
 import com.glyphdraft.engine.online.OnlineTranslatorList
 import java.nio.file.Path
 import java.util.Properties
@@ -21,9 +23,9 @@ import kotlinx.coroutines.withContext
  * [Settings] as a small properties file in the data folder (`settings.properties`). Unknown keys and values are
  * ignored so that a file from another version still loads; a language code that [languages] does not know counts as
  * "auto-detect", and an online reader that [readers] does not hold as reading on the device (and as not agreed to); an
- * online translator that [translators] does not hold counts the same way for translation. A model that no reader or
- * translator offers counts as none, which means the default model. A
- * failed save leaves the previous settings intact ([PropertiesFile]).
+ * online translator that [translators] does not hold counts the same way for translation, and an online recognizer that
+ * [recognizers] does not hold for speech. A model that no reader or translator offers counts as none, which means the
+ * default model. A failed save leaves the previous settings intact ([PropertiesFile]).
  */
 class FileSettingsStore(
     private val file: Path,
@@ -32,6 +34,7 @@ class FileSettingsStore(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
     private val readers: List<OnlineReader> = OnlineReaderList.all,
     private val translators: List<OnlineTranslator> = OnlineTranslatorList.all,
+    private val recognizers: List<OnlineRecognizer> = OnlineRecognizerList.all,
 ) : SettingsStore {
     private val properties = PropertiesFile(file)
 
@@ -82,6 +85,8 @@ class FileSettingsStore(
             translationConsents = ids(stored, TRANSLATION_CONSENTS, ::translatorId),
             audioTranslationConsents = ids(stored, AUDIO_TRANSLATION_CONSENTS, ::translatorId),
             speechModel = stored.getProperty(SPEECH_MODEL)?.trim()?.takeIf { it.isNotEmpty() },
+            onlineRecognizer = recognizerId(stored.getProperty(ONLINE_RECOGNIZER)),
+            recognitionConsents = ids(stored, RECOGNITION_CONSENTS, ::recognizerId),
         )
     }
 
@@ -102,6 +107,12 @@ class FileSettingsStore(
     private fun translatorId(stored: String?): String? {
         val id = stored?.trim()
         return translators.firstOrNull { it.id == id }?.id
+    }
+
+    /** [stored] as the id of a recognizer of this version; null when it is none. */
+    private fun recognizerId(stored: String?): String? {
+        val id = stored?.trim()
+        return recognizers.firstOrNull { it.id == id }?.id
     }
 
     /** [stored] as the id of a model that one of [offered] holds; null when it is none. */
@@ -131,6 +142,8 @@ class FileSettingsStore(
         storeIds(stored, TRANSLATION_CONSENTS, settings.translationConsents)
         storeIds(stored, AUDIO_TRANSLATION_CONSENTS, settings.audioTranslationConsents)
         settings.speechModel?.let { stored.setProperty(SPEECH_MODEL, it) }
+        settings.onlineRecognizer?.let { stored.setProperty(ONLINE_RECOGNIZER, it) }
+        storeIds(stored, RECOGNITION_CONSENTS, settings.recognitionConsents)
         return stored
     }
 
@@ -158,6 +171,8 @@ class FileSettingsStore(
         const val TRANSLATION_CONSENTS = "translationConsents"
         const val AUDIO_TRANSLATION_CONSENTS = "audioTranslationConsents"
         const val SPEECH_MODEL = "speechModel"
+        const val ONLINE_RECOGNIZER = "onlineRecognizer"
+        const val RECOGNITION_CONSENTS = "recognitionConsents"
         const val LIST_SEPARATOR = ","
     }
 }

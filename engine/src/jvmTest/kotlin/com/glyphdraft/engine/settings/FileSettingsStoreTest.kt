@@ -47,6 +47,10 @@ class FileSettingsStoreTest {
                     Settings(readingModel = "claude-haiku-5-5"),
                     Settings(translationModel = "claude-opus-5-5"),
                     Settings(readingModel = "claude-sonnet-5-5", translationModel = "claude-sonnet-5-5"),
+                    Settings(onlineRecognizer = "openai"),
+                    Settings(onlineRecognizer = "google", recognitionConsents = setOf("google", "openai")),
+                    // The consent stays when the user goes back to hearing on the device.
+                    Settings(recognitionConsents = setOf("openai")),
                 )
 
             for (settings in cases) {
@@ -88,6 +92,12 @@ class FileSettingsStoreTest {
                     "theme=Dark\nreadingModel=claude-old\ntranslationModel=\n" to Settings(ThemeMode.Dark),
                     // A reader's consent is not a translation consent.
                     "onlineConsents=anthropic\n" to Settings(onlineConsents = setOf("anthropic")),
+                    "onlineRecognizer= google \n" to Settings(onlineRecognizer = "google"),
+                    // A recognizer of another version: the audio stays on the device.
+                    "theme=Dark\nonlineRecognizer=someone-else\n" to Settings(ThemeMode.Dark),
+                    "recognitionConsents=someone-else, openai,\n" to Settings(recognitionConsents = setOf("openai")),
+                    // A service that only reads images hears no audio.
+                    "onlineRecognizer=anthropic\nrecognitionConsents=anthropic\n" to Settings(),
                 )
 
             for ((content, expected) in cases) {
