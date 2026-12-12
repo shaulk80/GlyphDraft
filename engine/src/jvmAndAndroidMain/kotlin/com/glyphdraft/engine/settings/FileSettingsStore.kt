@@ -69,22 +69,28 @@ class FileSettingsStore(
 
     private fun parse(stored: Properties): Settings {
         val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
-        val consents = stored.getProperty(ONLINE_CONSENTS).orEmpty().split(LIST_SEPARATOR)
-        val translationConsents = stored.getProperty(TRANSLATION_CONSENTS).orEmpty().split(LIST_SEPARATOR)
         return Settings(
             theme = theme,
             defaultLanguage = language(stored, DEFAULT_LANGUAGE),
             defaultTarget = language(stored, DEFAULT_TARGET),
             onlineReader = readerId(stored.getProperty(ONLINE_READER)),
             readingModel = modelId(stored.getProperty(READING_MODEL), readers.map { it.models }),
-            onlineConsents = consents.mapNotNull { readerId(it) }.toSet(),
+            onlineConsents = ids(stored, ONLINE_CONSENTS, ::readerId),
             correctMistakes = stored.getProperty(CORRECT_MISTAKES)?.trim() == true.toString(),
             onlineTranslator = translatorId(stored.getProperty(ONLINE_TRANSLATOR)),
             translationModel = modelId(stored.getProperty(TRANSLATION_MODEL), translators.map { it.models }),
-            translationConsents = translationConsents.mapNotNull { translatorId(it) }.toSet(),
+            translationConsents = ids(stored, TRANSLATION_CONSENTS, ::translatorId),
+            audioTranslationConsents = ids(stored, AUDIO_TRANSLATION_CONSENTS, ::translatorId),
             speechModel = stored.getProperty(SPEECH_MODEL)?.trim()?.takeIf { it.isNotEmpty() },
         )
     }
+
+    /** The ids of the list under [key] that [known] takes. */
+    private fun ids(
+        stored: Properties,
+        key: String,
+        known: (String) -> String?,
+    ): Set<String> = stored.getProperty(key).orEmpty().split(LIST_SEPARATOR).mapNotNull(known).toSet()
 
     /** [stored] as the id of a reader of this version; null when it is none. */
     private fun readerId(stored: String?): String? {
@@ -116,19 +122,27 @@ class FileSettingsStore(
         settings.defaultTarget?.let { stored.setProperty(DEFAULT_TARGET, it.code) }
         settings.onlineReader?.let { stored.setProperty(ONLINE_READER, it) }
         settings.readingModel?.let { stored.setProperty(READING_MODEL, it) }
-        if (settings.onlineConsents.isNotEmpty()) {
-            stored.setProperty(ONLINE_CONSENTS, settings.onlineConsents.sorted().joinToString(LIST_SEPARATOR))
-        }
+        storeIds(stored, ONLINE_CONSENTS, settings.onlineConsents)
         if (settings.correctMistakes) {
             stored.setProperty(CORRECT_MISTAKES, true.toString())
         }
         settings.onlineTranslator?.let { stored.setProperty(ONLINE_TRANSLATOR, it) }
         settings.translationModel?.let { stored.setProperty(TRANSLATION_MODEL, it) }
-        if (settings.translationConsents.isNotEmpty()) {
-            stored.setProperty(TRANSLATION_CONSENTS, settings.translationConsents.sorted().joinToString(LIST_SEPARATOR))
-        }
+        storeIds(stored, TRANSLATION_CONSENTS, settings.translationConsents)
+        storeIds(stored, AUDIO_TRANSLATION_CONSENTS, settings.audioTranslationConsents)
         settings.speechModel?.let { stored.setProperty(SPEECH_MODEL, it) }
         return stored
+    }
+
+    /** Sorted, so that the file does not change with the order of a set; no ids, no line. */
+    private fun storeIds(
+        stored: Properties,
+        key: String,
+        ids: Set<String>,
+    ) {
+        if (ids.isNotEmpty()) {
+            stored.setProperty(key, ids.sorted().joinToString(LIST_SEPARATOR))
+        }
     }
 
     private companion object {
@@ -142,6 +156,7 @@ class FileSettingsStore(
         const val ONLINE_TRANSLATOR = "onlineTranslator"
         const val TRANSLATION_MODEL = "translationModel"
         const val TRANSLATION_CONSENTS = "translationConsents"
+        const val AUDIO_TRANSLATION_CONSENTS = "audioTranslationConsents"
         const val SPEECH_MODEL = "speechModel"
         const val LIST_SEPARATOR = ","
     }

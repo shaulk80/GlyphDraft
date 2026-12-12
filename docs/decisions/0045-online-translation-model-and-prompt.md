@@ -12,7 +12,7 @@ Date: 2026-12-09. Status: proposed (M7 task 1; accepted by merging the pull requ
 4. **Request**: plain HTTP like the reader (decision 0024), no `fallbacks` (Haiku has none). `max_tokens` follows the text (four tokens per word of the text and 1,000 more, up to 64,000; the measured answers took up to 3), not 16,000, which cuts a text of about 5,000 words. `stop_reason` other than `end_turn` (a refusal, `max_tokens`) is a failure with a message, nothing partial is shown. Retry rule of the reader for 429, 500, 502, 503, 504, 529.
 5. **Chunks**: a text over about 1,500 words is cut at paragraph boundaries (never inside one) into requests of about that size, translated one after another with progress; a chunk that fails is repeated once. Measured in one request: 6,000 words 61 s, 15,000 words 138 s.
 6. **Nothing is sent for empty or blank text.**
-7. **Audio text never goes online** (owner, 2026-12-09); not changed by this decision.
+7. **Audio text never goes online** (owner, 2026-12-09); not changed by this decision. Replaced by 0051.
 
 ## Not decided here
 

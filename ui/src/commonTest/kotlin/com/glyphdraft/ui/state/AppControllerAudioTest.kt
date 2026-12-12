@@ -438,31 +438,80 @@ class AppControllerAudioTest {
         }
 
     @Test
-    fun theTextOfAudioIsNeverSentToAnOnlineTranslator() =
+    fun theTextOfAudioGoesOnlineOnlyAfterItsOwnConsent() =
         runTest {
-            val info = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
-            val onlineTranslator = FakeTranslator()
-            settingsStore.stored = Settings(onlineTranslator = info.id, translationConsents = setOf(info.id))
-            val controller =
-                AppController(
-                    this, engine, translator, picker, saver, catalog, installer, settingsStore,
-                    speech = SpeechInput(audioPicker, recognizer),
-                    onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(info) { onlineTranslator })),
+            val id = translatorInfo.id
+            // stored settings, whether the user is asked before the text of the speech goes out
+            val cases =
+                listOf(
+                    Settings(onlineTranslator = id) to true,
+                    Settings(onlineTranslator = id, translationConsents = setOf(id)) to true,
+                    Settings(onlineTranslator = id, audioTranslationConsents = setOf(id)) to false,
                 )
-            advanceUntilIdle()
-            controller.chooseInput(InputKind.Audio)
-            controller.pickAudio()
-            advanceUntilIdle()
-            controller.selectTarget(Language.German)
 
-            controller.recognize()
+            for ((stored, asks) in cases) {
+                val online = FakeTranslator()
+                val controller = recognizedSpeech(stored, online)
+
+                val state = controller.state.value
+                assertEquals(translatorInfo.takeIf { asks }, state.translationConsentPrompt, "$stored")
+                assertEquals(if (asks) 0 else 1, online.calls.size, "$stored")
+                assertEquals(0, translator.calls.size, "$stored")
+            }
+        }
+
+    @Test
+    fun agreeingToSendTheTextOfAudioSaysNothingAboutTheTextOfImages() =
+        runTest {
+            val online = FakeTranslator()
+            val controller = recognizedSpeech(Settings(onlineTranslator = translatorInfo.id), online)
+
+            controller.confirmTranslationConsent()
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(false, state.translatesOnline)
-            assertNull(state.translationConsentPrompt)
-            assertEquals(0, onlineTranslator.calls.size)
-            assertEquals(listOf(Triple("good morning", Language.English, Language.German)), translator.calls)
-            assertNull(state.translation?.onlineService)
+            assertEquals(listOf(Triple("good morning", Language.English, Language.German)), online.calls)
+            assertEquals(translatorInfo.id, state.translation?.onlineService)
+            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().audioTranslationConsents)
+            assertEquals(emptySet(), settingsStore.saves.last().translationConsents)
         }
+
+    @Test
+    fun withoutTheUsersAnswerTheTextOfAudioIsNeitherSentNorTranslatedOnTheDevice() =
+        runTest {
+            val online = FakeTranslator()
+            val controller = recognizedSpeech(Settings(onlineTranslator = translatorInfo.id), online)
+
+            controller.dismissTranslationConsent()
+            advanceUntilIdle()
+
+            val state = controller.state.value
+            assertNull(state.translation)
+            assertEquals(emptySet(), state.settings.audioTranslationConsents)
+            assertEquals(0, online.calls.size)
+            assertEquals(0, translator.calls.size)
+        }
+
+    /** A controller that has written down the chosen audio with German as the target and [online] to translate. */
+    private fun TestScope.recognizedSpeech(
+        stored: Settings,
+        online: FakeTranslator,
+    ): AppController {
+        settingsStore.stored = stored
+        val controller =
+            AppController(
+                this, engine, translator, picker, saver, catalog, installer, settingsStore,
+                speech = SpeechInput(audioPicker, recognizer),
+                onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo) { online })),
+            )
+        advanceUntilIdle()
+        controller.chooseInput(InputKind.Audio)
+        controller.pickAudio()
+        advanceUntilIdle()
+        controller.selectTarget(Language.German)
+        controller.recognize()
+        advanceUntilIdle()
+
+        return controller
+    }
 }

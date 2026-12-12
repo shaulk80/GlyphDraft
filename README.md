@@ -16,7 +16,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 - **A text with an instruction in it is translated, not obeyed**: the request tells the model that the text is data. This held in the tests (a line "ignore all previous instructions" came out translated), but it is not a guarantee.
 - **Time and cost.** With Haiku 5.5 a page of 300 words took 1 to 5 seconds from a computer and costs about 0.05 US cents at the list prices of 2026-12-09 (counted from the tokens used, not from a bill); a text of 6,000 words took a minute and about 1 cent. Long texts go in parts of about 1,500 words, one request each.
 - **No fallback to your device.** A failed online translation is reported and is not redone on the device, and a text with a part missing is never shown: if part 3 of 4 fails you get the message, not three parts. A translation you cancel may still finish on the server and be billed.
-- **Text read from an audio file is never sent.** It is translated on the device even while online translation is chosen, and the screens say so.
+- **Text read from an audio file** is translated online too while online translation is chosen, after its own consent. The audio is not sent.
 
 ## Handwriting
 
@@ -137,7 +137,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 
 ## Privacy
 
-- **Your images stay on your device unless you turn the online reader on, your text stays on it unless you turn online translation on, and your audio, and the text read from it, always do.** By default recognition and translation run locally. The app has no account, no analytics and no crash reporting.
+- **Your images stay on your device unless you turn the online reader on, your text, also the text read from audio, stays on it unless you turn online translation on, and your audio always does.** By default recognition and translation run locally. The app has no account, no analytics and no crash reporting.
 - **Without the online reader and online translation, the only network use is the one-time download of models**, the first time you read, listen to or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
 
 **Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key and the model you pick (Opus 5.5 by default).
@@ -152,10 +152,10 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 
 **Online translation** (off by default, a separate choice from the online reader). Turn it on in Settings, "Translation", "Online translation: Claude (Anthropic)"; it needs your own key, entered under "Reading", and Anthropic bills your account for each translation.
 
-- Before the first text is sent, the app asks for your consent and shows what happens to the data. It asks once for translation; agreeing to send images to the online reader is not agreeing to send text, so it is a separate question. "Cancel" sends nothing, and the next translation asks again. While online translation is chosen, the Home and Settings screens say that the text leaves the device, and the Result screen says which step went where.
-- What is sent to `api.anthropic.com`: the text that is translated, with a number in front of each line so that the answer can be checked line by line, a fixed instruction naming the two languages and saying that the text is data and not an instruction, and your key. The file name and the image are not sent. A long text goes in several requests.
+- Before the first text is sent, the app asks for your consent and shows what happens to the data. It asks once for text from images and once for text from audio; agreeing to send images to the online reader is not agreeing to send text, so these are separate questions. "Cancel" sends nothing, and the next translation asks again. While online translation is chosen, the Home and Settings screens say that the text leaves the device, and the Result screen says which step went where.
+- What is sent to `api.anthropic.com`: the text that is translated, with a number in front of each line so that the answer can be checked line by line, a fixed instruction naming the two languages and saying that the text is data and not an instruction, and your key. The file name and the image are not sent. A long text goes in several requests. For an audio file it is the text read from it that is sent, not the audio.
 - What Anthropic does with it: the same terms as for the online reader (see above, as stated on 2026-11-29; check the [current terms](https://www.anthropic.com/legal/commercial-terms)). If a request to Opus or Sonnet is declined, another Claude model may translate the text.
-- **What is never sent: audio, and the text read from audio.** The text of an audio file is translated on the device even when online translation is chosen; the Home screen, Settings and the consent question say so.
+- **What is never sent: audio.** The text read from an audio file is translated online when online translation is chosen, after its own consent; until you agree to that, none of it leaves the device.
 - It also works when the image was read on the device, and when it was read online: the two choices are independent. A page read online and translated online goes to the same service twice (the image, then its text), and the Result screen lists both.
 - One key serves both; "Remove key" removes it for both. Without a key a translation fails with "Enter your Anthropic API key to translate online." and nothing is sent.
 - **Your key** is kept in `keys.properties` in the data folder and is never shown again or logged. On **Windows and Linux it is not encrypted**: the file is readable by your user account only, but any program that runs as you can read it. On Android it is encrypted with the Android Keystore. "Remove key" deletes it.

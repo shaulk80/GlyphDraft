@@ -21,8 +21,13 @@ data class Settings(
     val onlineTranslator: String? = null,
     /** [OnlineModel.id] that translates online; null, or one that the translator does not offer, means its default. */
     val translationModel: String? = null,
-    /** [OnlineTranslator.id]s the user agreed to send text to; each is asked once, apart from the consent for images. */
+    /**
+     * [OnlineTranslator.id]s the user agreed to send the text of images to; each is asked once, apart from the consent for
+     * the images themselves.
+     */
     val translationConsents: Set<String> = emptySet(),
+    /** [OnlineTranslator.id]s the user agreed to send the text of audio to; asked apart from [translationConsents]. */
+    val audioTranslationConsents: Set<String> = emptySet(),
     /**
      * [ModelPack.id] of the speech model the user chose; null means the most accurate one that is installed. A choice that
      * is not installed (removed since) counts as none.

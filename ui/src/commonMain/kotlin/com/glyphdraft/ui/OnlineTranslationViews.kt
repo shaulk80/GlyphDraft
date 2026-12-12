@@ -24,7 +24,9 @@ internal const val TRANSLATION_ASKED_ONCE_NOTE = "You are asked once. In Setting
 
 internal const val TRANSLATION_MODEL_TITLE = "Model that translates"
 
-internal const val AUDIO_TRANSLATED_HERE_NOTE = "Text from an audio file is never sent: it is translated on this device."
+internal const val AUDIO_TEXT_ASKED_APART_NOTE = "For text from an audio file you are asked separately."
+
+internal const val AUDIO_TEXT_ONLY_NOTE = "Only the text of the speech goes to the translator, not the audio."
 
 internal const val TRANSLATED_HERE_LINE = "Translated on this device."
 
@@ -37,7 +39,13 @@ internal fun onlineTranslationLabel(translator: OnlineTranslator): String = "Onl
 internal fun translationLeavesDeviceNote(translator: OnlineTranslator): String =
     "Online translation: the text is sent to ${translator.name}."
 
-internal fun translationConsentTitle(translator: OnlineTranslator): String = "Send text to ${translator.name}?"
+internal fun translationConsentTitle(
+    translator: OnlineTranslator,
+    fromAudio: Boolean = false,
+): String {
+    val text = if (fromAudio) "text from audio" else "text"
+    return "Send $text to ${translator.name}?"
+}
 
 internal fun translatingLine(translator: OnlineTranslator?): String =
     if (translator == null) "Translating…" else "Translating online with ${translator.name}…"
@@ -90,7 +98,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
         } else {
             HintCard(translationLeavesDeviceNote(translator))
             if (state.offersAudio) {
-                Text(AUDIO_TRANSLATED_HERE_NOTE)
+                Text(AUDIO_TEXT_ASKED_APART_NOTE)
             }
             ModelChoice(TRANSLATION_MODEL_TITLE, translator.models, state.settings.translationModel, controller::chooseTranslationModel)
             ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
@@ -110,12 +118,14 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 
     AlertDialog(
         onDismissRequest = controller::dismissTranslationConsent,
-        title = { Text(translationConsentTitle(translator)) },
+        title = { Text(translationConsentTitle(translator, state.takesAudio)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
-                if (state.offersAudio) {
-                    Text(AUDIO_TRANSLATED_HERE_NOTE)
+                if (state.takesAudio) {
+                    Text(AUDIO_TEXT_ONLY_NOTE)
+                } else if (state.offersAudio) {
+                    Text(AUDIO_TEXT_ASKED_APART_NOTE)
                 }
                 Text(TRANSLATION_ASKED_ONCE_NOTE)
             }
