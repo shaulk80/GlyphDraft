@@ -82,6 +82,8 @@ Error in percent, 10 minutes each; skipped words in brackets where above 1 %.
 - **Chinese and Japanese marks** (#96): the longest stretch without a sentence mark was 55 characters in Chinese and 48 in Japanese with `gpt-transcribe`, close to base.
 - **The level:** five Hebrew clips peak at about -40 dB, most of the others near 0 dB. Those sentences are mostly missing from the long reading, and each of them reads well when sent alone. Evening out was done per clip before joining; doing it per stretch between pauses, as the app would, is not measured. `small` gains from it too (63.4 to 46.3), so the on-device path loses quiet speech as well.
 
+**Added with task 4 (2026-12-12):** the app levels with a moving window, not per clip: each 0.1 s is amplified until the loudest sample within 1 s of it is at 0.7 of full scale, by 40 dB at most (`SpeechLeveller`). On the unlevelled Hebrew file `small` then has 46.1 % word error (as recorded 63.4, per clip 46.3). With the app's recognizer `gpt-transcribe` then had 17.2 % on that file (1.7 % of the words skipped; as recorded it was 38.6 and 18.9, levelled per clip 20.0 and 2.3), and on one fixture clip per language 0 % to 3.7 % (`RealOpenAiSpeechTest`, about 5 US cents).
+
 ## Calls and cost
 
 | Model | answered | refused by a limit | 503 "high demand" | mean s, short clip | US dollars at list price |

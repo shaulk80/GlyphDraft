@@ -8,11 +8,14 @@ import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 
-/** A local stand-in for the Claude API: gives the queued answers in order and records what was asked. */
-internal class FakeClaudeServer : AutoCloseable {
+/** A local stand-in for an online service: gives the queued answers in order and records what was asked. */
+internal class FakeServer : AutoCloseable {
     class Answer(val status: Int, val body: String, val headers: Map<String, String> = emptyMap(), val stalls: Boolean = false)
 
-    class Request(val method: String, val path: String, val headers: Map<String, String>, val body: String)
+    /** [bytes] is the body as it arrived, [body] the same read as text (a file in it does not survive that). */
+    class Request(val method: String, val path: String, val headers: Map<String, String>, val bytes: ByteArray) {
+        val body: String get() = bytes.toString(Charsets.UTF_8)
+    }
 
     private val server = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     private val answers = ConcurrentLinkedQueue<Answer>()
@@ -36,8 +39,8 @@ internal class FakeClaudeServer : AutoCloseable {
 
     private fun handle(exchange: HttpExchange) {
         val headers = exchange.requestHeaders.entries.associate { it.key.lowercase() to it.value.joinToString() }
-        val body = exchange.requestBody.readBytes().toString(Charsets.UTF_8)
-        requests.add(Request(exchange.requestMethod, exchange.requestURI.path, headers, body))
+        val received = exchange.requestBody.readBytes()
+        requests.add(Request(exchange.requestMethod, exchange.requestURI.path, headers, received))
         // A request beyond the queued answers fails the test that made it.
         val answer = answers.poll() ?: Answer(418, "")
         if (answer.stalls) {

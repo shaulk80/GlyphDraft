@@ -23,7 +23,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class AnthropicOcrEngineTest {
-    private val server = FakeClaudeServer()
+    private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
     private val engine = engine(keys)
     private val page = ImageInput("page.png", png(4000, 1000))
@@ -108,7 +108,7 @@ class AnthropicOcrEngineTest {
         val content =
             """[{"type":"thinking","thinking":"x"},{"type":"fallback"},""" +
                 """{"type":"text","text":"Мы всегда рады новым участникам,\r\nопыт "},{"type":"text","text":"не нужен.\n"}]"""
-        server.answer(FakeClaudeServer.Answer(200, """{"stop_reason":"end_turn","content":$content}"""))
+        server.answer(FakeServer.Answer(200, """{"stop_reason":"end_turn","content":$content}"""))
 
         val result = success(read())
 
@@ -251,7 +251,7 @@ class AnthropicOcrEngineTest {
             )
 
         for ((body, message) in cases) {
-            server.answer(FakeClaudeServer.Answer(200, body))
+            server.answer(FakeServer.Answer(200, body))
 
             assertEquals(message, failure(read()), "answer $body")
         }
@@ -296,7 +296,7 @@ class AnthropicOcrEngineTest {
 
     private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
 
-    private fun finished(text: String, model: String? = null): FakeClaudeServer.Answer {
+    private fun finished(text: String, model: String? = null): FakeServer.Answer {
         val content = listOf(mapOf("type" to "text", "text" to text))
         val body =
             buildMap {
@@ -304,7 +304,7 @@ class AnthropicOcrEngineTest {
                 put("content", content)
                 model?.let { put("model", it) }
             }
-        return FakeClaudeServer.Answer(200, JsonWriter.write(body))
+        return FakeServer.Answer(200, JsonWriter.write(body))
     }
 
     private fun json(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>

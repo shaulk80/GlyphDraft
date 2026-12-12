@@ -16,7 +16,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
 class ClaudeClientTest {
-    private val server = FakeClaudeServer()
+    private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
 
     @AfterTest
@@ -24,7 +24,7 @@ class ClaudeClientTest {
 
     @Test
     fun theRequestGoesToTheMessagesEndpointWithTheKeyAndTheBodyAsGiven() {
-        server.answer(FakeClaudeServer.Answer(200, "the answer"))
+        server.answer(FakeServer.Answer(200, "the answer"))
 
         val outcome = send()
 
@@ -40,7 +40,7 @@ class ClaudeClientTest {
 
     @Test
     fun theKeyIsAskedForByTheIdOfItsOwner() {
-        server.answer(FakeClaudeServer.Answer(200, ""))
+        server.answer(FakeServer.Answer(200, ""))
 
         send()
 
@@ -65,7 +65,7 @@ class ClaudeClientTest {
 
         for (case in cases) {
             server.requests.clear()
-            server.answer(FakeClaudeServer.Answer(case.status, case.body, case.headers))
+            server.answer(FakeServer.Answer(case.status, case.body, case.headers))
 
             assertEquals(case.message, failure(send()), "status ${case.status}")
             assertEquals(1, server.requests.size, "status ${case.status}")
@@ -74,15 +74,15 @@ class ClaudeClientTest {
 
     @Test
     fun aBusyServerIsAskedThreeTimesAtMost() {
-        val busy = FakeClaudeServer.Answer(529, "", mapOf("retry-after" to "0"))
-        val limited = FakeClaudeServer.Answer(429, "", mapOf("retry-after" to "0"))
+        val busy = FakeServer.Answer(529, "", mapOf("retry-after" to "0"))
+        val limited = FakeServer.Answer(429, "", mapOf("retry-after" to "0"))
 
-        server.answer(busy, limited, FakeClaudeServer.Answer(200, "at last"))
+        server.answer(busy, limited, FakeServer.Answer(200, "at last"))
         assertEquals("at last", success(send()))
         assertEquals(3, server.requests.size)
 
         server.requests.clear()
-        server.answer(busy, busy, busy, FakeClaudeServer.Answer(200, "too late"))
+        server.answer(busy, busy, busy, FakeServer.Answer(200, "too late"))
         assertEquals("Anthropic is busy or has a problem (HTTP 529). Try again later.", failure(send()))
         assertEquals(3, server.requests.size)
     }
@@ -124,7 +124,7 @@ class ClaudeClientTest {
 
     @Test
     fun anErrorMessageThatRepeatsTheKeyIsShownWithoutIt() {
-        server.answer(FakeClaudeServer.Answer(400, """{"error":{"message":"bad header $KEY"}}"""))
+        server.answer(FakeServer.Answer(400, """{"error":{"message":"bad header $KEY"}}"""))
 
         assertEquals("Anthropic rejected the request (HTTP 400): bad header (key)", failure(send()))
     }
@@ -138,7 +138,7 @@ class ClaudeClientTest {
 
     @Test
     fun aCancelledCallDoesNotWaitForTheAnswer() {
-        server.answer(FakeClaudeServer.Answer(200, "", stalls = true))
+        server.answer(FakeServer.Answer(200, "", stalls = true))
 
         runBlocking {
             val calling = launch(Dispatchers.Default) { client(keys).send(MISSING_KEY) { Outcome.Success(BODY) } }
