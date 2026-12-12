@@ -23,7 +23,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
+internal val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
 private val readerInfo = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 
 private val chosenOnly = Settings(onlineTranslator = translatorInfo.id)

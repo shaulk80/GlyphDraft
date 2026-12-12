@@ -5,9 +5,13 @@ import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.glyphdraft.core.Accuracy
+import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioPicker
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineModels
@@ -15,7 +19,10 @@ import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.SpeechProgress
+import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.Translator
@@ -24,6 +31,7 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,6 +53,26 @@ private class ReadsEnglish : OcrEngine {
         Outcome.Success(RecognitionResult("Good morning.", Language.English, detected = true))
 }
 
+private class PickedAudio : AudioPicker {
+    override suspend fun pick(): Outcome<AudioInput?> =
+        Outcome.Success(AudioInput("talk.wav", 3_000_000) { Outcome.Failure("never opened") })
+}
+
+private class HearsEnglish : SpeechRecognizer {
+    override suspend fun recognize(
+        audio: AudioInput,
+        languageHint: Language?,
+        model: String?,
+        onProgress: (SpeechProgress) -> Unit,
+    ): Outcome<RecognitionResult> = Outcome.Success(RecognitionResult("See you tomorrow.", Language.English, detected = true))
+}
+
+private val speechPack =
+    ModelPack(
+        "speech-base", "Speech", Language.Supported.toSet(), 1, kind = PackKind.Speech,
+        accuracy = Language.Supported.associateWith { Accuracy.Experimental },
+    )
+
 /** Answers like a service that translates every pair; counts its calls. */
 private class FakeOnlineTranslator : Translator {
     var calls = 0
@@ -59,7 +87,8 @@ private class FakeOnlineTranslator : Translator {
 @OptIn(ExperimentalTestApi::class)
 class OnlineTranslationClickThroughTest {
     private val online = FakeOnlineTranslator()
-    private val catalog = StubModelCatalog()
+    private val packs = StubModelCatalog.defaultPacks() + speechPack
+    private val catalog = StubModelCatalog(packs, packs.map { it.id }.toSet())
     private val controller =
         AppController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
@@ -71,6 +100,7 @@ class OnlineTranslationClickThroughTest {
             catalog,
             StubModelInstaller(catalog, steps = 2, stepMillis = 0),
             InMemorySettingsStore(),
+            speech = SpeechInput(PickedAudio(), HearsEnglish()),
             onlineTranslation = OnlineTranslation(listOf(OnlineTranslationProvider(translatorInfo) { online })),
         )
 
@@ -127,5 +157,45 @@ class OnlineTranslationClickThroughTest {
             click(TRANSLATE_ON_DEVICE_LABEL)
             click("← Back")
             onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertDoesNotExist()
+        }
+
+    @Test
+    fun theTextOfSpeechIsAskedForApartAndThenTranslatedOnline() =
+        runComposeUiTest {
+            setContent { App(controller, "test") }
+
+            click("Settings")
+            click(onlineTranslationLabel(translatorInfo))
+            waitForText(AUDIO_TEXT_ASKED_APART_NOTE)
+            click("← Back")
+
+            // The text of an image is agreed to first.
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click(NO_TRANSLATION_LABEL)
+            click("Japanese")
+            click("Recognize text")
+            waitForText(translationConsentTitle(translatorInfo))
+            onNodeWithText(AUDIO_TEXT_ASKED_APART_NOTE).assertExists()
+            click("Send")
+            waitForText("[online ja] Good morning.")
+            click("← Back")
+
+            click(AUDIO_CHOICE)
+            click("Choose audio file…")
+            waitForText("talk.wav", substring = true)
+            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
+            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertExists()
+
+            click("Recognize speech")
+            waitForText(translationConsentTitle(translatorInfo, fromAudio = true))
+            onNodeWithText(AUDIO_TEXT_ONLY_NOTE).assertExists()
+            assertEquals(1, online.calls)
+
+            click("Send")
+            waitForText("[online ja] See you tomorrow.")
+            onNodeWithText(HEARD_HERE_LINE).assertExists()
+            onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            assertEquals(2, online.calls)
         }
 }

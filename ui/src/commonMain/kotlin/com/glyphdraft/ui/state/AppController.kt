@@ -37,7 +37,7 @@ import kotlinx.coroutines.sync.withLock
  * [onDevice] reads unless the settings name one of the [online] readers, and [translator] translates unless they name one
  * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
  * when it could not be saved. With [speech] the app takes audio files too; speech is recognized on the device only, and
- * its text is translated on the device only, whatever the settings name.
+ * its text is translated like that of an image, with a consent of its own before it first goes online.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -275,12 +275,7 @@ class AppController(
             return
         }
 
-        mutableState.update {
-            it.copy(
-                translationConsentPrompt = null,
-                settings = it.settings.copy(translationConsents = it.settings.translationConsents + translator.id),
-            )
-        }
+        mutableState.update { it.copy(translationConsentPrompt = null, settings = it.agreedToTranslate(translator.id)) }
         persistSettings()
         translate()
     }

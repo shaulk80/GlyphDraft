@@ -111,11 +111,8 @@ private fun TargetSection(state: AppState, controller: AppController) {
             onSelected = controller::selectTarget,
         )
         Text(targetNote(state), style = MaterialTheme.typography.bodySmall)
-        state.nextTranslator?.takeIf { state.target != null && state.target != state.language }?.let {
+        state.chosenTranslator?.takeIf { state.target != null && state.target != state.language }?.let {
             HintCard(translationLeavesDeviceNote(it))
-        }
-        if (state.takesAudio && state.chosenTranslator != null) {
-            Text(AUDIO_TRANSLATED_HERE_NOTE, style = MaterialTheme.typography.bodySmall)
         }
     }
 }

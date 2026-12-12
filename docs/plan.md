@@ -37,7 +37,7 @@ Design notes from the code (2026-12-12):
 
 Tasks (one pull request each, `docs/status.md` updated in each):
 1. **Spike and gate**, done 2026-12-12 (`docs/spikes/m9-online-speech.md`, decision 0050). First the terms of both services (retention, training, free tier, age or region limits) and current prices and upload limits. Then the synthetic and FLEURS clips with each candidate model, and one 10-minute file per language with the best model of each service: word error against base and small, language detection, punctuation, skipped, rephrased or made-up text (also on noise, #93), time, cost, cutting of long audio. Gate: go or no-go, which service or services, the model.
-2. **Text from audio to the online translator** (decision 0051): the second consent, the settings field, the texts that say audio text stays on the device. Does not depend on task 1.
+2. **Text from audio to the online translator**, done (decision 0051): the second consent, the settings field, the texts, and a long transcript line cut for the translator.
 3. **Seam in `core`:** description of an online recognizer, `SelectableSpeechRecognizer`, `Settings` fields (chosen service, consents), stubs, tests.
 4. **Recognizers in `engine`,** two pull requests (OpenAI, then Gemini): request, pieces of long audio, level, progress, cancel, errors, fake-server tests; a paid real-API test, only on the owner's word.
 5. **UI:** Settings section (choice, keys, what is sent, Gemini's conditions), consent before the first upload, no model-download offer, the marks on Home and Result.

@@ -40,11 +40,11 @@ class AnthropicTranslator(
     }
 
     private suspend fun translateParts(text: String, from: Language, to: Language): Outcome<Translation> {
-        val parts = TranslationChunks.split(text)
+        val parts = TranslationChunks.split(text, from)
         val translated = ArrayList<String>()
         val answeredBy = LinkedHashSet<String>()
         for ((index, part) in parts.withIndex()) {
-            when (val outcome = translatePart(part, from, to)) {
+            when (val outcome = translatePart(part.text, from, to)) {
                 is Outcome.Failure -> return Outcome.Failure(whichPart(outcome.message, index, parts.size), outcome.cause)
                 is Outcome.Success -> {
                     translated.add(outcome.value.text)
@@ -54,7 +54,7 @@ class AnthropicTranslator(
         }
 
         return Outcome.Success(
-            Translation(translated.joinToString("\n"), from, to, listOf(from, to), onlineModels = answeredBy.toList()),
+            Translation(TranslationChunks.join(parts, translated, to), from, to, listOf(from, to), onlineModels = answeredBy.toList()),
         )
     }
 

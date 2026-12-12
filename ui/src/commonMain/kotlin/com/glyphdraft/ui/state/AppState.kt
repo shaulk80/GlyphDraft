@@ -178,17 +178,29 @@ data class AppState(
     /** The online translator that the user chose; null when the text is translated on the device. */
     val chosenTranslator: OnlineTranslator? get() = onlineTranslators.firstOrNull { it.id == settings.onlineTranslator }
 
-    /** The online translator that translates the next text. Never one for audio: its text stays on the device. */
-    val nextTranslator: OnlineTranslator? get() = chosenTranslator.takeUnless { takesAudio }
-
     /** What the next text goes online with to be translated; null when it is translated on the device. */
-    val nextTranslating: OnlineChoice? get() = nextTranslator?.let { OnlineChoice(it.id, settings.translationModel) }
+    val nextTranslating: OnlineChoice? get() = chosenTranslator?.let { OnlineChoice(it.id, settings.translationModel) }
 
     /** True when the next translation sends the text to an online service. */
-    val translatesOnline: Boolean get() = nextTranslator != null
+    val translatesOnline: Boolean get() = chosenTranslator != null
 
     /** The translator of the next text as long as the user has not agreed to send text to it. */
-    val translatorWithoutConsent: OnlineTranslator? get() = nextTranslator?.takeIf { it.id !in settings.translationConsents }
+    val translatorWithoutConsent: OnlineTranslator?
+        get() {
+            val agreed = if (takesAudio) settings.audioTranslationConsents else settings.translationConsents
+            return chosenTranslator?.takeIf { it.id !in agreed }
+        }
+
+    /**
+     * The settings once the user agreed to send text to [translatorId]. The text of images and the text of audio are
+     * agreed to apart (decision 0051), so the answer counts for the kind of the input only.
+     */
+    fun agreedToTranslate(translatorId: String): Settings =
+        if (takesAudio) {
+            settings.copy(audioTranslationConsents = settings.audioTranslationConsents + translatorId)
+        } else {
+            settings.copy(translationConsents = settings.translationConsents + translatorId)
+        }
 
     /** The online translator that made [translation]; null when it was made on the device. */
     val translatedBy: OnlineTranslator? get() = translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }

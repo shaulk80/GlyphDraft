@@ -53,7 +53,7 @@ internal fun TranslationControls(result: RecognitionResult, state: AppState, con
 private fun TranslatingRow(state: AppState, controller: AppController) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         CircularProgressIndicator()
-        Text(translatingLine(state.nextTranslator))
+        Text(translatingLine(state.chosenTranslator))
         OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
     }
 }
