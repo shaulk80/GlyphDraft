@@ -12,7 +12,7 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 M8 (Claude model choice) is released as `v0.7.0`. Hand test 2026-12-11 (`docs/manual/m8.md`): all 25 rows OK, no findings, about 10 cents. Settings offers Haiku, Sonnet and Opus for online reading and, apart from it, for online translation; the Result screen names the model that answered. Decision 0049; measured: `docs/spikes/m8-model-choice.md`. The paid real-API tests have not run with the final requests, but the hand test made real calls through them.
 
-**Next step:** M9 (online speech) task 4, the recognizers in `engine`, OpenAI first (`plan.md`). Done: the spike (go with OpenAI and Gemini, decision 0050), audio text to the online translator after its own consent (decision 0051; no real call with a transcript yet) and the seam for online speech (nothing to see in the app yet). Released with M10 as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+**Next step:** M9 (online speech) task 4, second pull request: the Gemini recognizer (`plan.md`). Done: spike (OpenAI and Gemini, decision 0050), audio text to the online translator (decision 0051; no real transcript sent yet), the seam, the OpenAI recognizer in `engine` (real call ok; not in the apps). Released with M10 as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by default. Hand test 2026-12-10: one finding (Latin letters inside printed Hebrew), fixed and ok on the computer and the phone.
 
