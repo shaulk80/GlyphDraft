@@ -3,6 +3,9 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 
+/** The app's language for a code that a service names (`he`, `zh-CN`); null for none that the app knows. */
+internal fun appLanguageOf(code: String?): Language? = Language.Supported.firstOrNull { it.code == code?.substringBefore('-') }
+
 /** What a service heard in one piece of audio. [language] is null when it named none that the app knows. */
 internal class HeardPiece(val text: String, val language: Language?)
 
