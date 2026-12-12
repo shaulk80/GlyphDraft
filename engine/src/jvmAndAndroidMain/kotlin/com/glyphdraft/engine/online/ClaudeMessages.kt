@@ -84,14 +84,6 @@ internal object ClaudeMessages {
             }
         }
 
-    /** The message of an error answer; null when [body] holds none. */
-    fun errorMessageOf(body: String): String? {
-        val answer = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>
-        val error = answer?.get("error") as? Map<*, *>
-
-        return error?.get("message") as? String
-    }
-
     /**
      * A finished answer with its text trimmed. [problemWith] gives the message for a stop reason that is not a finished
      * answer, and null for a finished one.

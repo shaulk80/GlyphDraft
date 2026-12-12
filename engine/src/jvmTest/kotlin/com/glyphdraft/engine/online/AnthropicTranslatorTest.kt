@@ -14,7 +14,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class AnthropicTranslatorTest {
-    private val server = FakeClaudeServer()
+    private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
     private val translator = AnthropicTranslator(keys, server.url)
 
@@ -133,7 +133,7 @@ class AnthropicTranslatorTest {
             )
 
         for ((body, message) in cases) {
-            server.answer(FakeClaudeServer.Answer(200, body))
+            server.answer(FakeServer.Answer(200, body))
 
             assertEquals(message, failure(translate("Hello")), "answer $body")
         }
@@ -142,7 +142,7 @@ class AnthropicTranslatorTest {
 
     @Test
     fun anErrorOfTheServiceIsAFailureAndIsNotAskedAgainByTheTranslator() {
-        server.answer(FakeClaudeServer.Answer(401, """{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"""))
+        server.answer(FakeServer.Answer(401, """{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"""))
 
         assertEquals("Anthropic did not accept the API key. Check the key.", failure(translate("Hello")))
         assertEquals(1, server.requests.size)
@@ -212,7 +212,7 @@ class AnthropicTranslatorTest {
     @Test
     fun aFailureInALaterPartEndsTheTranslationAndSaysWhichPart() {
         val paragraph = "x".repeat(TranslationChunks.MAX_CHARACTERS)
-        server.answer(finished("[1] eins"), FakeClaudeServer.Answer(401, ""))
+        server.answer(finished("[1] eins"), FakeServer.Answer(401, ""))
 
         val said = failure(translate("$paragraph\n\nsecond"))
 
@@ -221,7 +221,7 @@ class AnthropicTranslatorTest {
 
     @Test
     fun aServiceThatDoesNotAnswerIsReportedAsTheOnlineTranslator() {
-        val gone = FakeClaudeServer()
+        val gone = FakeServer()
         val url = gone.url
         gone.close()
 
@@ -230,7 +230,7 @@ class AnthropicTranslatorTest {
         assertEquals("The online translator did not answer. Check the network connection and try again.", said)
     }
 
-    private fun userMessageOf(request: FakeClaudeServer.Request): String {
+    private fun userMessageOf(request: FakeServer.Request): String {
         val message = (json(request.body)["messages"] as List<*>).single() as Map<*, *>
         return message["content"] as String
     }
@@ -242,7 +242,7 @@ class AnthropicTranslatorTest {
 
     private fun failure(outcome: Outcome<Translation>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
 
-    private fun finished(text: String, model: String? = null): FakeClaudeServer.Answer {
+    private fun finished(text: String, model: String? = null): FakeServer.Answer {
         val content = listOf(mapOf("type" to "text", "text" to text))
         val body =
             buildMap {
@@ -250,7 +250,7 @@ class AnthropicTranslatorTest {
                 put("content", content)
                 model?.let { put("model", it) }
             }
-        return FakeClaudeServer.Answer(200, JsonWriter.write(body))
+        return FakeServer.Answer(200, JsonWriter.write(body))
     }
 
     private fun json(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>
