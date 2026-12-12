@@ -4,6 +4,10 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Script
 
+/** What stands between two sentences of one line: a space, or nothing in a language that is written without spaces. */
+internal val Language.sentenceSeparator: String
+    get() = if (script == Script.HAN || script == Script.JAPANESE) "" else " "
+
 /**
  * A text cut into paragraphs, lines and sentences. The translator translates [sentences] one by one and [join] puts the
  * results back into the layout of the original.
@@ -23,7 +27,7 @@ class SegmentedText internal constructor(private val paragraphs: List<List<List<
             return Outcome.Failure("Expected ${sentences.size} translated sentences but got ${translated.size}")
         }
 
-        val separator = if (target.script == Script.HAN || target.script == Script.JAPANESE) "" else " "
+        val separator = target.sentenceSeparator
         val remaining = translated.iterator()
         val result =
             paragraphs.map { lines ->

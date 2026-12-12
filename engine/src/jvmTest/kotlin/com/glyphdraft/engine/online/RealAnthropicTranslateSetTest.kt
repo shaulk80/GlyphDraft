@@ -52,7 +52,7 @@ class RealAnthropicTranslateSetTest {
             next++
         }
 
-        assertEquals(1, TranslationChunks.split(text).size)
+        assertEquals(1, TranslationChunks.split(text, Language.English).size)
         assertEquals(null, translate("long-en-he", text, Language.English, Language.Hebrew))
     }
 
