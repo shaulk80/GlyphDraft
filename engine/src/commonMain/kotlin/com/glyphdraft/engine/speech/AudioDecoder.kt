@@ -5,7 +5,7 @@ import com.glyphdraft.core.Outcome
 import kotlin.time.Duration
 
 /** Reads an audio file as the sound the speech models take. Each platform has its own implementation (decision 0032). */
-interface AudioDecoder {
+fun interface AudioDecoder {
     /**
      * Opens [audio] for reading; the caller closes what it gets. A file that cannot be opened, a format the platform does
      * not read and a damaged file are an [Outcome.Failure] with a message for the user. Blocks.

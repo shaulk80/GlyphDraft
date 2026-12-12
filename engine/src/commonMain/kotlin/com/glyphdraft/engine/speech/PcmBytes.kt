@@ -3,6 +3,12 @@ package com.glyphdraft.engine.speech
 private const val BYTE_MASK = 0xFF
 private const val BYTE_BITS = 8
 private const val FULL_SCALE_16 = 32768f
+private const val WAV_HEADER_SIZE = 44
+
+/** The name and the length in front of every part of a RIFF file. */
+private const val CHUNK_HEADER_SIZE = 8
+private const val FORMAT_SIZE = 16
+private const val FORMAT_PCM = 1
 
 /** Little-endian signed 16 bit samples, the first [length] bytes of [bytes], as floats between -1 and 1. */
 fun pcm16ToFloats(bytes: ByteArray, length: Int = bytes.size): FloatArray =
@@ -12,6 +18,42 @@ fun pcm16ToFloats(bytes: ByteArray, length: Int = bytes.size): FloatArray =
         val high = bytes[at + 1].toInt()
         ((high shl BYTE_BITS) or low) / FULL_SCALE_16
     }
+
+/** A mono 16 bit WAV file of [samples] at [sampleRate]; what lies beyond -1 and 1 is cut off there. */
+fun wavOf(samples: FloatArray, sampleRate: Int): ByteArray {
+    val dataSize = samples.size * Short.SIZE_BYTES
+    val wav = ByteArray(WAV_HEADER_SIZE + dataSize)
+    var at = 0
+
+    fun ascii(text: String) {
+        text.forEach { wav[at++] = it.code.toByte() }
+    }
+
+    fun number(value: Int, bytes: Int) {
+        for (byte in 0 until bytes) {
+            wav[at++] = (value shr (byte * BYTE_BITS)).toByte()
+        }
+    }
+
+    ascii("RIFF")
+    number(WAV_HEADER_SIZE - CHUNK_HEADER_SIZE + dataSize, Int.SIZE_BYTES)
+    ascii("WAVE")
+    ascii("fmt ")
+    number(FORMAT_SIZE, Int.SIZE_BYTES)
+    number(FORMAT_PCM, Short.SIZE_BYTES)
+    number(1, Short.SIZE_BYTES)
+    number(sampleRate, Int.SIZE_BYTES)
+    number(sampleRate * Short.SIZE_BYTES, Int.SIZE_BYTES)
+    number(Short.SIZE_BYTES, Short.SIZE_BYTES)
+    number(Short.SIZE_BITS, Short.SIZE_BYTES)
+    ascii("data")
+    number(dataSize, Int.SIZE_BYTES)
+    for (sample in samples) {
+        number((sample * FULL_SCALE_16).coerceIn(-FULL_SCALE_16, FULL_SCALE_16 - 1).toInt(), Short.SIZE_BYTES)
+    }
+
+    return wav
+}
 
 /** Little-endian 32 bit float samples, the first [length] bytes of [bytes]. */
 fun pcmFloatToFloats(bytes: ByteArray, length: Int = bytes.size): FloatArray =
