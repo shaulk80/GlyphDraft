@@ -16,7 +16,7 @@ import com.glyphdraft.engine.speech.AudioDecoder
 fun openAiSpeechRecognizer(
     keys: ApiKeyStore,
     audioDecoder: AudioDecoder,
-    baseUrl: String = OpenAiSpeechService.BASE_URL,
+    baseUrl: String = OpenAiApi.BASE_URL,
     languages: LanguageDetector = TextLanguageDetector(),
 ): SpeechRecognizer = OnlineSpeechRecognizer(audioDecoder, languages, OpenAiSpeechService(keys, baseUrl))
 
@@ -26,11 +26,11 @@ fun openAiSpeechRecognizer(
  */
 internal class OpenAiSpeechService(
     private val keys: ApiKeyStore,
-    private val baseUrl: String = BASE_URL,
+    private val baseUrl: String = OpenAiApi.BASE_URL,
     private val poster: HttpPoster = HttpPoster(subject = "online speech service"),
 ) : SpeechService {
     override suspend fun connect(): Outcome<PieceWriter> =
-        keys.usableKey(OnlineRecognizerList.OpenAi.id, VENDOR, MISSING_KEY)
+        keys.usableKey(OpenAiApi.ID, OpenAiApi.VENDOR, MISSING_KEY)
             .flatMap { key -> Outcome.Success(PieceWriter { wav, hint -> write(key, wav, hint) }) }
 
     private suspend fun write(key: String, wav: ByteArray, languageHint: Language?): Outcome<HeardPiece> {
@@ -42,14 +42,11 @@ internal class OpenAiSpeechService(
                 fileType = "audio/wav",
                 file = wav,
             )
-        val headers =
-            mapOf(
-                "content-type" to body.contentType,
-                "authorization" to "Bearer $key",
-                "user-agent" to "GlyphDraft",
-            )
+        val headers = OpenAiApi.headers(key, body.contentType)
 
-        return poster.answerBody("$baseUrl/v1/audio/transcriptions", headers, body.bytes, key, ::problemOf).flatMap(::pieceOf)
+        return poster
+            .answerBody("$baseUrl/v1/audio/transcriptions", headers, body.bytes, key, OpenAiApi::problemOf)
+            .flatMap(::pieceOf)
     }
 
     private fun fieldsFor(languageHint: Language?): List<Pair<String, String>> {
@@ -61,18 +58,9 @@ internal class OpenAiSpeechService(
         return model + ("languages[]" to languageHint.code)
     }
 
-    /** An account without credit is answered like too many requests, but waiting does not help it. */
-    private fun problemOf(answer: HttpAnswer): String {
-        if (errorFieldOf(answer.body, "code") == NO_CREDIT) {
-            return "$VENDOR reports that your account has no credit left. Check the billing of your account."
-        }
-
-        return statusMessage(VENDOR, answer)
-    }
-
     private fun pieceOf(body: String): Outcome<HeardPiece> {
         val answer = jsonObjectOf(body)
-        val text = answer?.get("text") as? String ?: return Outcome.Failure("The answer of $VENDOR could not be read.")
+        val text = answer?.get("text") as? String ?: return unreadableAnswer(OpenAiApi.VENDOR)
 
         return Outcome.Success(HeardPiece(text, languageOf(answer)))
     }
@@ -85,11 +73,7 @@ internal class OpenAiSpeechService(
     }
 
     companion object {
-        const val BASE_URL = "https://api.openai.com"
         const val MODEL = "gpt-transcribe"
         const val MISSING_KEY = "Enter your OpenAI API key to write down speech online."
-
-        private const val VENDOR = "OpenAI"
-        private const val NO_CREDIT = "insufficient_quota"
     }
 }

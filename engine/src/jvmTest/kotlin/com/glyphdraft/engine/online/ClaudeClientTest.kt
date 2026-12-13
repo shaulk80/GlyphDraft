@@ -160,19 +160,6 @@ class ClaudeClientTest {
 
     private class ErrorCase(val status: Int, val body: String, val message: String, val headers: Map<String, String> = emptyMap())
 
-    private class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
-        val asked = ArrayList<String>()
-
-        override suspend fun load(readerId: String): Outcome<String?> {
-            asked.add(readerId)
-            return outcome
-        }
-
-        override suspend fun save(readerId: String, key: String): Outcome<Unit> = Outcome.Failure("not used")
-
-        override suspend fun remove(readerId: String): Outcome<Unit> = Outcome.Failure("not used")
-    }
-
     private companion object {
         const val KEY = "sk-ant-test-key"
         const val KEY_ID = "anthropic"

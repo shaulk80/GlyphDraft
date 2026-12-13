@@ -1,10 +1,8 @@
 package com.glyphdraft.engine.online
 
-import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
-import com.glyphdraft.engine.translation.JsonReader
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +28,7 @@ class AnthropicTranslatorTest {
         val request = server.requests.single()
         assertEquals("POST /v1/messages", "${request.method} ${request.path}")
         assertEquals(KEY, request.headers["x-api-key"])
-        val body = json(request.body)
+        val body = jsonOf(request.body)
         assertEquals("claude-haiku-5-5", body["model"])
         assertEquals(32000.0, body["max_tokens"])
         assertEquals(mapOf("effort" to "low"), body["output_config"])
@@ -53,7 +51,7 @@ class AnthropicTranslatorTest {
 
             runBlocking { anthropicTranslator(keys, server.url, model).translate("Hello", Language.English, Language.German) }
 
-            val body = json(server.requests.last().body)
+            val body = jsonOf(server.requests.last().body)
             assertEquals(
                 listOf(model.id, mapOf("effort" to "low"), fallbacks),
                 listOf(body["model"], body["output_config"], body["fallbacks"]),
@@ -231,7 +229,7 @@ class AnthropicTranslatorTest {
     }
 
     private fun userMessageOf(request: FakeServer.Request): String {
-        val message = (json(request.body)["messages"] as List<*>).single() as Map<*, *>
+        val message = (jsonOf(request.body)["messages"] as List<*>).single() as Map<*, *>
         return message["content"] as String
     }
 
@@ -251,21 +249,6 @@ class AnthropicTranslatorTest {
                 model?.let { put("model", it) }
             }
         return FakeServer.Answer(200, JsonWriter.write(body))
-    }
-
-    private fun json(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>
-
-    private class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
-        val asked = ArrayList<String>()
-
-        override suspend fun load(readerId: String): Outcome<String?> {
-            asked.add(readerId)
-            return outcome
-        }
-
-        override suspend fun save(readerId: String, key: String): Outcome<Unit> = Outcome.Failure("not used")
-
-        override suspend fun remove(readerId: String): Outcome<Unit> = Outcome.Failure("not used")
     }
 
     private companion object {

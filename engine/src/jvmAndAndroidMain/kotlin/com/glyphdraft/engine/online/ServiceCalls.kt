@@ -71,5 +71,20 @@ internal fun errorFieldOf(body: String, name: String): String? = errorOf(body)?.
 /** The `error` object of an error answer; null when [body] holds none. */
 internal fun errorOf(body: String): Map<*, *>? = jsonObjectOf(body)?.get("error") as? Map<*, *>
 
+/** The object in the answer of [vendor] to a request that succeeded; a failure when [body] holds none. */
+internal fun answerObjectOf(vendor: String, body: String): Outcome<Map<*, *>> {
+    val parsed =
+        when (val read = JsonReader.parse(body)) {
+            is Outcome.Failure -> return unreadableAnswer(vendor, read.cause)
+            is Outcome.Success -> read.value
+        }
+    val answer = parsed as? Map<*, *> ?: return unreadableAnswer(vendor)
+
+    return Outcome.Success(answer)
+}
+
+/** The objects of the JSON array [value]; none when it is no array. */
+internal fun objectsOf(value: Any?): List<Map<*, *>> = (value as? List<*>)?.filterIsInstance<Map<*, *>>().orEmpty()
+
 /** [body] as a JSON object; null when it is none. */
 internal fun jsonObjectOf(body: String): Map<*, *>? = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>

@@ -10,9 +10,6 @@ import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
-import com.glyphdraft.engine.translation.JsonReader
-import java.awt.image.BufferedImage
-import java.io.ByteArrayOutputStream
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.AfterTest
@@ -26,7 +23,7 @@ class AnthropicOcrEngineTest {
     private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
     private val engine = engine(keys)
-    private val page = ImageInput("page.png", png(4000, 1000))
+    private val page = ImageInput("page.png", pngOf(4000, 1000))
 
     @AfterTest
     fun close() = server.close()
@@ -43,7 +40,7 @@ class AnthropicOcrEngineTest {
             listOf(KEY, "2026-10-21", "server-side-fallback-2026-07-01", "application/json"),
             listOf("x-api-key", "anthropic-version", "anthropic-beta", "content-type").map { request.headers[it] },
         )
-        val body = json(request.body)
+        val body = jsonOf(request.body)
         assertEquals("claude-opus-5-5", body["model"])
         assertEquals(16000.0, body["max_tokens"])
         assertEquals(mapOf("effort" to "low"), body["output_config"])
@@ -74,7 +71,7 @@ class AnthropicOcrEngineTest {
 
             runBlocking { engine(keys, model).recognize(page, null) }
 
-            val body = json(server.requests.last().body)
+            val body = jsonOf(server.requests.last().body)
             assertEquals(
                 listOf(model.id, mapOf("effort" to effort), fallbacks),
                 listOf(body["model"], body["output_config"], body["fallbacks"]),
@@ -129,7 +126,7 @@ class AnthropicOcrEngineTest {
 
         read(correct = true)
 
-        val message = (json(server.requests.single().body)["messages"] as List<*>).single() as Map<*, *>
+        val message = (jsonOf(server.requests.single().body)["messages"] as List<*>).single() as Map<*, *>
         val prompt = ((message["content"] as List<*>)[1] as Map<*, *>)["text"] as String
         assertTrue(prompt.startsWith("First transcribe all the text in this image"), prompt)
         assertTrue("a line containing only === corrected === and after it" in prompt, prompt)
@@ -305,27 +302,6 @@ class AnthropicOcrEngineTest {
                 model?.let { put("model", it) }
             }
         return FakeServer.Answer(200, JsonWriter.write(body))
-    }
-
-    private fun json(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>
-
-    private fun png(width: Int, height: Int): ByteArray {
-        val bytes = ByteArrayOutputStream()
-        ImageIO.write(BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png", bytes)
-        return bytes.toByteArray()
-    }
-
-    private class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
-        val asked = ArrayList<String>()
-
-        override suspend fun load(readerId: String): Outcome<String?> {
-            asked.add(readerId)
-            return outcome
-        }
-
-        override suspend fun save(readerId: String, key: String): Outcome<Unit> = Outcome.Failure("not used")
-
-        override suspend fun remove(readerId: String): Outcome<Unit> = Outcome.Failure("not used")
     }
 
     private companion object {

@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
 
 /** What is asked of a model: how it is to behave ([system]) and the request itself ([user]). */
@@ -15,6 +16,18 @@ internal class ModelAnswer(
 ) {
     /** With plain line ends and nothing around it, whatever the service sends. */
     val text: String = rawText.replace("\r\n", "\n").trim()
+}
+
+/**
+ * The name of the model that an answer says it is from; [asked] when it names none, its id when it is neither that nor one
+ * of [known].
+ */
+internal fun answeredModelName(answeredId: String?, asked: OnlineModel, known: List<OnlineModel> = emptyList()): String {
+    if (answeredId == null || answeredId == asked.id) {
+        return asked.name
+    }
+
+    return known.firstOrNull { it.id == answeredId }?.name ?: answeredId
 }
 
 /** A model of an online service that reads a page: what differs from vendor to vendor. */
