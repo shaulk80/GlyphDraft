@@ -10,6 +10,7 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
@@ -36,8 +37,9 @@ import kotlinx.coroutines.sync.withLock
  *
  * [onDevice] reads unless the settings name one of the [online] readers, and [translator] translates unless they name one
  * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
- * when it could not be saved. With [speech] the app takes audio files too; speech is recognized on the device only, and
- * its text is translated like that of an image, with a consent of its own before it first goes online.
+ * when it could not be saved. With [speech] the app takes audio files too; speech is heard on the device unless the
+ * settings name one of its online services, which gets no audio before the user agreed. Its text is translated like that
+ * of an image, with a consent of its own before it first goes online.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -61,6 +63,7 @@ class AppController(
                 onlineReaders = online.readers,
                 onlineTranslators = onlineTranslation.translators,
                 offersAudio = speech != null,
+                onlineRecognizers = speech?.online?.recognizers.orEmpty(),
                 offersCamera = offersCamera,
             ),
         )
@@ -181,8 +184,8 @@ class AppController(
 
     /**
      * Reads the chosen image, or writes down the chosen audio, then translates the text when a target is chosen. On the
-     * device it offers the download of the models for the language first when they are not installed; reading an image
-     * online needs none, but asks for the user's consent before the first image is sent to a reader.
+     * device it offers the download of the models for the language first when they are not installed; reading or hearing
+     * online needs none, but asks for the user's consent before the first upload to a service.
      */
     fun recognize() {
         val current = state.value
@@ -201,6 +204,7 @@ class AppController(
 
     private fun packsNeeded(current: AppState): List<ModelPack> =
         when {
+            current.takesAudio && current.hearsOnline -> emptyList()
             current.takesAudio -> installFlow.speechPacksNeededFor(current.language)
             current.readsOnline -> emptyList()
             else -> installFlow.packsNeededFor(current.language)
@@ -266,6 +270,26 @@ class AppController(
     /** The user did not agree: nothing is sent, and the next reading asks again. */
     fun dismissConsent() {
         mutableState.update { it.copy(consentPrompt = null, onceReader = null) }
+    }
+
+    /** The user agreed that audio is sent to the service that was asked about; the audio is written down. */
+    fun confirmRecognitionConsent() {
+        val recognizer = state.value.recognitionConsentPrompt
+        if (recognizer == null) {
+            return
+        }
+
+        mutableState.update {
+            val agreed = it.settings.recognitionConsents + recognizer.id
+            it.copy(recognitionConsentPrompt = null, settings = it.settings.copy(recognitionConsents = agreed))
+        }
+        persistSettings()
+        recognize()
+    }
+
+    /** The user did not agree: nothing is sent, and the next recognition asks again. */
+    fun dismissRecognitionConsent() {
+        mutableState.update { it.copy(recognitionConsentPrompt = null) }
     }
 
     /** The user agreed that text is sent to the translator that was asked about; the translation goes on. */
@@ -467,6 +491,13 @@ class AppController(
         lookUpChosenKey()
     }
 
+    /** Writes down speech with the online service [recognizerId] from now on; null hears it on the device. */
+    fun chooseRecognizer(recognizerId: String?) {
+        mutableState.update { it.copy(settings = it.settings.copy(onlineRecognizer = recognizerId)) }
+        persistSettings()
+        lookUpChosenKey()
+    }
+
     /** Translates text with the online translator [translatorId] from now on; null translates it on the device. */
     fun chooseTranslator(translatorId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineTranslator = translatorId)) }
@@ -532,6 +563,7 @@ class AppController(
         when {
             state.value.installPrompt != null -> dismissInstall()
             state.value.consentPrompt != null -> dismissConsent()
+            state.value.recognitionConsentPrompt != null -> dismissRecognitionConsent()
             state.value.translationConsentPrompt != null -> dismissTranslationConsent()
             state.value.activity == Activity.Recognizing || state.value.activity == Activity.Translating -> cancelRecognition()
             else -> back()
@@ -612,20 +644,28 @@ class AppController(
 
     private suspend fun listen(audio: AudioInput) {
         val flow = speechFlow ?: return
+        // The one gate before audio can leave the device. Nothing suspends between it and the choice of the recognizer.
+        val unasked = state.value.recognizerWithoutConsent
+        if (unasked != null) {
+            mutableState.update { it.copy(recognitionConsentPrompt = unasked) }
+            return
+        }
+
+        val recognizer = state.value.chosenRecognizer
         when (val outcome = flow.recognize(audio)) {
-            is Outcome.Success -> heard(outcome.value, audio.name)
+            is Outcome.Success -> heard(outcome.value, audio.name, recognizer)
             is Outcome.Failure -> showNotice(outcome.message, isError = true)
         }
     }
 
     /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
-    private suspend fun heard(result: RecognitionResult, name: String) {
+    private suspend fun heard(result: RecognitionResult, name: String, recognizer: OnlineRecognizer?) {
         if (result.text.isBlank()) {
             showNotice("No speech was heard in $name.", isError = false)
             return
         }
 
-        readSucceeded(result)
+        readSucceeded(result, heardBy = recognizer)
     }
 
     /** One reading by [reader] though the settings read on the device; the key is looked up first, the image stays if it is missing. */
@@ -657,9 +697,12 @@ class AppController(
         showNotice(text, isError = false)
     }
 
-    /** Shows the text, then translates it when a target is chosen and the engine trusts what it read; [readBy] is the online reader, if any. */
-    private suspend fun readSucceeded(result: RecognitionResult, readBy: OnlineReader? = null) {
-        showResult(result, readBy)
+    /**
+     * Shows the text, then translates it when a target is chosen and the engine trusts what it read. [readBy] is the
+     * online reader of an image and [heardBy] the online service that wrote down audio, if any.
+     */
+    private suspend fun readSucceeded(result: RecognitionResult, readBy: OnlineReader? = null, heardBy: OnlineRecognizer? = null) {
+        showResult(result, readBy, heardBy)
         val target = state.value.target
         if (target != null && !result.lowQuality) {
             translateResult(result, target)
@@ -710,7 +753,12 @@ class AppController(
     private fun lookUpChosenKey() {
         // Reading on the device still shows the key field of the reader that the hint offers (decision 0031).
         val current = state.value
-        val ids = listOfNotNull(current.settings.onlineReader ?: current.hintReader?.id, current.settings.onlineTranslator).distinct()
+        val ids =
+            listOfNotNull(
+                current.settings.onlineReader ?: current.hintReader?.id,
+                current.settings.onlineTranslator,
+                current.settings.onlineRecognizer,
+            ).distinct()
         for (id in ids) {
             scope.launch { keyFlow.lookUp(id) }
         }
@@ -735,11 +783,11 @@ class AppController(
         }
     }
 
-    private fun showResult(result: RecognitionResult, readBy: OnlineReader?) {
+    private fun showResult(result: RecognitionResult, readBy: OnlineReader?, heardBy: OnlineRecognizer?) {
         // A second reading from the Result screen (the hints) replaces the result there instead of stacking a second screen.
         mutableState.update {
             val stack = if (it.screen == Screen.Result) it.backStack else it.backStack + Screen.Result
-            it.copy(result = result, readBy = readBy, showsAsWritten = false, translation = null, backStack = stack)
+            it.copy(result = result, readBy = readBy, heardBy = heardBy, showsAsWritten = false, translation = null, backStack = stack)
         }
     }
 

@@ -19,6 +19,7 @@ import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.online.AwtJpegEncoder
 import com.glyphdraft.engine.onlineReading
+import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
@@ -47,13 +48,19 @@ fun main() {
     // The models are opened on first use, so building the engine costs nothing at start.
     val decoder = AwtImageDecoder()
     // A computer has the memory for the more accurate speech model, so it is the one offered (decision 0041).
-    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, JvmAudioDecoder(), SpeechManifest.SMALL)
+    val audioDecoder = JvmAudioDecoder()
+    val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, audioDecoder, SpeechManifest.SMALL)
     val onDevice = LoggingOcrEngine(engine.engine) { message, cause -> logOutcome(log, message, cause) }
     val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     val online =
         onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, model, reading ->
             LoggingOcrEngine(reading, "${reader.id}, model ${model.id}") { message, cause -> logOutcome(log, message, cause) }
+        }
+    // The same holds for audio and the speech services.
+    val onlineSpeech =
+        onlineRecognition(online, audioDecoder) { recognizer, hearing ->
+            LoggingSpeechRecognizer(hearing, recognizer.id) { message, cause -> logOutcome(log, message, cause) }
         }
     removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)
@@ -84,7 +91,7 @@ fun main() {
                             log,
                         ),
                         online,
-                        SpeechInput(DesktopAudioPicker(chooser, log), speech),
+                        SpeechInput(DesktopAudioPicker(chooser, log), speech, onlineSpeech),
                         onlineTranslation = onlineTranslation(online),
                     )
                 }
