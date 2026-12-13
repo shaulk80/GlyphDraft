@@ -10,11 +10,11 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-M8 (Claude model choice, decision 0049) and M7 (online translation, 0045 to 0047) are released; their hand tests passed (`docs/manual/m7.md`, `m8.md`). The paid real-API tests have not run with M8's final requests; the hand test made real calls through them.
+M7 (online translation) and M8 (Claude model choice) are released, hand tests passed. The paid real-API tests have not run with M8's final requests; the hand test made real calls through them.
 
 M9 (online speech: OpenAI or Gemini, decisions 0050 and 0051) is done, not released yet. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause not looked into; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-M10 (OpenAI and Gemini for reading and translating): task 1, the spike, is done: go, with `gpt-6.2-sol` and `gemini-4-hydrogen` for reading, `gpt-6.1-terra` and `gemini-4-hydrogen` for translating (decision 0052). **Next: task 2**, shared parts in `engine`. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M10 (OpenAI and Gemini for reading and translating): task 1, the spike, is done: go, with `gpt-6.2-sol` and `gemini-4-hydrogen` for reading, `gpt-6.1-terra` and `gemini-4-hydrogen` for translating (decision 0052). Task 2 (shared parts in `engine`) is done; Claude's requests are unchanged byte for byte (no paid call). **Next: task 3**, the OpenAI and Gemini readers. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 

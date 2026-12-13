@@ -38,7 +38,7 @@ Design notes from the code (2026-12-13):
 
 Tasks (one pull request each, `docs/status.md` updated in each):
 1. **Spike and gate.** Done 2026-12-13: go; reading `gpt-6.2-sol` and `gemini-4-hydrogen`, translating `gpt-6.1-terra` and `gemini-4-hydrogen`, all at effort `low` (decision 0052, `docs/spikes/m10-online-services.md`).
-2. **Shared parts in `engine`:** the reading and translating common to all services, out of the Claude classes; no change of behaviour.
+2. **Shared parts in `engine`.** Done 2026-12-13: the reading and translating common to all services, out of the Claude classes; no change of behaviour.
 3. **Readers in `engine`** (OpenAI, then Gemini): request, correction, errors, fake-server tests, a paid real-API test on the owner's word.
 4. **Translators in `engine`** (OpenAI, then Gemini): the same.
 5. **Wiring and UI:** provider lists, choices, key fields, consent and data-use texts, the marks on Home, Settings and Result.
