@@ -84,6 +84,20 @@ Error in percent, 10 minutes each; skipped words in brackets where above 1 %.
 
 **Added with task 4 (2026-12-12):** the app levels with a moving window, not per clip: each 0.1 s is amplified until the loudest sample within 1 s of it is at 0.7 of full scale, by 40 dB at most (`SpeechLeveller`). On the unlevelled Hebrew file `small` then has 46.1 % word error (as recorded 63.4, per clip 46.3). With the app's recognizer `gpt-transcribe` then had 17.2 % on that file (1.7 % of the words skipped; as recorded it was 38.6 and 18.9, levelled per clip 20.0 and 2.3), and on one fixture clip per language 0 % to 3.7 % (`RealOpenAiSpeechTest`, about 5 US cents).
 
+**Gemini with the app's recognizer (2026-12-13, task 4, `RealGeminiSpeechTest`):** all files were read, the Chinese one and the unlevelled Hebrew one included. Percent; long files with the language given, clips without.
+
+| File, 10 minutes | error | skipped | added | longest stretch without a mark, characters | seconds |
+|---|---|---|---|---|---|
+| en | 0.0 | 0.0 | 0.0 | 122 | 20 |
+| zh | 1.4 | 0.0 | 0.1 | 45 | 46 |
+| ru, FLEURS | 2.3 | 0.2 | 0.0 | 228 | 34 |
+| he, FLEURS, as recorded | 14.3 | 0.4 | 1.8 | 172 | 43 |
+
+- **Against `gpt-transcribe`** with the same pieces and levelling: better on the Hebrew file (17.2 before). On en, zh and ru its figures are those of the spike's pieces (0.2, 0.6, 1.8), so they are close but not the same test.
+- **The left-out piece** of the spike was in the English file (6.0 % error, 5.8 % skipped then). Cut as the app cuts, nothing is missing. This does not show that it cannot happen again.
+- **One fixture clip per language:** he 10.3, ja 2.4, de 2.3, the other five 0.0; the language was detected on all 8.
+- About 41 minutes of audio, 0.13 US dollars at list price, not billed.
+
 ## Calls and cost
 
 | Model | answered | refused by a limit | 503 "high demand" | mean s, short clip | US dollars at list price |

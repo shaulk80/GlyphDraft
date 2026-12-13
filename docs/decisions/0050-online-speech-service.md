@@ -30,5 +30,5 @@ The spike proposed OpenAI alone: Google's terms say the API is not for consumer 
 - Tasks 3 to 5 are built for two online recognizers in `SelectableSpeechRecognizer`, each with its own key, key field and consent.
 - Task 4 is two pull requests: OpenAI (multipart request, levelling, measured on the Hebrew files of the spike), then Gemini (`generateContent` with the audio inline).
 - A reached daily limit gets a message of its own that says to wait for the next day or use a paid key.
-- Not measured for Gemini: the long Chinese file, part of the long Russian one, the Hebrew one as recorded, and whether a left-out piece is read when cut in another place. To be measured with task 4.
+- Not measured for Gemini: the long Chinese file, part of the long Russian one, the Hebrew one as recorded, and whether a left-out piece is read when cut in another place. To be measured with task 4. Measured on 2026-12-13 with the app's recognizer: all four read, nothing left out (`docs/spikes/m9-online-speech.md`).
 - The README repeats the figures of the notes; change them together.
