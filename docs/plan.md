@@ -42,7 +42,7 @@ Tasks (one pull request each, `docs/status.md` updated in each):
 4. **Recognizers in `engine`,** two pull requests (OpenAI, done; Gemini, done): request, pieces of long audio, level, progress, cancel, errors, fake-server tests; a paid real-API test, only on the owner's word.
 5. **UI**, done: Settings section (choice, keys, what is sent, Gemini's conditions), consent before the first upload, no model-download offer, the marks on Home and Result; both recognizers are in the apps.
 6. **End to end and docs**, done: README (privacy, limits, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m9.md`, emulator smoke.
-7. **Hand test**, also with the owner's own voice on the phone and the computer.
+7. **Hand test**, done 2026-12-13 (nothing to fix), also with the owner's own voice on the phone and the computer.
 
 ## Roadmap (order agreed 2026-12-10)
 
