@@ -4,7 +4,7 @@ Updated: 2026-12-13. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M8 are done; the latest release is `v0.7.0` (choice of the Claude model), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m8.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M9 are done; the latest release is `v0.7.0` (choice of the Claude model), the Releases page lists the rest. Hand tests: `docs/manual/m3.md` to `m9.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
 
@@ -12,7 +12,9 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 M8 (Claude model choice) is released as `v0.7.0`. Hand test 2026-12-11 (`docs/manual/m8.md`): all 25 rows OK, no findings, about 10 cents. Decision 0049; measured: `docs/spikes/m8-model-choice.md`. The paid real-API tests have not run with the final requests; the hand test made real calls through them.
 
-**Next step:** M9 (online speech) task 7, the owner's hand test (`docs/manual/m9.md`). Done: spike (decision 0050), audio text to the online translator (decision 0051), recognizers (real calls ok), UI, and end to end and docs: README, `architecture.md`, checklist, and the emulator smoke chooses each service (run locally, no key, nothing sent). Not tried: a real key in a running app, a one-hour file, a real transcript to the translator. Released with M10 as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M9 (online speech: OpenAI or Gemini, decisions 0050 and 0051) is done, not released yet. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause not looked into; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
+
+**Next step:** plan M10 (other services for reading and translating). M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by default. Hand test 2026-12-10: one finding (Latin letters inside printed Hebrew), fixed and ok on the computer and the phone.
 
