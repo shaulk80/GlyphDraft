@@ -40,7 +40,7 @@ Tasks (one pull request each, `docs/status.md` updated in each):
 2. **Text from audio to the online translator**, done (decision 0051): the second consent, the settings field, the texts, and a long transcript line cut for the translator.
 3. **Seam in `core`**, done: `OnlineRecognizer` (with the service's conditions), `OnlineRecognition`, `SelectableSpeechRecognizer`, the two `Settings` fields; `OnlineRecognizerList` and the saving of the settings are in too.
 4. **Recognizers in `engine`,** two pull requests (OpenAI, done; Gemini, done): request, pieces of long audio, level, progress, cancel, errors, fake-server tests; a paid real-API test, only on the owner's word.
-5. **UI:** Settings section (choice, keys, what is sent, Gemini's conditions), consent before the first upload, no model-download offer, the marks on Home and Result.
+5. **UI**, done: Settings section (choice, keys, what is sent, Gemini's conditions), consent before the first upload, no model-download offer, the marks on Home and Result; both recognizers are in the apps.
 6. **End to end and docs:** README (privacy, limits, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m9.md`, emulator smoke.
 7. **Hand test**, also with the owner's own voice on the phone and the computer.
 
