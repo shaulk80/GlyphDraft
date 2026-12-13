@@ -20,6 +20,7 @@ import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AndroidImageDecoder
 import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
+import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
@@ -49,14 +50,22 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     /** What the camera screen draws; it shows a taken photo with the decoder that also reads it. */
     val camera: CameraHost = AndroidCameraHost { bytes -> decoder.decodeUpright(bytes, REVIEW_MAX_SIDE) }
 
+    private val audioDecoder = AndroidAudioDecoder()
+
     // The models are opened on first use, so building the engine costs nothing at start.
     // The smaller speech model is offered: the other needs memory a phone may not have (decision 0041).
-    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, AndroidAudioDecoder(), SpeechManifest.BASE)
+    private val engine = OnDeviceEngine(dataDirectory.resolve("models"), decoder, audioDecoder, SpeechManifest.BASE)
 
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     private val online =
         onlineReading(dataDirectory, decoder, AndroidJpegEncoder(), KeystoreKeyProtection(), fileLog) { reader, model, reading ->
             LoggingOcrEngine(reading, "${reader.id}, model ${model.id}", ::logRecognition)
+        }
+
+    // The same holds for audio and the speech services.
+    private val onlineSpeech =
+        onlineRecognition(online, audioDecoder) { recognizer, hearing ->
+            LoggingSpeechRecognizer(hearing, recognizer.id, ::logRecognition)
         }
 
     val controller =
@@ -80,7 +89,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             speech =
                 SpeechInput(
                     AndroidAudioPicker(application.contentResolver, openBridge),
-                    LoggingSpeechRecognizer(engine.speech, ::logRecognition),
+                    LoggingSpeechRecognizer(engine.speech, log = ::logRecognition),
+                    onlineSpeech,
                 ),
         )
 
