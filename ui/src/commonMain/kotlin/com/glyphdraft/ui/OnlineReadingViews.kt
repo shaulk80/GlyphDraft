@@ -51,8 +51,23 @@ internal const val REMOVE_KEY_TITLE = "Remove the API key?"
 
 internal const val CONFIRM_REMOVE_LABEL = "Remove"
 
-internal fun removeKeyQuestion(reader: OnlineReader): String =
-    "The key for ${reader.name} is deleted from this device. To read online again you have to enter it again."
+internal const val READING_ONLINE_USE = "Reading online"
+
+/** An online service as far as its key field goes; the words differ between the steps. */
+internal data class KeyedService(
+    val id: String,
+    val name: String,
+    val fieldLabel: String,
+    /** What needs the key, as the start of "... needs your own key.". */
+    val use: String,
+    /** What is done with the key, as in "To ... again you have to enter it again.". */
+    val action: String,
+)
+
+internal fun OnlineReader.keyed() = KeyedService(id, name, API_KEY_LABEL, READING_ONLINE_USE, "read online")
+
+internal fun removeKeyQuestion(service: KeyedService): String =
+    "The key for ${service.name} is deleted from this device. To ${service.action} again you have to enter it again."
 
 internal fun onlineLabel(reader: OnlineReader): String = "Online: ${reader.name}"
 
@@ -61,11 +76,11 @@ internal fun leavesDeviceNote(reader: OnlineReader): String =
 
 internal fun consentTitle(reader: OnlineReader): String = "Send images to ${reader.name}?"
 
-internal fun keyLine(status: KeyStatus?): String =
+internal fun keyLine(status: KeyStatus?, use: String = READING_ONLINE_USE): String =
     when (status) {
         null -> "Looking for a stored key…"
         KeyStatus.Stored -> "A key is stored. It is not shown again."
-        KeyStatus.Missing -> "No key is stored. Reading online needs your own key."
+        KeyStatus.Missing -> "No key is stored. $use needs your own key."
         KeyStatus.Unreadable -> "The stored key cannot be read. Enter it again."
     }
 
@@ -89,7 +104,7 @@ internal fun ReadingSection(state: AppState, controller: AppController) {
             LeavesDeviceMark(reader)
             ModelChoice(READING_MODEL_TITLE, reader.models, state.settings.readingModel, controller::chooseReadingModel)
             ReaderTerms(reader, state.settings.readingModel)
-            ApiKeyField(reader, state.keys[reader.id], controller)
+            ApiKeyField(reader.keyed(), state.keys[reader.id], controller)
             CorrectionSetting(state, controller)
         }
     }
@@ -119,7 +134,7 @@ internal fun ModelChoice(title: String, models: OnlineModels, chosenId: String?,
 private fun HintReaderKey(reader: OnlineReader, status: KeyStatus?, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(hintKeyNote(reader), style = MaterialTheme.typography.bodySmall)
-        ApiKeyField(reader, status, controller)
+        ApiKeyField(reader.keyed(), status, controller)
     }
 }
 
@@ -144,41 +159,46 @@ internal fun ServiceTerms(dataUse: String, model: OnlineModel, termsUrl: String)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(dataUse)
         Text("Model: ${model.id}", style = MaterialTheme.typography.bodySmall)
-        // Selectable, so the address can be copied into a browser.
-        SelectionContainer { Text("Terms: $termsUrl", style = MaterialTheme.typography.bodySmall) }
+        TermsAddress(termsUrl)
     }
+}
+
+/** Selectable, so the address can be copied into a browser. */
+@Composable
+internal fun TermsAddress(termsUrl: String) {
+    SelectionContainer { Text("Terms: $termsUrl", style = MaterialTheme.typography.bodySmall) }
 }
 
 /** Enter, replace or remove the user's own key. What is typed stays in this field only and is dropped once it is stored. */
 @Composable
-private fun ApiKeyField(reader: OnlineReader, status: KeyStatus?, controller: AppController) {
-    var typed by remember(reader.id) { mutableStateOf("") }
+internal fun ApiKeyField(service: KeyedService, status: KeyStatus?, controller: AppController) {
+    var typed by remember(service.id) { mutableStateOf("") }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedTextField(
             value = typed,
             onValueChange = { typed = it },
-            label = { Text(API_KEY_LABEL) },
+            label = { Text(service.fieldLabel) },
             singleLine = true,
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
             modifier = Modifier.fillMaxWidth(),
         )
-        Text(keyLine(status), style = MaterialTheme.typography.bodySmall)
+        Text(keyLine(status, service.use), style = MaterialTheme.typography.bodySmall)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button(onClick = { controller.saveApiKey(reader.id, typed) { typed = "" } }, enabled = typed.isNotBlank()) {
+            Button(onClick = { controller.saveApiKey(service.id, typed) { typed = "" } }, enabled = typed.isNotBlank()) {
                 Text("Save key")
             }
             val removable = status == KeyStatus.Stored || status == KeyStatus.Unreadable
-            RemoveKeyButton(reader, removable, controller)
+            RemoveKeyButton(service, removable, controller)
         }
     }
 }
 
 /** "Remove key" and the question it asks first, so that one wrong click does not lose the key. */
 @Composable
-private fun RemoveKeyButton(reader: OnlineReader, enabled: Boolean, controller: AppController) {
+private fun RemoveKeyButton(service: KeyedService, enabled: Boolean, controller: AppController) {
     // Saveable, so the question stays when an Android screen is rotated.
-    var asking by rememberSaveable(reader.id) { mutableStateOf(false) }
+    var asking by rememberSaveable(service.id) { mutableStateOf(false) }
     OutlinedButton(onClick = { asking = true }, enabled = enabled) { Text(REMOVE_KEY_LABEL) }
     if (!asking) {
         return
@@ -187,11 +207,11 @@ private fun RemoveKeyButton(reader: OnlineReader, enabled: Boolean, controller: 
     AlertDialog(
         onDismissRequest = { asking = false },
         title = { Text(REMOVE_KEY_TITLE) },
-        text = { Text(removeKeyQuestion(reader)) },
+        text = { Text(removeKeyQuestion(service)) },
         confirmButton = {
             TextButton(onClick = {
                 asking = false
-                controller.removeApiKey(reader.id)
+                controller.removeApiKey(service.id)
             }) { Text(CONFIRM_REMOVE_LABEL) }
         },
         dismissButton = { TextButton(onClick = { asking = false }) { Text("Cancel") } },

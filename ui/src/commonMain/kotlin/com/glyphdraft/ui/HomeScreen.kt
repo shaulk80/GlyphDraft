@@ -86,7 +86,8 @@ private fun LanguageSection(state: AppState, controller: AppController) {
             onSelected = controller::selectLanguage,
             input = state.inputKind,
         )
-        if (state.takesAudio) {
+        // Both notes are about the speech models of the device.
+        if (state.takesAudio && !state.hearsOnline) {
             val language = state.language
             val note = if (language == null) DETECTION_NOTE else speechAccuracyNote(state, language)
             note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -137,7 +138,7 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
         val title = if (state.takesAudio) "Write down the speech" else "Read the text"
         Text("$step. $title", style = MaterialTheme.typography.titleMedium)
         if (state.takesAudio) {
-            Text(AUDIO_STAYS_NOTE, style = MaterialTheme.typography.bodySmall)
+            AudioPlaceNote(state.chosenRecognizer)
         } else {
             state.chosenReader?.let { LeavesDeviceMark(it) }
         }
@@ -146,7 +147,7 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
                 Text(if (state.takesAudio) "Recognize speech" else "Recognize text")
             }
         } else if (state.takesAudio) {
-            SpeechProgressRow(state.speechProgress, controller::cancelRecognition)
+            SpeechProgressRow(state.speechProgress, state.hearsOnline, controller::cancelRecognition)
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()

@@ -37,8 +37,8 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withContext
 import kotlin.coroutines.coroutineContext
 
-private val talk = AudioInput("talk.m4a", 1_000) { Outcome.Failure("the fake recognizer opens nothing") }
-private val heard = RecognitionResult("good morning", Language.English, detected = true)
+internal val talk = AudioInput("talk.m4a", 1_000) { Outcome.Failure("the fake recognizer opens nothing") }
+internal val heard = RecognitionResult("good morning", Language.English, detected = true)
 
 private val baseSpeech =
     ModelPack("speech-base", "Speech", Language.Supported.toSet(), 78, kind = PackKind.Speech)
@@ -47,12 +47,12 @@ private val smallSpeech =
 private val germanModel =
     ModelPack("mt-en-de", "English to German", emptySet(), 100, TranslationDirection(Language.English, Language.German))
 
-private class FakeAudioPicker(var outcome: Outcome<AudioInput?> = Outcome.Success(talk)) : AudioPicker {
+internal class FakeAudioPicker(var outcome: Outcome<AudioInput?> = Outcome.Success(talk)) : AudioPicker {
     override suspend fun pick(): Outcome<AudioInput?> = outcome
 }
 
 /** Reports [progress] and then waits on [gate] when set, like a native step that cannot be interrupted. */
-private class FakeRecognizer(var outcome: Outcome<RecognitionResult> = Outcome.Success(heard)) : SpeechRecognizer {
+internal class FakeRecognizer(var outcome: Outcome<RecognitionResult> = Outcome.Success(heard)) : SpeechRecognizer {
     var progress: SpeechProgress? = null
     var gate: CompletableDeferred<Unit>? = null
     var lateReport: SpeechProgress? = null

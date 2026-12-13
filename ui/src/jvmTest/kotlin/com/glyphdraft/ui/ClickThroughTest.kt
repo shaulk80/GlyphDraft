@@ -360,7 +360,7 @@ class ClickThroughTest {
             onNodeWithText("Recognizing speech needs the model \"Speech (more accurate)\": 250.0 MB, downloaded once.").assertExists()
             onAllNodes(hasText(memory)).assertCountEquals(2)
             onNodeWithText("This speech model is experimental: expect mistakes.").assertExists()
-            onNodeWithText(SPEECH_AFTERWARDS_NOTE).assertExists()
+            onNodeWithText(speechAfterwardsNote(null)).assertExists()
             click("Download")
 
             waitForText("Installed")
@@ -859,14 +859,14 @@ class ClickThroughTest {
             waitForText(keyLine(KeyStatus.Stored))
 
             onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
-            waitForText(removeKeyQuestion(reader))
+            waitForText(removeKeyQuestion(reader.keyed()))
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(REMOVE_KEY_TITLE)).fetchSemanticsNodes().isEmpty() }
             onNodeWithText(keyLine(KeyStatus.Stored)).assertExists()
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
             onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
-            waitForText(removeKeyQuestion(reader))
+            waitForText(removeKeyQuestion(reader.keyed()))
             click(CONFIRM_REMOVE_LABEL)
             waitForText(keyLine(KeyStatus.Missing))
             onNodeWithText(REMOVE_KEY_TITLE).assertDoesNotExist()

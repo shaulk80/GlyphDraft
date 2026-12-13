@@ -138,7 +138,7 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 /** What the Result screen says about the step that read the text, in plain words. */
 internal fun readStepLine(state: AppState): String =
     when {
-        state.takesAudio -> HEARD_HERE_LINE
+        state.takesAudio -> state.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
         state.readBy != null -> readOnlineLine(state.readBy.name, state.result?.onlineModel)
         else -> READ_HERE_LINE
     }

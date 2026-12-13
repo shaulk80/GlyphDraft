@@ -57,8 +57,8 @@ private fun ResultContent(result: RecognitionResult, state: AppState, controller
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
     Text(readStepLine(state), style = MaterialTheme.typography.bodyMedium)
-    // The language of speech is often detected, so what to expect of it is said here too.
-    if (state.takesAudio) {
+    // The language of speech is often detected, so what to expect of the device's model is said here too.
+    if (state.takesAudio && state.heardBy == null) {
         speechAccuracyNote(state, result.language)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.

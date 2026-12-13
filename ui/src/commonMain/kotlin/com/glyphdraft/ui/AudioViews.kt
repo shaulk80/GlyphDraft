@@ -30,6 +30,8 @@ internal const val DETECTION_NOTE =
 
 internal const val LOADING_SPEECH_MODEL = "Loading the speech model…"
 
+internal const val PREPARING_AUDIO = "Preparing the audio…"
+
 /** Whisper is OpenAI's, under the MIT license; the ONNX conversions are Xenova's (decision 0032). */
 internal const val SPEECH_CREDITS =
     "Speech recognition uses Whisper models by OpenAI (MIT license), converted to ONNX and quantized to int8 by Xenova."
@@ -65,18 +67,18 @@ internal fun describeAudio(audio: AudioInput?): String {
 
 /** How much of the audio is written down, and the way to stop. */
 @Composable
-internal fun SpeechProgressRow(progress: SpeechProgress?, onCancel: () -> Unit) {
+internal fun SpeechProgressRow(progress: SpeechProgress?, online: Boolean, onCancel: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ProgressBar(progress?.fraction)
-        Text(speechProgressLabel(progress), style = MaterialTheme.typography.bodySmall)
+        Text(speechProgressLabel(progress, online), style = MaterialTheme.typography.bodySmall)
         OutlinedButton(onClick = onCancel) { Text("Cancel") }
     }
 }
 
-/** Nothing is reported before the model is loaded; the length of some files is not known. */
-internal fun speechProgressLabel(progress: SpeechProgress?): String {
+/** Nothing is reported before the model is loaded, or the file opened to be sent; the length of some files is not known. */
+internal fun speechProgressLabel(progress: SpeechProgress?, online: Boolean = false): String {
     if (progress == null) {
-        return LOADING_SPEECH_MODEL
+        return if (online) PREPARING_AUDIO else LOADING_SPEECH_MODEL
     }
 
     val total = progress.total ?: return "${timeLabel(progress.done)} written down"

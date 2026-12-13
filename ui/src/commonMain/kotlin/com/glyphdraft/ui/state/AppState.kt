@@ -7,6 +7,7 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineChoice
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
@@ -110,6 +111,12 @@ data class AppState(
     val onlineTranslators: List<OnlineTranslator> = emptyList(),
     /** Set while the user is asked whether text may be sent to this translator. */
     val translationConsentPrompt: OnlineTranslator? = null,
+    /** The online services that write down speech, in the order the UI shows them. */
+    val onlineRecognizers: List<OnlineRecognizer> = emptyList(),
+    /** Set while the user is asked whether audio may be sent to this service. */
+    val recognitionConsentPrompt: OnlineRecognizer? = null,
+    /** The service that wrote down [result] online; null when it was heard on the device or read from an image. */
+    val heardBy: OnlineRecognizer? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
@@ -175,6 +182,15 @@ data class AppState(
     /** The reader of the next image as long as the user has not agreed to send images to it. */
     val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.onlineConsents }
 
+    /** The online service that the user chose to write down speech; null when it is heard on the device. */
+    val chosenRecognizer: OnlineRecognizer? get() = onlineRecognizers.firstOrNull { it.id == settings.onlineRecognizer }
+
+    /** True when speech is written down by an online service, so the audio leaves the device. */
+    val hearsOnline: Boolean get() = chosenRecognizer != null
+
+    /** The service that hears the next audio as long as the user has not agreed to send audio to it. */
+    val recognizerWithoutConsent: OnlineRecognizer? get() = chosenRecognizer?.takeIf { it.id !in settings.recognitionConsents }
+
     /** The online translator that the user chose; null when the text is translated on the device. */
     val chosenTranslator: OnlineTranslator? get() = onlineTranslators.firstOrNull { it.id == settings.onlineTranslator }
 
@@ -232,7 +248,7 @@ data class AppState(
         val usable =
             when (input) {
                 InputKind.Image -> readsOnline || packs.reading().any { isInstalled(it) && language in it.languages }
-                InputKind.Audio -> packs.speech().any { isInstalled(it) && language in it.languages }
+                InputKind.Audio -> hearsOnline || packs.speech().any { isInstalled(it) && language in it.languages }
             }
         if (usable) {
             return language.displayName
@@ -245,7 +261,10 @@ data class AppState(
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean
-        get() = installPrompt != null || consentPrompt != null || translationConsentPrompt != null || removePrompt != null
+        get() = installPrompt != null || consentAsked || removePrompt != null
+
+    private val consentAsked: Boolean
+        get() = consentPrompt != null || translationConsentPrompt != null || recognitionConsentPrompt != null
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 

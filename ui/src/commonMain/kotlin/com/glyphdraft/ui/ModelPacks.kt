@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.speech
 import com.glyphdraft.ui.state.AppController
@@ -66,7 +67,7 @@ fun InstallDialog(state: AppState, controller: AppController) {
     AlertDialog(
         onDismissRequest = controller::dismissInstall,
         title = { Text(titleOf(prompt)) },
-        text = { InstallDialogBody(prompt, state.chosenReader) },
+        text = { InstallDialogBody(prompt, state.chosenReader, state.chosenRecognizer) },
         confirmButton = {
             if (!prompt.running) {
                 TextButton(onClick = controller::confirmInstall) { Text(if (prompt.error == null) "Download" else "Retry") }
@@ -115,7 +116,7 @@ internal fun afterwardsNote(onlineReader: OnlineReader?): String {
 }
 
 @Composable
-private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?) {
+private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?, onlineRecognizer: OnlineRecognizer?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
             prompt.error != null -> Text(prompt.error)
@@ -132,7 +133,7 @@ private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?
                 if (prompt.packs.any { it.experimental }) {
                     Text(experimentalNote(prompt))
                 }
-                Text(if (isSpeech(prompt)) SPEECH_AFTERWARDS_NOTE else afterwardsNote(onlineReader))
+                Text(if (isSpeech(prompt)) speechAfterwardsNote(onlineRecognizer) else afterwardsNote(onlineReader))
             }
         }
     }
@@ -146,8 +147,14 @@ private fun experimentalNote(prompt: InstallPrompt): String {
     return "Part of this translation is experimental: the quality is lower."
 }
 
-/** Speech is recognized on the device only, so the chosen online reader of images does not matter here. */
-internal const val SPEECH_AFTERWARDS_NOTE = "Afterwards it works offline. Audio never leaves this device."
+/** The speech twin of [afterwardsNote]; with an [onlineRecognizer] chosen, audio does leave the device. */
+internal fun speechAfterwardsNote(onlineRecognizer: OnlineRecognizer?): String {
+    if (onlineRecognizer == null) {
+        return "Afterwards it works offline. Audio never leaves this device."
+    }
+
+    return "Afterwards this model works offline. Audio is still sent to ${onlineRecognizer.name} to be written down, as chosen in Settings."
+}
 
 @Composable
 private fun DownloadProgress(progress: InstallProgress?) {
