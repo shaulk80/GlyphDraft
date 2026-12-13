@@ -6,7 +6,7 @@ import com.glyphdraft.core.OnlineRecognizer
 object OnlineRecognizerList {
     val OpenAi =
         OnlineRecognizer(
-            id = "openai",
+            id = OpenAiApi.ID,
             name = "OpenAI",
             note = "About 0.27 US dollars per hour of audio, paid with your OpenAI key.",
             termsUrl = "https://openai.com/policies/services-agreement/",
@@ -17,7 +17,7 @@ object OnlineRecognizerList {
 
     val Gemini =
         OnlineRecognizer(
-            id = "google",
+            id = GeminiApi.ID,
             name = "Gemini (Google)",
             note = "About 0.19 US dollars per hour of audio, or free with limits.",
             termsUrl = "https://ai.google.dev/gemini-api/terms",

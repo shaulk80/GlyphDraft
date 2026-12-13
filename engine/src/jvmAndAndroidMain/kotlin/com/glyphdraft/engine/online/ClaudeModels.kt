@@ -14,12 +14,7 @@ object ClaudeModels {
     /** Sonnet at low effort wrote its reasoning into some corrected readings (decision 0049). */
     fun readingEffort(model: OnlineModel): String = if (model.id == Sonnet.id) "medium" else "low"
 
-    /** The name of the model that an answer says it is from; its id when it is none of these, [asked] when it names none. */
-    fun nameOfAnswer(answeredId: String?, asked: OnlineModel): String {
-        if (answeredId == null || answeredId == asked.id) {
-            return asked.name
-        }
-
-        return listOf(Haiku, Sonnet, Opus).firstOrNull { it.id == answeredId }?.name ?: answeredId
-    }
+    /** As [answeredModelName]; a fallback answers with another of these. */
+    fun nameOfAnswer(answeredId: String?, asked: OnlineModel): String =
+        answeredModelName(answeredId, asked, listOf(Haiku, Sonnet, Opus))
 }

@@ -136,6 +136,21 @@ One part of 9,000 characters into Hebrew:
 
 A refusal by the proposed models (none came), other efforts than `low` and `none`, a higher image resolution, `gpt-6.3-astra`, `gemini-4-neon` and `gemini-4-carbon`, rate limits of a new account, native-speaker quality of any translation, pages with columns or tables, a phone and a mobile network. One run of each reading as written.
 
+## Through the app's engines: reading (task 3)
+
+2026-12-13, `RealOpenAiReadTest` and `RealGeminiReadTest` with the 16 handwritten pages by a person. CER % of the text as written, mean per language.
+
+| Model, prompt | en (5) | ru (5) | he (6) |
+|---|---|---|---|
+| `gpt-6.2-sol`, written | 0.0 | 0.3 | 0.5 |
+| `gpt-6.2-sol`, correcting | 0.0 | 0.5 | 0.5 |
+| `gemini-4-hydrogen`, written | 0.0 | 0.0 | 0.6 |
+| `gemini-4-hydrogen`, correcting | 0.0 | 0.2 | 0.3 |
+
+The figures match the spike's. A page took 1.1 to 9.5 s. A white image and empty ruled paper were answered with nothing by both.
+
+**A solid black image (600x400): `gpt-6.2-sol` made up text in 5 of 5 calls**, 49 to 1,254 characters, in English, Danish and Polish; `gemini-4-hydrogen` answered nothing in 5 of 5. The spike had not tried a black image (point 7). Claude has not been tried with one, and neither has a dark camera photo with its noise. Since then a picture of nearly one colour is not sent (decision 0053).
+
 ## To run again
 
 The images come from a temporary test that was not kept: it wrote every fixture image to `data/spike-readings/m10/images` with `AwtImageDecoder`, `ImageOps.shrink(page, 2048)` and `AwtJpegEncoder`. Keys from `OPENAI_API_KEY` and `GEMINI_API_KEY`; `api.py` stops at `SPIKE_LIMIT_USD` (2.90) of what the log holds.

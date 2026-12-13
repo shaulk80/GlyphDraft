@@ -1,0 +1,127 @@
+package com.glyphdraft.engine.online
+
+import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PageText
+import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
+import java.awt.Color
+import kotlin.test.AfterTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.runBlocking
+
+/**
+ * What every online reader has to do, run for each service by a class of its own. What no service does differently is
+ * tested once, in [AnthropicOcrEngineTest] (the image, the lines and the language of the text).
+ */
+abstract class OnlineReaderContract {
+    internal val server = FakeServer()
+    private val page = ImageInput("page.png", pagePngOf(400, 100))
+
+    /** What the user calls the service. */
+    internal abstract val vendor: String
+
+    /** What the user calls its key. */
+    internal abstract val keyName: String
+    internal abstract val serviceId: String
+    internal abstract val modelName: String
+
+    internal abstract fun engine(keys: ApiKeyStore): OcrEngine
+
+    /** An answer of the service that is finished and holds [text]. */
+    internal abstract fun finished(text: String, model: String? = null): FakeServer.Answer
+
+    /** The request text of a request body. */
+    internal abstract fun promptOf(body: Map<*, *>): String
+
+    @AfterTest
+    fun close() = server.close()
+
+    @Test
+    fun aRequestForACorrectionAsksForBothTextsAtOnceAndTheAnswerIsSplit() {
+        server.answer(finished("I has a dog.\n=== corrected ===\nI have a dog."))
+
+        val result = success(read(correct = true))
+
+        val prompt = promptOf(jsonOf(server.requests.single().body))
+        assertTrue(prompt.startsWith("First transcribe all the text in this image"), prompt)
+        val corrected: Outcome<PageText> = Outcome.Success(PageText("I have a dog.", "I have a dog."))
+        assertEquals(Triple("I has a dog.", corrected, modelName), Triple(result.text, result.corrected, result.onlineModel))
+    }
+
+    @Test
+    fun withoutACorrectedTextTheTextAsWrittenIsStillReadAndTheServiceNamed() {
+        server.answer(finished("I has a dog."))
+
+        val result = success(read(correct = true))
+
+        val missing: Outcome<PageText> = Outcome.Failure("$vendor sent no corrected text. This is the text as written.")
+        assertEquals("I has a dog." to missing, result.text to result.corrected)
+    }
+
+    @Test
+    fun anAnswerWithoutTextIsNoReading() {
+        for (text in listOf("", " \n")) {
+            server.answer(finished(text))
+
+            assertEquals(OnDeviceOcrEngine.NO_TEXT, failure(read()), "text '$text'")
+        }
+    }
+
+    @Test
+    fun nothingIsSentWithoutAUsableKeyOrImage() {
+        val missing = "Enter your $keyName API key to read online."
+        val cases =
+            listOf(
+                Triple(Outcome.Success(null), page, missing),
+                Triple(Outcome.Success("key"), ImageInput("notes.txt", "hello".toByteArray()), null),
+            )
+
+        for ((key, image, message) in cases) {
+            val said = failure(runBlocking { engine(FixedKeys(key)).recognize(image, null) })
+
+            if (message != null) {
+                assertEquals(message, said)
+            }
+        }
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun aPictureOfOneColourIsNotSent() {
+        for (colour in listOf(Color.BLACK, Color.WHITE, Color.GRAY)) {
+            val picture = ImageInput("plain.png", pngOf(600, 400, colour))
+
+            val said = failure(runBlocking { engine(FixedKeys(Outcome.Success(KEY))).recognize(picture, null) })
+
+            assertEquals(OnDeviceOcrEngine.NO_TEXT, said, "$colour")
+        }
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun theKeyIsTheOneOfTheService() {
+        val keys = FixedKeys(Outcome.Success(KEY))
+        server.answer(finished("Hello"))
+
+        runBlocking { engine(keys).recognize(page, null) }
+
+        assertEquals(listOf(serviceId), keys.asked)
+    }
+
+    internal fun read(correct: Boolean = false): Outcome<RecognitionResult> =
+        runBlocking { engine(FixedKeys(Outcome.Success(KEY))).recognize(page, null, correct) }
+
+    internal fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
+
+    internal fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+
+    internal companion object {
+        const val KEY = "test-key"
+    }
+}

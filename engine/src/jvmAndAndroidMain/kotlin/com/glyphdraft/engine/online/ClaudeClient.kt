@@ -4,52 +4,32 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Outcome
 
 /**
- * What every call to the Claude Messages API has in common, for the online reader and the online translator: the user's
- * own key from the [ApiKeyStore] (stored under [keyId]), the headers, the post with its retries, and the error text for
- * a status that is not 200. What is asked and what the answer means stays with the caller (`ClaudeMessages`).
+ * What every call to the Claude Messages API has in common, for the online reader and the online translator: the address,
+ * the headers and the error text, over a [KeyedClient] with the key stored under [keyId]. What is asked and what the
+ * answer means stays with the caller (`ClaudeMessages`).
  */
 internal class ClaudeClient(
-    private val keys: ApiKeyStore,
-    private val keyId: String,
+    keys: ApiKeyStore,
+    keyId: String,
     private val baseUrl: String = BASE_URL,
     /** What the user knows the call by, in the message for a network failure. */
     subject: String = "online reader",
-    private val poster: HttpPoster = HttpPoster(subject),
+    poster: HttpPoster = HttpPoster(subject),
 ) {
-    /**
-     * Posts the request that [body] makes and gives the body of a 200 answer. [body] is called once the key is known to
-     * be usable, so that nothing is prepared for a call that cannot be made; a failure of it is returned as it is.
-     * [missingKeyMessage] is what the user is told when no key is stored. The key never appears in a message.
-     */
-    suspend fun send(missingKeyMessage: String, body: () -> Outcome<String>): Outcome<String> {
-        val key =
-            when (val usable = keys.usableKey(keyId, VENDOR, missingKeyMessage)) {
-                is Outcome.Failure -> return usable
-                is Outcome.Success -> usable.value
-            }
-        val request =
-            when (val made = body()) {
-                is Outcome.Failure -> return made
-                is Outcome.Success -> made.value
-            }
+    private val client = KeyedClient(keys, keyId, VENDOR, poster, ::headers) { statusMessage(VENDOR, it) }
 
-        return post(key, request)
-    }
+    /** As [KeyedClient.send], to the Messages endpoint. */
+    suspend fun send(missingKeyMessage: String, body: () -> Outcome<String>): Outcome<String> =
+        client.send("$baseUrl/v1/messages", missingKeyMessage, body)
 
-    private suspend fun post(key: String, body: String): Outcome<String> {
-        val headers =
-            mapOf(
-                "content-type" to "application/json",
-                "x-api-key" to key,
-                "anthropic-version" to API_VERSION,
-                "anthropic-beta" to FALLBACK_BETA,
-                "user-agent" to "GlyphDraft",
-            )
-
-        return poster.answerBody("$baseUrl/v1/messages", headers, body.toByteArray(Charsets.UTF_8), key) {
-            statusMessage(VENDOR, it)
-        }
-    }
+    private fun headers(key: String): Map<String, String> =
+        mapOf(
+            "content-type" to "application/json",
+            "x-api-key" to key,
+            "anthropic-version" to API_VERSION,
+            "anthropic-beta" to FALLBACK_BETA,
+            "user-agent" to "GlyphDraft",
+        )
 
     companion object {
         const val BASE_URL = "https://api.anthropic.com"

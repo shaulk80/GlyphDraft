@@ -2,7 +2,6 @@ package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
-import com.glyphdraft.engine.translation.JsonReader
 import java.util.Base64
 
 /** The bodies of the calls to the Claude Messages API: what is asked, and what the answer says. */
@@ -52,9 +51,9 @@ internal object ClaudeMessages {
      */
     fun answerOf(body: String, model: OnlineModel, problemOf: (AnswerEnd) -> String): Outcome<ModelAnswer> {
         val answer =
-            when (val parsed = JsonReader.parse(body)) {
-                is Outcome.Failure -> return unreadable(parsed.cause)
-                is Outcome.Success -> parsed.value as? Map<*, *> ?: return unreadable(null)
+            when (val read = answerObjectOf(ClaudeClient.VENDOR, body)) {
+                is Outcome.Failure -> return read
+                is Outcome.Success -> read.value
             }
 
         // The stop reason first: the content of a declined or cut answer is not a reading.
@@ -63,7 +62,7 @@ internal object ClaudeMessages {
             return Outcome.Failure(problemOf(end))
         }
 
-        val blocks = answer["content"] as? List<*> ?: return unreadable(null)
+        val blocks = answer["content"] as? List<*> ?: return unreadableAnswer(ClaudeClient.VENDOR)
         val text =
             blocks
                 .filterIsInstance<Map<*, *>>()
@@ -81,6 +80,4 @@ internal object ClaudeMessages {
             "max_tokens" -> AnswerEnd.TooLong
             else -> AnswerEnd.Other(stopReason)
         }
-
-    private fun unreadable(cause: Throwable?): Outcome.Failure = unreadableAnswer(ClaudeClient.VENDOR, cause)
 }
