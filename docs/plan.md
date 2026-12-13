@@ -37,7 +37,7 @@ Design notes from the code (2026-12-13):
 - "Read with ..." on a doubted page takes the first reader, Claude. Proposed: Claude, unless only another reader has a key; settled with the screens.
 
 Tasks (one pull request each, `docs/status.md` updated in each):
-1. **Spike and gate** (`docs/spikes/m10-online-services.md`, decision 0052). First terms (retention, training, age and region), current prices and models. Then 2 or 3 models per service and step: reading on the handwriting, photo and printed fixtures (CER, correction, invented or mended text, line breaks); translating the reference set, a page, a long text and a text with an instruction in it; time and cost. Claude is compared by its recorded figures, not run again. Gate: go or no-go per service and step, the model and its effort.
+1. **Spike and gate.** Done 2026-12-13: go; reading `gpt-6.2-sol` and `gemini-4-hydrogen`, translating `gpt-6.1-terra` and `gemini-4-hydrogen`, all at effort `low` (decision 0052, `docs/spikes/m10-online-services.md`).
 2. **Shared parts in `engine`:** the reading and translating common to all services, out of the Claude classes; no change of behaviour.
 3. **Readers in `engine`** (OpenAI, then Gemini): request, correction, errors, fake-server tests, a paid real-API test on the owner's word.
 4. **Translators in `engine`** (OpenAI, then Gemini): the same.
