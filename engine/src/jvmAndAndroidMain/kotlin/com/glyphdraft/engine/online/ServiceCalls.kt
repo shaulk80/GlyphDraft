@@ -5,7 +5,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.translation.JsonReader
 import java.net.HttpURLConnection
 
-private const val TOO_MANY_REQUESTS = 429
+internal const val TOO_MANY_REQUESTS = 429
 private val SERVER_ERRORS = 500..599
 private val VISIBLE = '!'..'~'
 
@@ -66,9 +66,10 @@ internal fun statusMessage(vendor: String, answer: HttpAnswer): String {
 }
 
 /** The member [name] of the `error` object of an error answer; null when [body] holds none. */
-internal fun errorFieldOf(body: String, name: String): String? {
-    val answer = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>
-    val error = answer?.get("error") as? Map<*, *>
+internal fun errorFieldOf(body: String, name: String): String? = errorOf(body)?.get(name) as? String
 
-    return error?.get(name) as? String
-}
+/** The `error` object of an error answer; null when [body] holds none. */
+internal fun errorOf(body: String): Map<*, *>? = jsonObjectOf(body)?.get("error") as? Map<*, *>
+
+/** [body] as a JSON object; null when it is none. */
+internal fun jsonObjectOf(body: String): Map<*, *>? = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>

@@ -8,7 +8,6 @@ import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.speech.AudioDecoder
-import com.glyphdraft.engine.translation.JsonReader
 
 /**
  * The online [SpeechRecognizer] of [OnlineRecognizerList.OpenAi]: `gpt-transcribe` with the user's own key (decision
@@ -72,7 +71,7 @@ internal class OpenAiSpeechService(
     }
 
     private fun pieceOf(body: String): Outcome<HeardPiece> {
-        val answer = (JsonReader.parse(body) as? Outcome.Success)?.value as? Map<*, *>
+        val answer = jsonObjectOf(body)
         val text = answer?.get("text") as? String ?: return Outcome.Failure("The answer of $VENDOR could not be read.")
 
         return Outcome.Success(HeardPiece(text, languageOf(answer)))
@@ -82,11 +81,7 @@ internal class OpenAiSpeechService(
     private fun languageOf(answer: Map<*, *>): Language? {
         val named = answer["languages"] as? List<*> ?: return null
 
-        return named.firstNotNullOfOrNull { entry ->
-            val code = (entry as? Map<*, *>)?.get("code") as? String
-
-            Language.Supported.firstOrNull { it.code == code?.substringBefore('-') }
-        }
+        return named.firstNotNullOfOrNull { appLanguageOf((it as? Map<*, *>)?.get("code") as? String) }
     }
 
     companion object {

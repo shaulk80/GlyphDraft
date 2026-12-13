@@ -1,14 +1,11 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
-import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
-import com.glyphdraft.engine.speech.AudioDecoder
 import com.glyphdraft.engine.speech.AudioSamples
-import com.glyphdraft.engine.speech.Signals
 import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -180,30 +177,6 @@ class OpenAiSpeechRecognizerTest {
         onProgress: (SpeechProgress) -> Unit = {},
     ): Outcome<RecognitionResult> = runBlocking { recognizer(audio).recognize(INPUT, hint, onProgress = onProgress) }
 
-    /** A decoder that gives [audio] in blocks, whatever file it is asked to open. */
-    private fun decoderOf(audio: FloatArray) =
-        object : AudioDecoder {
-            override fun open(audio: AudioInput): Outcome<AudioSamples> = Outcome.Success(samples())
-
-            private fun samples() =
-                object : AudioSamples {
-                    private var at = 0
-
-                    override val duration: Duration = (audio.size / RATE).seconds
-
-                    override fun read(): Outcome<FloatArray> {
-                        val block = audio.copyOfRange(at, minOf(audio.size, at + BLOCK))
-                        at += block.size
-
-                        return Outcome.Success(block)
-                    }
-
-                    override fun close() = Unit
-                }
-        }
-
-    private fun tone(seconds: Int): FloatArray = Signals.tone(RATE, 250.0, RATE * seconds)
-
     private fun heard(text: String, vararg languages: String): FakeServer.Answer {
         val named = languages.joinToString(",") { """{"code":"$it"}""" }
 
@@ -225,8 +198,6 @@ class OpenAiSpeechRecognizerTest {
     private companion object {
         const val KEY = "sk-openai-test-key"
         const val RATE = AudioSamples.SAMPLE_RATE
-        const val BLOCK = 40_000
         const val WAIT_SECONDS = 10L
-        val INPUT = AudioInput("speech.wav", null) { Outcome.Failure("The test reads no file.") }
     }
 }

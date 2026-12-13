@@ -26,9 +26,19 @@ internal class HttpAnswer(
     val mayRetry: Boolean,
 )
 
+/** When a busy or failing server is asked again. */
+internal class RetryRules(
+    /** Requests in all, the first one included. */
+    val attempts: Int = 3,
+    /** A longer wait is the user's decision: the answer is reported instead. */
+    val longestPause: Duration = 30.seconds,
+    /** How long the server asks to wait. A service that says it in the body reads it there. */
+    val askedPause: (HttpAnswer) -> Duration? = { it.retryAfterSeconds?.seconds },
+)
+
 /**
  * Posts a request body over `HttpURLConnection`, which is the same on the JVM and on Android and adds no dependency.
- * A busy or failing server is asked again, [ATTEMPTS] times in all. A request that got no answer is not sent again,
+ * A busy or failing server is asked again, as [retries] say. A request that got no answer is not sent again,
  * because the server may have worked on it, and billed it.
  *
  * Each attempt runs in a coroutine of its own, as in `FileDownloader`: a blocked socket read cannot be interrupted, so
@@ -39,6 +49,7 @@ internal class HttpPoster(
     private val subject: String = "online reader",
     private val connectTimeoutMillis: Int = CONNECT_TIMEOUT_MILLIS,
     private val readTimeoutMillis: Int = READ_TIMEOUT_MILLIS,
+    private val retries: RetryRules = RetryRules(),
 ) {
     private val requests = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -65,13 +76,13 @@ internal class HttpPoster(
 
     /** Null when [answer] is the final one. */
     private fun pauseBeforeRetry(answer: HttpAnswer, attempt: Int): Duration? {
-        if (attempt >= ATTEMPTS || !answer.mayRetry || answer.status !in BUSY) {
+        if (attempt >= retries.attempts || !answer.mayRetry || answer.status !in BUSY) {
             return null
         }
 
-        val asked = answer.retryAfterSeconds ?: return attempt.seconds
-        // A long wait is the user's decision: the answer is reported instead.
-        return if (asked <= LONGEST_PAUSE_SECONDS) asked.seconds else null
+        val asked = retries.askedPause(answer) ?: return attempt.seconds
+
+        return if (asked <= retries.longestPause) asked else null
     }
 
     private fun send(url: String, headers: Map<String, String>, body: ByteArray): Outcome<HttpAnswer> {
@@ -133,8 +144,6 @@ internal class HttpPoster(
     }
 
     private companion object {
-        const val ATTEMPTS = 3
-        const val LONGEST_PAUSE_SECONDS = 30L
         const val CONNECT_TIMEOUT_MILLIS = 15_000
 
         /** The longest reading of the fixtures took 12 seconds; a page with much more text takes longer. */
