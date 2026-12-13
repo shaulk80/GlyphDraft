@@ -1,6 +1,6 @@
 # GlyphDraft: architecture
 
-Short on purpose. It says what is decided and what is already in code (up to M9 task 5), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
+Short on purpose. It says what is decided and what is already in code (up to M9), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
 
 ## Modules
 
@@ -67,16 +67,29 @@ Shared by default. Platform code is limited to what the OS dictates: picking a f
 
 On Android the system pickers answer through callbacks of the activity, which is destroyed on rotation. `ResultBridge` (in `core`) turns such a callback into a suspending call that outlives the activity; `MainViewModel` owns the bridges and the `AppController`, so state and a pending picker survive rotation. Desktop dialogs are suspending (FileKit) and need no bridge.
 
+## What leaves the device
+
+Nothing but model downloads unless the user turns a service on. Each kind of data has its own setting and its own consent for each service, asked at the one place right before the call:
+
+| What | To | Sent as | Consent (settings key) |
+|---|---|---|---|
+| Image | the online reader (Anthropic) | a shrunk JPEG without metadata | `onlineConsents` |
+| Audio | the online recognizer (OpenAI or Google) | the decoded sound, 16 kHz mono WAV in pieces of 60 s at most; not the file, its name or tags | `recognitionConsents` |
+| Text of an image | the online translator (Anthropic) | numbered lines | `translationConsents` |
+| Text of audio | the online translator (Anthropic) | numbered lines | `audioTranslationConsents` |
+
+The log names the service that got an image or audio, never the content.
+
 ## Data, logs and models
 
 - **Desktop (in code):** data folder is `GLYPHDRAFT_DATA_DIR` if set (tests and smoke tests use it), else `%APPDATA%\GlyphDraft` on Windows, `$XDG_DATA_HOME/glyphdraft` or `~/.local/share/glyphdraft` on Linux. Log: `<data>/logs/glyphdraft.log`.
 - **Last folder (desktop file dialogs):** `<data>/last-folder.txt` holds one line, the folder of the last chosen file; the dialogs start there. Not read when the folder no longer exists.
 - **Settings (in code):** `<data>/settings.properties` (both apps): `theme` (System, Light, Dark) `defaultLanguage` (ISO code, absent = auto-detect) and `defaultTarget` (ISO code, absent = no translation), `onlineReader` (id from the provider list, absent = read on the device), `onlineConsents` (ids of the readers the user agreed to send images to, comma-separated), `correctMistakes` (`true`, absent = no corrected text), `readingModel` and `translationModel` (ids of the Claude model that reads and that translates online, absent or not offered = the default of the service), `onlineTranslator` (id from the translator list, absent = translate on the device), `translationConsents` and `audioTranslationConsents` (ids of the translators the user agreed to send the text of images, and of audio, to), `onlineRecognizer` (id from the recognizer list, absent = hear on the device) and `recognitionConsents` (ids of the services the user agreed to send audio to). `SettingsStore` is in `core`, `FileSettingsStore` in `engine`; `AppController` loads at start and saves after each change, unknown keys and values are ignored, a failed save is shown as a notice. Written through a `.tmp` file and a move.
-- **API keys (in code, M4 tasks 8 and 9; set in Settings):** `<data>/keys.properties`, one line per online service (reader and translator of one service share the id, so the key is entered once). Desktop: not encrypted, readable by its owner only. Android: encrypted with a secret of the Android Keystore. Never logged (decision 0024).
+- **API keys (in code, M4 tasks 8 and 9; set in Settings):** `<data>/keys.properties`, one line per online service (Anthropic, OpenAI, Google; the Claude reader and translator share the id, so that key is entered once). Desktop: not encrypted, readable by its owner only. Android: encrypted with a secret of the Android Keystore. Never logged (decision 0024).
 - **Android (in code):** data folder is the app-private `filesDir`; log `logs/glyphdraft.log` (and logcat), models in `models/`. Images, audio and saved text go through the system pickers (no storage permission); the app keeps no copy.
 - **Photos (Android, in code):** kept in memory only. CameraX 1.7.0 passes each JPEG through `CameraX*.tmp` in `java.io.tmpdir` (the app's private cache) to add the EXIF, and deletes it after the copy into the memory stream; a process killed in that moment would leave it there (decision 0043).
 - **ONNX Runtime natives (desktop, in code):** `<data>/native/` holds `onnxruntime.dll` or `libonnxruntime.so` and the JNI library, copied from the jar on first start (see `CLAUDE.md` for why not the temp folder). On Android the AAR's libraries are loaded from the APK (`arm64-v8a`, `x86_64`).
-- **Models (in code, M2 tasks 4 and 8b):** `<data>/models/<pack folders>` (`ppocrv6/...` and `ppocrv5/eslav`, `tessdata/...`, and `mt/<from>-<to>/` for each translation direction, 113 to 149 MB, `he-en` 370 MB; `speech/base` and `speech/small`, 78 and 250 MB), downloaded on first use with progress and a SHA-256 check, a file renamed into place only after the check; never committed or bundled. Offline after the first download. At start both apps delete the model files that this version replaced; those that tell that a pack needs its new download stay until it is installed (decision 0023). Android has the `INTERNET` permission for this and for the online reader, and `CAMERA` (asked when the camera screen opens; the camera is not a required feature), nothing else; its data folder is `filesDir`.
+- **Models (in code, M2 tasks 4 and 8b):** `<data>/models/<pack folders>` (`ppocrv6/...` and `ppocrv5/eslav`, `tessdata/...`, and `mt/<from>-<to>/` for each translation direction, 113 to 149 MB, `he-en` 370 MB; `speech/base` and `speech/small`, 78 and 250 MB), downloaded on first use with progress and a SHA-256 check, a file renamed into place only after the check; never committed or bundled. Offline after the first download. At start both apps delete the model files that this version replaced; those that tell that a pack needs its new download stay until it is installed (decision 0023). Android has the `INTERNET` permission for this and for the online services, and `CAMERA` (asked when the camera screen opens; the camera is not a required feature), nothing else; its data folder is `filesDir`.
 - **Outside the data folder (desktop, known):** on Windows Skiko unpacks about 24 MB into `~/.skiko` (the Linux package did not create it in a WSL check, 2026-11-22); ONNX Runtime makes an empty `onnxruntime-java*` folder in the system temp folder and removes it on a normal exit. The README privacy section lists both.
 
 ## Build and release (summary)

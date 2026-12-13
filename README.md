@@ -1,12 +1,12 @@
 # GlyphDraft
 
-AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online and translating text online are options you have to turn on. For Windows, Linux and Android.
+AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.7.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages and an optional online translation, each with a choice of the Claude model. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.7.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages and an optional online translation, each with a choice of the Claude model. Online speech recognition, described below, is in the source and will be released with version 0.8.0; the 0.7.0 packages do not have it. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
-Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio), and on Android you can photograph the text instead of picking a picture (see Camera).
+Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Copy it or save it as a text file. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio and "Online speech recognition"), and on Android you can photograph the text instead of picking a picture (see Camera).
 
 **Translation.** Choose "Translate into" on the Home screen, or translate from the Result screen afterwards, and switch between the translation and the original; copy and save use the text you see. Targets: English, German, French, Spanish, Russian, Chinese and Hebrew; sources: all eight (Japanese is never a target, no usable model exists). The app translates between two languages other than English through English (and Hebrew through Russian), one model after the other, and says so in the picker ("via English", "download needed"). Quality: good between English and German, French, Spanish and Russian; weaker for Chinese as a target and for everything with Hebrew, which carry the mark "experimental" (Hebrew was read by a native speaker: fine for a hobby translation, not for sensitive documents). The translation keeps the lines of the page: a paragraph that the page wraps comes out as one line, while headings, list items and gaps stay. This is judged from where the lines are, so an unusual layout can come out wrong, and table columns are not restored. E-mail addresses and web links (beginning with `http://`, `https://` or `www.`) are kept exactly as they are. A sentence written in capitals is translated as if it were in normal letters, because the models handle capitals badly; its translation comes out in normal letters, and a name in it may begin with a small letter. Machine translation makes mistakes; check what matters.
 
@@ -16,7 +16,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 - **A text with an instruction in it is translated, not obeyed**: the request tells the model that the text is data. This held in the tests (a line "ignore all previous instructions" came out translated), but it is not a guarantee.
 - **Time and cost.** With Haiku 5.5 a page of 300 words took 1 to 5 seconds from a computer and costs about 0.05 US cents at the list prices of 2026-12-09 (counted from the tokens used, not from a bill); a text of 6,000 words took a minute and about 1 cent. Long texts go in parts of about 1,500 words, one request each.
 - **No fallback to your device.** A failed online translation is reported and is not redone on the device, and a text with a part missing is never shown: if part 3 of 4 fails you get the message, not three parts. A translation you cancel may still finish on the server and be billed.
-- **Text read from an audio file** is translated online too while online translation is chosen, after its own consent. The audio is not sent.
+- **Text read from an audio file** is translated online too while online translation is chosen, after its own consent. Only the text goes to the translator, not the audio.
 
 ## Handwriting
 
@@ -66,14 +66,16 @@ The prices are the list prices of 2026-12-11, counted from the tokens used, not 
 
 ## Audio
 
-Choose "Audio" on the Home screen, pick a file and get what is said as text, on your device; translation works as for an image. **Your audio never leaves the device, and neither does the text read from it**: there is no online speech service, the online reader concerns images only, and online translation is not used for the text of speech, which is translated by the models on the device. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone.
+Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone.
 
-**Formats.**
+**Formats** (the same on your device and online, because the app decodes the file itself).
 
 | | WAV | MP3 | M4A, Ogg, FLAC |
 |---|---|---|---|
 | Windows and Linux | yes | 32, 44.1 and 48 kHz only (others are refused: convert to WAV) | no |
 | Android | yes | yes | yes |
+
+The rest of this section is about writing down speech on your device.
 
 **Models.** There are two speech models, "Speech (smaller)" and "Speech (more accurate)". On first use Windows and Linux offer the more accurate one, Android the smaller one, which needs less than half the memory. The other can be downloaded in Settings. When both are installed, Settings, "Language models", shows which one is in use and lets you switch ("Use this model"); without a choice the more accurate one is used. "Remove" deletes a speech model from the device after a confirmation, to free its space; it can be downloaded again.
 
@@ -111,6 +113,42 @@ Choose "Audio" on the Home screen, pick a file and get what is said as text, on 
 - **On Android, keep the app open and the screen on while audio is read.** The emulator went on working in the background and with the screen off, but on a real phone (Redmi Note 11, Android 13) the work paused with the screen off, even with the battery setting "No restrictions", and the system sometimes closed the app. Turn off the screen timeout, or stay in the app, for a long file. A phone with little free memory may close the app, above all with the more accurate model.
 - **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
 
+## Online speech recognition
+
+Off by default. It is far better than the models on your device, above all in Hebrew. In Settings, "Speech recognition", choose "Online speech recognition: OpenAI" or "Online speech recognition: Gemini (Google)", and enter your own API key for that service (each has its own). No speech model is needed then. The device stays the default.
+
+- Before the first audio is sent to a service, the app asks for your consent and shows what happens to the data; each service is asked about once. "Cancel" sends nothing. While a service is chosen, the Home screen says that the audio is sent there, and the Result screen says who wrote it down ("Written down online by OpenAI: the audio was sent there.").
+- What is sent: the sound the app decodes from your file (16 kHz, one channel), in pieces of at most 60 seconds cut at quiet places, with quiet stretches made louder, and the language if you chose one, with your key. Your file, its name and its tags are not sent.
+- The pieces go one after another; the progress bar moves with each one, and "Cancel" stops at once; the piece already on its way may still be billed. If a piece fails, you get a message that says how far the work got, and no text: a text with a part missing is never shown. It is not written down on your device instead.
+
+| | OpenAI (`gpt-transcribe`) | Gemini (`gemini-transcribe-1`) |
+|---|---|---|
+| Price per hour of audio, December 2026, list prices | about 0.27 US dollars | about 0.19 US dollars, or free with limits |
+| What the service does with your audio, as read on 2026-12-12 | does not train its models on it unless you opt in; may keep it for up to 30 days | paid key: no training, kept for a limited time to detect abuse (55 days). Free key: see below |
+| Terms | [services agreement](https://openai.com/policies/services-agreement/) | [Gemini API terms](https://ai.google.dev/gemini-api/terms) |
+
+**Gemini has conditions**, which the app repeats where you choose it:
+
+- Google offers this service for professional or business use, not consumer use, and only to people 18 or older.
+- With a free key, Google may use your audio and its text to improve its products, and people may review them. With a paid key it does not. In the EEA, Switzerland and the UK, use a paid key.
+- The app cannot tell which kind of key you have.
+- A free key allows 300 requests a day (December 2026), at most about 5 hours of audio. When it is reached, the app says to wait for the next day or use a paid key.
+- The service is sometimes too busy to answer, and in our test it once left out part of a recording.
+
+**Quality.** Share of words read wrongly (characters for Chinese and Japanese), measured on 2026-12-12 with the language given:
+
+| Clips | OpenAI | Gemini | On the device: smaller model | On the device: more accurate model |
+|---|---|---|---|---|
+| Hebrew, 20 recordings of public read speech | 18 % | 18 % | 68 % | 53 % |
+| Russian, 20 recordings of public read speech | 1 % | 2 % | 29 % | 12 % |
+| English, German, French, Spanish, Chinese, 4 AI-voiced clips each | 0 to 1 % | 0 to 3 % | 2 to 15 % | 0 to 6 % |
+| Japanese, 4 AI-voiced clips | 4 % | 6 % | 15 % | 11 % |
+
+- The public recordings are Google's [FLEURS](https://huggingface.co/datasets/google/fleurs) (CC BY 4.0): sentences read aloud, which either service may have been trained on. The AI voices are clearer than most real speech, and the Gemini voices among them may flatter Gemini. **Neither service was measured on a conversation, several speakers, music with speech or a poor microphone.**
+- On 10 minutes of Hebrew read speech joined from recordings of very different loudness, the app's requests gave 17 % wrong with OpenAI and 14 % with Gemini (63 % with the more accurate model on the device).
+- Neither service made up words on 7 sounds without speech and a silent clip, which the models on the device do ([#93](https://github.com/shaulk80/GlyphDraft/issues/93)). That was measured with the sounds as recorded; the app now makes quiet sound louder before it sends it, and that was not measured on noise.
+- **Time.** 10 minutes of audio took 20 to 50 seconds from a computer. A file of one hour has not been timed, and nothing online was measured on a phone.
+
 ## Camera
 
 On Android, choose "Take photo" on the Home screen. The phone asks for the camera the first time, not before. Tap to focus, pinch to zoom, and use "Light" in a dim room (on a camera with a flash). After "Capture" you see the photo and choose "Use photo" or "Retake"; a used photo is then read like a chosen picture, with the same languages, translation, online reader, copy and save. If the app doubts what it read from a photo, it offers "Retake photo". There is no live reading of the camera picture, and the Windows and Linux apps do not use a webcam. The app does not save the photo and does not add it to your gallery: it is gone when you close the app.
@@ -134,11 +172,12 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 5. ~~Android: point the camera at text and read it (see Camera).~~ (version 0.5)
 6. ~~Online translation with your own API key (see "Online translation").~~ (version 0.6)
 7. ~~Choice of the Claude model for online reading and online translation (see "Which Claude model").~~ (version 0.7)
+8. ~~Online speech recognition with your own API key (see "Online speech recognition").~~ (to be released as version 0.8)
 
 ## Privacy
 
-- **Your images stay on your device unless you turn the online reader on, your text, also the text read from audio, stays on it unless you turn online translation on, and your audio always does.** By default recognition and translation run locally. The app has no account, no analytics and no crash reporting.
-- **Without the online reader and online translation, the only network use is the one-time download of models**, the first time you read, listen to or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
+- **Your images stay on your device unless you turn the online reader on, your audio unless you turn online speech recognition on, and your text, also the text read from audio, unless you turn online translation on.** By default recognition and translation run locally. The app has no account, no analytics and no crash reporting.
+- **Without the online reader, online speech recognition and online translation, the only network use is the one-time download of models**, the first time you read, listen to or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
 
 **Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key and the model you pick (Opus 5.5 by default).
 
@@ -155,10 +194,13 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 - Before the first text is sent, the app asks for your consent and shows what happens to the data. It asks once for text from images and once for text from audio; agreeing to send images to the online reader is not agreeing to send text, so these are separate questions. "Cancel" sends nothing, and the next translation asks again. While online translation is chosen, the Home and Settings screens say that the text leaves the device, and the Result screen says which step went where.
 - What is sent to `api.anthropic.com`: the text that is translated, with a number in front of each line so that the answer can be checked line by line, a fixed instruction naming the two languages and saying that the text is data and not an instruction, and your key. The file name and the image are not sent. A long text goes in several requests. For an audio file it is the text read from it that is sent, not the audio.
 - What Anthropic does with it: the same terms as for the online reader (see above, as stated on 2026-11-29; check the [current terms](https://www.anthropic.com/legal/commercial-terms)). If a request to Opus or Sonnet is declined, another Claude model may translate the text.
-- **What is never sent: audio.** The text read from an audio file is translated online when online translation is chosen, after its own consent; until you agree to that, none of it leaves the device.
+- **Audio is never sent to the translator.** The text read from an audio file, on your device or online, is translated online when online translation is chosen, after its own consent; until you agree to that, the translator gets none of it.
 - It also works when the image was read on the device, and when it was read online: the two choices are independent. A page read online and translated online goes to the same service twice (the image, then its text), and the Result screen lists both.
 - One key serves both; "Remove key" removes it for both. Without a key a translation fails with "Enter your Anthropic API key to translate online." and nothing is sent.
-- **Your key** is kept in `keys.properties` in the data folder and is never shown again or logged. On **Windows and Linux it is not encrypted**: the file is readable by your user account only, but any program that runs as you can read it. On Android it is encrypted with the Android Keystore. "Remove key" deletes it.
+
+**Online speech recognition** (off by default, a choice of its own). What is sent, to whom and on what terms is under "Online speech recognition" above. It goes to `api.openai.com` or `generativelanguage.googleapis.com`, whichever you chose, and that service bills your account (a free Gemini key is not billed). Agreeing to it does not agree to sending images or text, and the other way round.
+
+- **Your keys** (Anthropic, OpenAI, Google) are each kept in `keys.properties` in the data folder and are never shown again or logged. On **Windows and Linux the file is not encrypted**: it is readable by your user account only, but any program that runs as you can read it. On Android it is encrypted with the Android Keystore. "Remove key" deletes one.
 
 | Model pack | Download | Source |
 |---|---|---|
@@ -170,9 +212,9 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace; after an update from 0.5 or earlier it asks again for Hebrew, which gained a file.
-- **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (theme, default languages, where images are read, which online reader and which online translator you agreed to, which Claude models you chose, and whether the reader corrects mistakes) and, if you enter one, the file with your API key. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Three things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); while an image is being decoded, a temporary copy of it in the same temp folder, deleted when decoding ends ([#69](https://github.com/shaulk80/GlyphDraft/issues/69)); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
-- **The log file** records start-up, errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, for an online reading, which service got the image. A translation gets no line of its own. It never contains the recognized text, the translated text, the image or audio itself or your API key. It stays on your device; if you report a problem, check it for file names you do not want to share.
-- **The app keeps no copy of your audio.** It reads the chosen file where it is.
+- **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (theme, default languages, where images are read, where speech is written down, which online reader, speech services and translator you agreed to, which Claude models you chose, and whether the reader corrects mistakes) and, if you enter one, the file with your API keys. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Three things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); while an image is being decoded, a temporary copy of it in the same temp folder, deleted when decoding ends ([#69](https://github.com/shaulk80/GlyphDraft/issues/69)); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
+- **The log file** records start-up, errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, when something was read or written down online, which service got the image or the audio. A translation gets no line of its own. It never contains the recognized text, the translated text, the image or audio itself or your API keys. It stays on your device; if you report a problem, check it for file names you do not want to share.
+- **The app keeps no copy of your audio.** It reads the chosen file where it is; the pieces for an online service are made in memory.
 - **Nor of your photos.** The Android camera permission is used only while the camera screen is open. The photo is kept in memory; the camera library (CameraX) passes it through a temporary file in the app's private cache and deletes it right away. It leaves the device only if you read it with the online reader, as any image does.
 
 ## Credits
