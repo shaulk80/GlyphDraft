@@ -16,7 +16,7 @@ import kotlinx.coroutines.runBlocking
 class AnthropicTranslatorTest {
     private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
-    private val translator = AnthropicTranslator(keys, server.url)
+    private val translator = anthropicTranslator(keys, server.url)
 
     @AfterTest
     fun close() = server.close()
@@ -51,7 +51,7 @@ class AnthropicTranslatorTest {
         for ((model, fallbacks) in cases) {
             server.answer(finished("[1] Hallo"))
 
-            runBlocking { AnthropicTranslator(keys, server.url, model).translate("Hello", Language.English, Language.German) }
+            runBlocking { anthropicTranslator(keys, server.url, model).translate("Hello", Language.English, Language.German) }
 
             val body = json(server.requests.last().body)
             assertEquals(
@@ -97,7 +97,7 @@ class AnthropicTranslatorTest {
     @Test
     fun aBlankTextIsAFailureAndNothingIsSent() {
         for (text in listOf("", " ", "\n\n \t\n")) {
-            assertEquals(AnthropicTranslator.NO_TEXT, failure(translate(text)), "text '$text'")
+            assertEquals(OnlineTextTranslator.NO_TEXT, failure(translate(text)), "text '$text'")
         }
         assertTrue(server.requests.isEmpty())
     }
@@ -116,7 +116,7 @@ class AnthropicTranslatorTest {
     fun anAnswerThatDoesNotKeepTheLinesTwiceIsAFailure() {
         server.answer(finished("Hello\nworld"), finished("[1] Hallo"), finished("[1] never asked"))
 
-        assertEquals(MarkedText.WRONG_MARKERS, failure(translate("Hello\nworld")))
+        assertEquals("Anthropic did not return the text line by line as asked.", failure(translate("Hello\nworld")))
         assertEquals(2, server.requests.size)
     }
 
@@ -157,7 +157,7 @@ class AnthropicTranslatorTest {
             )
 
         for ((key, message) in cases) {
-            val said = failure(runBlocking { AnthropicTranslator(FixedKeys(key), server.url).translate("Hello", Language.English, Language.German) })
+            val said = failure(runBlocking { anthropicTranslator(FixedKeys(key), server.url).translate("Hello", Language.English, Language.German) })
 
             if (message != null) {
                 assertEquals(message, said)
@@ -201,7 +201,7 @@ class AnthropicTranslatorTest {
 
         for ((answered, names) in cases) {
             server.answer(finished("[1] eins", answered[0]), finished("[1] zwei", answered[1]))
-            val sonnet = AnthropicTranslator(keys, server.url, ClaudeModels.Sonnet)
+            val sonnet = anthropicTranslator(keys, server.url, ClaudeModels.Sonnet)
 
             val translation = success(runBlocking { sonnet.translate("$paragraph\n\nsecond", Language.English, Language.German) })
 
@@ -225,7 +225,7 @@ class AnthropicTranslatorTest {
         val url = gone.url
         gone.close()
 
-        val said = failure(runBlocking { AnthropicTranslator(keys, url).translate("Hello", Language.English, Language.German) })
+        val said = failure(runBlocking { anthropicTranslator(keys, url).translate("Hello", Language.English, Language.German) })
 
         assertEquals("The online translator did not answer. Check the network connection and try again.", said)
     }

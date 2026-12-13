@@ -287,7 +287,7 @@ class AnthropicOcrEngineTest {
     }
 
     private fun engine(store: ApiKeyStore, model: OnlineModel = OnlineReaderList.Anthropic.models.default) =
-        AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url, model)
+        anthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), store, TextLanguageDetector(), server.url, model)
 
     private fun read(hint: Language? = null, correct: Boolean = false): Outcome<RecognitionResult> =
         runBlocking { engine.recognize(page, hint, correct) }
