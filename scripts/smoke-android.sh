@@ -238,17 +238,16 @@ check_online_translation_screens() {
 
 check_online_translation_screens
 
-# Opens Settings from Home at the top of the page. The screens share one scroll position, so on a short screen Settings
-# opens where it or Home was left, and an element above that is out of reach for scroll_to_text, which only goes down.
-open_settings() {
-  tap_when_shown "Settings" "Home has no Settings button"
-
+# Swipes the screen down until an element has exactly this text (a regular expression). The screens share one scroll
+# position, so on a short screen one opens where another was left, and an element above that is out of reach for
+# scroll_to_text, which only goes down.
+scroll_up_to_text() {
   local attempt size width height
   size="$(screen_size)"
   width="${size%x*}"
   height="${size#*x}"
-  for attempt in 1 2 3 4 5 6 7 8; do
-    if screen_text | grep -q 'text="Reading"'; then
+  for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    if screen_text | grep -q "text=\"$1\""; then
       return 0
     fi
 
@@ -256,7 +255,13 @@ open_settings() {
     sleep 1
   done
 
-  fail_on_screen "Settings cannot be scrolled to its top"
+  return 1
+}
+
+# Opens Settings from Home at the top of the page.
+open_settings() {
+  tap_when_shown "Settings" "Home has no Settings button"
+  scroll_up_to_text 'Reading' || fail_on_screen "Settings cannot be scrolled to its top"
 }
 
 # Opens Settings, scrolls to an element and taps it, and goes back to Home.
@@ -290,6 +295,38 @@ check_model_choice() {
 
 check_model_choice 'Online: Claude (Anthropic)' 'On this device' 'Model that reads' 'Haiku 5.5' 'claude-haiku-5-5' 'Opus 5.5'
 check_model_choice 'Online translation: Claude (Anthropic)' 'Translate on this device' 'Model that translates' 'Sonnet 5.5' 'claude-sonnet-5-5' 'Haiku 5.5'
+
+# Online speech recognition (M9, decision 0050). No file is chosen and no key is stored, so nothing is sent: Settings
+# says where the audio goes and that a key is needed, the choice survives leaving Settings, and Home says it where audio
+# is taken. The choice is put back. $2 is a sentence that only the terms of this service have.
+check_online_speech() {
+  local service="$1" term="$2"
+  local online="Online speech recognition: $service"
+  local sent="Online speech recognition: the audio is sent to $service\."
+
+  open_settings
+  scroll_and_tap "$online" || fail_on_screen "Settings does not offer: $online"
+  scroll_to_text "$sent" || fail_on_screen "Choosing $service does not say that the audio is sent"
+  scroll_to_text "$term" || fail_on_screen "Settings does not show the terms of $service"
+  scroll_to_text 'No key is stored\. Online speech recognition needs your own key\.' || fail_on_screen "$service without a key does not say that a key is needed"
+  press_back
+
+  open_settings
+  scroll_to_text "$sent" || fail_on_screen "The choice of $service was not kept"
+  press_back
+
+  scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio"
+  tap_text 'Audio'
+  scroll_to_text "$sent" || fail_on_screen "Home does not say that the audio goes to $service"
+
+  tap_in_settings 'Write down speech on this device'
+  scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio after Settings"
+  scroll_to_text 'Speech is recognized on this device; the audio never leaves it\.' || fail_on_screen "Going back does not say that the audio stays on the device"
+  echo "Online speech with $service: Settings and Home say where the audio goes"
+}
+
+check_online_speech 'OpenAI' 'The audio is sent to OpenAI in pieces[^"]*'
+check_online_speech 'Gemini (Google)' 'The app cannot tell which kind of key you have\.'
 
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then
   echo "App crashed on the online settings"
