@@ -19,7 +19,7 @@ class RealAnthropicTranslateSetTest {
     private val key = System.getenv("CLAUDE_API_KEY")
     private val folder = System.getenv("GLYPHDRAFT_ONLINE_SET")
     private val model by lazy { onlineTestModel(OnlineTranslatorList.Anthropic.models) }
-    private val translator by lazy { AnthropicTranslator(EnvironmentKey(key), onlineTestBaseUrl(), model) }
+    private val translator by lazy { anthropicTranslator(EnvironmentKey(key), onlineTestBaseUrl(), model) }
 
     @Test
     fun theReferenceSetIsTranslated() {

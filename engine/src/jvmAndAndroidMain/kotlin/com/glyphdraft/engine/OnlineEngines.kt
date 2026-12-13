@@ -16,12 +16,12 @@ import com.glyphdraft.engine.keys.KeyProtection
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.ocr.ImageDecoder
-import com.glyphdraft.engine.online.AnthropicOcrEngine
-import com.glyphdraft.engine.online.AnthropicTranslator
 import com.glyphdraft.engine.online.JpegEncoder
 import com.glyphdraft.engine.online.OnlineReaderList
 import com.glyphdraft.engine.online.OnlineRecognizerList
 import com.glyphdraft.engine.online.OnlineTranslatorList
+import com.glyphdraft.engine.online.anthropicOcrEngine
+import com.glyphdraft.engine.online.anthropicTranslator
 import com.glyphdraft.engine.online.geminiSpeechRecognizer
 import com.glyphdraft.engine.online.openAiSpeechRecognizer
 import com.glyphdraft.engine.speech.AudioDecoder
@@ -46,7 +46,7 @@ fun onlineReading(
     val reader = OnlineReaderList.Anthropic
     val anthropic =
         OnlineProvider(reader) { model ->
-            wrap(reader, model, AnthropicOcrEngine(decoder, encoder, keys, languageDetector, model = model))
+            wrap(reader, model, anthropicOcrEngine(decoder, encoder, keys, languageDetector, model = model))
         }
 
     return OnlineReading(listOf(anthropic), keys)
@@ -58,7 +58,7 @@ fun onlineReading(
  */
 fun onlineTranslation(reading: OnlineReading): OnlineTranslation =
     OnlineTranslation(
-        listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic) { model -> AnthropicTranslator(reading.keys, model = model) }),
+        listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic) { model -> anthropicTranslator(reading.keys, model = model) }),
     )
 
 /**

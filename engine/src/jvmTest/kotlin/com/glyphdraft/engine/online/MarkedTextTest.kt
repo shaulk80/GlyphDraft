@@ -1,9 +1,8 @@
 package com.glyphdraft.engine.online
 
-import com.glyphdraft.core.Outcome
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
+import kotlin.test.assertNull
 
 class MarkedTextTest {
     @Test
@@ -27,7 +26,7 @@ class MarkedTextTest {
         val text = "one\n\ntwo\nthree\n\n\nfour\n"
         val answer = "[1] eins\n\n[2] zwei\n[3] drei\n\n[4] vier\n"
 
-        val translated = success(MarkedText(text).translated(answer))
+        val translated = MarkedText(text).translated(answer)
 
         assertEquals("eins\n\nzwei\ndrei\n\n\nvier\n", translated)
     }
@@ -46,7 +45,7 @@ class MarkedTextTest {
             )
 
         for ((answer, line) in cases) {
-            assertEquals(line, success(MarkedText("one").translated(answer)), "answer $answer")
+            assertEquals(line, MarkedText("one").translated(answer), "answer $answer")
         }
     }
 
@@ -54,11 +53,11 @@ class MarkedTextTest {
     fun theTagsAModelEchoesAreNotPartOfTheTranslation() {
         val answer = "<text>\n[1] eins\n[2] zwei\n</text>"
 
-        assertEquals("eins\nzwei", success(MarkedText("one\ntwo").translated(answer)))
+        assertEquals("eins\nzwei", MarkedText("one\ntwo").translated(answer))
     }
 
     @Test
-    fun anAnswerThatDoesNotKeepTheLinesIsAFailure() {
+    fun anAnswerThatDoesNotKeepTheLinesIsNoTranslation() {
         val cases =
             mapOf(
                 "the source back" to "one\ntwo",
@@ -75,11 +74,7 @@ class MarkedTextTest {
             )
 
         for ((name, answer) in cases) {
-            val outcome = MarkedText("one\ntwo").translated(answer)
-
-            assertEquals(MarkedText.WRONG_MARKERS, assertIs<Outcome.Failure>(outcome, name).message, name)
+            assertNull(MarkedText("one\ntwo").translated(answer), name)
         }
     }
-
-    private fun success(outcome: Outcome<String>): String = assertIs<Outcome.Success<String>>(outcome, "$outcome").value
 }

@@ -53,8 +53,8 @@ internal class ClaudeClient(
 
     companion object {
         const val BASE_URL = "https://api.anthropic.com"
+        const val VENDOR = "Anthropic"
 
-        private const val VENDOR = "Anthropic"
         private const val API_VERSION = "2026-10-21"
         private const val FALLBACK_BETA = "server-side-fallback-2026-07-01"
     }

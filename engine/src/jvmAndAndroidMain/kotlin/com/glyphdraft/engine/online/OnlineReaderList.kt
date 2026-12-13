@@ -5,7 +5,7 @@ import com.glyphdraft.core.OnlineReader
 
 /** The provider list (decision 0022): every online reader the app offers, each with an engine for each model. */
 object OnlineReaderList {
-    /** Read by [AnthropicOcrEngine]. The data terms are those of Anthropic's documentation on 2026-11-29. */
+    /** Read by [anthropicOcrEngine]. The data terms are those of Anthropic's documentation on 2026-11-29. */
     val Anthropic =
         OnlineReader(
             id = "anthropic",

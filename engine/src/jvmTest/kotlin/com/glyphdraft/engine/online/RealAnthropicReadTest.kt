@@ -37,7 +37,7 @@ class RealAnthropicReadTest {
     private val correct = System.getenv("GLYPHDRAFT_ONLINE_CORRECT") == "1"
     private val model by lazy { onlineTestModel(OnlineReaderList.Anthropic.models) }
     private val engine by lazy {
-        AnthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), EnvironmentKey(key), TextLanguageDetector(), onlineTestBaseUrl(), model)
+        anthropicOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), EnvironmentKey(key), TextLanguageDetector(), onlineTestBaseUrl(), model)
     }
 
     @Test
