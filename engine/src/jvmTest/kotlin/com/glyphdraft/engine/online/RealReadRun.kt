@@ -55,13 +55,20 @@ internal class RealReadRun(
         }
     }
 
-    fun readABlankImage() {
+    /** Empty ruled paper: a picture of one colour is not sent at all, so this one has to get past that. */
+    fun readAnEmptyPage() {
         if (!asked()) {
             return
         }
 
-        val blank = ImageInput("blank.png", pngOf(600, 400, Color.WHITE))
-        val outcome = runBlocking { engineOf(EnvironmentKey(key)).recognize(blank, null) }
+        val ruled =
+            pngOf(600, 400, Color.WHITE) {
+                color = Color.GRAY
+                for (y in 40 until 400 step 40) {
+                    drawLine(0, y, 600, y)
+                }
+            }
+        val outcome = runBlocking { engineOf(EnvironmentKey(key)).recognize(ImageInput("ruled.png", ruled), null) }
 
         assertEquals(OnDeviceOcrEngine.NO_TEXT, assertIs<Outcome.Failure>(outcome, "$outcome").message)
     }

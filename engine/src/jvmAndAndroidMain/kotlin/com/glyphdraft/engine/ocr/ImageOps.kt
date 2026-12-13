@@ -3,11 +3,15 @@ package com.glyphdraft.engine.ocr
 import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
+import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
 /** Pixel operations of the pipeline, written out so that the JVM and Android give the same numbers. */
 object ImageOps {
+    private const val SPREAD_BLOCK = 4
+    private const val CHANNEL_MAX = 0xFF
+
     /** Bilinear resize; pixel centres map to pixel centres, as Java 2D does. */
     fun resize(source: PixelImage, width: Int, height: Int): PixelImage {
         val scaleX = source.width.toDouble() / width
@@ -45,6 +49,28 @@ object ImageOps {
         }
 
         return PixelImage(width, height, pixels)
+    }
+
+    /**
+     * How far [source] is from one colour: the largest difference, in red, green or blue, between the means of its
+     * blocks of [SPREAD_BLOCK] by [SPREAD_BLOCK] pixels. The means even out the noise of a camera; a pen stroke stays.
+     */
+    fun colourSpread(source: PixelImage): Int {
+        val lowest = intArrayOf(CHANNEL_MAX, CHANNEL_MAX, CHANNEL_MAX)
+        val highest = intArrayOf(0, 0, 0)
+        for (top in 0 until source.height step SPREAD_BLOCK) {
+            val rows = top until min(top + SPREAD_BLOCK, source.height)
+            for (left in 0 until source.width step SPREAD_BLOCK) {
+                val colour = mean(source, left until min(left + SPREAD_BLOCK, source.width), rows)
+                for (channel in lowest.indices) {
+                    val value = (colour shr (8 * channel)) and CHANNEL_MAX
+                    lowest[channel] = min(lowest[channel], value)
+                    highest[channel] = max(highest[channel], value)
+                }
+            }
+        }
+
+        return lowest.indices.maxOf { highest[it] - lowest[it] }
     }
 
     /** The old positions that the new position [index] of [count] stands for, out of [sourceCount]; at least one. */

@@ -4,6 +4,7 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.translation.JsonReader
 import java.awt.Color
+import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
@@ -25,12 +26,20 @@ internal class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
 /** The object that [text] holds. */
 internal fun jsonOf(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>
 
-/** A picture of one [color] as a PNG file. */
-internal fun pngOf(width: Int, height: Int, color: Color = Color.BLACK): ByteArray {
+/** A PNG file of a white page with a dark stroke across it, which stands for a page with text. */
+internal fun pagePngOf(width: Int, height: Int): ByteArray =
+    pngOf(width, height, Color.WHITE) {
+        color = Color.BLACK
+        fillRect(width / 4, height / 2, width / 2, height / 10)
+    }
+
+/** A PNG file of one [background], with what [draw] puts on it. */
+internal fun pngOf(width: Int, height: Int, background: Color, draw: Graphics2D.() -> Unit = {}): ByteArray {
     val picture = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
     val graphics = picture.createGraphics()
-    graphics.color = color
+    graphics.color = background
     graphics.fillRect(0, 0, width, height)
+    graphics.draw()
     graphics.dispose()
 
     val bytes = ByteArrayOutputStream()

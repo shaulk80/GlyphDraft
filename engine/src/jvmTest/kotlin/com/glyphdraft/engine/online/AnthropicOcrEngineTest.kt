@@ -23,7 +23,7 @@ class AnthropicOcrEngineTest {
     private val server = FakeServer()
     private val keys = FixedKeys(Outcome.Success(KEY))
     private val engine = engine(keys)
-    private val page = ImageInput("page.png", pngOf(4000, 1000))
+    private val page = ImageInput("page.png", pagePngOf(4000, 1000))
 
     @AfterTest
     fun close() = server.close()

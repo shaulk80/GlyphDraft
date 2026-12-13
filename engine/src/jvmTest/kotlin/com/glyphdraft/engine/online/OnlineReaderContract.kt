@@ -7,6 +7,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
+import java.awt.Color
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -20,7 +21,7 @@ import kotlinx.coroutines.runBlocking
  */
 abstract class OnlineReaderContract {
     internal val server = FakeServer()
-    private val page = ImageInput("page.png", pngOf(400, 100))
+    private val page = ImageInput("page.png", pagePngOf(400, 100))
 
     /** What the user calls the service. */
     internal abstract val vendor: String
@@ -87,6 +88,18 @@ abstract class OnlineReaderContract {
             if (message != null) {
                 assertEquals(message, said)
             }
+        }
+        assertTrue(server.requests.isEmpty())
+    }
+
+    @Test
+    fun aPictureOfOneColourIsNotSent() {
+        for (colour in listOf(Color.BLACK, Color.WHITE, Color.GRAY)) {
+            val picture = ImageInput("plain.png", pngOf(600, 400, colour))
+
+            val said = failure(runBlocking { engine(FixedKeys(Outcome.Success(KEY))).recognize(picture, null) })
+
+            assertEquals(OnDeviceOcrEngine.NO_TEXT, said, "$colour")
         }
         assertTrue(server.requests.isEmpty())
     }

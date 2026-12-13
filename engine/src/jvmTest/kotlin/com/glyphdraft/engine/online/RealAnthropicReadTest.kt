@@ -22,5 +22,5 @@ class RealAnthropicReadTest {
     fun thePagesAreReadAndTheirErrorRatesPrinted() = run.readPages()
 
     @Test
-    fun aBlankImageHoldsNoText() = run.readABlankImage()
+    fun anEmptyPageHoldsNoText() = run.readAnEmptyPage()
 }
