@@ -3,6 +3,7 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.translation.JsonReader
+import java.awt.Color
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import javax.imageio.ImageIO
@@ -24,9 +25,15 @@ internal class FixedKeys(private val outcome: Outcome<String?>) : ApiKeyStore {
 /** The object that [text] holds. */
 internal fun jsonOf(text: String): Map<*, *> = (JsonReader.parse(text) as Outcome.Success).value as Map<*, *>
 
-/** A black picture as a PNG file. */
-internal fun pngOf(width: Int, height: Int): ByteArray {
+/** A picture of one [color] as a PNG file. */
+internal fun pngOf(width: Int, height: Int, color: Color = Color.BLACK): ByteArray {
+    val picture = BufferedImage(width, height, BufferedImage.TYPE_INT_RGB)
+    val graphics = picture.createGraphics()
+    graphics.color = color
+    graphics.fillRect(0, 0, width, height)
+    graphics.dispose()
+
     val bytes = ByteArrayOutputStream()
-    ImageIO.write(BufferedImage(width, height, BufferedImage.TYPE_INT_RGB), "png", bytes)
+    ImageIO.write(picture, "png", bytes)
     return bytes.toByteArray()
 }
