@@ -10,13 +10,11 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 ## Next
 
-M8 (Claude model choice) is released as `v0.7.0`. Hand test 2026-12-11 (`docs/manual/m8.md`): all 25 rows OK, no findings, about 10 cents. Decision 0049; measured: `docs/spikes/m8-model-choice.md`. The paid real-API tests have not run with the final requests; the hand test made real calls through them.
+M8 (Claude model choice, decision 0049) and M7 (online translation, 0045 to 0047) are released; their hand tests passed (`docs/manual/m7.md`, `m8.md`). The paid real-API tests have not run with M8's final requests; the hand test made real calls through them.
 
 M9 (online speech: OpenAI or Gemini, decisions 0050 and 0051) is done, not released yet. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause not looked into; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-**Next step:** plan M10 (other services for reading and translating). M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
-
-M7 (decisions 0045 to 0047): online translation by Claude Haiku 5.5, off by default. Hand test 2026-12-10: one finding (Latin letters inside printed Hebrew), fixed and ok on the computer and the phone.
+**Next step:** M10 (planned 2026-12-13: OpenAI and Gemini for reading and translating), task 1, the spike; before it the owner turns billing on for the Gemini key. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 
