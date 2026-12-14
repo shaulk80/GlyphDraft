@@ -20,7 +20,7 @@ fun openAiOcrEngine(
     keys: ApiKeyStore,
     languageDetector: LanguageDetector,
     baseUrl: String = OpenAiApi.BASE_URL,
-    model: OnlineModel = OpenAiModels.Sol,
+    model: OnlineModel = OnlineReaderList.OpenAi.models.default,
 ): OcrEngine = OnlineOcrEngine(decoder, encoder, languageDetector, OpenAiReadingService(keys, baseUrl, model))
 
 /**
@@ -30,7 +30,7 @@ fun openAiOcrEngine(
 fun openAiTranslator(
     keys: ApiKeyStore,
     baseUrl: String = OpenAiApi.BASE_URL,
-    model: OnlineModel = OpenAiModels.Terra,
+    model: OnlineModel = OnlineTranslatorList.OpenAi.models.default,
 ): Translator = OnlineTextTranslator(OpenAiTranslatingService(keys, baseUrl, model))
 
 internal class OpenAiReadingService(
