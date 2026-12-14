@@ -18,17 +18,9 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
     override fun engine(keys: ApiKeyStore) =
         geminiOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), keys, TextLanguageDetector(), server.url)
 
-    override fun finished(text: String, model: String?): FakeServer.Answer {
-        val candidate = mapOf("finishReason" to "STOP", "content" to mapOf("parts" to listOf(mapOf("text" to text))))
-        val body =
-            buildMap {
-                put("candidates", listOf(candidate))
-                model?.let { put("modelVersion", it) }
-            }
-        return FakeServer.Answer(200, JsonWriter.write(body))
-    }
+    override fun finished(text: String, model: String?) = geminiFinished(text, model)
 
-    override fun promptOf(body: Map<*, *>) = partsOf(body)[1]["text"] as String
+    override fun promptOf(body: Map<*, *>) = geminiPartsOf(body)[1]["text"] as String
 
     @Test
     fun oneRequestAsksTheModelToTranscribeTheImage() {
@@ -48,7 +40,7 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
             mapOf("maxOutputTokens" to 16000.0, "thinkingConfig" to mapOf("thinkingLevel" to "low")),
             body["generationConfig"],
         )
-        val image = partsOf(body)[0]["inlineData"] as Map<*, *>
+        val image = geminiPartsOf(body)[0]["inlineData"] as Map<*, *>
         assertEquals("image/jpeg", image["mimeType"])
         val sent = ImageIO.read(Base64.getDecoder().decode(image["data"] as String).inputStream())
         assertEquals(400 to 100, sent.width to sent.height)
@@ -136,11 +128,6 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
 
         assertEquals("Hello", success(read()).text)
         assertEquals(2, server.requests.size)
-    }
-
-    private fun partsOf(body: Map<*, *>): List<Map<*, *>> {
-        val content = (body["contents"] as List<*>).single() as Map<*, *>
-        return (content["parts"] as List<*>).map { it as Map<*, *> }
     }
 
     private companion object {

@@ -2,7 +2,7 @@ package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
 
-/** What every call to the API of OpenAI has in common, for speech and for reading. */
+/** What every call to the API of OpenAI has in common, for speech, reading and translating. */
 internal object OpenAiApi {
     /** The id of the service in every provider list, so that one key serves every step. */
     const val ID = "openai"
@@ -14,6 +14,9 @@ internal object OpenAiApi {
     /** A client for the calls that send JSON; [subject] is what the user knows the call by. */
     fun jsonClient(keys: ApiKeyStore, subject: String): KeyedClient =
         KeyedClient(keys, ID, VENDOR, HttpPoster(subject), { headers(it, "application/json") }, ::problemOf)
+
+    /** Where reading and translating are asked. */
+    fun responsesUrlOf(baseUrl: String): String = "$baseUrl/v1/responses"
 
     fun headers(key: String, contentType: String): Map<String, String> =
         mapOf(

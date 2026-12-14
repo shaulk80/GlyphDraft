@@ -151,6 +151,17 @@ The figures match the spike's. A page took 1.1 to 9.5 s. A white image and empty
 
 **A solid black image (600x400): `gpt-6.2-sol` made up text in 5 of 5 calls**, 49 to 1,254 characters, in English, Danish and Polish; `gemini-4-hydrogen` answered nothing in 5 of 5. The spike had not tried a black image (point 7). Claude has not been tried with one, and neither has a dark camera photo with its noise. Since then a picture of nearly one colour is not sent (decision 0053).
 
+## Through the app's engines: translating (task 4)
+
+2026-12-14, `RealOpenAiTranslateTest` and `RealGeminiTranslateTest`, one run each. chrF as in "Translating"; the spike's one or two runs in brackets.
+
+| Model | 14 directions with English | 8 without | all 22 | s a direction | s, long text |
+|---|---|---|---|---|---|
+| `gpt-6.1-terra` | 85.7 (86.1, 86.5) | 80.8 (81.3, 81.3) | 84.0 (84.4, 84.6) | 7.4 | 34 |
+| `gemini-4-hydrogen` | 85.0 (85.4, 86.4) | 79.8 (78.9, 79.9) | 83.1 (83.0, 84.0) | 5.3 | 15 |
+
+Both kept every line, translated the text that holds an instruction, and translated the news line with a warning. The largest drop of one direction was Terra's `en-zh`, 7.1 points under the spike's first run: 13 of its 30 lines are worded differently, and none of them is wrong. The cost was not measured, the translator does not report tokens.
+
 ## To run again
 
 The images come from a temporary test that was not kept: it wrote every fixture image to `data/spike-readings/m10/images` with `AwtImageDecoder`, `ImageOps.shrink(page, 2048)` and `AwtJpegEncoder`. Keys from `OPENAI_API_KEY` and `GEMINI_API_KEY`; `api.py` stops at `SPIKE_LIMIT_USD` (2.90) of what the log holds.

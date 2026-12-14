@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-13. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-14. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -14,7 +14,7 @@ M7 (online translation) and M8 (Claude model choice) are released, hand tests pa
 
 M9 (online speech, decisions 0050, 0051) is done, not released. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-M10 (OpenAI and Gemini for reading and translating): task 1, the spike, is done: go, with `gpt-6.2-sol` and `gemini-4-hydrogen` for reading, `gpt-6.1-terra` and `gemini-4-hydrogen` for translating (decision 0052). Task 3: the OpenAI and Gemini readers are in `engine` (not in the app yet) and read all 16 real handwritten pages as in the spike; one-colour pictures are not sent (decision 0053). **Next: task 4**, the translators. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M10 (OpenAI and Gemini for reading and translating, decision 0052): the readers and translators of both are in `engine`, not in the app yet. The readers read all 16 real handwritten pages as in the spike; one-colour pictures are not sent (decision 0053). The translators score as in the spike through the real services. **Next: task 5**, wiring and UI. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 

@@ -9,6 +9,7 @@ import java.util.Base64
 internal object GeminiMessages {
     /** Room for the thinking and the text; the longest reading of the spike used 2224 tokens (decision 0052). */
     private const val READING_MAX_TOKENS = 16_000
+    private const val TRANSLATION_MAX_TOKENS = 32_000
     private const val THINKING_LEVEL = "low"
 
     private const val FINISHED = "STOP"
@@ -35,6 +36,9 @@ internal object GeminiMessages {
 
         return request(READING_MAX_TOKENS, prompt.system, parts)
     }
+
+    fun translationRequest(prompt: ModelPrompt): String =
+        request(TRANSLATION_MAX_TOKENS, prompt.system, listOf(mapOf("text" to prompt.user)))
 
     private fun request(maxTokens: Int, system: String, parts: List<Any>): String {
         val generation = mapOf("maxOutputTokens" to maxTokens, "thinkingConfig" to mapOf("thinkingLevel" to THINKING_LEVEL))
