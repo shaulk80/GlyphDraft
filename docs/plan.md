@@ -34,7 +34,7 @@ Design notes from the code (2026-12-13):
 - The ids are `openai` and `google` (M9), so the stored keys serve. The key field must be enterable from whichever step chooses the service; today the translation section says to enter it under "Reading".
 - `AnthropicOcrEngine` and `AnthropicTranslator` hold much that is no vendor's (image preparation, `UnplacedLayout`, `TranslationChunks`, `MarkedText`, the retry): share it, as `OnlineSpeechRecognizer` does with `SpeechService`.
 - A service with one model shows no model choice (`ModelChoice`), and `readingModel`/`translationModel` fall back to its default: no new setting.
-- "Read with ..." on a doubted page takes the first reader, Claude. Proposed: Claude, unless only another reader has a key; settled with the screens.
+- "Read with ..." on a doubted page takes the first reader, Claude. Done in task 5: the first reader with a stored key (Claude, OpenAI, Gemini), else Claude.
 
 Tasks (one pull request each, `docs/status.md` updated in each):
 1. **Spike and gate.** Done 2026-12-13: go; reading `gpt-6.2-sol` and `gemini-4-hydrogen`, translating `gpt-6.1-terra` and `gemini-4-hydrogen`, all at effort `low` (decision 0052, `docs/spikes/m10-online-services.md`).
