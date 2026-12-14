@@ -18,18 +18,9 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
     override fun engine(keys: ApiKeyStore) =
         openAiOcrEngine(AwtImageDecoder(), AwtJpegEncoder(), keys, TextLanguageDetector(), server.url)
 
-    override fun finished(text: String, model: String?): FakeServer.Answer {
-        val message = mapOf("type" to "message", "content" to listOf(mapOf("type" to "output_text", "text" to text)))
-        val body =
-            buildMap {
-                put("status", "completed")
-                put("output", listOf(message))
-                model?.let { put("model", it) }
-            }
-        return FakeServer.Answer(200, JsonWriter.write(body))
-    }
+    override fun finished(text: String, model: String?) = openAiFinished(text, model)
 
-    override fun promptOf(body: Map<*, *>) = contentOf(body)[1]["text"] as String
+    override fun promptOf(body: Map<*, *>) = openAiContentOf(body)[1]["text"] as String
 
     @Test
     fun oneRequestAsksTheModelToTranscribeTheImageAndToKeepNothing() {
@@ -48,7 +39,7 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
             listOf("gpt-6.2-sol", 16000.0, mapOf("effort" to "low"), false, "You transcribe images of text."),
             listOf("model", "max_output_tokens", "reasoning", "store", "instructions").map { body[it] },
         )
-        val content = contentOf(body)
+        val content = openAiContentOf(body)
         assertEquals(listOf("input_image", "input_text"), content.map { it["type"] })
         assertEquals("original", content[0]["detail"])
         assertTrue(promptOf(body).startsWith("Transcribe all the text in this image"))
@@ -126,11 +117,6 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
 
             assertEquals(message, failure(read()), "status $status")
         }
-    }
-
-    private fun contentOf(body: Map<*, *>): List<Map<*, *>> {
-        val input = (body["input"] as List<*>).single() as Map<*, *>
-        return (input["content"] as List<*>).map { it as Map<*, *> }
     }
 
     private companion object {
