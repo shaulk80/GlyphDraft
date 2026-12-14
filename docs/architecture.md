@@ -1,6 +1,6 @@
 # GlyphDraft: architecture
 
-Short on purpose. It says what is decided and what is already in code (up to M9), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
+Short on purpose. It says what is decided and what is already in code (up to M10), and lists what is open. Update it in the same pull request as any change to modules, boundaries or data locations. Reasons behind the choices are in `docs/decisions/`.
 
 ## Modules
 

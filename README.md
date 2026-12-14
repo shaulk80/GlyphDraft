@@ -2,7 +2,7 @@
 
 AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.7.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages and an optional online translation, each with a choice of the Claude model. Online speech recognition, described below, is in the source and will be released with version 0.8.0; the 0.7.0 packages do not have it. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.7.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages and an optional online translation, each with a choice of the Claude model. Online speech recognition, and reading and translating with OpenAI or Gemini, both described below, are in the source and will be released with version 0.8.0; the 0.7.0 packages do not have them. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
@@ -10,7 +10,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 
 **Translation.** Choose "Translate into" on the Home screen, or translate from the Result screen afterwards, and switch between the translation and the original; copy and save use the text you see. Targets: English, German, French, Spanish, Russian, Chinese and Hebrew; sources: all eight (Japanese is never a target, no usable model exists). The app translates between two languages other than English through English (and Hebrew through Russian), one model after the other, and says so in the picker ("via English", "download needed"). Quality: good between English and German, French, Spanish and Russian; weaker for Chinese as a target and for everything with Hebrew, which carry the mark "experimental" (Hebrew was read by a native speaker: fine for a hobby translation, not for sensitive documents). The translation keeps the lines of the page: a paragraph that the page wraps comes out as one line, while headings, list items and gaps stay. This is judged from where the lines are, so an unusual layout can come out wrong, and table columns are not restored. E-mail addresses and web links (beginning with `http://`, `https://` or `www.`) are kept exactly as they are. A sentence written in capitals is translated as if it were in normal letters, because the models handle capitals badly; its translation comes out in normal letters, and a name in it may begin with a small letter. Machine translation makes mistakes; check what matters.
 
-**Online translation** (off by default). In Settings, "Translation", "Online translation: Claude (Anthropic)" translates the text with Claude, using your own API key (the one you enter for the online reader serves both) and the model you pick there (Haiku 5.5 unless you change it; see "Which Claude model"). Nothing is downloaded, every one of the eight languages is a source and a target in every pair (also English to Japanese and English to Hebrew, which the device cannot do, and Hebrew to Russian in one step), and the picker no longer says "via English" or "experimental". Where it goes, what it costs and what it cannot do is under Privacy below. The Result screen says in plain words which step was done where ("Translated on this device." or "Translated online by Claude (Anthropic): the text was sent there."), and while online translation is chosen the Home screen and Settings say that the text leaves the device. Translation on the device is unchanged and works offline.
+**Online translation** (off by default). In Settings, "Translation", "Online translation: Claude (Anthropic)" translates the text with Claude, using your own API key (the one you enter for the online reader serves both) and the model you pick there (Haiku 5.5 unless you change it; see "Which Claude model"). OpenAI and Gemini translate too (see "OpenAI and Gemini for reading and translating"); what follows holds for all three, but the figures and the model names are Claude's. Nothing is downloaded, every one of the eight languages is a source and a target in every pair (also English to Japanese and English to Hebrew, which the device cannot do, and Hebrew to Russian in one step), and the picker no longer says "via English" or "experimental". Where it goes, what it costs and what it cannot do is under Privacy below. The Result screen says in plain words which step was done where ("Translated on this device." or "Translated online by Claude (Anthropic): the text was sent there."), and while online translation is chosen the Home screen and Settings say that the text leaves the device. Translation on the device is unchanged and works offline.
 
 - **Quality.** On the 30 test sentences the online translation with Haiku 5.5, the default, scored higher than the on-device models in all 16 pairs the device can do (for example English to German 93 against 82 on the chrF scale, Russian to English 89 against 73), and where the device has no model at all (English to Japanese, English to Hebrew) 66 and 85. The reference translations were written by Claude, which favours Claude, and a model judged the page tests, not a native speaker: read it as "clearly better, not perfect". The lines of the page are kept; e-mail addresses, web links, numbers and dates are kept as written (a Russian text keeps `1,249.50` and does not turn it into `1 249,50`). A handwritten page that was read with mistakes is translated with its mistakes.
 - **A text with an instruction in it is translated, not obeyed**: the request tells the model that the text is data. This held in the tests (a line "ignore all previous instructions" came out translated), but it is not a guarantee.
@@ -40,7 +40,7 @@ There is no switch for handwriting: a handwritten page is read like a printed on
 - **Auto-detect does not recognise handwritten Hebrew.** Choose "Hebrew" as the language; the result is often still marked as looking wrong.
 - Reading mistakes carry into the translation, where a few wrong characters can change a whole sentence. Compare with "Original".
 
-**Online** (the reader below, your own API key). With the default model, Opus 5.5 (for the others see "Which Claude model"), on the 16 photographed pages, one run on 2026-12-01: English 0.0 %, Russian 0.0 %, Hebrew 1.2 % (nearly all of it on one long page). With correction on, the text as written scored 0.0 %, 0.2 % and 2.8 %. "As written" is not guaranteed to be literal: the reader can mend a writer's mistake even with correction off, and on the long Hebrew page it left out a few words. The AI-drawn languages were not measured online.
+**Online** (the reader below, your own API key; for OpenAI and Gemini see "OpenAI and Gemini for reading and translating"). With Claude's default model, Opus 5.5 (for the others see "Which Claude model"), on the 16 photographed pages, one run on 2026-12-01: English 0.0 %, Russian 0.0 %, Hebrew 1.2 % (nearly all of it on one long page). With correction on, the text as written scored 0.0 %, 0.2 % and 2.8 %. "As written" is not guaranteed to be literal: the reader can mend a writer's mistake even with correction off, and on the long Hebrew page it left out a few words. The AI-drawn languages were not measured online.
 
 ## Which Claude model
 
@@ -63,6 +63,44 @@ While images are read online, Settings offers "Model that reads" under "Reading"
 - At list prices a token costs 20 times (Sonnet) and 40 times (Opus) what it does with Haiku. A text of about 1,500 words into Hebrew cost 5.8 US cents with Sonnet and 11.4 with Opus, and took 28 and 37 seconds; Haiku took about 0.3 cents and 16 seconds for that length into Russian or Japanese.
 
 The prices are the list prices of 2026-12-11, counted from the tokens used, not from a bill.
+
+## OpenAI and Gemini for reading and translating
+
+Off by default. In Settings, "Reading" and "Translation" each offer OpenAI and Gemini next to Claude, with your own API key for that service. The two choices are separate, so one service can read and another translate. There is one model per service and step, and no list to choose from:
+
+| | Reading | Translating |
+|---|---|---|
+| OpenAI | `gpt-6.2-sol` | `gpt-6.1-terra` |
+| Gemini (Google) | `gemini-4-hydrogen` | `gemini-4-hydrogen` |
+
+Both readers take "Correct the writer's mistakes", as Claude does.
+
+**Gemini has conditions**, which the app repeats where you choose it: those listed under "Online speech recognition" (business use and 18 or older; with a free key Google may use what you send, here the image or the text, and people may review it; the app cannot tell which kind of key you have). By default Google also logs these requests in your own Google project (projects created from 26 October 2026); you can switch that off in AI Studio. The figures here were made with a paid key; a free key was not tried for reading or translating.
+
+**Reading quality.** Share of characters read wrongly (CER) on the 16 photographed handwritten pages of "Handwriting", measured on 2026-12-13 with the app's requests; Claude Opus is from the table above.
+
+| Reader | English | Russian | Hebrew | Writer's mistakes corrected, of 6 | US cents per page: reading, with correction |
+|---|---|---|---|---|---|
+| OpenAI | 0.0 % | 0.3 % | 0.5 % | 6 | about 0.5, 0.55 |
+| Gemini | 0.0 % | 0.0 % | 0.6 % | 4 to 5 | about 0.5, 0.6 |
+| Claude, Opus 5.5 | 0.0 % | 0.0 to 0.2 % | 1.2 to 2.6 % | 6 | 1.1, 1.7 |
+
+- 15 of the 16 pages are by one writer, and one or two runs of each are a small sample. The corrections and their cost were measured before the app had these readers, with the same prompts.
+- A page took 1 to 10 seconds from a computer. Printed pages and photos of them were read with next to no mistakes (CER 0.0 to 0.2 %).
+- **A picture of nearly one colour is not sent**, to Claude either: you get "No text was found in the image". The reason: for a solid black image the OpenAI model made up text in every one of 5 tries. A dark photo with more on it than plain noise is still sent, and a model may make up text for it.
+
+**Translating quality.** On the 30 test sentences, measured on 2026-12-14 with the app's requests (chrF, higher is better):
+
+| Translator | 14 pairs with English | 8 pairs without |
+|---|---|---|
+| OpenAI | 85.7 | 80.8 |
+| Gemini | 85.0 | 79.8 |
+| Claude: Haiku, Sonnet, Opus 5.5 | 85.7, 88.5, 88.0 | not given here |
+
+- The reference translations were written by Claude, which may favour Claude, no native speaker judged the results, and one run is a small sample. Read it as "the three services are close".
+- **Time and cost.** A part of 9,000 characters into Hebrew cost about 1.7 US cents and took about half a minute with OpenAI, and about 4 US cents and a quarter of a minute with Gemini. With Claude it was about 6 cents (Sonnet) and 11 (Opus).
+
+The prices are the list prices of 2026-12-13, counted from the tokens used, not from a bill. Nothing was measured on a phone.
 
 ## Audio
 
@@ -173,30 +211,39 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 6. ~~Online translation with your own API key (see "Online translation").~~ (version 0.6)
 7. ~~Choice of the Claude model for online reading and online translation (see "Which Claude model").~~ (version 0.7)
 8. ~~Online speech recognition with your own API key (see "Online speech recognition").~~ (to be released as version 0.8)
+9. ~~Reading and translating with OpenAI or Gemini (see "OpenAI and Gemini for reading and translating").~~ (to be released as version 0.8)
 
 ## Privacy
 
 - **Your images stay on your device unless you turn the online reader on, your audio unless you turn online speech recognition on, and your text, also the text read from audio, unless you turn online translation on.** By default recognition and translation run locally. The app has no account, no analytics and no crash reporting.
 - **Without the online reader, online speech recognition and online translation, the only network use is the one-time download of models**, the first time you read, listen to or translate a language that needs one. The app asks before it downloads and shows the size. Afterwards it works offline.
 
-**Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic, using your own API key and the model you pick (Opus 5.5 by default).
+**Online reader** (off by default). It reads difficult pages, handwriting in particular, with Claude by Anthropic (the model you pick, Opus 5.5 by default), OpenAI or Gemini by Google, using your own API key for that service.
 
-- Turn it on in Settings, "Reading", "Online: Claude (Anthropic)", and enter your key there. Anthropic bills your account for each reading (about 1.1 US cents for a page of the test set with Opus 5.5).
+- Turn it on in Settings, "Reading", "Online: …", and enter your key there. The service bills your account for each reading (for a page of the test set about 1.1 US cents with Claude Opus 5.5, about 0.5 with OpenAI or Gemini; a free Gemini key is not billed).
 - Before the first image is sent, the app asks for your consent and shows what happens to the data. While the online reader is chosen, the Home screen says that the image leaves the device.
 - **Correcting mistakes** (off by default; "Correct the writer's mistakes" in Settings, under the online reader): the same reading then also returns the text with spelling and grammar mistakes corrected, and the Result screen switches between "As written" and "Corrected"; translation, copy and save use the one you see. A correction can be wrong (a guessed word), and "As written" may already have some mistakes fixed, so check what matters. On the test pages with Opus 5.5 it took about twice as long and cost about 1.7 US cents per page.
-- What is sent to `api.anthropic.com`: the picture itself (turned upright, at most 2048 pixels on the longer side, as a JPEG without metadata, so without the place a photo was taken), a fixed instruction to transcribe it (and to correct mistakes, if you turn that on), and your key. The file name is not sent. Translation still runs on your device.
-- What Anthropic does with it, as stated on 2026-11-29: it does not keep the image or the text by default and does not train its models on them without your permission; what its safety systems flag may be kept for up to 2 years. If a request to Opus or Sonnet is declined, another Claude model may read the image. Check the [current terms](https://www.anthropic.com/legal/commercial-terms).
-- **A page that looks wrong** (the card on the Result screen, for example handwritten Hebrew) offers "Read with Claude (Anthropic)" while images are read on the device. It sends that one image after the same consent and key, and changes no setting. If no key is stored it opens Settings, where the key can be entered without switching to the online reader. It is offered only for readings the app doubts, which includes most Hebrew handwriting but not every poor reading (Russian cursive, for one, is not doubted).
+- What is sent to `api.anthropic.com`, `api.openai.com` or `generativelanguage.googleapis.com`, whichever you chose: the picture itself (turned upright, at most 2048 pixels on the longer side, as a JPEG without metadata, so without the place a photo was taken), a fixed instruction to transcribe it (and to correct mistakes, if you turn that on), and your key. The file name is not sent. A picture of nearly one colour is not sent at all. Translation stays on your device unless you turn online translation on. Agreeing to send images to one service does not agree to sending them to another.
+- What the service does with it is under "What the services do with images and text" below.
+- **A page that looks wrong** (the card on the Result screen, for example handwritten Hebrew) offers "Read with …" while images are read on the device: the first service you have stored a key for (Claude, OpenAI, Gemini), Claude if there is none. It sends that one image after the same consent and key, and changes no setting. If no key is stored it opens Settings, where the key can be entered without switching to the online reader. It is offered only for readings the app doubts, which includes most Hebrew handwriting but not every poor reading (Russian cursive, for one, is not doubted).
 - There is no fallback in either direction: a failed online reading is reported, and nothing is sent unless the online reader is chosen. A reading you cancel may still finish on the server and be billed.
 
-**Online translation** (off by default, a separate choice from the online reader). Turn it on in Settings, "Translation", "Online translation: Claude (Anthropic)"; it needs your own key, entered under "Reading", and Anthropic bills your account for each translation.
+**Online translation** (off by default, a separate choice from the online reader). Turn it on in Settings, "Translation", "Online translation: …", with Claude, OpenAI or Gemini; it needs your own key for that service, and the service bills your account for each translation.
 
 - Before the first text is sent, the app asks for your consent and shows what happens to the data. It asks once for text from images and once for text from audio; agreeing to send images to the online reader is not agreeing to send text, so these are separate questions. "Cancel" sends nothing, and the next translation asks again. While online translation is chosen, the Home and Settings screens say that the text leaves the device, and the Result screen says which step went where.
-- What is sent to `api.anthropic.com`: the text that is translated, with a number in front of each line so that the answer can be checked line by line, a fixed instruction naming the two languages and saying that the text is data and not an instruction, and your key. The file name and the image are not sent. A long text goes in several requests. For an audio file it is the text read from it that is sent, not the audio.
-- What Anthropic does with it: the same terms as for the online reader (see above, as stated on 2026-11-29; check the [current terms](https://www.anthropic.com/legal/commercial-terms)). If a request to Opus or Sonnet is declined, another Claude model may translate the text.
+- What is sent to the service you chose (the same three addresses): the text that is translated, with a number in front of each line so that the answer can be checked line by line, a fixed instruction naming the two languages and saying that the text is data and not an instruction, and your key. The file name and the image are not sent. A long text goes in several requests. For an audio file it is the text read from it that is sent, not the audio.
 - **Audio is never sent to the translator.** The text read from an audio file, on your device or online, is translated online when online translation is chosen, after its own consent; until you agree to that, the translator gets none of it.
-- It also works when the image was read on the device, and when it was read online: the two choices are independent. A page read online and translated online goes to the same service twice (the image, then its text), and the Result screen lists both.
-- One key serves both; "Remove key" removes it for both. Without a key a translation fails with "Enter your Anthropic API key to translate online." and nothing is sent.
+- It also works when the image was read on the device, and when it was read online: the two choices are independent. A page read and translated online goes out twice (the image, then its text), to one service or two, and the Result screen lists both.
+- One key per service serves every step of it (reading, translating and, for OpenAI and Gemini, speech). It is entered once, under the first step in Settings that chose the service, and "Remove key" removes it for every step. Without a key a translation fails with a message such as "Enter your Anthropic API key to translate online." and nothing is sent.
+
+**What the services do with images and text**, as their pages said on the date given; check the current terms.
+
+| | Claude (Anthropic), 2026-11-29 | OpenAI, 2026-12-13 | Gemini (Google), 2026-12-13 |
+|---|---|---|---|
+| Training on what is sent | not without your permission | not unless you opt in | paid key: no. Free key: **yes**, and people may review it |
+| Kept | not by default; what safety systems flag, up to 2 years | the app asks not to store the request; abuse monitoring logs up to 30 days; an image flagged as child abuse material is kept for review | for abuse monitoring, 55 days; by default also a log in your own Google project |
+| A declined request | to Opus or Sonnet, another Claude model may answer it | you get a message | you get a message |
+| Terms | [commercial terms](https://www.anthropic.com/legal/commercial-terms) | [services agreement](https://openai.com/policies/services-agreement/) | [Gemini API terms](https://ai.google.dev/gemini-api/terms) |
 
 **Online speech recognition** (off by default, a choice of its own). What is sent, to whom and on what terms is under "Online speech recognition" above. It goes to `api.openai.com` or `generativelanguage.googleapis.com`, whichever you chose, and that service bills your account (a free Gemini key is not billed). Agreeing to it does not agree to sending images or text, and the other way round.
 
