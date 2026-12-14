@@ -22,8 +22,12 @@ import com.glyphdraft.engine.online.OnlineRecognizerList
 import com.glyphdraft.engine.online.OnlineTranslatorList
 import com.glyphdraft.engine.online.anthropicOcrEngine
 import com.glyphdraft.engine.online.anthropicTranslator
+import com.glyphdraft.engine.online.geminiOcrEngine
 import com.glyphdraft.engine.online.geminiSpeechRecognizer
+import com.glyphdraft.engine.online.geminiTranslator
+import com.glyphdraft.engine.online.openAiOcrEngine
 import com.glyphdraft.engine.online.openAiSpeechRecognizer
+import com.glyphdraft.engine.online.openAiTranslator
 import com.glyphdraft.engine.speech.AudioDecoder
 import java.nio.file.Path
 
@@ -43,13 +47,17 @@ fun onlineReading(
 ): OnlineReading {
     val keys = FileApiKeyStore(dataDirectory.resolve("keys.properties"), protection, log)
     val languageDetector = TextLanguageDetector()
-    val reader = OnlineReaderList.Anthropic
-    val anthropic =
-        OnlineProvider(reader) { model ->
-            wrap(reader, model, anthropicOcrEngine(decoder, encoder, keys, languageDetector, model = model))
-        }
+    fun provider(reader: OnlineReader, engineOf: (OnlineModel) -> OcrEngine) =
+        OnlineProvider(reader) { model -> wrap(reader, model, engineOf(model)) }
 
-    return OnlineReading(listOf(anthropic), keys)
+    val providers =
+        listOf(
+            provider(OnlineReaderList.Anthropic) { anthropicOcrEngine(decoder, encoder, keys, languageDetector, model = it) },
+            provider(OnlineReaderList.OpenAi) { openAiOcrEngine(decoder, encoder, keys, languageDetector, model = it) },
+            provider(OnlineReaderList.Gemini) { geminiOcrEngine(decoder, encoder, keys, languageDetector, model = it) },
+        )
+
+    return OnlineReading(providers, keys)
 }
 
 /**
@@ -58,7 +66,11 @@ fun onlineReading(
  */
 fun onlineTranslation(reading: OnlineReading): OnlineTranslation =
     OnlineTranslation(
-        listOf(OnlineTranslationProvider(OnlineTranslatorList.Anthropic) { model -> anthropicTranslator(reading.keys, model = model) }),
+        listOf(
+            OnlineTranslationProvider(OnlineTranslatorList.Anthropic) { anthropicTranslator(reading.keys, model = it) },
+            OnlineTranslationProvider(OnlineTranslatorList.OpenAi) { openAiTranslator(reading.keys, model = it) },
+            OnlineTranslationProvider(OnlineTranslatorList.Gemini) { geminiTranslator(reading.keys, model = it) },
+        ),
     )
 
 /**

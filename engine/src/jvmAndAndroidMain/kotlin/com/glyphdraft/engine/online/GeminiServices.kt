@@ -20,7 +20,7 @@ fun geminiOcrEngine(
     keys: ApiKeyStore,
     languageDetector: LanguageDetector,
     baseUrl: String = GeminiApi.BASE_URL,
-    model: OnlineModel = GeminiModels.Hydrogen,
+    model: OnlineModel = OnlineReaderList.Gemini.models.default,
 ): OcrEngine = OnlineOcrEngine(decoder, encoder, languageDetector, GeminiReadingService(keys, baseUrl, model))
 
 /**
@@ -30,7 +30,7 @@ fun geminiOcrEngine(
 fun geminiTranslator(
     keys: ApiKeyStore,
     baseUrl: String = GeminiApi.BASE_URL,
-    model: OnlineModel = GeminiModels.Hydrogen,
+    model: OnlineModel = OnlineTranslatorList.Gemini.models.default,
 ): Translator = OnlineTextTranslator(GeminiTranslatingService(keys, baseUrl, model))
 
 internal class GeminiReadingService(

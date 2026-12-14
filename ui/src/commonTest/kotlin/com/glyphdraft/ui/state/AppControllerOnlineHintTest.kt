@@ -164,6 +164,37 @@ class AppControllerOnlineHintTest {
         }
 
     @Test
+    fun theHintReadsWithTheReaderThatHasAKeyAndAsksForItsOwnConsent() =
+        runTest {
+            val other = hintReader.copy(id = "other", name = "Other reader")
+            val otherEngine = FakeEngine(Outcome.Success(readOnline))
+            keys.save(other.id, "secret-key")
+            settingsStore.stored = Settings(onlineConsents = setOf(hintReader.id))
+            val reading = OnlineReading(listOf(OnlineProvider(hintReader) { online }, OnlineProvider(other) { otherEngine }), keys)
+            val controller = AppController(this, onDevice, FakeTranslator(), FakePicker(), FakeSaver(), catalog, FakeInstaller { catalog }, settingsStore, reading)
+            controller.pickImage()
+            advanceUntilIdle()
+
+            controller.recognize()
+            advanceUntilIdle()
+
+            // The keys are looked up with the doubted result, before Settings was ever opened.
+            assertEquals(other, controller.state.value.hintReader)
+
+            controller.readOnline()
+            advanceUntilIdle()
+
+            assertEquals(other, controller.state.value.consentPrompt)
+
+            controller.confirmConsent()
+            advanceUntilIdle()
+
+            assertEquals(1, otherEngine.calls)
+            assertEquals(0, online.calls)
+            assertEquals(other, controller.state.value.readBy)
+        }
+
+    @Test
     fun aFailedOnlineReadingKeepsTheReadingOfTheDevice() =
         runTest {
             storeKey()

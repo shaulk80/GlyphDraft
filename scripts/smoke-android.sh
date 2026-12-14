@@ -225,7 +225,7 @@ check_online_translation_screens() {
   scroll_and_tap "$online" || fail_on_screen "Settings does not offer online translation"
   # The card sits below the options, and on a short screen below the fold.
   scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "Choosing online translation does not say that the text is sent"
-  scroll_to_text 'No key is stored\. Enter your own key under Reading above\.' || fail_on_screen "Online translation without a key does not say that a key is needed"
+  scroll_to_text 'No key is stored\. Online translation needs your own key\.' || fail_on_screen "Online translation without a key does not say that a key is needed"
 
   press_back
   tap_when_shown "Settings" "Back from Settings did not lead to Home, or the choice was not kept"

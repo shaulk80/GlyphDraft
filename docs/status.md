@@ -14,7 +14,7 @@ M7 (online translation) and M8 (Claude model choice) are released, hand tests pa
 
 M9 (online speech, decisions 0050, 0051) is done, not released. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-M10 (OpenAI and Gemini for reading and translating, decision 0052): the readers and translators of both are in `engine`, not in the app yet. The readers read all 16 real handwritten pages as in the spike; one-colour pictures are not sent (decision 0053). The translators score as in the spike through the real services. **Next: task 5**, wiring and UI. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M10 (OpenAI and Gemini for reading and translating, decision 0052): both are wired into the apps (task 5). Settings offers them with price, terms and conditions; a key is entered once, at the first step that chose its service; a doubted page offers the first reader with a key, else Claude. No real call was made from the app. **Next: task 6**, end to end and docs (README, `CLAUDE.md`, `docs/manual/m10.md`, smoke of the new choices). M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 

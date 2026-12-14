@@ -25,15 +25,11 @@ object OnlineRecognizerList {
                 "The audio is sent to Google in pieces and written down with your own API key. With a paid key Google " +
                     "does not train its models on it and keeps it for a limited time to detect abuse (55 days).",
             conditions =
-                listOf(
-                    "Google offers this service for professional or business use, not consumer use, and only to people " +
-                        "18 or older.",
-                    "With a free key, Google may use your audio and its text to improve its products, and people may " +
-                        "review them. With a paid key it does not. In the EEA, Switzerland and the UK, use a paid key.",
-                    "The app cannot tell which kind of key you have.",
-                    "A free key allows 300 requests a day (December 2026), at most about 5 hours of audio.",
-                    "The service is sometimes too busy to answer, and in our test it once left out part of a recording.",
-                ),
+                GeminiTerms.conditions("your audio and its text") +
+                    listOf(
+                        "A free key allows 300 requests a day (December 2026), at most about 5 hours of audio.",
+                        "The service is sometimes too busy to answer, and in our test it once left out part of a recording.",
+                    ),
         )
 
     val all: List<OnlineRecognizer> = listOf(OpenAi, Gemini)

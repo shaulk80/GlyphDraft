@@ -32,6 +32,9 @@ enum class InputKind { Image, Audio }
  */
 enum class Activity { Idle, Picking, Installing, Removing, Recognizing, Translating, Cancelling, Saving }
 
+/** The steps that can go to an online service, in the order their settings show. */
+enum class OnlineStep { Reading, Speech, Translation }
+
 /** What a download continues with once the models are installed. */
 enum class AfterInstall { Nothing, Recognize, Translate }
 
@@ -221,8 +224,21 @@ data class AppState(
     /** The online translator that made [translation]; null when it was made on the device. */
     val translatedBy: OnlineTranslator? get() = translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }
 
-    /** The reader that the hint of a doubted reading offers: the first of the list. */
-    val hintReader: OnlineReader? get() = onlineReaders.firstOrNull()
+    /** The reader that the hint of a doubted reading offers: the first with a stored key, else the first of the list. */
+    val hintReader: OnlineReader?
+        get() = onlineReaders.firstOrNull { keys[it.id] == KeyStatus.Stored } ?: onlineReaders.firstOrNull()
+
+    /**
+     * One key serves every step of a service, so its field is in the settings of one step only: the first, in the order
+     * they show, that chose the service. Null when none chose it.
+     */
+    fun keyFieldStep(serviceId: String): OnlineStep? =
+        when (serviceId) {
+            chosenReader?.id -> OnlineStep.Reading
+            chosenRecognizer?.id -> OnlineStep.Speech
+            chosenTranslator?.id -> OnlineStep.Translation
+            else -> null
+        }
 
     /** True when the doubted [result] of the device can be read once more by the [hintReader]. */
     val canReadOnline: Boolean

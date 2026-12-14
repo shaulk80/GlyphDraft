@@ -14,7 +14,11 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+
+internal const val TRANSLATION_SECTION_TITLE = "Translation"
+
+internal const val TRANSLATION_ONLINE_USE = "Online translation"
 
 internal const val TRANSLATE_ON_DEVICE_LABEL = "Translate on this device"
 
@@ -34,7 +38,9 @@ internal const val READ_HERE_LINE = "Read on this device."
 
 internal const val HEARD_HERE_LINE = "Heard on this device; the audio was not sent."
 
-internal fun onlineTranslationLabel(translator: OnlineTranslator): String = "Online translation: ${translator.name}"
+internal fun OnlineTranslator.keyed() = KeyedService(id, name, TRANSLATION_ONLINE_USE, "translate online")
+
+internal fun onlineTranslationLabel(translator: OnlineTranslator): String = "$TRANSLATION_ONLINE_USE: ${translator.name}"
 
 internal fun translationLeavesDeviceNote(translator: OnlineTranslator): String =
     "Online translation: the text is sent to ${translator.name}."
@@ -65,14 +71,6 @@ private fun withModels(models: List<String>): String {
     return ", model ${models.joinToString(" and ")}"
 }
 
-internal fun translationKeyLine(status: KeyStatus?): String =
-    when (status) {
-        null -> "Looking for a stored key…"
-        KeyStatus.Stored -> "The key stored for reading online is used."
-        KeyStatus.Missing -> "No key is stored. Enter your own key under Reading above."
-        KeyStatus.Unreadable -> "The stored key cannot be read. Enter it again under Reading above."
-    }
-
 /** Where text is translated: on the device (the default) or by an online translator. Shown when the app offers one. */
 @Composable
 internal fun OnlineTranslationSection(state: AppState, controller: AppController) {
@@ -81,7 +79,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Translation", style = MaterialTheme.typography.titleMedium)
+        Text(TRANSLATION_SECTION_TITLE, style = MaterialTheme.typography.titleMedium)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             RadioOption(TRANSLATE_ON_DEVICE_LABEL, selected = state.chosenTranslator == null, onSelect = { controller.chooseTranslator(null) })
             for (translator in state.onlineTranslators) {
@@ -89,6 +87,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
                     onlineTranslationLabel(translator),
                     selected = translator == state.chosenTranslator,
                     onSelect = { controller.chooseTranslator(translator.id) },
+                    note = translator.note,
                 )
             }
         }
@@ -101,11 +100,16 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
                 Text(AUDIO_TEXT_ASKED_APART_NOTE)
             }
             ModelChoice(TRANSLATION_MODEL_TITLE, translator.models, state.settings.translationModel, controller::chooseTranslationModel)
-            ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
-            // One key serves reading and translating (the ids are the same), and it is entered once.
-            Text(translationKeyLine(state.keys[translator.id]), style = MaterialTheme.typography.bodySmall)
+            TranslatorTerms(translator, state.settings.translationModel)
+            StepKey(OnlineStep.Translation, translator.keyed(), state, controller)
         }
     }
+}
+
+/** What happens to a text at [translator], which model translates it and where the terms are. */
+@Composable
+private fun TranslatorTerms(translator: OnlineTranslator, model: String?) {
+    ServiceTerms(translator.dataUse, translator.conditions, translator.models.chosen(model), translator.termsUrl)
 }
 
 /** Asks before the first text goes to a translator. Shows nothing without a question. */
@@ -121,7 +125,8 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
         title = { Text(translationConsentTitle(translator, state.takesAudio)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                ServiceTerms(translator.dataUse, translator.models.chosen(state.settings.translationModel), translator.termsUrl)
+                ServiceNote(translator.note)
+                TranslatorTerms(translator, state.settings.translationModel)
                 if (state.takesAudio) {
                     Text(AUDIO_TEXT_ONLY_NOTE)
                 } else if (state.offersAudio) {

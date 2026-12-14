@@ -115,7 +115,7 @@ class OnlineTranslationClickThroughTest {
             click(onlineTranslationLabel(translatorInfo))
             waitForText(translationLeavesDeviceNote(translatorInfo))
             onNodeWithText(translatorInfo.dataUse).assertExists()
-            onNodeWithText(translationKeyLine(KeyStatus.Missing)).assertExists()
+            onNodeWithText(keyLine(KeyStatus.Missing, TRANSLATION_ONLINE_USE)).assertExists()
             onNodeWithText(TRANSLATE_ON_DEVICE_NOTE).assertDoesNotExist()
             click("← Back")
 
