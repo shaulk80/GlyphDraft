@@ -42,7 +42,7 @@ Tasks (one pull request each, `docs/status.md` updated in each):
 3. **Readers in `engine`** (OpenAI, then Gemini): request, correction, errors, fake-server tests, a paid real-API test on the owner's word. Done 2026-12-13 (`docs/spikes/m10-online-services.md`, "Through the app's engines").
 4. **Translators in `engine`** (OpenAI, then Gemini): the same. Done 2026-12-14 (`docs/spikes/m10-online-services.md`, "Through the app's engines: translating").
 5. **Wiring and UI:** provider lists, choices, key fields, consent and data-use texts, the marks on Home, Settings and Result.
-6. **End to end and docs:** README (privacy, quality, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m10.md`, emulator smoke.
+6. **End to end and docs:** README (privacy, quality, cost), `architecture.md`, `CLAUDE.md`, `docs/manual/m10.md`, emulator smoke. Done 2026-12-14.
 7. **Hand test**, then `/release 0.8.0`.
 
 ## Roadmap (order agreed 2026-12-10)
