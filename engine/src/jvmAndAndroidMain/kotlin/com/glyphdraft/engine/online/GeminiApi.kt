@@ -1,10 +1,11 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ApiKeyStore
 import java.net.HttpURLConnection
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
-/** What every call to `generateContent` of the Gemini API has in common, for speech and for reading. */
+/** What every call to `generateContent` of the Gemini API has in common, for speech, reading and translating. */
 internal object GeminiApi {
     /** The id of the service in every provider list, so that one key serves every step. */
     const val ID = "google"
@@ -16,6 +17,10 @@ internal object GeminiApi {
 
     private const val PER_DAY = "PerDay"
     private const val KEY_REASON = "API_KEY_"
+
+    /** A client for the calls that read and translate; [subject] is what the user knows the call by. */
+    fun jsonClient(keys: ApiKeyStore, subject: String): KeyedClient =
+        KeyedClient(keys, ID, KEY_NAME, HttpPoster(subject, retries = RetryRules(askedPause = ::askedPause)), ::headers, ::problemOf)
 
     fun urlOf(baseUrl: String, model: String): String = "$baseUrl/v1beta/models/$model:generateContent"
 

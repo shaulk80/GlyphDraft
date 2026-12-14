@@ -8,6 +8,7 @@ import java.util.Base64
 internal object OpenAiMessages {
     /** Room for the reasoning and the text, as for the other services (decision 0052). */
     private const val READING_MAX_TOKENS = 16_000
+    private const val TRANSLATION_MAX_TOKENS = 32_000
     private const val EFFORT = "low"
 
     private const val FINISHED = "completed"
@@ -17,15 +18,22 @@ internal object OpenAiMessages {
         val image = mapOf("type" to "input_image", "image_url" to url, "detail" to "original")
         val content = listOf(image, mapOf("type" to "input_text", "text" to prompt.user))
 
-        return request(model, READING_MAX_TOKENS, prompt.system, listOf(mapOf("role" to "user", "content" to content)))
+        return request(model, READING_MAX_TOKENS, prompt.system, content)
     }
 
-    private fun request(model: OnlineModel, maxTokens: Int, system: String, input: Any): String {
+    fun translationRequest(model: OnlineModel, prompt: ModelPrompt): String {
+        val content = listOf(mapOf("type" to "input_text", "text" to prompt.user))
+
+        return request(model, TRANSLATION_MAX_TOKENS, prompt.system, content)
+    }
+
+    /** A request with one message of the user, which holds [content]. */
+    private fun request(model: OnlineModel, maxTokens: Int, system: String, content: List<Any>): String {
         val body =
             mapOf(
                 "model" to model.id,
                 "instructions" to system,
-                "input" to input,
+                "input" to listOf(mapOf("role" to "user", "content" to content)),
                 "reasoning" to mapOf("effort" to EFFORT),
                 "max_output_tokens" to maxTokens,
                 // Without it the service keeps the request and the answer for 30 days (decision 0052).
