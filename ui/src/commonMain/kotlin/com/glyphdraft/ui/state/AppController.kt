@@ -234,13 +234,14 @@ class AppController(
     }
 
     /**
-     * Reads the image once more with the first online reader, from the hint of a doubted reading on the device (decision
+     * Reads the image once more with [AppState.hintReader], from the hint of a doubted reading on the device (decision
      * 0031); the settings stay as they are. Without a stored key it opens Settings, where the key can be entered; without
      * the user's consent the usual question comes first.
      */
     fun readOnline() {
         val current = state.value
-        val reader = current.hintReader
+        // After the consent question it is the reader that was asked about.
+        val reader = current.onceReader ?: current.hintReader
         val image = current.image
         if (reader == null || image == null || !current.canReadOnline || current.busy || current.asking) {
             return
@@ -481,28 +482,28 @@ class AppController(
 
     fun openSettings() {
         navigateTo(Screen.Settings)
-        lookUpChosenKey()
+        lookUpKeys()
     }
 
     /** Reads images with the online reader [readerId] from now on; null reads them on the device. */
     fun chooseReader(readerId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineReader = readerId)) }
         persistSettings()
-        lookUpChosenKey()
+        lookUpKeys()
     }
 
     /** Writes down speech with the online service [recognizerId] from now on; null hears it on the device. */
     fun chooseRecognizer(recognizerId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineRecognizer = recognizerId)) }
         persistSettings()
-        lookUpChosenKey()
+        lookUpKeys()
     }
 
     /** Translates text with the online translator [translatorId] from now on; null translates it on the device. */
     fun chooseTranslator(translatorId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineTranslator = translatorId)) }
         persistSettings()
-        lookUpChosenKey()
+        lookUpKeys()
     }
 
     /** Reads online with the model [modelId] from now on. */
@@ -702,6 +703,11 @@ class AppController(
      * online reader of an image and [heardBy] the online service that wrote down audio, if any.
      */
     private suspend fun readSucceeded(result: RecognitionResult, readBy: OnlineReader? = null, heardBy: OnlineRecognizer? = null) {
+        // The hint of a doubted reading names a reader that has a key, so the keys are looked up before it shows.
+        if (result.lowQuality && !state.value.readsOnline && !state.value.takesAudio) {
+            state.value.onlineReaders.forEach { keyFlow.lookUp(it.id) }
+        }
+
         showResult(result, readBy, heardBy)
         val target = state.value.target
         if (target != null && !result.lowQuality) {
@@ -750,16 +756,12 @@ class AppController(
         }
     }
 
-    private fun lookUpChosenKey() {
-        // Reading on the device still shows the key field of the reader that the hint offers (decision 0031).
+    private fun lookUpKeys() {
+        // Reading on the device, the hint offers a reader that has a key (decision 0031), so each of them is looked up.
         val current = state.value
-        val ids =
-            listOfNotNull(
-                current.settings.onlineReader ?: current.hintReader?.id,
-                current.settings.onlineTranslator,
-                current.settings.onlineRecognizer,
-            ).distinct()
-        for (id in ids) {
+        val readerIds = current.settings.onlineReader?.let(::listOf) ?: current.onlineReaders.map { it.id }
+        val ids = readerIds + listOfNotNull(current.settings.onlineTranslator, current.settings.onlineRecognizer)
+        for (id in ids.distinct()) {
             scope.launch { keyFlow.lookUp(id) }
         }
     }

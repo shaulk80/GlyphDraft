@@ -14,6 +14,10 @@ data class OnlineTranslator(
     val termsUrl: String,
     /** What happens to a text that is sent there, for the user to read before the first translation. */
     val dataUse: String,
+    /** What the user should know when choosing it, the price first; empty when its models say it. */
+    val note: String = "",
+    /** The conditions of the service; shown in Settings and before the first translation. */
+    val conditions: List<String> = emptyList(),
 )
 
 /** An [OnlineTranslator] together with the [Translator]s that translate with it, one for each of its models. */

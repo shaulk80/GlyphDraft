@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.OnlineStep
 
 internal const val SPEECH_SECTION_TITLE = "Speech recognition"
 
@@ -31,7 +32,7 @@ internal fun recognitionConsentTitle(recognizer: OnlineRecognizer): String = "Se
 
 internal fun heardOnlineLine(recognizerName: String): String = "Written down online by $recognizerName: the audio was sent there."
 
-internal fun OnlineRecognizer.keyed() = KeyedService(id, name, "API key for $name", ONLINE_SPEECH_USE, "write down speech online")
+internal fun OnlineRecognizer.keyed() = KeyedService(id, name, ONLINE_SPEECH_USE, "write down speech online")
 
 /** Where the audio that Home takes is written down, said before it is. */
 @Composable
@@ -72,7 +73,7 @@ internal fun OnlineSpeechSection(state: AppState, controller: AppController) {
         } else {
             HintCard(audioLeavesDeviceNote(recognizer))
             RecognizerTerms(recognizer)
-            ApiKeyField(recognizer.keyed(), state.keys[recognizer.id], controller)
+            StepKey(OnlineStep.Speech, recognizer.keyed(), state, controller)
         }
     }
 }

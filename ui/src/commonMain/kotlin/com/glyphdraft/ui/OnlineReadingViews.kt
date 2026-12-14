@@ -31,6 +31,9 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+
+internal const val READING_SECTION_TITLE = "Reading"
 
 internal const val ON_DEVICE_LABEL = "On this device"
 
@@ -42,8 +45,6 @@ internal const val HANDWRITING_NOTE =
 internal const val ASKED_ONCE_NOTE = "You are asked once. In Settings you can go back to reading on this device."
 
 internal const val READING_MODEL_TITLE = "Model that reads"
-
-internal const val API_KEY_LABEL = "API key"
 
 internal const val REMOVE_KEY_LABEL = "Remove key"
 
@@ -57,17 +58,19 @@ internal const val READING_ONLINE_USE = "Reading online"
 internal data class KeyedService(
     val id: String,
     val name: String,
-    val fieldLabel: String,
     /** What needs the key, as the start of "... needs your own key.". */
     val use: String,
     /** What is done with the key, as in "To ... again you have to enter it again.". */
     val action: String,
-)
+) {
+    val fieldLabel: String get() = "API key for $name"
+}
 
-internal fun OnlineReader.keyed() = KeyedService(id, name, API_KEY_LABEL, READING_ONLINE_USE, "read online")
+internal fun OnlineReader.keyed() = KeyedService(id, name, READING_ONLINE_USE, "read online")
 
 internal fun removeKeyQuestion(service: KeyedService): String =
-    "The key for ${service.name} is deleted from this device. To ${service.action} again you have to enter it again."
+    "The key for ${service.name} is deleted from this device, for every step that uses ${service.name}. " +
+        "To ${service.action} again you have to enter it again."
 
 internal fun onlineLabel(reader: OnlineReader): String = "Online: ${reader.name}"
 
@@ -84,27 +87,63 @@ internal fun keyLine(status: KeyStatus?, use: String = READING_ONLINE_USE): Stri
         KeyStatus.Unreadable -> "The stored key cannot be read. Enter it again."
     }
 
+internal fun sectionTitle(step: OnlineStep): String =
+    when (step) {
+        OnlineStep.Reading -> READING_SECTION_TITLE
+        OnlineStep.Speech -> SPEECH_SECTION_TITLE
+        OnlineStep.Translation -> TRANSLATION_SECTION_TITLE
+    }
+
+/** Where the key is entered when the settings of another step, [at], hold its field. */
+internal fun keyElsewhereLine(status: KeyStatus?, at: OnlineStep, below: Boolean): String {
+    val direction = if (below) "below" else "above"
+    val place = "under ${sectionTitle(at)} $direction"
+    return when (status) {
+        null -> "Looking for a stored key…"
+        KeyStatus.Stored -> "The stored key is used. It is entered $place."
+        KeyStatus.Missing -> "No key is stored. Enter your own key $place."
+        KeyStatus.Unreadable -> "The stored key cannot be read. Enter it again $place."
+    }
+}
+
+/** In the settings of [step]: the key field of [service], or where the field is when another step holds it. */
+@Composable
+internal fun StepKey(step: OnlineStep, service: KeyedService, state: AppState, controller: AppController) {
+    val at = state.keyFieldStep(service.id) ?: step
+    val status = state.keys[service.id]
+    if (at == step) {
+        ApiKeyField(service, status, controller)
+    } else {
+        Text(keyElsewhereLine(status, at, below = at > step), style = MaterialTheme.typography.bodySmall)
+    }
+}
+
 /** The settings of where images are read: on the device (the default) or by one of the online readers. */
 @Composable
 internal fun ReadingSection(state: AppState, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Reading", style = MaterialTheme.typography.titleMedium)
+        Text(READING_SECTION_TITLE, style = MaterialTheme.typography.titleMedium)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             RadioOption(ON_DEVICE_LABEL, selected = !state.readsOnline, onSelect = { controller.chooseReader(null) })
             for (reader in state.onlineReaders) {
-                RadioOption(onlineLabel(reader), selected = reader == state.chosenReader, onSelect = { controller.chooseReader(reader.id) })
+                RadioOption(
+                    onlineLabel(reader),
+                    selected = reader == state.chosenReader,
+                    onSelect = { controller.chooseReader(reader.id) },
+                    note = reader.note,
+                )
             }
         }
         Text(HANDWRITING_NOTE, style = MaterialTheme.typography.bodySmall)
         val reader = state.chosenReader
         if (reader == null) {
             Text(ON_DEVICE_NOTE)
-            state.hintReader?.let { HintReaderKey(it, state.keys[it.id], controller) }
+            state.hintReader?.let { HintReaderKey(it, state, controller) }
         } else {
             LeavesDeviceMark(reader)
             ModelChoice(READING_MODEL_TITLE, reader.models, state.settings.readingModel, controller::chooseReadingModel)
             ReaderTerms(reader, state.settings.readingModel)
-            ApiKeyField(reader.keyed(), state.keys[reader.id], controller)
+            StepKey(OnlineStep.Reading, reader.keyed(), state, controller)
             CorrectionSetting(state, controller)
         }
     }
@@ -131,15 +170,15 @@ internal fun ModelChoice(title: String, models: OnlineModels, chosenId: String?,
  * device, without switching to online reading (decision 0031).
  */
 @Composable
-private fun HintReaderKey(reader: OnlineReader, status: KeyStatus?, controller: AppController) {
+private fun HintReaderKey(reader: OnlineReader, state: AppState, controller: AppController) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(hintKeyNote(reader), style = MaterialTheme.typography.bodySmall)
-        ApiKeyField(reader.keyed(), status, controller)
+        StepKey(OnlineStep.Reading, reader.keyed(), state, controller)
     }
 }
 
 internal fun hintKeyNote(reader: OnlineReader): String =
-    "When a page looks wrong, you can read it once with ${reader.name}. Its key is used only then; an image is sent only after you agree."
+    "When a page looks wrong, you can read it once with ${reader.name}, with your key for it. An image is sent only after you agree."
 
 /** The mark that says that an image will not stay on the device. */
 @Composable
@@ -150,16 +189,27 @@ internal fun LeavesDeviceMark(reader: OnlineReader) {
 /** What happens to an image at [reader], which model reads it and where the terms are. */
 @Composable
 private fun ReaderTerms(reader: OnlineReader, model: String?) {
-    ServiceTerms(reader.dataUse, reader.models.chosen(model), reader.termsUrl)
+    ServiceTerms(reader.dataUse, reader.conditions, reader.models.chosen(model), reader.termsUrl)
 }
 
 /** What happens to what is sent, which model works on it and where the terms are; shared by reading and translating. */
 @Composable
-internal fun ServiceTerms(dataUse: String, model: OnlineModel, termsUrl: String) {
+internal fun ServiceTerms(dataUse: String, conditions: List<String>, model: OnlineModel, termsUrl: String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(dataUse)
+        for (condition in conditions) {
+            Text(condition)
+        }
         Text("Model: ${model.id}", style = MaterialTheme.typography.bodySmall)
         TermsAddress(termsUrl)
+    }
+}
+
+/** What the user should know when choosing a service, above its terms in the question before the first upload. */
+@Composable
+internal fun ServiceNote(note: String) {
+    if (note.isNotEmpty()) {
+        Text(note)
     }
 }
 
@@ -231,6 +281,7 @@ internal fun ConsentDialog(state: AppState, controller: AppController) {
         title = { Text(consentTitle(reader)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                ServiceNote(reader.note)
                 ReaderTerms(reader, state.settings.readingModel)
                 Text(ASKED_ONCE_NOTE)
             }
