@@ -296,6 +296,47 @@ check_model_choice() {
 check_model_choice 'Online: Claude (Anthropic)' 'On this device' 'Model that reads' 'Haiku 5.5' 'claude-haiku-5-5' 'Opus 5.5'
 check_model_choice 'Online translation: Claude (Anthropic)' 'Translate on this device' 'Model that translates' 'Sonnet 5.5' 'claude-sonnet-5-5' 'Haiku 5.5'
 
+# Reading and translating with OpenAI and Gemini (M10, decision 0052). No image is chosen and no key is stored, so
+# nothing is sent: Settings says where the image and the text go, shows the model and the terms, and holds one key field
+# for both steps under Reading; the choices survive leaving Settings, and Home says where the image goes. The choices are
+# put back. $3 and $4 are sentences that only the reading and only the translating terms of this service have.
+check_online_text_service() {
+  local service="$1" reading_model="$2" translation_model="$3" reading_term="$4" translation_term="$5"
+  local reader="Online: $service"
+  local translator="Online translation: $service"
+  local image_sent="Online reading: the image leaves this device and is sent to $service\."
+  local text_sent="Online translation: the text is sent to $service\."
+
+  tap_in_settings "$reader"
+  open_settings
+  scroll_to_text "$image_sent" || fail_on_screen "Choosing $service does not say that the image is sent"
+  scroll_to_text "$reading_term" || fail_on_screen "Settings does not show what $service does with an image"
+  scroll_to_text "Model: $reading_model" || fail_on_screen "Settings does not name the model that $service reads with"
+  scroll_to_text 'No key is stored\. Reading online needs your own key\.' || fail_on_screen "$service without a key does not say that reading needs one"
+  press_back
+
+  tap_in_settings "$translator"
+  open_settings
+  scroll_to_text "$image_sent" || fail_on_screen "The choice of $service for reading was not kept"
+  scroll_to_text "$text_sent" || fail_on_screen "The choice of $service for translating was not kept"
+  scroll_to_text "$translation_term" || fail_on_screen "Settings does not show what $service does with a text"
+  scroll_to_text "Model: $translation_model" || fail_on_screen "Settings does not name the model that $service translates with"
+  scroll_to_text 'No key is stored\. Enter your own key under Reading above\.' || fail_on_screen "Translation with $service does not say where its key is entered"
+  press_back
+
+  scroll_up_to_text '1\. Image' || fail_on_screen "Home does not offer an image"
+  scroll_to_text "$image_sent" || fail_on_screen "Home does not say that the image goes to $service"
+
+  tap_in_settings 'Translate on this device'
+  tap_in_settings 'On this device'
+  echo "Reading and translating with $service: Settings and Home say where the data goes"
+}
+
+check_online_text_service 'OpenAI' 'gpt-6\.2-sol' 'gpt-6\.1-terra' \
+  'The image is sent to OpenAI and read[^"]*' 'The text is sent to OpenAI and translated[^"]*'
+check_online_text_service 'Gemini (Google)' 'gemini-4-hydrogen' 'gemini-4-hydrogen' \
+  'The image is sent to Google and read[^"]*' 'The text is sent to Google and translated[^"]*'
+
 # Online speech recognition (M9, decision 0050). No file is chosen and no key is stored, so nothing is sent: Settings
 # says where the audio goes and that a key is needed, the choice survives leaving Settings, and Home says it where audio
 # is taken. The choice is put back. $2 is a sentence that only the terms of this service have.
