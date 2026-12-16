@@ -4,7 +4,7 @@ Updated: 2026-12-16. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M10 are done; the latest release is `v0.7.0` (choice of the Claude model), see Releases for the rest. Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M10 are done; the latest release is `v0.8.0` (online speech, OpenAI and Gemini), see Releases for the rest. Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
 
@@ -12,9 +12,9 @@ M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08:
 
 M7 (online translation) and M8 (Claude model choice) are released, hand tests passed. The paid real-API tests have not run with M8's final requests; the hand test made real calls through them.
 
-M9 (online speech, decisions 0050, 0051) is done, not released. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
+M9 (online speech, decisions 0050, 0051) is released in 0.8.0. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-M10 (OpenAI and Gemini for reading and translating, decision 0052) is done, not released. Hand test 2026-12-16 on the phone and the computer (`docs/manual/m10.md`): all 33 rows OK, no clear winner of the three services. Two findings: one page loses its lines in translation with every model (accepted); for a picture with no text Claude answers a sentence, which is translated (#154). Real cost (about 10 US cents estimated): read the usage pages later. **Next: `/release 0.8.0`** (M9 and M10 together). Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M10 (OpenAI and Gemini for reading and translating, decision 0052) is released in 0.8.0. Hand test 2026-12-16 on the phone and the computer (`docs/manual/m10.md`): all 33 rows OK, no clear winner of the three services. Two findings: one page loses its lines in translation with every model (accepted); for a picture with no text Claude answers a sentence, which is translated (#154). Real cost (about 10 US cents estimated): read the usage pages later. **Next: not chosen** (the owner's call). Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 
