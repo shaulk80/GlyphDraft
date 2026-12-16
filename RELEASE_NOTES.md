@@ -1,5 +1,57 @@
 # Release notes
 
+## 0.8.0 (online speech recognition, OpenAI and Gemini)
+
+Two new online options, both off by default and both with your own API key: audio can be written down by OpenAI or Gemini, and images can be read and text translated by OpenAI or Gemini instead of Claude. Nothing changes unless you choose it; the models on your device stay the default.
+
+- **Online speech recognition** (OpenAI `gpt-transcribe` or Gemini `gemini-transcribe-1`). In Settings, "Speech recognition", choose one and enter its key. Far better than the models on your device, above all in Hebrew: on 20 recordings of public read speech, 18 % of words wrong with either service against 53 to 68 % on the device; Russian 1 to 2 % against 12 to 29 %. Before the first audio is sent to a service the app asks for your consent, once per service. The audio is sent in pieces of at most 60 seconds; if a piece fails you get a message and no text, never a text with a part missing, and it is not redone on your device. Price about 0.27 US dollars (OpenAI) and 0.19 (Gemini, or free with limits) per hour of audio, list prices of December 2026.
+- **The text of audio can be translated online**, after a consent of its own, apart from the one for text from images. Only the text goes to the translator, never the audio. If you say no, nothing is sent and the text is not translated (it is not translated on your device instead). This replaces 0.6.0 and 0.7.0, where the text of audio was always translated on your device; you are asked again before it is first sent, even if you agreed to online translation of image text.
+- **OpenAI and Gemini read images and translate text.** In Settings, "Reading" and "Translation" each offer them next to Claude, with a key for each service; the two choices are separate, so one service can read and another translate. One model per service and step (OpenAI `gpt-6.2-sol` to read and `gpt-6.1-terra` to translate; Gemini `gemini-4-hydrogen` for both). Both readers take "Correct the writer's mistakes". On 16 handwritten pages: 0.0 to 0.6 % of characters wrong in English, Russian and Hebrew with both services (Claude Opus: 1.2 to 2.6 % in Hebrew). On 30 test sentences the translators scored about the same as Claude (chrF 85.7 OpenAI, 85.0 Gemini, 85.7 to 88.5 Claude); the reference translations were written by Claude, so read it as "the three are close". The README has the tables, the prices and the conditions.
+- **Gemini has conditions**, which the app repeats where you choose it: professional or business use only and 18 or older; with a free key Google may use what you send and people may review it (in the EEA, Switzerland and the UK use a paid key); the app cannot tell which kind of key you have.
+- **The Result screen and Home name where each step went** ("Written down online by OpenAI: the audio was sent there."), as they do for Claude.
+- **A picture of nearly one colour is no longer sent** to any online reader: you get "No text was found in the image". A solid black image made the OpenAI model invent text in every try.
+- Fixed: a long line of text is cut at sentence ends before it goes to the online translator.
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`.
+- Android: APK, signed with the project's own key; it installs over 0.7.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- Online reading: for a picture with no text but some texture, Claude can answer with a sentence ("I can't read any text in this image ..."), which is shown as the text and translated (#154). OpenAI and Gemini say "No text was found". A dark photo with more in it than plain noise is still sent, and a model may make up text for it.
+- Online speech: Gemini refused a one-hour file with a free key (cause unknown; OpenAI took 2 minutes). The services were not measured on a conversation, several speakers, music with speech or a poor microphone, and OpenAI read one noisy Hebrew recording wrong.
+- Online speech with Gemini: the service is sometimes too busy to answer, and once left out part of a recording in our test. A free key allows 300 requests a day.
+- Nothing online was measured on a phone. Prices are list prices counted from the tokens used, not from a bill.
+- A page with short lines (such as opening hours) can lose its lines in translation, with every model.
+- Online reading with Haiku: handwritten Hebrew is read badly, and about 4 in 10 of its Hebrew words were not on the page. The note in Settings says so.
+- Online reading with Sonnet: weaker than Opus on handwritten Hebrew and on corrections. Printed pages were not measured with Sonnet or Haiku.
+- Online translation with Sonnet or Opus is slower and costs much more than with Haiku, with little gain; a long text can take half a minute.
+- Online translation needs the network and your own API key. A translation you cancel may still finish on the server and be billed.
+- Online translation: an instruction written in the text is translated, not obeyed. This held in the tests, but it is not a guarantee.
+- Hebrew read on your device: numbers can lose digits (30 read as 0) and parts of lines can be lost (#125). Some single Latin letters are still read wrong. Check against the page.
+- Camera: the photo is turned the way the screen is turned. With the phone held flat over a page and sideways it comes out on its side, and a page on its side is not read well: check the photo before "Use photo".
+- Camera: a bright reflection over the text loses some of it, and handwriting needs good light.
+- Camera: there is no live reading of the camera picture.
+- Audio on your device: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio on your device: noise or music without speech can give made-up words (#93).
+- Audio on your device: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself, or use online speech recognition.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open and the screen on. On a real phone the work paused with the screen off, and a phone with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use an online reader for these, or check against "Original". The app does not offer it for every poor reading (not for Russian cursive).
+- The "This text looks wrong" card does not mention handwriting.
+- Translation on your device: a handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translation on your device can be slow on a phone: a book page from Hebrew into Russian took about 45 seconds (online: about 3 seconds).
+- Translation on your device makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- Translation on your device: a page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept; the app state is lost when the system kills the background process (only rotation is handled).
+- Linux: the window shows a generic icon in its corner (#30).
+- Android is tested on an emulator and one phone (Redmi Note 11, Android 13).
+
 ## 0.7.0 (choice of the Claude model)
 
 You can now choose which Claude model reads your images online and, separately, which one translates your text online. Nothing changes unless you choose: reading stays with Opus 5.5 and translating with Haiku 5.5, and both stay off until you turn them on.
