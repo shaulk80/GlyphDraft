@@ -1,10 +1,10 @@
 # GlyphDraft: status
 
-Updated: 2026-12-14. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-16. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
-M0 to M9 are done; the latest release is `v0.7.0` (choice of the Claude model), see Releases for the rest. Hand tests: `docs/manual/m3.md` to `m9.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M10 are done; the latest release is `v0.7.0` (choice of the Claude model), see Releases for the rest. Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
 
@@ -14,7 +14,7 @@ M7 (online translation) and M8 (Claude model choice) are released, hand tests pa
 
 M9 (online speech, decisions 0050, 0051) is done, not released. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
 
-M10 (OpenAI and Gemini for reading and translating, decision 0052): wired into the apps (task 5) and documented (task 6): README, `CLAUDE.md`, the emulator smoke of the new choices (no key, nothing sent) and `docs/manual/m10.md`. No real call was made from the app. **Next: task 7**, the owner's hand test with that checklist, on the APK of a manual CI run. M9 and M10 are released together as `v0.8.0`. Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+M10 (OpenAI and Gemini for reading and translating, decision 0052) is done, not released. Hand test 2026-12-16 on the phone and the computer (`docs/manual/m10.md`): all 33 rows OK, no clear winner of the three services. Two findings to decide: one page loses its lines in translation with every model (minor); for a picture with no text Claude answers a sentence, which is translated (the others say "No text was found"). Real cost (about 10 US cents estimated): read the usage pages later. **Next: `/release 0.8.0`** (M9 and M10 together). Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
 
 ## Other work and known limits
 
