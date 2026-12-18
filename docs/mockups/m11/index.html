@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>GlyphDraft studio mock-up</title>
+<meta name="claude:search" content="Clickable mock-up of the GlyphDraft studio screens: a PC window with four panes (source, options, text, translation) and a phone with three tabs, plus Settings. A bar on top switches between PC and phone and jumps to sample states. Nothing is read, sent or stored; sample content only. Wireframe, prototype, UI design.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="mockup.css">
+</head>
+<body>
+<header class="review">
+  <strong>Mock-up</strong>
+  <div class="views"><button type="button" data-view="pc">PC</button><button type="button" data-view="phone">Phone</button></div>
+  <label for="scene">Show</label>
+  <select id="scene"></select>
+  <button type="button" id="rotate">Turn the phone</button>
+  <span class="about">Nothing is read, sent or stored. Only the sample sentences are translated, into German, Russian and Hebrew; others appear in ‹ ›.</span>
+</header>
+<main id="app"></main>
+<script src="data.js"></script>
+<script src="state.js"></script>
+<script src="screens.js"></script>
+<script src="settings.js"></script>
+<script src="menu.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
