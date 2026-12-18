@@ -84,6 +84,7 @@ class FileSettingsStore(
             translationModel = modelId(stored.getProperty(TRANSLATION_MODEL), translators.map { it.models }),
             translationConsents = ids(stored, TRANSLATION_CONSENTS, ::translatorId),
             audioTranslationConsents = ids(stored, AUDIO_TRANSLATION_CONSENTS, ::translatorId),
+            typedTranslationConsents = ids(stored, TYPED_TRANSLATION_CONSENTS, ::translatorId),
             speechModel = stored.getProperty(SPEECH_MODEL)?.trim()?.takeIf { it.isNotEmpty() },
             onlineRecognizer = recognizerId(stored.getProperty(ONLINE_RECOGNIZER)),
             recognitionConsents = ids(stored, RECOGNITION_CONSENTS, ::recognizerId),
@@ -141,6 +142,7 @@ class FileSettingsStore(
         settings.translationModel?.let { stored.setProperty(TRANSLATION_MODEL, it) }
         storeIds(stored, TRANSLATION_CONSENTS, settings.translationConsents)
         storeIds(stored, AUDIO_TRANSLATION_CONSENTS, settings.audioTranslationConsents)
+        storeIds(stored, TYPED_TRANSLATION_CONSENTS, settings.typedTranslationConsents)
         settings.speechModel?.let { stored.setProperty(SPEECH_MODEL, it) }
         settings.onlineRecognizer?.let { stored.setProperty(ONLINE_RECOGNIZER, it) }
         storeIds(stored, RECOGNITION_CONSENTS, settings.recognitionConsents)
@@ -170,6 +172,7 @@ class FileSettingsStore(
         const val TRANSLATION_MODEL = "translationModel"
         const val TRANSLATION_CONSENTS = "translationConsents"
         const val AUDIO_TRANSLATION_CONSENTS = "audioTranslationConsents"
+        const val TYPED_TRANSLATION_CONSENTS = "typedTranslationConsents"
         const val SPEECH_MODEL = "speechModel"
         const val ONLINE_RECOGNIZER = "onlineRecognizer"
         const val RECOGNITION_CONSENTS = "recognitionConsents"
