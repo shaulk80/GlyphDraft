@@ -60,9 +60,9 @@ private fun TranslatingRow(state: AppState, controller: AppController) {
 
 @Composable
 private fun TranslateRow(result: RecognitionResult, state: AppState, controller: AppController) {
-    val translated = state.translation?.to == state.target
+    val translated = state.session.translation?.to == state.target
     Button(onClick = controller::translate, enabled = state.canTranslate && !translated) { Text("Translate") }
-    if (result.lowQuality && state.target != null && state.translation == null) {
+    if (result.lowQuality && state.target != null && state.session.translation == null) {
         Text(NOT_TRANSLATED_HINT, style = MaterialTheme.typography.bodySmall)
     }
 }

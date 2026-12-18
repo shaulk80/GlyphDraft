@@ -52,7 +52,7 @@ class AppControllerMissingReadersTest {
             advanceUntilIdle()
 
             assertEquals(listOf("eslav", "hebrew"), installer.installed)
-            assertEquals(Language.Russian, controller.state.value.result?.language)
+            assertEquals(Language.Russian, controller.state.value.session.result?.language)
             assertEquals(2, engine.calls)
             assertFalse(controller.state.value.canInstallMissingReaders)
         }

@@ -129,7 +129,7 @@ class AppControllerOnlineTest {
             advanceUntilIdle()
 
             assertNull(controller.state.value.consentPrompt)
-            assertEquals(onlineResult, controller.state.value.result)
+            assertEquals(onlineResult, controller.state.value.session.result)
             assertEquals(listOf(chosenAndAgreed), settingsStore.saves)
 
             controller.back()

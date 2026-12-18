@@ -1,6 +1,5 @@
 package com.glyphdraft.ui.state
 
-import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
@@ -9,21 +8,16 @@ import com.glyphdraft.core.OnlineChoice
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
-import com.glyphdraft.core.PageText
-import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SpeechProgress
-import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationRoutes
 import com.glyphdraft.core.reading
 import com.glyphdraft.core.speech
 import com.glyphdraft.core.speechPack
-import com.glyphdraft.core.valueOrNull
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 enum class Screen { Home, Result, Settings, Camera }
-
-/** What the text comes from: the text in an image, or the speech in an audio file. */
-enum class InputKind { Image, Audio }
 
 /**
  * What the app is busy with. Only one thing at a time: a second request while busy is ignored. [Cancelling] is the short
@@ -59,6 +53,10 @@ data class InstallPrompt(
 /** A message for the user: an error or a plain confirmation. */
 data class Notice(val text: String, val isError: Boolean)
 
+internal fun MutableStateFlow<AppState>.showNotice(text: String, isError: Boolean) {
+    update { it.copy(notice = Notice(text, isError)) }
+}
+
 data class AppState(
     /** Last entry is the visible screen; Home is always at the bottom. */
     val backStack: List<Screen> = listOf(Screen.Home),
@@ -66,28 +64,16 @@ data class AppState(
     val offersAudio: Boolean = false,
     /** False when the app has no camera to offer (a desktop, a phone without one): Home then has no "Take photo". */
     val offersCamera: Boolean = false,
-    /** What Home works with. [image] and [audio] are both kept, so switching back and forth loses neither. */
-    val inputKind: InputKind = InputKind.Image,
-    val image: ImageInput? = null,
-    /** True when [image] was taken with the camera, not picked. */
-    val imageIsPhoto: Boolean = false,
+    /** The chosen files, the text taken from one of them and its translation. */
+    val session: WorkSession = WorkSession(),
     /** The photo on the camera screen that is neither used nor retaken yet; null while the preview shows. */
     val shot: ImageInput? = null,
-    val audio: AudioInput? = null,
     /** How far the running recognition of speech is; null before its first report and when none runs. */
     val speechProgress: SpeechProgress? = null,
     /** Language chosen for the next recognition; null means "auto-detect". */
     val language: Language? = null,
     /** Language to translate the next result into; null means "do not translate". */
     val target: Language? = null,
-    val result: RecognitionResult? = null,
-    /** True when the user switched from the corrected text of [result] back to the text as written. */
-    val showsAsWritten: Boolean = false,
-    /**
-     * The translation of [shownText] into [target]; null until it is made, after another image is picked and after the
-     * other text of the result is chosen.
-     */
-    val translation: Translation? = null,
     val activity: Activity = Activity.Idle,
     val notice: Notice? = null,
     val settings: Settings = Settings(),
@@ -108,8 +94,6 @@ data class AppState(
      * reading, decision 0031). Set only while that reading runs or waits for the consent; the settings do not change.
      */
     val onceReader: OnlineReader? = null,
-    /** The reader that read [result] online; null when it was read on the device or heard in audio. */
-    val readBy: OnlineReader? = null,
     /** The online translators the user can choose, in the order the UI shows them. */
     val onlineTranslators: List<OnlineTranslator> = emptyList(),
     /** Set while the user is asked whether text may be sent to this translator. */
@@ -118,24 +102,16 @@ data class AppState(
     val onlineRecognizers: List<OnlineRecognizer> = emptyList(),
     /** Set while the user is asked whether audio may be sent to this service. */
     val recognitionConsentPrompt: OnlineRecognizer? = null,
-    /** The service that wrote down [result] online; null when it was heard on the device or read from an image. */
-    val heardBy: OnlineRecognizer? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
-    val takesAudio: Boolean get() = inputKind == InputKind.Audio
+    /** The same with [screen] on top; a screen that shows already is not stacked a second time. */
+    fun opening(screen: Screen): AppState = if (this.screen == screen) this else copy(backStack = backStack + screen)
+
+    val takesAudio: Boolean get() = session.inputKind == InputKind.Audio
 
     /** The file name of the input that is read next; null while none of the chosen kind was picked. */
-    val inputName: String? get() = if (takesAudio) audio?.name else image?.name
-
-    /** The corrected text of [result]; null when there is none to choose. */
-    val correctedText: PageText? get() = result?.corrected?.valueOrNull()
-
-    /**
-     * The text of [result] that is shown, translated, copied and saved: the corrected one when there is one and the user
-     * did not switch back, else the text as written.
-     */
-    val shownText: PageText? get() = correctedText?.takeUnless { showsAsWritten } ?: result?.asWritten
+    val inputName: String? get() = session.source?.name
 
     /**
      * Languages the text can be translated into: the ones the models can reach, installed or not, or every language the
@@ -156,16 +132,15 @@ data class AppState(
     val missingReadingPacks: List<ModelPack> get() = packs.reading().filterNot { isInstalled(it) }
 
     /**
-     * True when the doubted [result] can be read again with more models: the language was found by auto-detect (a
+     * True when the doubted reading can be repeated with more models: the language was found by auto-detect (a
      * language that was chosen needs no guess), the reading is on the device and some reading pack is missing.
      */
     val canInstallMissingReaders: Boolean
         get() =
-            result?.lowQuality == true && result.detected && language == null && !readsOnline && !takesAudio && image != null &&
-                missingReadingPacks.isNotEmpty()
+            session.doubtedReading?.detected == true && language == null && !readsOnline && missingReadingPacks.isNotEmpty()
 
-    /** True when the doubted [result] was read from a photo of the camera, which can be taken again. */
-    val canRetake: Boolean get() = result?.lowQuality == true && !takesAudio && imageIsPhoto
+    /** True when the doubted text was read from a photo of the camera, which can be taken again. */
+    val canRetake: Boolean get() = session.doubtedReading != null && session.image?.isPhoto == true
 
     /** True when the screen shown is one that the camera can be opened from. */
     val offersCameraHere: Boolean get() = offersCamera && (screen == Screen.Home && !takesAudio || screen == Screen.Result && canRetake)
@@ -203,26 +178,29 @@ data class AppState(
     /** True when the next translation sends the text to an online service. */
     val translatesOnline: Boolean get() = chosenTranslator != null
 
-    /** The translator of the next text as long as the user has not agreed to send text to it. */
+    /** The translator of the text as long as the user has not agreed to send text of its kind to it. */
     val translatorWithoutConsent: OnlineTranslator?
         get() {
-            val agreed = if (takesAudio) settings.audioTranslationConsents else settings.translationConsents
+            val agreed = if (textIsSpoken) settings.audioTranslationConsents else settings.translationConsents
             return chosenTranslator?.takeIf { it.id !in agreed }
         }
 
     /**
      * The settings once the user agreed to send text to [translatorId]. The text of images and the text of audio are
-     * agreed to apart (decision 0051), so the answer counts for the kind of the input only.
+     * agreed to apart (decision 0051), so the answer counts for the kind of the text only.
      */
     fun agreedToTranslate(translatorId: String): Settings =
-        if (takesAudio) {
+        if (textIsSpoken) {
             settings.copy(audioTranslationConsents = settings.audioTranslationConsents + translatorId)
         } else {
             settings.copy(translationConsents = settings.translationConsents + translatorId)
         }
 
-    /** The online translator that made [translation]; null when it was made on the device. */
-    val translatedBy: OnlineTranslator? get() = translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }
+    /** True when the text came from audio, whatever the next text is taken from. */
+    val textIsSpoken: Boolean get() = session.text?.isSpoken == true
+
+    /** The online translator that made the translation; null when it was made on the device. */
+    val translatedBy: OnlineTranslator? get() = session.translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }
 
     /** The reader that the hint of a doubted reading offers: the first with a stored key, else the first of the list. */
     val hintReader: OnlineReader?
@@ -240,9 +218,8 @@ data class AppState(
             else -> null
         }
 
-    /** True when the doubted [result] of the device can be read once more by the [hintReader]. */
-    val canReadOnline: Boolean
-        get() = result?.lowQuality == true && !readsOnline && !takesAudio && hintReader != null && image != null
+    /** True when the doubted reading of the device can be repeated by the [hintReader]. */
+    val canReadOnline: Boolean get() = session.doubtedReading != null && !readsOnline && hintReader != null
 
     /**
      * The speech pack that would hear the next audio, or that would be offered for it; its accuracy is what Home warns
@@ -284,7 +261,7 @@ data class AppState(
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
-    val canTranslate: Boolean get() = result != null && target != null && !busy && !asking
+    val canTranslate: Boolean get() = session.text != null && target != null && !busy && !asking
 
     /** True when the system Back key has something to do: cancel a running download or recognition, close a dialog, or go back a screen. */
     val handlesBack: Boolean

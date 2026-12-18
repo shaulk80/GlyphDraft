@@ -77,8 +77,8 @@ class AppControllerTranslationTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(sample, controller.state.value.result)
-            assertNull(controller.state.value.translation)
+            assertEquals(sample, controller.state.value.session.result)
+            assertNull(controller.state.value.session.translation)
             assertEquals(0, translator.calls.size)
         }
 
@@ -92,8 +92,8 @@ class AppControllerTranslationTest {
 
             val state = controller.state.value
             assertEquals(listOf(Triple("hello", Language.English, Language.German)), translator.calls)
-            assertEquals("[de] hello", state.translation?.text)
-            assertEquals(sample, state.result)
+            assertEquals("[de] hello", state.session.translation?.text)
+            assertEquals(sample, state.session.result)
             assertEquals(Screen.Result, state.screen)
             assertEquals(Activity.Idle, state.activity)
             assertNull(state.installPrompt)
@@ -132,8 +132,8 @@ class AppControllerTranslationTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                assertEquals(read, controller.state.value.result, "read $read")
-                assertNull(controller.state.value.translation, "read $read")
+                assertEquals(read, controller.state.value.session.result, "read $read")
+                assertNull(controller.state.value.session.translation, "read $read")
                 assertEquals(0, translator.calls.size, "read $read")
                 assertEquals(notice, controller.state.value.notice?.text, "read $read")
             }
@@ -151,7 +151,7 @@ class AppControllerTranslationTest {
             assertEquals(listOf(englishToRussian.id, russianToHebrew.id), offer?.packs?.map { it.id })
             assertEquals((110 + 144) * MB, offer?.totalBytes)
             assertEquals(AfterInstall.Translate, offer?.then)
-            assertEquals(sample, controller.state.value.result)
+            assertEquals(sample, controller.state.value.session.result)
             assertEquals(0, translator.calls.size)
 
             controller.confirmInstall()
@@ -159,7 +159,7 @@ class AppControllerTranslationTest {
 
             val state = controller.state.value
             assertEquals(listOf(englishToRussian.id, russianToHebrew.id), installer.installed)
-            assertEquals("[he] hello", state.translation?.text)
+            assertEquals("[he] hello", state.session.translation?.text)
             assertNull(state.installPrompt)
             assertEquals(Activity.Idle, state.activity)
         }
@@ -182,7 +182,7 @@ class AppControllerTranslationTest {
             advanceUntilIdle()
 
             assertEquals(listOf(englishToRussian.id, russianToHebrew.id), installer.installed)
-            assertEquals("[he] hello", controller.state.value.translation?.text)
+            assertEquals("[he] hello", controller.state.value.session.translation?.text)
         }
 
     @Test
@@ -222,8 +222,8 @@ class AppControllerTranslationTest {
 
                 val state = controller.state.value
                 assertEquals(Notice(message, isError = true), state.notice, "target $target")
-                assertNull(state.translation, "target $target")
-                assertEquals(sample, state.result, "target $target")
+                assertNull(state.session.translation, "target $target")
+                assertEquals(sample, state.session.result, "target $target")
                 assertEquals(Activity.Idle, state.activity, "target $target")
             }
         }
@@ -243,14 +243,14 @@ class AppControllerTranslationTest {
             controller.translate()
             advanceUntilIdle()
 
-            assertEquals("[de] hello", controller.state.value.translation?.text)
+            assertEquals("[de] hello", controller.state.value.session.translation?.text)
 
             controller.selectTarget(Language.Russian)
             controller.translate()
             advanceUntilIdle()
 
             assertTrue(controller.state.value.installPrompt != null)
-            assertNull(controller.state.value.translation)
+            assertNull(controller.state.value.session.translation)
         }
 
     @Test
@@ -262,32 +262,39 @@ class AppControllerTranslationTest {
             runCurrent()
 
             assertEquals(Activity.Translating, controller.state.value.activity)
-            assertEquals(sample, controller.state.value.result)
+            assertEquals(sample, controller.state.value.session.result)
 
             controller.handleBack()
             advanceUntilIdle()
 
             val state = controller.state.value
             assertEquals(Activity.Idle, state.activity)
-            assertEquals(sample, state.result)
-            assertNull(state.translation)
+            assertEquals(sample, state.session.result)
+            assertNull(state.session.translation)
             assertEquals(Screen.Result, state.screen)
         }
 
     @Test
-    fun anotherImageClearsTheOldTranslation() =
+    fun anotherImageKeepsTheTextAndItsTranslationUntilItIsRead() =
         runTest {
             val controller = controllerWithImage(Language.German)
             controller.recognize()
             advanceUntilIdle()
-            assertNotNull(controller.state.value.translation)
+            val before = controller.state.value.session
+            assertNotNull(before.translation)
 
             controller.back()
             controller.pickImage()
             advanceUntilIdle()
 
-            assertNull(controller.state.value.translation)
-            assertNull(controller.state.value.result)
+            assertEquals(before.text, controller.state.value.session.text)
+            assertEquals(before.translation, controller.state.value.session.translation)
+
+            controller.selectTarget(null)
+            controller.recognize()
+            advanceUntilIdle()
+
+            assertNull(controller.state.value.session.translation)
         }
 
     @Test

@@ -1,6 +1,5 @@
 package com.glyphdraft.ui.state
 
-import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
@@ -10,11 +9,9 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
-import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
-import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SelectableOcrEngine
 import com.glyphdraft.core.SelectableTranslator
 import com.glyphdraft.core.SettingsStore
@@ -32,8 +29,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 /**
- * Holds the screen state and runs the user's actions. Not tied to any UI framework or lifecycle library.
- * Call it from one thread (the UI thread); [scope] decides where the work runs, the engines are suspending.
+ * Holds the screen state and runs the user's actions; the work on the text itself is in [WorkFlow]. Not tied to any UI
+ * framework or lifecycle library. Call it from one thread (the UI thread); [scope] decides where the work runs, the
+ * engines are suspending.
  *
  * [onDevice] reads unless the settings name one of the [online] readers, and [translator] translates unless they name one
  * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
@@ -67,11 +65,18 @@ class AppController(
                 offersCamera = offersCamera,
             ),
         )
-    private val engine = SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReading }
-    private val translating = SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslating }
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val speechFlow = speech?.let { SpeechFlow(mutableState, it) }
+    private val workFlow =
+        WorkFlow(
+            mutableState,
+            SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReading },
+            SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslating },
+            speechFlow,
+            installFlow,
+            keyFlow,
+        )
     private val saveLock = Mutex()
     private var workJob: Job? = null
 
@@ -124,11 +129,8 @@ class AppController(
                 current
             } else {
                 current.copy(
-                    image = photo,
-                    imageIsPhoto = true,
+                    session = current.session.copy(image = Source.Image(photo, isPhoto = true)),
                     shot = null,
-                    result = null,
-                    translation = null,
                     backStack = listOf(Screen.Home),
                     notice = null,
                 )
@@ -151,14 +153,14 @@ class AppController(
         mutableState.update { current -> if (current.screen == Screen.Camera) change(current) else current }
     }
 
-    /** Takes the next text from an image or from audio. The result of the other kind goes, both chosen files stay. */
+    /** Takes the next text from an image or from audio. Both chosen files stay, and so does the text. */
     fun chooseInput(kind: InputKind) {
         mutableState.update { current ->
             val refused = current.busy || current.asking || (kind == InputKind.Audio && !current.offersAudio)
-            if (refused || current.inputKind == kind) {
+            if (refused || current.session.inputKind == kind) {
                 current
             } else {
-                current.copy(inputKind = kind, result = null, translation = null, notice = null)
+                current.copy(session = current.session.copy(inputKind = kind), notice = null)
             }
         }
     }
@@ -179,7 +181,10 @@ class AppController(
 
     /** The language to translate the next result into; null means "do not translate". Does not translate by itself, see [translate]. */
     fun selectTarget(target: Language?) {
-        mutableState.update { current -> current.copy(target = target, translation = current.translation?.takeIf { it.to == target }) }
+        mutableState.update { current ->
+            val translation = current.session.translation?.takeIf { it.to == target }
+            current.copy(target = target, session = current.session.copy(translation = translation))
+        }
     }
 
     /**
@@ -199,7 +204,7 @@ class AppController(
             return
         }
 
-        workJob = launchExclusive(Activity.Recognizing) { recognizeChosen() }
+        workJob = launchExclusive(Activity.Recognizing) { workFlow.recognize() }
     }
 
     private fun packsNeeded(current: AppState): List<ModelPack> =
@@ -209,15 +214,6 @@ class AppController(
             current.readsOnline -> emptyList()
             else -> installFlow.packsNeededFor(current.language)
         }
-
-    private suspend fun recognizeChosen() {
-        val current = state.value
-        if (current.takesAudio) {
-            current.audio?.let { listen(it) }
-        } else {
-            current.image?.let { read(it) }
-        }
-    }
 
     /**
      * Offers the reading packs that are not installed, from the hint of a doubted auto-detect reading (#51); once they
@@ -242,7 +238,7 @@ class AppController(
         val current = state.value
         // After the consent question it is the reader that was asked about.
         val reader = current.onceReader ?: current.hintReader
-        val image = current.image
+        val image = current.session.image
         if (reader == null || image == null || !current.canReadOnline || current.busy || current.asking) {
             return
         }
@@ -318,13 +314,13 @@ class AppController(
      * but asks for the user's consent before the first text is sent to it.
      */
     fun translate() {
-        val result = state.value.result
+        val text = state.value.session.text
         val target = state.value.target
-        if (result == null || target == null || !state.value.canTranslate) {
+        if (text == null || target == null || !state.value.canTranslate) {
             return
         }
 
-        workJob = launchExclusive(Activity.Translating) { translateResult(result, target) }
+        workJob = launchExclusive(Activity.Translating) { workFlow.translate(text, target) }
     }
 
     /** Offers the download of [pack] from the settings screen; nothing is recognised afterwards. */
@@ -397,15 +393,15 @@ class AppController(
     }
 
     private suspend fun continueAfterInstall(then: AfterInstall) {
-        val result = state.value.result
+        val text = state.value.session.text
         val target = state.value.target
         if (then == AfterInstall.Recognize && state.value.inputName != null) {
             mutableState.update { it.copy(activity = Activity.Recognizing) }
-            recognizeChosen()
+            workFlow.recognize()
         }
 
-        if (then == AfterInstall.Translate && result != null && target != null) {
-            runTranslation(result, target)
+        if (then == AfterInstall.Translate && text != null && target != null) {
+            workFlow.runTranslation(text, target)
         }
     }
 
@@ -449,27 +445,21 @@ class AppController(
      * goes. Ignored while busy: a running translation is of the text on the screen.
      */
     fun showAsWritten(asWritten: Boolean) {
-        mutableState.update { current ->
-            if (current.busy || current.showsAsWritten == asWritten) {
-                current
-            } else {
-                current.copy(showsAsWritten = asWritten, translation = null)
-            }
-        }
+        val variant = if (asWritten) TextVariant.AsWritten else TextVariant.Corrected
+        mutableState.update { if (it.busy) it else it.copy(session = it.session.showing(variant)) }
     }
 
     /** Saves the shown text, or the translation when [translated] is set and there is one (`scan.de.txt`). */
     fun saveResult(translated: Boolean = false) {
-        val shown = state.value.shownText
-        val inputName = state.value.inputName
-        if (shown == null || inputName == null) {
+        val text = state.value.session.text
+        if (text == null) {
             return
         }
 
-        val translation = state.value.translation.takeIf { translated }
-        val text = translation?.text ?: shown.text
+        val translation = state.value.session.translation.takeIf { translated }
+        val content = translation?.text ?: text.shown.text
         launchExclusive(Activity.Saving) {
-            when (val outcome = saver.save(suggestedFileName(inputName, translation?.to), text)) {
+            when (val outcome = saver.save(suggestedFileName(text.source.name, translation?.to), content)) {
                 is Outcome.Success -> confirmSaved(outcome.value)
                 is Outcome.Failure -> showNotice(outcome.message, isError = true)
             }
@@ -627,50 +617,8 @@ class AppController(
         }
     }
 
-    private suspend fun read(image: ImageInput) {
-        // The one gate before an image can leave the device. Nothing suspends between it and the engine's choice of reader.
-        val unasked = state.value.readerWithoutConsent
-        if (unasked != null) {
-            mutableState.update { it.copy(consentPrompt = unasked) }
-            return
-        }
-
-        val current = state.value
-        val reader = current.nextReader
-        when (val outcome = engine.recognize(image, current.language, current.settings.correctMistakes)) {
-            is Outcome.Success -> readSucceeded(outcome.value, reader)
-            is Outcome.Failure -> showNotice(outcome.message, isError = true)
-        }
-    }
-
-    private suspend fun listen(audio: AudioInput) {
-        val flow = speechFlow ?: return
-        // The one gate before audio can leave the device. Nothing suspends between it and the choice of the recognizer.
-        val unasked = state.value.recognizerWithoutConsent
-        if (unasked != null) {
-            mutableState.update { it.copy(recognitionConsentPrompt = unasked) }
-            return
-        }
-
-        val recognizer = state.value.chosenRecognizer
-        when (val outcome = flow.recognize(audio)) {
-            is Outcome.Success -> heard(outcome.value, audio.name, recognizer)
-            is Outcome.Failure -> showNotice(outcome.message, isError = true)
-        }
-    }
-
-    /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
-    private suspend fun heard(result: RecognitionResult, name: String, recognizer: OnlineRecognizer?) {
-        if (result.text.isBlank()) {
-            showNotice("No speech was heard in $name.", isError = false)
-            return
-        }
-
-        readSucceeded(result, heardBy = recognizer)
-    }
-
     /** One reading by [reader] though the settings read on the device; the key is looked up first, the image stays if it is missing. */
-    private suspend fun readOnce(reader: OnlineReader, image: ImageInput) {
+    private suspend fun readOnce(reader: OnlineReader, image: Source.Image) {
         keyFlow.lookUp(reader.id)
         val key = state.value.keys[reader.id]
         if (key != KeyStatus.Stored) {
@@ -678,13 +626,7 @@ class AppController(
             return
         }
 
-        mutableState.update { it.copy(onceReader = reader) }
-        try {
-            read(image)
-        } finally {
-            // While the consent is asked, confirmConsent still has to know that this was a one-time reading.
-            mutableState.update { if (it.consentPrompt == null) it.copy(onceReader = null) else it }
-        }
+        workFlow.readOnce(reader, image)
     }
 
     private fun askForKey(reader: OnlineReader, key: KeyStatus?) {
@@ -696,64 +638,6 @@ class AppController(
                 "Reading online needs your own key for ${reader.name}. Enter it below, then go back and read again."
             }
         showNotice(text, isError = false)
-    }
-
-    /**
-     * Shows the text, then translates it when a target is chosen and the engine trusts what it read. [readBy] is the
-     * online reader of an image and [heardBy] the online service that wrote down audio, if any.
-     */
-    private suspend fun readSucceeded(result: RecognitionResult, readBy: OnlineReader? = null, heardBy: OnlineRecognizer? = null) {
-        // The hint of a doubted reading names a reader that has a key, so the keys are looked up before it shows.
-        if (result.lowQuality && !state.value.readsOnline && !state.value.takesAudio) {
-            state.value.onlineReaders.forEach { keyFlow.lookUp(it.id) }
-        }
-
-        showResult(result, readBy, heardBy)
-        val target = state.value.target
-        if (target != null && !result.lowQuality) {
-            translateResult(result, target)
-        }
-    }
-
-    /**
-     * Translates [result] into [target]: says so when nothing is to do, offers the missing models, else runs the route.
-     * An online translator takes every pair and needs no models.
-     */
-    private suspend fun translateResult(result: RecognitionResult, target: Language) {
-        if (result.language == target) {
-            showNotice("The text is already in ${target.displayName}.", isError = false)
-            return
-        }
-
-        if (state.value.translatesOnline) {
-            runTranslation(result, target)
-            return
-        }
-
-        val missing = installFlow.packsNeededForTranslation(result.language, target)
-        when {
-            missing == null ->
-                showNotice("There is no translation from ${result.language.displayName} to ${target.displayName}.", isError = true)
-
-            missing.isNotEmpty() -> installFlow.offer(missing, AfterInstall.Translate)
-            else -> runTranslation(result, target)
-        }
-    }
-
-    private suspend fun runTranslation(result: RecognitionResult, target: Language) {
-        // The one gate before text can leave the device. Nothing suspends between it and the engine's choice of translator.
-        val unasked = state.value.translatorWithoutConsent
-        if (unasked != null) {
-            mutableState.update { it.copy(translationConsentPrompt = unasked) }
-            return
-        }
-
-        mutableState.update { it.copy(activity = Activity.Translating, translation = null) }
-        val shown = state.value.shownText ?: result.asWritten
-        when (val outcome = translating.translate(shown.runningText, result.language, target)) {
-            is Outcome.Success -> mutableState.update { it.copy(translation = outcome.value) }
-            is Outcome.Failure -> showNotice(outcome.message, isError = true)
-        }
     }
 
     private fun lookUpKeys() {
@@ -772,7 +656,7 @@ class AppController(
             return
         }
 
-        mutableState.update { it.copy(image = image, imageIsPhoto = false, result = null, translation = null) }
+        mutableState.update { it.copy(session = it.session.copy(image = Source.Image(image))) }
     }
 
     private fun navigateTo(screen: Screen) {
@@ -780,16 +664,8 @@ class AppController(
             if (current.screen == screen) {
                 current
             } else {
-                current.copy(backStack = current.backStack + screen, notice = null)
+                current.opening(screen).copy(notice = null)
             }
-        }
-    }
-
-    private fun showResult(result: RecognitionResult, readBy: OnlineReader?, heardBy: OnlineRecognizer?) {
-        // A second reading from the Result screen (the hints) replaces the result there instead of stacking a second screen.
-        mutableState.update {
-            val stack = if (it.screen == Screen.Result) it.backStack else it.backStack + Screen.Result
-            it.copy(result = result, readBy = readBy, heardBy = heardBy, showsAsWritten = false, translation = null, backStack = stack)
         }
     }
 
@@ -800,7 +676,7 @@ class AppController(
     }
 
     private fun showNotice(text: String, isError: Boolean) {
-        mutableState.update { it.copy(notice = Notice(text, isError)) }
+        mutableState.showNotice(text, isError)
     }
 
     /**

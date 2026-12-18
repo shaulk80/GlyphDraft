@@ -14,6 +14,7 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.SessionText
 import com.glyphdraft.ui.state.OnlineStep
 
 internal const val TRANSLATION_SECTION_TITLE = "Translation"
@@ -122,12 +123,12 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 
     AlertDialog(
         onDismissRequest = controller::dismissTranslationConsent,
-        title = { Text(translationConsentTitle(translator, state.takesAudio)) },
+        title = { Text(translationConsentTitle(translator, state.textIsSpoken)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ServiceNote(translator.note)
                 TranslatorTerms(translator, state.settings.translationModel)
-                if (state.takesAudio) {
+                if (state.textIsSpoken) {
                     Text(AUDIO_TEXT_ONLY_NOTE)
                 } else if (state.offersAudio) {
                     Text(AUDIO_TEXT_ASKED_APART_NOTE)
@@ -141,10 +142,10 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 }
 
 /** What the Result screen says about the step that read the text, in plain words. */
-internal fun readStepLine(state: AppState): String =
+internal fun readStepLine(text: SessionText): String =
     when {
-        state.takesAudio -> state.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
-        state.readBy != null -> readOnlineLine(state.readBy.name, state.result?.onlineModel)
+        text.isSpoken -> text.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
+        text.readBy != null -> readOnlineLine(text.readBy.name, text.result.onlineModel)
         else -> READ_HERE_LINE
     }
 
@@ -155,5 +156,5 @@ internal fun translationStepLine(state: AppState): String {
         return TRANSLATED_HERE_LINE
     }
 
-    return translatedOnlineLine(translator, state.translation?.onlineModels.orEmpty())
+    return translatedOnlineLine(translator, state.session.translation?.onlineModels.orEmpty())
 }

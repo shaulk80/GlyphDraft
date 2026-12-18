@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.TextVariant
 
 internal const val CORRECTION_LABEL = "Correct the writer's mistakes"
 
@@ -53,7 +54,7 @@ internal fun CorrectionSetting(state: AppState, controller: AppController) {
  */
 @Composable
 internal fun CorrectionHeader(state: AppState, controller: AppController) {
-    when (val corrected = state.result?.corrected) {
+    when (val corrected = state.session.result?.corrected) {
         null -> Unit
         is Outcome.Failure -> HintCard(corrected.message)
         is Outcome.Success -> TextChoice(state, controller)
@@ -62,16 +63,17 @@ internal fun CorrectionHeader(state: AppState, controller: AppController) {
 
 @Composable
 private fun TextChoice(state: AppState, controller: AppController) {
+    val asWritten = state.session.text?.variant == TextVariant.AsWritten
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(
-                selected = state.showsAsWritten,
+                selected = asWritten,
                 onClick = { controller.showAsWritten(true) },
                 enabled = !state.busy,
                 label = { Text(AS_WRITTEN_LABEL) },
             )
             FilterChip(
-                selected = !state.showsAsWritten,
+                selected = !asWritten,
                 onClick = { controller.showAsWritten(false) },
                 enabled = !state.busy,
                 label = { Text(CORRECTED_LABEL) },

@@ -62,7 +62,7 @@ class AppControllerCameraTest {
             controller.handleBack()
 
             assertEquals(Screen.Home, controller.state.value.screen)
-            assertNull(controller.state.value.image)
+            assertNull(controller.state.value.session.image?.input)
         }
 
     private fun AppController.takeAndUse(photo: ImageInput) {
@@ -89,7 +89,7 @@ class AppControllerCameraTest {
 
             assertEquals(Screen.Camera, controller.state.value.screen)
             assertEquals(shot, controller.state.value.shot)
-            assertNull(controller.state.value.image)
+            assertNull(controller.state.value.session.image?.input)
         }
 
     @Test
@@ -106,9 +106,10 @@ class AppControllerCameraTest {
 
             val state = controller.state.value
             assertEquals(Screen.Home, state.screen)
-            assertEquals(shot, state.image)
+            assertEquals(shot, state.session.image?.input)
             assertNull(state.shot)
-            assertNull(state.result)
+            assertNotNull(state.session.result, "the text of the other image stays until this one is read")
+            assertEquals(false, state.session.textIsOfSource)
             assertEquals(true, state.canRecognize)
         }
 
@@ -125,7 +126,7 @@ class AppControllerCameraTest {
 
                 assertEquals(Screen.Camera, controller.state.value.screen)
                 assertNull(controller.state.value.shot)
-                assertNull(controller.state.value.image)
+                assertNull(controller.state.value.session.image?.input)
             }
         }
 
@@ -139,7 +140,7 @@ class AppControllerCameraTest {
             advanceUntilIdle()
 
             assertEquals(Screen.Result, controller.state.value.screen)
-            assertNotNull(controller.state.value.result)
+            assertNotNull(controller.state.value.session.result)
         }
 
     @Test
@@ -155,13 +156,13 @@ class AppControllerCameraTest {
             // Back keeps the reading that was there.
             controller.back()
             assertEquals(Screen.Result, controller.state.value.screen)
-            assertNotNull(controller.state.value.result)
+            assertNotNull(controller.state.value.session.result)
 
             controller.takeAndUse(ImageInput("again.jpg", byteArrayOf(9)))
 
             assertEquals(listOf(Screen.Home), controller.state.value.backStack)
-            assertEquals("again.jpg", controller.state.value.image?.name)
-            assertNull(controller.state.value.result)
+            assertEquals("again.jpg", controller.state.value.session.image?.name)
+            assertEquals(false, controller.state.value.canRetake, "the doubted text is not of this photo")
         }
 
     @Test
@@ -207,7 +208,7 @@ class AppControllerCameraTest {
             controller.cameraFailed("late")
 
             assertNull(controller.state.value.shot)
-            assertNull(controller.state.value.image)
+            assertNull(controller.state.value.session.image?.input)
             assertNull(controller.state.value.notice)
         }
 

@@ -68,7 +68,7 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
     }
 }
 
-private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.audio) else describe(state.image)
+private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)
 
 private fun pickLabel(state: AppState): String {
     val kind = if (state.takesAudio) "audio file" else "image"
@@ -84,7 +84,7 @@ private fun LanguageSection(state: AppState, controller: AppController) {
             state = state,
             enabled = !state.busy,
             onSelected = controller::selectLanguage,
-            input = state.inputKind,
+            input = state.session.inputKind,
         )
         // Both notes are about the speech models of the device.
         if (state.takesAudio && !state.hearsOnline) {

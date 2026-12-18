@@ -125,7 +125,7 @@ class AppControllerAudioTest {
             controller.chooseInput(InputKind.Audio)
 
             assertEquals(false, controller.state.value.offersAudio)
-            assertEquals(InputKind.Image, controller.state.value.inputKind)
+            assertEquals(InputKind.Image, controller.state.value.session.inputKind)
         }
 
     @Test
@@ -145,14 +145,14 @@ class AppControllerAudioTest {
                 controller.pickAudio()
                 advanceUntilIdle()
 
-                assertEquals(talk, controller.state.value.audio, "$outcome")
+                assertEquals(talk, controller.state.value.session.audio?.input, "$outcome")
                 assertEquals(notice, controller.state.value.notice, "$outcome")
                 assertEquals(Activity.Idle, controller.state.value.activity, "$outcome")
             }
         }
 
     @Test
-    fun switchingTheInputKeepsBothFilesAndDropsTheResultOfTheOther() =
+    fun switchingTheInputKeepsBothFilesAndTheText() =
         runTest {
             val controller = controllerWithAudio()
             assertEquals(true, controller.state.value.canRecognize)
@@ -162,14 +162,43 @@ class AppControllerAudioTest {
 
             controller.chooseInput(InputKind.Image)
 
-            assertEquals(talk, controller.state.value.audio)
-            assertNull(controller.state.value.result)
+            assertEquals(talk, controller.state.value.session.audio?.input)
+            assertEquals(heard, controller.state.value.session.result)
             assertEquals(false, controller.state.value.canRecognize, "no image was chosen yet")
             controller.pickImage()
             advanceUntilIdle()
             controller.chooseInput(InputKind.Audio)
-            assertEquals(photo, controller.state.value.image)
+            assertEquals(photo, controller.state.value.session.image?.input)
             assertEquals("talk.m4a", controller.state.value.inputName)
+            assertEquals(heard, controller.state.value.session.result)
+        }
+
+    @Test
+    fun theTextOfAudioKeepsItsNameAndItsConsentAfterAnImageWasChosen() =
+        runTest {
+            val online = FakeTranslator()
+            val imagesAgreed = Settings(onlineTranslator = translatorInfo.id, translationConsents = setOf(translatorInfo.id))
+            val controller = recognizedSpeech(imagesAgreed, online)
+            controller.dismissTranslationConsent()
+            controller.back()
+            controller.chooseInput(InputKind.Image)
+            controller.pickImage()
+            advanceUntilIdle()
+
+            controller.saveResult()
+            advanceUntilIdle()
+            controller.translate()
+            advanceUntilIdle()
+
+            assertEquals("talk.txt", saver.savedName)
+            assertEquals(translatorInfo, controller.state.value.translationConsentPrompt)
+            assertEquals(0, online.calls.size)
+
+            controller.confirmTranslationConsent()
+            advanceUntilIdle()
+
+            assertEquals(1, online.calls.size)
+            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().audioTranslationConsents)
         }
 
     @Test
@@ -190,7 +219,7 @@ class AppControllerAudioTest {
 
                 val state = controller.state.value
                 assertEquals(hint, recognizer.lastHint)
-                assertEquals(heard, state.result, "hint $hint")
+                assertEquals(heard, state.session.result, "hint $hint")
                 assertEquals(Screen.Result, state.screen, "hint $hint")
                 assertNull(state.consentPrompt, "hint $hint")
                 assertNull(state.speechProgress, "hint $hint")
@@ -222,7 +251,7 @@ class AppControllerAudioTest {
                 controller.confirmInstall()
                 advanceUntilIdle()
                 assertEquals(1, recognizer.calls, "installed $installed")
-                assertEquals(heard, controller.state.value.result, "installed $installed")
+                assertEquals(heard, controller.state.value.session.result, "installed $installed")
             }
         }
 
@@ -264,7 +293,7 @@ class AppControllerAudioTest {
             val state = controller.state.value
             assertEquals(Activity.Idle, state.activity)
             assertNull(state.speechProgress)
-            assertNull(state.result)
+            assertNull(state.session.result)
             assertEquals(Screen.Home, state.screen)
             assertEquals(true, state.canRecognize)
         }
@@ -289,8 +318,8 @@ class AppControllerAudioTest {
                 val state = controller.state.value
                 assertEquals(notice, state.notice)
                 assertEquals(Screen.Home, state.screen)
-                assertNull(state.result)
-                assertNull(state.translation)
+                assertNull(state.session.result)
+                assertNull(state.session.translation)
                 assertEquals(Activity.Idle, state.activity)
             }
         }
@@ -310,7 +339,7 @@ class AppControllerAudioTest {
 
                 assertEquals(name, saver.savedName)
             }
-            assertEquals(Language.German, controller.state.value.translation?.to)
+            assertEquals(Language.German, controller.state.value.session.translation?.to)
         }
 
     @Test
@@ -471,7 +500,7 @@ class AppControllerAudioTest {
 
             val state = controller.state.value
             assertEquals(listOf(Triple("good morning", Language.English, Language.German)), online.calls)
-            assertEquals(translatorInfo.id, state.translation?.onlineService)
+            assertEquals(translatorInfo.id, state.session.translation?.onlineService)
             assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().audioTranslationConsents)
             assertEquals(emptySet(), settingsStore.saves.last().translationConsents)
         }
@@ -486,7 +515,7 @@ class AppControllerAudioTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertNull(state.translation)
+            assertNull(state.session.translation)
             assertEquals(emptySet(), state.settings.audioTranslationConsents)
             assertEquals(0, online.calls.size)
             assertEquals(0, translator.calls.size)

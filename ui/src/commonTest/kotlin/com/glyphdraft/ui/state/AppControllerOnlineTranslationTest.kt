@@ -65,7 +65,7 @@ class AppControllerOnlineTranslationTest {
 
             val asked = controller.state.value
             assertEquals(translatorInfo, asked.translationConsentPrompt)
-            assertEquals(sample, asked.result)
+            assertEquals(sample, asked.session.result)
             assertEquals(false, asked.canTranslate)
             assertEquals(Activity.Idle, asked.activity)
             assertEquals(0, online.calls.size)
@@ -77,7 +77,7 @@ class AppControllerOnlineTranslationTest {
             val done = controller.state.value
             assertNull(done.translationConsentPrompt)
             assertEquals(listOf(Triple("hello", Language.English, Language.German)), online.calls)
-            assertEquals(translatorInfo.id, done.translation?.onlineService)
+            assertEquals(translatorInfo.id, done.session.translation?.onlineService)
             assertEquals(translatorInfo, done.translatedBy)
             assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().translationConsents)
             assertEquals(0, onDevice.calls.size)
@@ -142,7 +142,7 @@ class AppControllerOnlineTranslationTest {
 
             val dismissed = controller.state.value
             assertNull(dismissed.translationConsentPrompt)
-            assertNull(dismissed.translation)
+            assertNull(dismissed.session.translation)
             assertEquals(emptySet(), dismissed.settings.translationConsents)
             assertEquals(false, dismissed.notice?.isError)
             assertEquals(0, online.calls.size)
@@ -180,7 +180,7 @@ class AppControllerOnlineTranslationTest {
             val state = controller.state.value
             assertNull(state.installPrompt)
             assertEquals(listOf(Triple("hello", Language.English, Language.Japanese)), online.calls)
-            assertEquals("[ja] hello", state.translation?.text)
+            assertEquals("[ja] hello", state.session.translation?.text)
         }
 
     @Test
@@ -194,7 +194,7 @@ class AppControllerOnlineTranslationTest {
 
             val state = controller.state.value
             assertEquals(Notice("The online service did not answer.", isError = true), state.notice)
-            assertNull(state.translation)
+            assertNull(state.session.translation)
             assertEquals(0, onDevice.calls.size)
         }
 
@@ -242,7 +242,7 @@ class AppControllerOnlineTranslationTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                assertEquals(expected, controller.state.value.readBy, "reader $chosen")
+                assertEquals(expected, controller.state.value.session.text?.readBy, "reader $chosen")
             }
         }
 }
