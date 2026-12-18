@@ -248,7 +248,7 @@ class AppControllerEditsTest {
                 assertEquals(left, controller.state.value.session.working)
 
                 controller.edits.undo()
-                assertEquals(before, controller.state.value.session)
+                assertEquals(before.text to before.translated, controller.state.value.session.let { it.text to it.translated })
                 assertNull(controller.state.value.notice)
             }
         }
@@ -258,10 +258,9 @@ class AppControllerEditsTest {
         runTest {
             val controller = controllerAfterReading()
             controller.edits.clear()
-            assertNotNull(controller.state.value.notice?.undo)
+            assertEquals(true, controller.state.value.notice?.undoable)
 
             controller.edits.edit("new words")
-            controller.edits.undo()
 
             assertNull(controller.state.value.notice)
             assertEquals("new words", controller.state.value.session.working)

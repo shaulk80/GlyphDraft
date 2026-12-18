@@ -21,6 +21,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -83,8 +92,8 @@ internal fun TextSection(state: AppState, controller: AppController) {
  * The text field. Each text that is read gets a field of its own, with the cursor at its start; a text that the user
  * emptied keeps its field, and with it the cursor. A click anywhere in the [minHeight] puts the cursor into it.
  *
- * A field of its own also keeps the field's Ctrl+Z from bringing words of an earlier text into a new one: they would be
- * sent under its consent.
+ * Undo and redo go through the history of the session, not through the field's own: that knows only words, and would
+ * bring those of an earlier text into this one, to be sent under its consent.
  */
 @Composable
 internal fun TextEditor(state: AppState, controller: AppController, minHeight: Dp = 0.dp) {
@@ -105,11 +114,24 @@ internal fun TextEditor(state: AppState, controller: AppController, minHeight: D
             PlainTextField(
                 text = state.session.working,
                 onChange = if (state.canEdit) controller.edits::edit else null,
-                modifier = described.heightIn(min = minHeight),
+                modifier = described.heightIn(min = minHeight).onPreviewKeyEvent { runUndoKeys(it, controller) },
                 isEditor = true,
             )
         }
     }
+}
+
+/** Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z. They never reach the field, also when there is nothing to undo. */
+private fun runUndoKeys(event: KeyEvent, controller: AppController): Boolean {
+    val redoes = event.key == Key.Y || (event.key == Key.Z && event.isShiftPressed)
+    if (!event.isCtrlPressed || event.isAltPressed || (event.key != Key.Z && !redoes)) {
+        return false
+    }
+
+    if (event.type == KeyEventType.KeyDown) {
+        if (redoes) controller.edits.redo() else controller.edits.undo()
+    }
+    return true
 }
 
 private fun ownerOf(read: ReadText) = read.result to read.variant

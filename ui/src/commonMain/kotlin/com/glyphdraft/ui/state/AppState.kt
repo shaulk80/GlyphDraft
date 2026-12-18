@@ -53,8 +53,8 @@ data class InstallPrompt(
 /** The ways to take a text from the chosen file; each of them replaces the text of the session. */
 enum class TextTaking { Recognize, ReadOnline, InstallMissingReaders }
 
-/** A message for the user: an error or a plain confirmation. With [undo] it offers to go back to that text and translation. */
-data class Notice(val text: String, val isError: Boolean, val undo: WorkSession? = null)
+/** A message for the user: an error or a plain confirmation. An [undoable] one tells of the last change of the text and offers to undo it. */
+data class Notice(val text: String, val isError: Boolean, val undoable: Boolean = false)
 
 internal fun MutableStateFlow<AppState>.showNotice(text: String, isError: Boolean) {
     update { it.copy(notice = Notice(text, isError)) }
@@ -304,6 +304,10 @@ data class AppState(
     val canClear: Boolean get() = (session.text != null || session.translated != null) && canEdit
 
     val canUndoAll: Boolean get() = session.read?.isEdited == true && canEdit
+
+    val canUndo: Boolean get() = canEdit && session.history.past.isNotEmpty()
+
+    val canRedo: Boolean get() = canEdit && session.history.future.isNotEmpty()
 
     /** True when the Result screen can open, to go back to the text or to write one. */
     val canOpenResult: Boolean get() = !busy && !asking
