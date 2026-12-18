@@ -43,13 +43,13 @@ class AppControllerCorrectionTest {
         controller.pickImage()
         advanceUntilIdle()
         controller.selectTarget(target)
-        controller.recognize()
+        if (target == null) controller.recognize() else controller.recognizeAndTranslate()
         advanceUntilIdle()
         return controller
     }
 
-    private fun TestScope.saved(controller: AppController, translated: Boolean = false): String? {
-        controller.saveResult(translated)
+    private fun TestScope.saved(save: () -> Unit): String? {
+        save()
         advanceUntilIdle()
         return saver.savedText
     }
@@ -72,27 +72,28 @@ class AppControllerCorrectionTest {
         }
 
     @Test
-    fun theShownTextIsTranslatedAndSavedAndAChangeOfTextDropsTheTranslation() =
+    fun theShownTextIsTranslatedAndSavedAndAChangeOfTextOutdatesTheTranslation() =
         runTest {
             val controller = controllerAfterReading()
 
-            assertEquals(mended, controller.state.value.session.text?.shown)
+            assertEquals(mended, controller.state.value.session.read?.shown)
             assertEquals(mended.runningText, translator.calls.last().first)
-            assertEquals(mended.text, saved(controller))
+            assertEquals(mended.runningText, saved(controller::saveText))
 
             // asWritten, the text that is then shown
             for ((asWritten, shown) in listOf(true to written, false to mended)) {
                 controller.showAsWritten(asWritten)
 
-                assertEquals(shown, controller.state.value.session.text?.shown, "as written $asWritten")
-                assertNull(controller.state.value.session.translation, "as written $asWritten")
-                assertEquals(shown.text, saved(controller, translated = true), "as written $asWritten")
+                assertEquals(shown, controller.state.value.session.read?.shown, "as written $asWritten")
+                assertEquals(true, controller.state.value.session.isOutdated, "as written $asWritten")
+                assertEquals(shown.runningText, saved(controller::saveText), "as written $asWritten")
 
                 controller.translate()
                 advanceUntilIdle()
 
                 assertEquals(shown.runningText, translator.calls.last().first, "as written $asWritten")
-                assertEquals("[de] ${shown.runningText}", saved(controller, translated = true), "as written $asWritten")
+                assertEquals("[de] ${shown.runningText}", saved(controller::saveTranslation), "as written $asWritten")
+                assertEquals(false, controller.state.value.session.isOutdated, "as written $asWritten")
             }
         }
 
@@ -104,6 +105,7 @@ class AppControllerCorrectionTest {
             controller.showAsWritten(false)
 
             assertNotNull(controller.state.value.session.translation)
+            assertEquals(false, controller.state.value.session.isOutdated)
         }
 
     @Test
@@ -114,10 +116,10 @@ class AppControllerCorrectionTest {
 
                 val controller = controllerAfterReading()
 
-                assertNull(controller.state.value.session.text?.corrected, "$corrected")
-                assertEquals(written, controller.state.value.session.text?.shown, "$corrected")
+                assertNull(controller.state.value.session.read?.corrected, "$corrected")
+                assertEquals(written, controller.state.value.session.read?.shown, "$corrected")
                 assertEquals(written.runningText, translator.calls.last().first, "$corrected")
-                assertEquals(written.text, saved(controller), "$corrected")
+                assertEquals(written.runningText, saved(controller::saveText), "$corrected")
             }
         }
 
@@ -132,7 +134,7 @@ class AppControllerCorrectionTest {
 
             controller.showAsWritten(true)
 
-            assertEquals(mended, controller.state.value.session.text?.shown)
+            assertEquals(mended, controller.state.value.session.read?.shown)
             translator.gate?.complete(Unit)
             advanceUntilIdle()
             assertEquals("[de] ${mended.runningText}", controller.state.value.session.translation?.text)
@@ -148,6 +150,6 @@ class AppControllerCorrectionTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(mended, controller.state.value.session.text?.shown)
+            assertEquals(mended, controller.state.value.session.read?.shown)
         }
 }

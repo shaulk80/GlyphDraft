@@ -24,6 +24,7 @@ import androidx.compose.ui.Modifier
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
+import kotlinx.coroutines.Dispatchers
 
 /**
  * The whole UI, shared by the desktop and Android apps.
@@ -37,7 +38,9 @@ fun App(
     onDarkThemeResolved: (Boolean) -> Unit = {},
     camera: CameraHost? = null,
 ) {
-    val state by controller.state.collectAsState()
+    // Unconfined: a typed letter is in the state before the text field is drawn again. Delivered later, as by default, an
+    // older text could overwrite letters that were typed in between.
+    val state by controller.state.collectAsState(Dispatchers.Unconfined)
     val dark = isDarkTheme(state.settings.theme)
     SideEffect { onDarkThemeResolved(dark) }
 
@@ -46,6 +49,7 @@ fun App(
             AppScaffold(state, controller, version, camera)
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
+            ReplaceDialog(state, controller)
             ConsentDialog(state, controller)
             TranslationConsentDialog(state, controller)
             RecognitionConsentDialog(state, controller)
@@ -88,7 +92,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
             Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
                 state.notice?.let { notice ->
-                    CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice) }
+                    CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice, onUndo = controller.edits::undo) }
                 }
                 when (state.screen) {
                     Screen.Home -> HomeScreen(state, controller)

@@ -191,7 +191,7 @@ class AppControllerOnlineHintTest {
 
             assertEquals(1, otherEngine.calls)
             assertEquals(0, online.calls)
-            assertEquals(other, controller.state.value.session.text?.readBy)
+            assertEquals(other, controller.state.value.session.read?.readBy)
         }
 
     @Test

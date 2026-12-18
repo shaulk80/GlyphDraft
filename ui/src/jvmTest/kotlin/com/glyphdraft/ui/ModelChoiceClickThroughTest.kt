@@ -102,7 +102,7 @@ class ModelChoiceClickThroughTest {
 
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("Guten Morgen.")
             onNodeWithText(readOnlineLine(reader.name, "Big model")).assertExists()
             onNodeWithText(translatedOnlineLine(translator, listOf("Small model"))).assertExists()

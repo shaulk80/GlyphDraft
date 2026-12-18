@@ -93,6 +93,7 @@ fun main() {
                         online,
                         SpeechInput(DesktopAudioPicker(chooser, log), speech, onlineSpeech),
                         onlineTranslation = onlineTranslation(online),
+                        languageDetector = engine.languageDetector,
                     )
                 }
             App(controller, version)

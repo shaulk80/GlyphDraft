@@ -3,6 +3,7 @@ package com.glyphdraft.ui.state
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
@@ -37,7 +38,8 @@ import kotlinx.coroutines.sync.withLock
  * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
  * when it could not be saved. With [speech] the app takes audio files too; speech is heard on the device unless the
  * settings name one of its online services, which gets no audio before the user agreed. Its text is translated like that
- * of an image, with a consent of its own before it first goes online.
+ * of an image, with a consent of its own before it first goes online. The user can also change the text or write one
+ * ([edits]); [languageDetector] tells the language of a text that was typed.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -52,6 +54,7 @@ class AppController(
     speech: SpeechInput? = null,
     offersCamera: Boolean = false,
     onlineTranslation: OnlineTranslation = OnlineTranslation.None,
+    languageDetector: LanguageDetector? = null,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -76,6 +79,7 @@ class AppController(
             speechFlow,
             installFlow,
             keyFlow,
+            languageDetector,
         )
     private val saveLock = Mutex()
     private var workJob: Job? = null
@@ -88,6 +92,9 @@ class AppController(
     private var settingsChanged = false
 
     val state: StateFlow<AppState> = mutableState.asStateFlow()
+
+    /** What the user does to the text by hand. */
+    val edits = TextEdits(mutableState)
 
     init {
         scope.launch { loadSettings() }
@@ -179,20 +186,65 @@ class AppController(
         mutableState.update { it.copy(language = language) }
     }
 
-    /** The language to translate the next result into; null means "do not translate". Does not translate by itself, see [translate]. */
+    /** The language to translate into; null means "do not translate". A translation into another one stays until [translate]. */
     fun selectTarget(target: Language?) {
-        mutableState.update { current ->
-            val translation = current.session.translation?.takeIf { it.to == target }
-            current.copy(target = target, session = current.session.copy(translation = translation))
-        }
+        mutableState.update { it.copy(target = target) }
     }
 
     /**
-     * Reads the chosen image, or writes down the chosen audio, then translates the text when a target is chosen. On the
-     * device it offers the download of the models for the language first when they are not installed; reading or hearing
-     * online needs none, but asks for the user's consent before the first upload to a service.
+     * Reads the chosen image, or writes down the chosen audio, and translates nothing. It asks first when that would
+     * overwrite the user's own words. On the device it then offers the download of the models for the language when they
+     * are not installed; reading or hearing online needs none, but asks for the user's consent before the first upload to
+     * a service.
      */
     fun recognize() {
+        if (state.value.canRecognize) {
+            recognize(thenTranslate = false)
+        }
+    }
+
+    /** Like [recognize], then translates the text into the chosen target, unless the text looks wrong. */
+    fun recognizeAndTranslate() {
+        if (state.value.canRecognizeAndTranslate) {
+            recognize(thenTranslate = true)
+        }
+    }
+
+    private fun recognize(thenTranslate: Boolean) {
+        mutableState.update { it.copy(translatesAfter = thenTranslate) }
+        take(TextTaking.Recognize)
+    }
+
+    /** Takes a new text from the chosen file, after the user agreed to lose their own words, if there are any. */
+    private fun take(taking: TextTaking) {
+        if (state.value.session.hasOwnWords) {
+            mutableState.update { it.copy(replacePrompt = taking, notice = null) }
+        } else {
+            startTaking(taking)
+        }
+    }
+
+    private fun startTaking(taking: TextTaking) {
+        when (taking) {
+            TextTaking.Recognize -> startRecognition()
+            TextTaking.ReadOnline -> startReadingOnline()
+            TextTaking.InstallMissingReaders -> installFlow.offer(state.value.missingReadingPacks, AfterInstall.Recognize)
+        }
+    }
+
+    /** The user agreed that the text of the file takes the place of their own words. */
+    fun confirmReplace() {
+        val taking = state.value.replacePrompt ?: return
+        mutableState.update { it.copy(replacePrompt = null) }
+        startTaking(taking)
+    }
+
+    /** The user keeps their own words: nothing is read. */
+    fun dismissReplace() {
+        mutableState.update { it.copy(replacePrompt = null) }
+    }
+
+    private fun startRecognition() {
         val current = state.value
         if (!current.canRecognize) {
             return
@@ -226,7 +278,7 @@ class AppController(
             return
         }
 
-        installFlow.offer(current.missingReadingPacks, AfterInstall.Recognize)
+        take(TextTaking.InstallMissingReaders)
     }
 
     /**
@@ -235,6 +287,13 @@ class AppController(
      * the user's consent the usual question comes first.
      */
     fun readOnline() {
+        val current = state.value
+        if (current.canReadOnline && !current.busy && !current.asking) {
+            take(TextTaking.ReadOnline)
+        }
+    }
+
+    private fun startReadingOnline() {
         val current = state.value
         // After the consent question it is the reader that was asked about.
         val reader = current.onceReader ?: current.hintReader
@@ -258,9 +317,9 @@ class AppController(
         }
         persistSettings()
         if (state.value.onceReader != null) {
-            readOnline()
+            startReadingOnline()
         } else {
-            recognize()
+            startRecognition()
         }
     }
 
@@ -281,7 +340,7 @@ class AppController(
             it.copy(recognitionConsentPrompt = null, settings = it.settings.copy(recognitionConsents = agreed))
         }
         persistSettings()
-        recognize()
+        startRecognition()
     }
 
     /** The user did not agree: nothing is sent, and the next recognition asks again. */
@@ -309,8 +368,8 @@ class AppController(
     }
 
     /**
-     * Translates the current result into the chosen target (also after the target was changed on the Result screen);
-     * offers the download of the models of the route first, with their total size. An online translator needs no models,
+     * Translates the text, as the user changed or wrote it, into the chosen target, also when there is a translation
+     * already; offers the download of the models of the route first, with their total size. An online translator needs no models,
      * but asks for the user's consent before the first text is sent to it.
      */
     fun translate() {
@@ -401,7 +460,7 @@ class AppController(
         }
 
         if (then == AfterInstall.Translate && text != null && target != null) {
-            workFlow.runTranslation(text, target)
+            workFlow.translate(text, target)
         }
     }
 
@@ -441,25 +500,29 @@ class AppController(
         }
 
     /**
-     * Shows the text of the result as written, or the corrected one. A translation was made from the other text, so it
-     * goes. Ignored while busy: a running translation is of the text on the screen.
+     * Shows the text of the result as written, or the corrected one. A translation made from the other text stays and
+     * is outdated. Ignored while busy: a running translation is of the text on the screen.
      */
     fun showAsWritten(asWritten: Boolean) {
         val variant = if (asWritten) TextVariant.AsWritten else TextVariant.Corrected
         mutableState.update { if (it.busy) it else it.copy(session = it.session.showing(variant)) }
     }
 
-    /** Saves the shown text, or the translation when [translated] is set and there is one (`scan.de.txt`). */
-    fun saveResult(translated: Boolean = false) {
-        val text = state.value.session.text
-        if (text == null) {
-            return
-        }
+    /** Saves the text with the user's changes. */
+    fun saveText() {
+        val text = state.value.session.text ?: return
+        save(suggestedFileName(text.name, language = null), text.working)
+    }
 
-        val translation = state.value.session.translation.takeIf { translated }
-        val content = translation?.text ?: text.shown.text
+    /** Saves the translation, under the name of the text it was made of (`scan.de.txt`). */
+    fun saveTranslation() {
+        val translated = state.value.session.translated ?: return
+        save(suggestedFileName(translated.name, translated.translation.to), translated.translation.text)
+    }
+
+    private fun save(name: String, content: String) {
         launchExclusive(Activity.Saving) {
-            when (val outcome = saver.save(suggestedFileName(text.source.name, translation?.to), content)) {
+            when (val outcome = saver.save(name, content)) {
                 is Outcome.Success -> confirmSaved(outcome.value)
                 is Outcome.Failure -> showNotice(outcome.message, isError = true)
             }
@@ -470,7 +533,7 @@ class AppController(
         showNotice("Copied to the clipboard.", isError = false)
     }
 
-    /** Goes back to the text of this session and its translation, which stay when the user leaves the Result screen. */
+    /** Goes to the text of this session and its translation, which stay when the user leaves the Result screen, or to write one. */
     fun openResult() {
         if (state.value.canOpenResult) {
             navigateTo(Screen.Result)
@@ -560,6 +623,7 @@ class AppController(
     fun handleBack() {
         when {
             state.value.installPrompt != null -> dismissInstall()
+            state.value.replacePrompt != null -> dismissReplace()
             state.value.consentPrompt != null -> dismissConsent()
             state.value.recognitionConsentPrompt != null -> dismissRecognitionConsent()
             state.value.translationConsentPrompt != null -> dismissTranslationConsent()

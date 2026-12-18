@@ -1,10 +1,13 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translator
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
@@ -14,6 +17,7 @@ import kotlinx.coroutines.flow.update
  *
  * Here are the three gates before anything leaves the device, each right before the call: [read] for images, [listen]
  * for audio and [runTranslation] for text. [engine] and [translator] choose between the device and the services.
+ * [languageDetector] tells the language of a text that the user typed; without one the user has to choose it.
  */
 internal class WorkFlow(
     private val state: MutableStateFlow<AppState>,
@@ -22,8 +26,9 @@ internal class WorkFlow(
     private val speechFlow: SpeechFlow?,
     private val installFlow: InstallFlow,
     private val keyFlow: ApiKeyFlow,
+    private val languageDetector: LanguageDetector?,
 ) {
-    /** Reads the chosen image, or writes down the chosen audio, then translates the text when a target is chosen. */
+    /** Reads the chosen image, or writes down the chosen audio, then translates the text when that was asked for. */
     suspend fun recognize() {
         when (val source = state.value.session.source) {
             is Source.Image -> read(source)
@@ -48,14 +53,19 @@ internal class WorkFlow(
      * An online translator takes every pair and needs no models.
      */
     suspend fun translate(text: SessionText, target: Language) {
-        val from = text.result.language
+        val from = languageOf(text)
+        if (from == null) {
+            state.showNotice(UNKNOWN_LANGUAGE, isError = true)
+            return
+        }
+
         if (from == target) {
             state.showNotice("The text is already in ${target.displayName}.", isError = false)
             return
         }
 
         if (state.value.translatesOnline) {
-            runTranslation(text, target)
+            runTranslation(text, from, target)
             return
         }
 
@@ -65,12 +75,27 @@ internal class WorkFlow(
                 state.showNotice("There is no translation from ${from.displayName} to ${target.displayName}.", isError = true)
 
             missing.isNotEmpty() -> installFlow.offer(missing, AfterInstall.Translate)
-            else -> runTranslation(text, target)
+            else -> runTranslation(text, from, target)
         }
     }
 
-    /** Translates [text] into [target] with models that are installed, or online. */
-    suspend fun runTranslation(text: SessionText, target: Language) {
+    /** The language of [text]; that of the user's own text is the chosen one, else it is detected. Null when it is not clear. */
+    private suspend fun languageOf(text: SessionText): Language? =
+        when (text) {
+            is ReadText -> text.result.language
+            is TypedText -> state.value.language ?: detect(text)
+        }
+
+    private suspend fun detect(text: TypedText): Language? {
+        val detected = languageDetector?.detect(text.working, state.value.languages.toSet())?.language
+        // Cancel frees the screen at once, so the user may have typed on by now.
+        currentCoroutineContext().ensureActive()
+        state.update { it.copy(session = it.session.withText(text.copy(detected = detected))) }
+        return detected
+    }
+
+    /** Translates [text] into [target] with models that are installed, or online. The old translation stays until then. */
+    private suspend fun runTranslation(text: SessionText, from: Language, target: Language) {
         // The one gate before text can leave the device. Nothing suspends between it and the engine's choice of translator.
         val unasked = state.value.translatorWithoutConsent
         if (unasked != null) {
@@ -78,9 +103,9 @@ internal class WorkFlow(
             return
         }
 
-        state.update { it.copy(activity = Activity.Translating, session = it.session.copy(translation = null)) }
-        when (val outcome = translator.translate(text.working, text.result.language, target)) {
-            is Outcome.Success -> state.update { it.copy(session = it.session.copy(translation = outcome.value)) }
+        state.update { it.copy(activity = Activity.Translating) }
+        when (val outcome = translator.translate(text.working, from, target)) {
+            is Outcome.Success -> state.update { it.copy(session = it.session.withTranslation(outcome.value, text)) }
             is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
         }
     }
@@ -96,7 +121,7 @@ internal class WorkFlow(
         val current = state.value
         val reader = current.nextReader
         when (val outcome = engine.recognize(image.input, current.language, current.settings.correctMistakes)) {
-            is Outcome.Success -> accept(SessionText(image, outcome.value, readBy = reader))
+            is Outcome.Success -> accept(ReadText(image, outcome.value, readBy = reader))
             is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
         }
     }
@@ -112,13 +137,13 @@ internal class WorkFlow(
 
         val recognizer = state.value.chosenRecognizer
         when (val outcome = flow.recognize(audio.input)) {
-            is Outcome.Success -> heard(SessionText(audio, outcome.value, heardBy = recognizer))
+            is Outcome.Success -> heard(ReadText(audio, outcome.value, heardBy = recognizer))
             is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
         }
     }
 
     /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
-    private suspend fun heard(text: SessionText) {
+    private suspend fun heard(text: ReadText) {
         if (text.result.text.isBlank()) {
             state.showNotice("No speech was heard in ${text.source.name}.", isError = false)
             return
@@ -127,8 +152,10 @@ internal class WorkFlow(
         accept(text)
     }
 
-    /** Shows the new [text], then translates it when a target is chosen and the engine trusts what it read. */
-    private suspend fun accept(text: SessionText) {
+    /** Shows the new [text], then translates it when that was asked for and the engine trusts what it read. */
+    private suspend fun accept(text: ReadText) {
+        // The screen is free as soon as the user cancels, so a text that comes after that could overwrite what they typed.
+        currentCoroutineContext().ensureActive()
         val doubted = text.result.lowQuality
         // The hint of a doubted reading names a reader that has a key, so the keys are looked up before it shows.
         if (doubted && !state.value.readsOnline && !text.isSpoken) {
@@ -137,8 +164,12 @@ internal class WorkFlow(
 
         state.update { it.copy(session = it.session.withText(text)).opening(Screen.Result) }
         val target = state.value.target
-        if (target != null && !doubted) {
+        if (state.value.translatesAfter && target != null && !doubted) {
             translate(text, target)
         }
+    }
+
+    private companion object {
+        const val UNKNOWN_LANGUAGE = "The language of the text is not clear. Choose it, then translate again."
     }
 }

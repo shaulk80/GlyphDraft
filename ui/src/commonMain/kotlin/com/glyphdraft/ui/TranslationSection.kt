@@ -5,14 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
-import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.Language
 import com.glyphdraft.core.Translation
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
@@ -25,9 +25,24 @@ internal const val EXPERIMENTAL_HINT =
 internal const val NOT_TRANSLATED_HINT =
     "The text was not translated because it looks wrong. Check it, or press Translate to translate it anyway."
 
-/** Choose the target, translate (also again for another target), see the progress and cancel a running translation. */
+internal const val OUTDATED_HINT = "Outdated: the text has changed since this translation was made."
+
+internal const val TRANSLATE_LABEL = "Translate"
+
+internal const val TRANSLATE_AGAIN_LABEL = "Translate again"
+
+internal const val COPY_TRANSLATION_LABEL = "Copy translation"
+
+internal const val SAVE_TRANSLATION_LABEL = "Save translation as…"
+
+private const val OUTDATED_ALPHA = 0.6f
+
+internal fun otherTargetHint(target: Language, translation: Translation): String =
+    "${target.displayName} is chosen now; this translation is in ${translation.to.displayName}."
+
+/** Choose the target, translate (also again, after a change), see the progress and cancel a running translation. */
 @Composable
-internal fun TranslationControls(result: RecognitionResult, state: AppState, controller: AppController) {
+internal fun TranslationControls(state: AppState, controller: AppController) {
     if (state.targets.isEmpty()) {
         return
     }
@@ -36,7 +51,7 @@ internal fun TranslationControls(result: RecognitionResult, state: AppState, con
         Text("Translate into", style = MaterialTheme.typography.titleMedium)
         TargetDropdown(
             selected = state.target,
-            source = result.language,
+            source = state.textLanguage,
             state = state,
             enabled = !state.busy,
             onSelected = controller::selectTarget,
@@ -44,7 +59,7 @@ internal fun TranslationControls(result: RecognitionResult, state: AppState, con
         if (state.activity == Activity.Translating) {
             TranslatingRow(state, controller)
         } else {
-            TranslateRow(result, state, controller)
+            TranslateRow(state, controller)
         }
     }
 }
@@ -59,31 +74,47 @@ private fun TranslatingRow(state: AppState, controller: AppController) {
 }
 
 @Composable
-private fun TranslateRow(result: RecognitionResult, state: AppState, controller: AppController) {
-    val translated = state.session.translation?.to == state.target
-    Button(onClick = controller::translate, enabled = state.canTranslate && !translated) { Text("Translate") }
-    if (result.lowQuality && state.target != null && state.session.translation == null) {
+private fun TranslateRow(state: AppState, controller: AppController) {
+    val session = state.session
+    Button(onClick = controller::translate, enabled = state.canTranslate) {
+        Text(if (session.isOutdated) TRANSLATE_AGAIN_LABEL else TRANSLATE_LABEL)
+    }
+    val untranslated = session.translation == null || session.isOutdated
+    if (session.result?.lowQuality == true && state.translatesAfter && state.target != null && untranslated) {
         Text(NOT_TRANSLATED_HINT, style = MaterialTheme.typography.bodySmall)
     }
 }
 
-/**
- * Above the text of a translation: the choice between the translation and the original, the route it took and, for an
- * experimental route, a warning. [showOriginal] is the state of the choice, kept by the caller.
- */
+/** The translation with the route it took and what to know before relying on it. Shows nothing while there is none. */
 @Composable
-internal fun TranslationHeader(translation: Translation, state: AppState, showOriginal: Boolean, onShowOriginal: (Boolean) -> Unit) {
+internal fun TranslationOutput(state: AppState, controller: AppController) {
+    val translation = state.session.translation ?: return
     val info = state.routeInfo(translation.from, translation.to)
+    val outdated = state.session.isOutdated
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !showOriginal, onClick = { onShowOriginal(false) }, label = { Text("Translation") })
-            FilterChip(selected = showOriginal, onClick = { onShowOriginal(true) }, label = { Text("Original") })
-        }
-        Text(routeLine(translation, info?.viaPhrase), style = MaterialTheme.typography.bodyMedium)
+        Text(routeLine(translation, info?.viaPhrase), style = MaterialTheme.typography.titleMedium)
         Text(translationStepLine(state), style = MaterialTheme.typography.bodyMedium)
+        if (state.activity != Activity.Translating) {
+            changeHint(state, translation)?.let { HintCard(it) }
+        }
         if (info?.experimental == true) {
             HintCard(EXPERIMENTAL_HINT)
         }
+        TextSurface { ReadOnlyText(translation.text, LocalContentColor.current.copy(alpha = if (outdated) OUTDATED_ALPHA else 1f)) }
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            CopyButton(COPY_TRANSLATION_LABEL, translation.text, controller)
+            OutlinedButton(onClick = controller::saveTranslation, enabled = !state.busy) { Text(SAVE_TRANSLATION_LABEL) }
+        }
+    }
+}
+
+/** What has changed since [translation] was made: the text, or else the language to translate into. */
+private fun changeHint(state: AppState, translation: Translation): String? {
+    val target = state.target
+    return when {
+        state.session.isOutdated -> OUTDATED_HINT
+        target != null && target != translation.to -> otherTargetHint(target, translation)
+        else -> null
     }
 }
 

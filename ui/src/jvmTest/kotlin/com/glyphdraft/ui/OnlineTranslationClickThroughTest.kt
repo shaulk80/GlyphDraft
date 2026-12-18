@@ -1,9 +1,10 @@
 package com.glyphdraft.ui
 
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.Accuracy
 import com.glyphdraft.core.AudioInput
@@ -32,6 +33,7 @@ import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.SpeechInput
+import com.glyphdraft.ui.state.TextOrigin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -127,7 +129,7 @@ class OnlineTranslationClickThroughTest {
             click("Japanese")
             waitForText(translationLeavesDeviceNote(translatorInfo))
 
-            click("Recognize text")
+            click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(translationConsentTitle(translatorInfo))
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(translationConsentTitle(translatorInfo))).fetchSemanticsNodes().isEmpty() }
@@ -142,12 +144,11 @@ class OnlineTranslationClickThroughTest {
             onNodeWithText(READ_HERE_LINE).assertExists()
             onNodeWithText("Translated from English to Japanese").assertExists()
             onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
-            onNodeWithText("Translate").assertIsNotEnabled()
             assertEquals(1, online.calls)
 
             // Agreed once: another translation sends without asking.
             click("← Back")
-            click("Recognize text")
+            click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("[online ja] Good morning.")
             onNodeWithText(translationConsentTitle(translatorInfo)).assertDoesNotExist()
             assertEquals(2, online.calls)
@@ -166,7 +167,7 @@ class OnlineTranslationClickThroughTest {
 
             click("Settings")
             click(onlineTranslationLabel(translatorInfo))
-            waitForText(AUDIO_TEXT_ASKED_APART_NOTE)
+            waitForText(TEXT_ASKED_APART_NOTE)
             click("← Back")
 
             // The text of an image is agreed to first.
@@ -174,9 +175,9 @@ class OnlineTranslationClickThroughTest {
             waitForText("scan.png (3 bytes)")
             click(NO_TRANSLATION_LABEL)
             click("Japanese")
-            click("Recognize text")
+            click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(translationConsentTitle(translatorInfo))
-            onNodeWithText(AUDIO_TEXT_ASKED_APART_NOTE).assertExists()
+            onNodeWithText(TEXT_ASKED_APART_NOTE).assertExists()
             click("Send")
             waitForText("[online ja] Good morning.")
             click("← Back")
@@ -187,8 +188,8 @@ class OnlineTranslationClickThroughTest {
             onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
             onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertExists()
 
-            click("Recognize speech")
-            waitForText(translationConsentTitle(translatorInfo, fromAudio = true))
+            click(RECOGNIZE_AND_TRANSLATE_LABEL)
+            waitForText(translationConsentTitle(translatorInfo, TextOrigin.Audio))
             onNodeWithText(AUDIO_TEXT_ONLY_NOTE).assertExists()
             assertEquals(1, online.calls)
 
@@ -197,5 +198,28 @@ class OnlineTranslationClickThroughTest {
             onNodeWithText(HEARD_HERE_LINE).assertExists()
             onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
             assertEquals(2, online.calls)
+        }
+    @Test
+    fun aTypedTextIsAskedForApartBeforeItGoesOnline() =
+        runComposeUiTest {
+            setContent { App(controller, "test") }
+            click("Settings")
+            click(onlineTranslationLabel(translatorInfo))
+            click("← Back")
+
+            click(TYPE_TEXT_LABEL)
+            click(AUTO_DETECT_LABEL)
+            click("English")
+            click(NO_TRANSLATION_LABEL)
+            click("Japanese")
+            onNode(hasSetTextAction()).performTextInput("My own words.")
+            waitForText("My own words.")
+            click(TRANSLATE_LABEL)
+            waitForText(translationConsentTitle(translatorInfo, TextOrigin.Typed))
+            assertEquals(0, online.calls)
+
+            click("Send")
+            waitForText("[online ja] My own words.")
+            assertEquals(1, online.calls)
         }
 }

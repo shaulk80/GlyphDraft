@@ -31,7 +31,7 @@ class WorkSessionTest {
             )
 
         for ((result, shown) in cases) {
-            val text = SessionText(letter, result)
+            val text = ReadText(letter, result)
 
             assertEquals(shown, text.shown, "$result")
             assertEquals(shown.runningText, text.working, "$result")
@@ -40,45 +40,92 @@ class WorkSessionTest {
 
     @Test
     fun anEditChangesTheWorkingTextOfItsVariantOnlyAndNotWhatWasRead() {
-        val text = SessionText(letter, corrected).edited("the stove is cold")
+        val text = ReadText(letter, corrected).edited("the stove is cold")
         val session = WorkSession(image = letter).withText(text)
 
         assertEquals("the stove is cold", text.working)
         assertEquals(mended, text.shown)
         assertEquals(true, text.isEdited)
+        assertEquals(text.copy(edits = emptyMap()), session.withoutEdits().text)
         assertEquals(written.runningText, session.showing(TextVariant.AsWritten).text?.working)
         assertEquals("the stove is cold", session.showing(TextVariant.AsWritten).showing(TextVariant.Corrected).text?.working)
     }
 
     @Test
     fun theTextAsItWasReadIsNoEdit() {
-        val text = SessionText(letter, plain).edited("something else").edited(written.runningText)
+        val text = ReadText(letter, plain).edited("something else").edited(written.runningText)
 
         assertEquals(false, text.isEdited)
-        assertEquals(SessionText(letter, plain), text)
+        assertEquals(ReadText(letter, plain), text)
     }
 
     @Test
-    fun onlyAnotherTextOrVariantDropsTheTranslation() {
-        val session = WorkSession(image = letter).withText(SessionText(letter, corrected)).copy(translation = translation)
+    fun theTranslationStaysAndIsOutdatedWhenTheTextIsNoLongerTheOneItWasMadeOf() {
+        val text = ReadText(letter, corrected)
+        val session = WorkSession(image = letter).withText(text).withTranslation(translation, text)
 
-        // what is done, whether the translation stays
+        // what is done, whether the translation is then outdated
         val cases =
-            listOf(
-                session.showing(TextVariant.Corrected) to true,
-                session.showing(TextVariant.AsWritten) to false,
-                session.withText(SessionText(letter, plain)) to false,
-                session.copy(inputKind = InputKind.Audio, audio = recording) to true,
+            mapOf(
+                "nothing" to (session to false),
+                "the same variant" to (session.showing(TextVariant.Corrected) to false),
+                "the other variant" to (session.showing(TextVariant.AsWritten) to true),
+                "back to the first variant" to (session.showing(TextVariant.AsWritten).showing(TextVariant.Corrected) to false),
+                "an edit" to (session.editedTo("the stove is cold") to true),
+                "an edit and back" to (session.editedTo("the stove is cold").editedTo(mended.runningText) to false),
+                "all edits undone" to (session.editedTo("the stove is cold").withoutEdits() to false),
+                "an emptied text" to (session.editedTo("") to true),
+                "another reading" to (session.withText(ReadText(letter, plain)) to true),
+                "another file chosen" to (session.copy(inputKind = InputKind.Audio, audio = recording) to false),
             )
 
-        for ((after, stays) in cases) {
-            assertEquals(translation.takeIf { stays }, after.translation, "$after")
+        for ((name, case) in cases) {
+            assertEquals(translation, case.first.translation, name)
+            assertEquals(case.second, case.first.isOutdated, name)
+        }
+    }
+
+    @Test
+    fun whatIsWrittenIntoAnEmptyTextIsTheUsersOwn() {
+        val read = WorkSession(image = letter).withText(ReadText(letter, plain))
+        val blankPage = WorkSession(image = letter).withText(ReadText(letter, plain.copy(text = "", runningText = "")))
+
+        // what is written into, where the new text then comes from
+        val cases =
+            mapOf(
+                "nothing" to (WorkSession() to TextOrigin.Typed),
+                "the user's own text" to (WorkSession().editedTo("first") to TextOrigin.Typed),
+                "a text that was read" to (read to TextOrigin.Image),
+                "a text that was read and then emptied" to (read.editedTo("") to TextOrigin.Typed),
+                "a page without a text" to (blankPage to TextOrigin.Typed),
+            )
+
+        for ((name, case) in cases) {
+            val written = case.first.editedTo("new words")
+
+            assertEquals(case.second, written.text?.origin, name)
+            assertEquals("new words", written.working, name)
+            assertEquals(true, written.hasOwnWords, name)
+        }
+    }
+
+    @Test
+    fun onlyAnImageWhoseLinesWereJoinedHasPageLinesToLookAt() {
+        val cases =
+            listOf(
+                ReadText(letter, plain) to true,
+                ReadText(letter, plain.copy(text = plain.runningText)) to false,
+                ReadText(recording, plain) to false,
+            )
+
+        for ((text, expected) in cases) {
+            assertEquals(expected, text.hasPageLines, "$text")
         }
     }
 
     @Test
     fun aVariantThatTheTextDoesNotHaveIsNotShown() {
-        val session = WorkSession(image = letter).withText(SessionText(letter, plain)).copy(translation = translation)
+        val session = WorkSession(image = letter).withText(ReadText(letter, plain))
 
         assertSame(session, session.showing(TextVariant.Corrected))
     }
@@ -86,13 +133,13 @@ class WorkSessionTest {
     @Test
     fun onlyADoubtedReadingOfTheChosenImageCanBeRepeated() {
         val doubted = plain.copy(lowQuality = true)
-        val session = WorkSession(image = letter).withText(SessionText(letter, doubted))
-        val heard = WorkSession(inputKind = InputKind.Audio, audio = recording).withText(SessionText(recording, doubted))
+        val session = WorkSession(image = letter).withText(ReadText(letter, doubted))
+        val heard = WorkSession(inputKind = InputKind.Audio, audio = recording).withText(ReadText(recording, doubted))
 
         val cases =
             mapOf(
                 "the image that was read" to (session to doubted),
-                "a good reading" to (session.withText(SessionText(letter, plain)) to null),
+                "a good reading" to (session.withText(ReadText(letter, plain)) to null),
                 "another image" to (session.copy(image = Source.Image(ImageInput("other.jpg", byteArrayOf(2)))) to null),
                 "audio chosen since" to (session.copy(inputKind = InputKind.Audio, audio = recording) to null),
                 "text of audio" to (heard to null),
