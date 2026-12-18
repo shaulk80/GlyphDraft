@@ -298,6 +298,41 @@ class AppControllerTranslationTest {
         }
 
     @Test
+    fun theResultOpensAgainFromHomeWithItsTranslation() =
+        runTest {
+            val controller = controllerWithImage(Language.German)
+            controller.openResult()
+            assertEquals(Screen.Home, controller.state.value.screen, "nothing was read yet")
+
+            controller.recognize()
+            advanceUntilIdle()
+            val before = controller.state.value.session
+            controller.back()
+            controller.openResult()
+
+            assertEquals(listOf(Screen.Home, Screen.Result), controller.state.value.backStack)
+            assertEquals(before, controller.state.value.session)
+        }
+
+    @Test
+    fun theResultDoesNotOpenWhileAnotherFileIsRead() =
+        runTest {
+            val controller = controllerWithImage(target = null)
+            controller.recognize()
+            advanceUntilIdle()
+            controller.back()
+            engine.gate = CompletableDeferred()
+            controller.recognize()
+            runCurrent()
+
+            controller.openResult()
+
+            assertEquals(Screen.Home, controller.state.value.screen)
+            engine.gate?.complete(Unit)
+            advanceUntilIdle()
+        }
+
+    @Test
     fun theDefaultTargetIsStoredAppliedAtStartAndPreselectsTheTarget() =
         runTest {
             settingsStore.stored = Settings(defaultTarget = Language.French)

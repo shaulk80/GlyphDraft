@@ -185,6 +185,7 @@ class AppControllerAudioTest {
             controller.pickImage()
             advanceUntilIdle()
 
+            controller.openResult()
             controller.saveResult()
             advanceUntilIdle()
             controller.translate()

@@ -263,6 +263,9 @@ data class AppState(
 
     val canTranslate: Boolean get() = session.text != null && target != null && !busy && !asking
 
+    /** True when there is a text to go back to on the Result screen. */
+    val canOpenResult: Boolean get() = session.text != null && !busy && !asking
+
     /** True when the system Back key has something to do: cancel a running download or recognition, close a dialog, or go back a screen. */
     val handlesBack: Boolean
         get() =

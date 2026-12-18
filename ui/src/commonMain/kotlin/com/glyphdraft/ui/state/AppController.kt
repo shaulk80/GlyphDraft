@@ -470,6 +470,13 @@ class AppController(
         showNotice("Copied to the clipboard.", isError = false)
     }
 
+    /** Goes back to the text of this session and its translation, which stay when the user leaves the Result screen. */
+    fun openResult() {
+        if (state.value.canOpenResult) {
+            navigateTo(Screen.Result)
+        }
+    }
+
     fun openSettings() {
         navigateTo(Screen.Settings)
         lookUpKeys()
