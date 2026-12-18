@@ -6,11 +6,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -62,7 +60,7 @@ internal fun backToTextLabel(text: SessionText): String =
 
 @Composable
 private fun OpenTextButton(label: String, state: AppState, controller: AppController) {
-    OutlinedButton(onClick = controller::openResult, enabled = state.canOpenResult) { Text(label) }
+    OutlinedAction(label, controller::openResult, enabled = state.canOpenResult)
 }
 
 @Composable
@@ -72,16 +70,14 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
             Text(if (state.takesAudio) "1. Audio" else "1. Image", style = MaterialTheme.typography.titleMedium)
             InputChoice(state, controller)
             Text(describeInput(state), style = MaterialTheme.typography.bodyMedium)
-            OutlinedButton(
+            OutlinedAction(
+                pickLabel(state),
                 onClick = if (state.takesAudio) controller::pickAudio else controller::pickImage,
                 enabled = !state.busy,
-            ) {
-                Text(pickLabel(state))
-            }
+                icon = AppIcons.Open,
+            )
             if (state.offersCamera && !state.takesAudio) {
-                OutlinedButton(onClick = controller::openCamera, enabled = !state.busy && !state.asking) {
-                    Text("Take photo")
-                }
+                OutlinedAction("Take photo", controller::openCamera, enabled = !state.busy && !state.asking, icon = AppIcons.Camera)
             }
             if (state.session.text == null) {
                 OpenTextButton(TYPE_TEXT_LABEL, state, controller)
@@ -90,7 +86,7 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
     }
 }
 
-private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)
+internal fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)
 
 private fun pickLabel(state: AppState): String {
     val kind = if (state.takesAudio) "audio file" else "image"
@@ -108,12 +104,7 @@ private fun LanguageSection(state: AppState, controller: AppController) {
             onSelected = controller::selectLanguage,
             input = state.session.inputKind,
         )
-        // Both notes are about the speech models of the device.
-        if (state.takesAudio && !state.hearsOnline) {
-            val language = state.language
-            val note = if (language == null) DETECTION_NOTE else speechAccuracyNote(state, language)
-            note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-        }
+        SpeechLanguageNote(state)
     }
 }
 
@@ -171,7 +162,7 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
         } else {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 CircularProgressIndicator()
-                OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
+                OutlinedAction("Cancel", controller::cancelRecognition, icon = AppIcons.Stop)
             }
         }
     }
@@ -182,11 +173,15 @@ internal const val RECOGNIZE_AND_TRANSLATE_LABEL = "Recognize + translate"
 /** Takes the text alone, or goes on with the translation; the second only when there is a language to translate into. */
 @Composable
 private fun RecognizeButtons(state: AppState, controller: AppController) {
-    Button(onClick = controller::recognize, enabled = state.canRecognize) {
-        Text(if (state.takesAudio) "Recognize speech" else "Recognize text")
-    }
+    val label = if (state.takesAudio) "Recognize speech" else "Recognize text"
+    MainButton(label, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
     if (state.target != null) {
-        Button(onClick = controller::recognizeAndTranslate, enabled = state.canRecognizeAndTranslate) { Text(RECOGNIZE_AND_TRANSLATE_LABEL) }
+        MainButton(
+            RECOGNIZE_AND_TRANSLATE_LABEL,
+            controller::recognizeAndTranslate,
+            enabled = state.canRecognizeAndTranslate,
+            icons = listOf(AppIcons.Recognize, AppIcons.Translate),
+        )
     }
 }
 

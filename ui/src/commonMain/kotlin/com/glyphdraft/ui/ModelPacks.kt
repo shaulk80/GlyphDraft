@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -19,8 +18,8 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.speech
-import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AfterInstall
+import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InstallPrompt
 
@@ -206,9 +205,7 @@ internal fun ModelPackSection(packs: List<ModelPack>, state: AppState, controlle
                 if (state.isInstalled(pack)) {
                     InstalledActions(pack, state, controller)
                 } else {
-                    OutlinedButton(onClick = { controller.requestInstall(pack) }, enabled = !state.busy) {
-                        Text("Download ${megabytes(pack.sizeBytes)}")
-                    }
+                    OutlinedAction("Download ${megabytes(pack.sizeBytes)}", { controller.requestInstall(pack) }, enabled = !state.busy)
                 }
             }
         }
@@ -232,7 +229,7 @@ private fun InstalledActions(pack: ModelPack, state: AppState, controller: AppCo
         } else if (state.activeSpeechPack == pack) {
             Text("In use")
         } else {
-            OutlinedButton(onClick = { controller.selectSpeechModel(pack.id) }, enabled = !state.busy) { Text("Use this model") }
+            OutlinedAction("Use this model", { controller.selectSpeechModel(pack.id) }, enabled = !state.busy)
         }
         TextButton(onClick = { controller.requestRemove(pack) }, enabled = !state.busy && !state.asking) { Text("Remove") }
     }

@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -163,7 +162,7 @@ private fun KeyRow(serviceName: String, status: KeyStatus?, controller: AppContr
     val openKeys = { controller.showSettingsPage(SettingsPage.ApiKeys) }
     SettingsRow(keyUseLine(serviceName, status)) {
         if (status == KeyStatus.Missing || status == KeyStatus.Unreadable) {
-            OutlinedButton(onClick = openKeys) { Text(ENTER_KEY_LABEL) }
+            OutlinedAction(ENTER_KEY_LABEL, openKeys)
         } else {
             TextButton(onClick = openKeys) { Text(OPEN_KEYS_LABEL) }
         }
@@ -234,12 +233,11 @@ private fun ConsentBlock(consents: List<Consent>, controller: AppController) {
     SettingsBlock(CONSENTS_TITLE) {
         for (consent in consents) {
             SettingsRow(consentLine(consent)) {
-                OutlinedButton(
+                OutlinedAction(
+                    WITHDRAW_LABEL,
                     onClick = { controller.withdrawConsent(consent.kind, consent.service.id) },
                     modifier = Modifier.semantics { contentDescription = withdrawDescription(consent) },
-                ) {
-                    Text(WITHDRAW_LABEL)
-                }
+                )
             }
         }
         Text(if (consents.isEmpty()) NO_CONSENTS_NOTE else WITHDRAWN_NOTE, style = MaterialTheme.typography.bodySmall)

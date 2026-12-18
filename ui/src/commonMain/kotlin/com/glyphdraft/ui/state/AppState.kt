@@ -297,6 +297,14 @@ data class AppState(
     /** True when the user may change the text: nothing works on it. */
     val canEdit: Boolean get() = !busy && !asking
 
+    val canSaveText: Boolean get() = session.working.isNotEmpty() && !busy
+
+    val canSaveTranslation: Boolean get() = session.translated != null && !busy
+
+    val canClear: Boolean get() = (session.text != null || session.translated != null) && canEdit
+
+    val canUndoAll: Boolean get() = session.read?.isEdited == true && canEdit
+
     /** True when the Result screen can open, to go back to the text or to write one. */
     val canOpenResult: Boolean get() = !busy && !asking
 

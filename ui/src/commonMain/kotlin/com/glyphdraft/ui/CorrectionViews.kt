@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -66,18 +65,8 @@ private fun TextChoice(state: AppState, controller: AppController) {
     val asWritten = state.session.read?.variant == TextVariant.AsWritten
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(
-                selected = asWritten,
-                onClick = { controller.showAsWritten(true) },
-                enabled = !state.busy,
-                label = { Text(AS_WRITTEN_LABEL) },
-            )
-            FilterChip(
-                selected = !asWritten,
-                onClick = { controller.showAsWritten(false) },
-                enabled = !state.busy,
-                label = { Text(CORRECTED_LABEL) },
-            )
+            ChoiceChip(AS_WRITTEN_LABEL, selected = asWritten, enabled = !state.busy, onClick = { controller.showAsWritten(true) })
+            ChoiceChip(CORRECTED_LABEL, selected = !asWritten, enabled = !state.busy, onClick = { controller.showAsWritten(false) })
         }
         Text(CORRECTION_RESULT_NOTE, style = MaterialTheme.typography.bodySmall)
     }

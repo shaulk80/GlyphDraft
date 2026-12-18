@@ -3,9 +3,7 @@ package com.glyphdraft.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
@@ -45,14 +43,27 @@ internal fun InputChoice(state: AppState, controller: AppController) {
 
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (kind in InputKind.entries) {
-            FilterChip(
+            ChoiceChip(
+                if (kind == InputKind.Audio) AUDIO_CHOICE else IMAGE_CHOICE,
                 selected = state.session.inputKind == kind,
-                onClick = { controller.chooseInput(kind) },
                 enabled = !state.busy,
-                label = { Text(if (kind == InputKind.Audio) AUDIO_CHOICE else IMAGE_CHOICE) },
+                onClick = { controller.chooseInput(kind) },
+                icon = if (kind == InputKind.Audio) AppIcons.Audio else AppIcons.Image,
             )
         }
     }
+}
+
+/** What to expect before audio is written down on this device: how its language is found, or how well the chosen one goes. */
+@Composable
+internal fun SpeechLanguageNote(state: AppState) {
+    if (!state.takesAudio || state.hearsOnline) {
+        return
+    }
+
+    val language = state.language
+    val note = if (language == null) DETECTION_NOTE else speechAccuracyNote(state, language)
+    note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
 /** "talk.wav (3.2 MB)"; the size is left out where the platform does not tell it. */
@@ -71,7 +82,7 @@ internal fun SpeechProgressRow(progress: SpeechProgress?, online: Boolean, onCan
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ProgressBar(progress?.fraction)
         Text(speechProgressLabel(progress, online), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = onCancel) { Text("Cancel") }
+        OutlinedAction("Cancel", onCancel, icon = AppIcons.Stop)
     }
 }
 
