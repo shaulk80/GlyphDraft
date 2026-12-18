@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -64,8 +62,8 @@ private fun PhotoReview(photo: ImageInput, controller: AppController, camera: Ca
         camera.Photo(photo, Modifier.weight(1f).fillMaxWidth())
         Text(REVIEW_QUESTION, style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedButton(onClick = controller::retakePhoto) { Text("Retake") }
-            Button(onClick = controller::usePhoto) { Text("Use photo") }
+            OutlinedAction("Retake", controller::retakePhoto)
+            MainButton("Use photo", controller::usePhoto)
         }
     }
 }

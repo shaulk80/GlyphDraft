@@ -112,6 +112,8 @@ data class WorkSession(
     /** Null while there is no text, also after the user emptied it: what is typed next is then the user's own. */
     val text: SessionText? = null,
     val translated: TranslatedText? = null,
+    /** What Undo and Redo go through. It starts anew with each text that is taken from a file. */
+    val history: TextHistory = TextHistory(),
 ) {
     /** The file that is read next; null while none of the chosen kind was picked. */
     val source: Source? get() = if (inputKind == InputKind.Audio) audio else image
@@ -138,8 +140,8 @@ data class WorkSession(
     val doubtedReading: RecognitionResult?
         get() = result?.takeIf { it.lowQuality && textIsOfSource && source is Source.Image }
 
-    /** A new text takes the place of the old one. */
-    fun withText(newText: SessionText): WorkSession = copy(text = newText)
+    /** A text taken from a file takes the place of the old one, which Undo does not bring back: the user was asked before. */
+    fun withText(newText: ReadText): WorkSession = copy(text = newText, history = TextHistory())
 
     /** [translation] was made of [of]. */
     fun withTranslation(translation: Translation, of: SessionText): WorkSession =
@@ -182,7 +184,4 @@ data class WorkSession(
 
     /** No text and no translation; the chosen files stay. */
     fun cleared(): WorkSession = copy(text = null, translated = null)
-
-    /** The text and the translation of [earlier] again; the files stay those chosen now. */
-    fun restoring(earlier: WorkSession): WorkSession = copy(text = earlier.text, translated = earlier.translated)
 }

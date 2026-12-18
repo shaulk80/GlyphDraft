@@ -1,6 +1,5 @@
 package com.glyphdraft.ui
 
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,23 +49,29 @@ private fun ReadTextHeader(read: ReadText, state: AppState, controller: AppContr
     if (read.isSpoken && read.heardBy == null) {
         speechAccuracyNote(state, result.language)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
-    // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.
-    if (result.lowQuality) {
-        HintCard(LOW_QUALITY_HINT) {
-            if (state.canRetake) {
-                Button(onClick = controller::openCamera, enabled = !state.busy && !state.asking) { Text(RETAKE_LABEL) }
-                Text(RETAKE_NOTE, style = MaterialTheme.typography.bodySmall)
-            }
-            if (state.canInstallMissingReaders) {
-                Button(onClick = controller::installMissingReaders, enabled = !state.busy && !state.asking) {
-                    Text(installMissingLabel(state.missingReadingPacks))
-                }
-            }
-            val reader = state.hintReader
-            if (state.canReadOnline && reader != null) {
-                Button(onClick = controller::readOnline, enabled = !state.busy && !state.asking) { Text(readOnlineLabel(reader)) }
-                Text(readOnlineNote(reader), style = MaterialTheme.typography.bodySmall)
-            }
+    DoubtedReadingHint(result, state, controller)
+}
+
+/** Warns that the text is probably wrong and says what to try; the text stays visible and can still be copied. */
+@Composable
+internal fun DoubtedReadingHint(result: RecognitionResult, state: AppState, controller: AppController) {
+    if (!result.lowQuality) {
+        return
+    }
+
+    val free = !state.busy && !state.asking
+    HintCard(LOW_QUALITY_HINT) {
+        if (state.canRetake) {
+            OutlinedAction(RETAKE_LABEL, controller::openCamera, enabled = free, icon = AppIcons.Camera)
+            Text(RETAKE_NOTE, style = MaterialTheme.typography.bodySmall)
+        }
+        if (state.canInstallMissingReaders) {
+            OutlinedAction(installMissingLabel(state.missingReadingPacks), controller::installMissingReaders, enabled = free)
+        }
+        val reader = state.hintReader
+        if (state.canReadOnline && reader != null) {
+            OutlinedAction(readOnlineLabel(reader), controller::readOnline, enabled = free, icon = AppIcons.Recognize)
+            Text(readOnlineNote(reader), style = MaterialTheme.typography.bodySmall)
         }
     }
 }

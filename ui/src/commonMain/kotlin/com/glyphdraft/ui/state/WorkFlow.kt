@@ -90,7 +90,7 @@ internal class WorkFlow(
         val detected = languageDetector?.detect(text.working, state.value.languages.toSet())?.language
         // Cancel frees the screen at once, so the user may have typed on by now.
         currentCoroutineContext().ensureActive()
-        state.update { it.copy(session = it.session.withText(text.copy(detected = detected))) }
+        state.update { it.copy(session = it.session.copy(text = text.copy(detected = detected))) }
         return detected
     }
 
