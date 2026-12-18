@@ -60,7 +60,7 @@ class AppControllerOnlineTranslationTest {
         runTest {
             val controller = controller(chosenOnly)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             val asked = controller.state.value
@@ -96,7 +96,7 @@ class AppControllerOnlineTranslationTest {
                 val provider = OnlineTranslationProvider(twoModels) { engines.getValue(it) }
                 val controller = controller(chosenAndAgreed.copy(translationModel = stored), provider = provider)
 
-                controller.recognize()
+                controller.recognizeAndTranslate()
                 advanceUntilIdle()
 
                 assertEquals(listOf(expected), engines.filterValues { it.calls.isNotEmpty() }.keys.toList(), "stored $stored")
@@ -112,7 +112,7 @@ class AppControllerOnlineTranslationTest {
             val controller = controller(chosenAndAgreed, provider = OnlineTranslationProvider(twoModels) { engines.getValue(it) })
 
             controller.chooseTranslationModel(big.id)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             assertEquals(listOf(big), engines.filterValues { it.calls.isNotEmpty() }.keys.toList())
@@ -124,7 +124,7 @@ class AppControllerOnlineTranslationTest {
         runTest {
             val controller = controller(chosenAndAgreed)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             assertNull(controller.state.value.translationConsentPrompt)
@@ -135,7 +135,7 @@ class AppControllerOnlineTranslationTest {
     fun withoutTheUsersAnswerNothingIsSentAndTheNextTranslationAsksAgain() =
         runTest {
             val controller = controller(chosenOnly)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             controller.dismissTranslationConsent()
@@ -158,7 +158,7 @@ class AppControllerOnlineTranslationTest {
     fun theBackKeyAnswersTheQuestionWithNo() =
         runTest {
             val controller = controller(chosenOnly)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             controller.handleBack()
@@ -174,7 +174,7 @@ class AppControllerOnlineTranslationTest {
             // The default catalog has no translation model at all.
             val controller = controller(chosenAndAgreed, target = Language.Japanese)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             val state = controller.state.value
@@ -189,7 +189,7 @@ class AppControllerOnlineTranslationTest {
             online.failure = "The online service did not answer."
             val controller = controller(chosenAndAgreed)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             val state = controller.state.value
@@ -242,7 +242,7 @@ class AppControllerOnlineTranslationTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                assertEquals(expected, controller.state.value.session.text?.readBy, "reader $chosen")
+                assertEquals(expected, controller.state.value.session.read?.readBy, "reader $chosen")
             }
         }
 }

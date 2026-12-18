@@ -6,14 +6,13 @@ Updated: 2026-12-18. Keep under 3 KB; history belongs in git, pull requests and 
 
 M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Task 2, the work session: `WorkSession` holds the files, the text with its edits and the translation; the steps on it moved from `AppController` to `WorkFlow`. Choosing another file no longer drops the text, and Home has "Back to the text of ...".
+**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Task 2 gave the files, the text and the translation one `WorkSession`. Task 3, separate actions (decision 0054): "Recognize" alone or with the translation; the text can be edited, typed or pasted and translated again; the old translation stays, marked "Outdated"; recognizing asks before it overwrites the user's words; typed text has its own consent. The current screens have all of it, in a simple form.
 
 ## Next
 
-**M11 task 3: separate actions** (recognize, translate or both; edited and typed text; the "outdated" mark; the new consent; a decision record). `SessionText.edited` is there, but no screen calls it yet. Choosing another target still drops the translation, also from Home. The mock-up is the reference for every screen, its words and its shortcuts; what it adds is under "Agreed" in the plan.
+**M11 task 4: Settings on both platforms** (General, Reading, Speech, Translation, API keys, About; consent can be withdrawn, now three kinds for each translator). The mock-up is the reference for every screen, its words and its shortcuts; what it adds is under "Agreed" in the plan. Left for task 5: Undo and Redo across texts (the Edit menu).
 
 Found in the code while planning:
-- Only `runningText` is translated; `text` (the page's lines) is what the screen shows today.
 - Consent to a service can be given but not withdrawn. The desktop window opens at Compose's default size.
 - The desktop audio decoder only reads forward (`AudioSamples.read`), so seeking is the open question of the player (task 8).
 

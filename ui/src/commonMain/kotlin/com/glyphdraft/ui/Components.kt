@@ -74,7 +74,7 @@ private fun <T> OptionDropdown(
 
 /**
  * Dropdown over the languages of the model catalog ([AppState.languages]) plus "Auto-detect" (null). The marks of the
- * languages that need a download follow the models of [input].
+ * languages that need a download follow the models of [input]; null is for a text that is typed, which needs none.
  */
 @Composable
 fun LanguageDropdown(
@@ -83,9 +83,15 @@ fun LanguageDropdown(
     enabled: Boolean,
     onSelected: (Language?) -> Unit,
     modifier: Modifier = Modifier,
-    input: InputKind = InputKind.Image,
+    input: InputKind? = InputKind.Image,
 ) {
-    val labelOf = { language: Language? -> if (language == null) AUTO_DETECT_LABEL else state.labelOf(language, input) }
+    val labelOf = { language: Language? ->
+        when {
+            language == null -> AUTO_DETECT_LABEL
+            input == null -> language.displayName
+            else -> state.labelOf(language, input)
+        }
+    }
     OptionDropdown(selected, listOf<Language?>(null) + state.languages, labelOf, enabled, onSelected, modifier)
 }
 
@@ -106,9 +112,9 @@ fun TargetDropdown(
     OptionDropdown(selected, listOf<Language?>(null) + state.targets, labelOf, enabled, onSelected, modifier)
 }
 
-/** An error or confirmation shown above the screen content until dismissed or the user navigates. */
+/** An error or confirmation shown above the screen content until dismissed or the user navigates; "Undo" where it can be undone. */
 @Composable
-fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, modifier: Modifier = Modifier) {
+fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, onUndo: () -> Unit, modifier: Modifier = Modifier) {
     val colors =
         if (notice.isError) {
             CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer)
@@ -122,6 +128,9 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, modifier: Modifier = Mod
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(notice.text, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+            if (notice.undo != null) {
+                TextButton(onClick = onUndo) { Text("Undo") }
+            }
             TextButton(onClick = onDismiss) { Text("Dismiss") }
         }
     }

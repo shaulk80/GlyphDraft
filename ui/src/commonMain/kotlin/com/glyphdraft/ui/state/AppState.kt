@@ -50,8 +50,11 @@ data class InstallPrompt(
     val totalBytes: Long get() = packs.sumOf { it.sizeBytes }
 }
 
-/** A message for the user: an error or a plain confirmation. */
-data class Notice(val text: String, val isError: Boolean)
+/** The ways to take a text from the chosen file; each of them replaces the text of the session. */
+enum class TextTaking { Recognize, ReadOnline, InstallMissingReaders }
+
+/** A message for the user: an error or a plain confirmation. With [undo] it offers to go back to that text and translation. */
+data class Notice(val text: String, val isError: Boolean, val undo: WorkSession? = null)
 
 internal fun MutableStateFlow<AppState>.showNotice(text: String, isError: Boolean) {
     update { it.copy(notice = Notice(text, isError)) }
@@ -72,8 +75,15 @@ data class AppState(
     val speechProgress: SpeechProgress? = null,
     /** Language chosen for the next recognition; null means "auto-detect". */
     val language: Language? = null,
-    /** Language to translate the next result into; null means "do not translate". */
+    /** Language to translate into; null means "do not translate". */
     val target: Language? = null,
+    /**
+     * True when the recognition asked for last goes on with the translation. It holds through the questions on the way
+     * (download, consent) and when a doubted reading is repeated from its hint.
+     */
+    val translatesAfter: Boolean = false,
+    /** Set while the user is asked whether the text of the chosen file may take the place of their own words. */
+    val replacePrompt: TextTaking? = null,
     val activity: Activity = Activity.Idle,
     val notice: Notice? = null,
     val settings: Settings = Settings(),
@@ -181,23 +191,37 @@ data class AppState(
     /** The translator of the text as long as the user has not agreed to send text of its kind to it. */
     val translatorWithoutConsent: OnlineTranslator?
         get() {
-            val agreed = if (textIsSpoken) settings.audioTranslationConsents else settings.translationConsents
+            val agreed =
+                when (textOrigin) {
+                    TextOrigin.Image -> settings.translationConsents
+                    TextOrigin.Audio -> settings.audioTranslationConsents
+                    TextOrigin.Typed -> settings.typedTranslationConsents
+                }
             return chosenTranslator?.takeIf { it.id !in agreed }
         }
 
     /**
-     * The settings once the user agreed to send text to [translatorId]. The text of images and the text of audio are
-     * agreed to apart (decision 0051), so the answer counts for the kind of the text only.
+     * The settings once the user agreed to send text to [translatorId]. The text of images, the text of audio and the
+     * user's own are agreed to apart (decisions 0051, 0054), so the answer counts for the kind of the text only.
      */
     fun agreedToTranslate(translatorId: String): Settings =
-        if (textIsSpoken) {
-            settings.copy(audioTranslationConsents = settings.audioTranslationConsents + translatorId)
-        } else {
-            settings.copy(translationConsents = settings.translationConsents + translatorId)
+        when (textOrigin) {
+            TextOrigin.Image -> settings.copy(translationConsents = settings.translationConsents + translatorId)
+            TextOrigin.Audio -> settings.copy(audioTranslationConsents = settings.audioTranslationConsents + translatorId)
+            TextOrigin.Typed -> settings.copy(typedTranslationConsents = settings.typedTranslationConsents + translatorId)
         }
 
-    /** True when the text came from audio, whatever the next text is taken from. */
-    val textIsSpoken: Boolean get() = session.text?.isSpoken == true
+    /** Where the text came from, whatever the next text is taken from; what is written while there is none is typed. */
+    val textOrigin: TextOrigin get() = session.text?.origin ?: TextOrigin.Typed
+
+    /** The language of the text as far as it is known; a text of the user's own is in the [language] chosen, if any. */
+    val textLanguage: Language?
+        get() =
+            when (val text = session.text) {
+                is ReadText -> text.result.language
+                is TypedText -> language ?: text.detected
+                null -> language
+            }
 
     /** The online translator that made the translation; null when it was made on the device. */
     val translatedBy: OnlineTranslator? get() = session.translation?.onlineService?.let { id -> onlineTranslators.firstOrNull { it.id == id } }
@@ -254,17 +278,22 @@ data class AppState(
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean
-        get() = installPrompt != null || consentAsked || removePrompt != null
+        get() = installPrompt != null || consentAsked || removePrompt != null || replacePrompt != null
 
     private val consentAsked: Boolean
         get() = consentPrompt != null || translationConsentPrompt != null || recognitionConsentPrompt != null
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
-    val canTranslate: Boolean get() = session.text != null && target != null && !busy && !asking
+    val canRecognizeAndTranslate: Boolean get() = canRecognize && target != null && target != language
 
-    /** True when there is a text to go back to on the Result screen. */
-    val canOpenResult: Boolean get() = session.text != null && !busy && !asking
+    val canTranslate: Boolean get() = session.working.isNotBlank() && target != null && !busy && !asking
+
+    /** True when the user may change the text: nothing works on it. */
+    val canEdit: Boolean get() = !busy && !asking
+
+    /** True when the Result screen can open, to go back to the text or to write one. */
+    val canOpenResult: Boolean get() = !busy && !asking
 
     /** True when the system Back key has something to do: cancel a running download or recognition, close a dialog, or go back a screen. */
     val handlesBack: Boolean

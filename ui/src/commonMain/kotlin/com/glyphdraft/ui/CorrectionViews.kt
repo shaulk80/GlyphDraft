@@ -30,7 +30,7 @@ internal const val AS_WRITTEN_LABEL = "As written"
 internal const val CORRECTED_LABEL = "Corrected"
 
 internal const val CORRECTION_RESULT_NOTE =
-    "A correction can be wrong: compare the two. Translating, copying and saving use the text you see."
+    "A correction can be wrong: compare the two. Editing, translating, copying and saving use the text you see."
 
 /** The setting that asks an online reader for a corrected text, too. */
 @Composable
@@ -63,7 +63,7 @@ internal fun CorrectionHeader(state: AppState, controller: AppController) {
 
 @Composable
 private fun TextChoice(state: AppState, controller: AppController) {
-    val asWritten = state.session.text?.variant == TextVariant.AsWritten
+    val asWritten = state.session.read?.variant == TextVariant.AsWritten
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FilterChip(

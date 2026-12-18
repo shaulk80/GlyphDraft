@@ -90,7 +90,7 @@ class AppControllerOnlineSpeechTest {
                 assertEquals(serviceInfo.takeIf { case.asks }, controller.state.value.recognitionConsentPrompt, "$case")
                 assertEquals(case.device, onDevice.calls, "$case")
                 assertEquals(case.service, online.calls, "$case")
-                assertEquals(serviceInfo.takeIf { case.service > 0 }, controller.state.value.session.text?.heardBy, "$case")
+                assertEquals(serviceInfo.takeIf { case.service > 0 }, controller.state.value.session.read?.heardBy, "$case")
             }
         }
 

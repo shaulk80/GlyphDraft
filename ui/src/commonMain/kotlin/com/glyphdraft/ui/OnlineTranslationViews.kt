@@ -14,8 +14,9 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.ui.state.SessionText
 import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.ReadText
+import com.glyphdraft.ui.state.TextOrigin
 
 internal const val TRANSLATION_SECTION_TITLE = "Translation"
 
@@ -29,7 +30,8 @@ internal const val TRANSLATION_ASKED_ONCE_NOTE = "You are asked once. In Setting
 
 internal const val TRANSLATION_MODEL_TITLE = "Model that translates"
 
-internal const val AUDIO_TEXT_ASKED_APART_NOTE = "For text from an audio file you are asked separately."
+internal const val TEXT_ASKED_APART_NOTE =
+    "You are asked separately for text from images, text from audio, and text you typed or pasted."
 
 internal const val AUDIO_TEXT_ONLY_NOTE = "Only the text of the speech goes to the translator, not the audio."
 
@@ -48,9 +50,14 @@ internal fun translationLeavesDeviceNote(translator: OnlineTranslator): String =
 
 internal fun translationConsentTitle(
     translator: OnlineTranslator,
-    fromAudio: Boolean = false,
+    origin: TextOrigin = TextOrigin.Image,
 ): String {
-    val text = if (fromAudio) "text from audio" else "text"
+    val text =
+        when (origin) {
+            TextOrigin.Image -> "text"
+            TextOrigin.Audio -> "text from audio"
+            TextOrigin.Typed -> "text you typed or pasted"
+        }
     return "Send $text to ${translator.name}?"
 }
 
@@ -97,9 +104,7 @@ internal fun OnlineTranslationSection(state: AppState, controller: AppController
             Text(TRANSLATE_ON_DEVICE_NOTE)
         } else {
             HintCard(translationLeavesDeviceNote(translator))
-            if (state.offersAudio) {
-                Text(AUDIO_TEXT_ASKED_APART_NOTE)
-            }
+            Text(TEXT_ASKED_APART_NOTE)
             ModelChoice(TRANSLATION_MODEL_TITLE, translator.models, state.settings.translationModel, controller::chooseTranslationModel)
             TranslatorTerms(translator, state.settings.translationModel)
             StepKey(OnlineStep.Translation, translator.keyed(), state, controller)
@@ -123,16 +128,15 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 
     AlertDialog(
         onDismissRequest = controller::dismissTranslationConsent,
-        title = { Text(translationConsentTitle(translator, state.textIsSpoken)) },
+        title = { Text(translationConsentTitle(translator, state.textOrigin)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 ServiceNote(translator.note)
                 TranslatorTerms(translator, state.settings.translationModel)
-                if (state.textIsSpoken) {
+                if (state.textOrigin == TextOrigin.Audio) {
                     Text(AUDIO_TEXT_ONLY_NOTE)
-                } else if (state.offersAudio) {
-                    Text(AUDIO_TEXT_ASKED_APART_NOTE)
                 }
+                Text(TEXT_ASKED_APART_NOTE)
                 Text(TRANSLATION_ASKED_ONCE_NOTE)
             }
         },
@@ -142,7 +146,7 @@ internal fun TranslationConsentDialog(state: AppState, controller: AppController
 }
 
 /** What the Result screen says about the step that read the text, in plain words. */
-internal fun readStepLine(text: SessionText): String =
+internal fun readStepLine(text: ReadText): String =
     when {
         text.isSpoken -> text.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
         text.readBy != null -> readOnlineLine(text.readBy.name, text.result.onlineModel)

@@ -28,6 +28,8 @@ data class Settings(
     val translationConsents: Set<String> = emptySet(),
     /** [OnlineTranslator.id]s the user agreed to send the text of audio to; asked apart from [translationConsents]. */
     val audioTranslationConsents: Set<String> = emptySet(),
+    /** [OnlineTranslator.id]s the user agreed to send text to that they typed or pasted; asked apart from the other two. */
+    val typedTranslationConsents: Set<String> = emptySet(),
     /**
      * [ModelPack.id] of the speech model the user chose; null means the most accurate one that is installed. A choice that
      * is not installed (removed since) counts as none.

@@ -238,6 +238,65 @@ check_online_translation_screens() {
 
 check_online_translation_screens
 
+# Puts the on-screen keyboard away when there is one; without one, Back would leave the screen instead.
+hide_keyboard() {
+  if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then
+    press_back
+    sleep 1
+  fi
+}
+
+# Waits until the empty text field shows, by the hint it gives to a screen reader; false when it does not come.
+wait_empty_field() {
+  local attempt
+  for attempt in 1 2 3 4 5; do
+    if screen_text | grep -q 'content-desc="Recognize a file, or type or paste text here\.'; then
+      return 0
+    fi
+
+    sleep 1
+  done
+
+  return 1
+}
+
+# Taps the first text field of the screen; false when the screen has none.
+tap_text_field() {
+  local numbers
+  numbers="$(screen_text | grep -o 'class="android.widget.EditText"[^>]*bounds="[^"]*"' | head -n 1 | grep -o 'bounds=.*' | tr -c '0-9' ' ' || true)"
+  set -- $numbers
+  if [ "$#" -ne 4 ]; then
+    return 1
+  fi
+
+  adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
+}
+
+# A text of the user's own (M11, decision 0054): Home leads to an empty text field, what is typed there is the user's own
+# text, Home leads back to it, and "Clear" empties it. Nothing is translated, so nothing is sent.
+check_own_text() {
+  scroll_and_tap 'Type or paste text' || fail_on_screen "Home does not offer to type a text"
+  wait_empty_field || fail_on_screen "The empty text field does not show"
+  tap_text_field || fail_on_screen "The text field cannot be tapped"
+  sleep 1
+  adb shell input text 'Good'
+  adb shell input text '%sday'
+  expect_text 'Good day' "The typed text is not in the text field"
+  hide_keyboard
+  expect_text 'Your own text\.' "A typed text is not called the user's own"
+
+  press_back
+  tap_when_shown 'Back to your text' "Home does not lead back to the typed text"
+  expect_text 'Good day' "The typed text was not kept"
+  scroll_and_tap 'Clear' || fail_on_screen "The text cannot be cleared"
+  wait_empty_field || fail_on_screen "Clear does not empty the text"
+  press_back
+  expect_text 'Settings' "Back did not lead to Home"
+  echo "Own text: typed, kept and cleared"
+}
+
+check_own_text
+
 # Swipes the screen down until an element has exactly this text (a regular expression). The screens share one scroll
 # position, so on a short screen one opens where another was left, and an element above that is out of reach for
 # scroll_to_text, which only goes down.

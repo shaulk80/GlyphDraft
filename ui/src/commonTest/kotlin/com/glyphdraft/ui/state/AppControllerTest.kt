@@ -248,7 +248,7 @@ class AppControllerTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                controller.saveResult()
+                controller.saveText()
                 advanceUntilIdle()
 
                 assertEquals("photo.txt", saver.savedName)

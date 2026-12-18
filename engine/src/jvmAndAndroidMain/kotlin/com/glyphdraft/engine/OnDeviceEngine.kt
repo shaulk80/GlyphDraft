@@ -1,5 +1,6 @@
 package com.glyphdraft.engine
 
+import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.OcrEngine
@@ -50,12 +51,15 @@ class OnDeviceEngine(
             ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + TranslationManifest.packs,
             modelsDirectory,
         )
+
+    /** Tells the language of a text that the user typed; the reader uses the same one. */
+    val languageDetector: LanguageDetector = TextLanguageDetector()
     private val ocrEngine =
         OnDeviceOcrEngine(
             decoder = decoder,
             catalog = fileCatalog,
             paddle = PaddleReader(PaddleModels(fileCatalog)),
-            languageDetector = TextLanguageDetector(),
+            languageDetector = languageDetector,
             hebrew = TesseractHebrewReader(fileCatalog),
         )
 

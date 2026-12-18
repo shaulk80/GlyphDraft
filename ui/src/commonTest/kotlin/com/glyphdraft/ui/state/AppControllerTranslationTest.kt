@@ -70,16 +70,42 @@ class AppControllerTranslationTest {
     }
 
     @Test
-    fun withoutATargetNothingIsTranslated() =
+    fun recognizeAloneTranslatesNothingAlsoWithATarget() =
         runTest {
-            val controller = controllerWithImage(target = null)
+            for (target in listOf(null, Language.German)) {
+                val controller = controllerWithImage(target)
 
-            controller.recognize()
-            advanceUntilIdle()
+                controller.recognize()
+                advanceUntilIdle()
 
-            assertEquals(sample, controller.state.value.session.result)
-            assertNull(controller.state.value.session.translation)
-            assertEquals(0, translator.calls.size)
+                assertEquals(sample, controller.state.value.session.result, "target $target")
+                assertNull(controller.state.value.session.translation, "target $target")
+                assertEquals(0, translator.calls.size, "target $target")
+            }
+        }
+
+    @Test
+    fun recognizeAndTranslateNeedsATargetOtherThanTheChosenLanguage() =
+        runTest {
+            // chosen language, target, whether both steps can run
+            val cases =
+                listOf(
+                    Triple(null, null, false),
+                    Triple(null, Language.German, true),
+                    Triple(Language.English, Language.German, true),
+                    Triple(Language.German, Language.German, false),
+                )
+
+            for ((language, target, possible) in cases) {
+                engine.calls = 0
+                val controller = controllerWithImage(target)
+                controller.selectLanguage(language)
+
+                controller.recognizeAndTranslate()
+                advanceUntilIdle()
+
+                assertEquals(if (possible) 1 else 0, engine.calls, "$language to $target")
+            }
         }
 
     @Test
@@ -87,7 +113,7 @@ class AppControllerTranslationTest {
         runTest {
             val controller = controllerWithImage(Language.German)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             val state = controller.state.value
@@ -100,19 +126,21 @@ class AppControllerTranslationTest {
         }
 
     @Test
-    fun theRunningTextIsTranslatedAndTheLinesOfThePageStayTheReadText() =
+    fun theRunningTextIsTranslatedAndSavedAndTheLinesOfThePageStayToLookAt() =
         runTest {
             val read = RecognitionResult("one wrapped\nline", Language.English, detected = true, runningText = "one wrapped line")
             engine.outcome = Outcome.Success(read)
             val controller = controllerWithImage(Language.German)
 
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
-            controller.saveResult()
+            controller.saveText()
             advanceUntilIdle()
 
             assertEquals("one wrapped line", translator.calls.single().first)
-            assertEquals("one wrapped\nline", saver.savedText)
+            assertEquals("one wrapped line", saver.savedText)
+            assertEquals("one wrapped\nline", controller.state.value.session.read?.shown?.text)
+            assertEquals(true, controller.state.value.session.read?.hasPageLines)
         }
 
     @Test
@@ -129,7 +157,7 @@ class AppControllerTranslationTest {
                 translator.calls.clear()
                 val controller = controllerWithImage(target)
 
-                controller.recognize()
+                controller.recognizeAndTranslate()
                 advanceUntilIdle()
 
                 assertEquals(read, controller.state.value.session.result, "read $read")
@@ -144,7 +172,7 @@ class AppControllerTranslationTest {
         runTest {
             catalog = catalogWith(installed = emptySet())
             val controller = controllerWithImage(Language.Hebrew)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
             val offer = controller.state.value.installPrompt
@@ -170,7 +198,7 @@ class AppControllerTranslationTest {
             catalog = catalogWith(installed = emptySet())
             installer.outcomes.addAll(listOf(Outcome.Success(Unit), Outcome.Failure("No network.")))
             val controller = controllerWithImage(Language.Hebrew)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
             controller.confirmInstall()
             advanceUntilIdle()
@@ -190,7 +218,7 @@ class AppControllerTranslationTest {
         runTest {
             catalog = catalogWith(installed = emptySet())
             val controller = controllerWithImage(Language.Hebrew)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
             installer.gate = CompletableDeferred()
 
@@ -217,7 +245,7 @@ class AppControllerTranslationTest {
                 translator.failure = failure
                 val controller = controllerWithImage(target)
 
-                controller.recognize()
+                controller.recognizeAndTranslate()
                 advanceUntilIdle()
 
                 val state = controller.state.value
@@ -250,7 +278,7 @@ class AppControllerTranslationTest {
             advanceUntilIdle()
 
             assertTrue(controller.state.value.installPrompt != null)
-            assertNull(controller.state.value.session.translation)
+            assertEquals("[de] hello", controller.state.value.session.translation?.text, "the old one stays until there is a new one")
         }
 
     @Test
@@ -258,7 +286,7 @@ class AppControllerTranslationTest {
         runTest {
             translator.gate = CompletableDeferred()
             val controller = controllerWithImage(Language.German)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             runCurrent()
 
             assertEquals(Activity.Translating, controller.state.value.activity)
@@ -275,10 +303,10 @@ class AppControllerTranslationTest {
         }
 
     @Test
-    fun anotherImageKeepsTheTextAndItsTranslationUntilItIsRead() =
+    fun anotherImageKeepsTheTextAndOnceItIsReadTheTranslationIsOutdated() =
         runTest {
             val controller = controllerWithImage(Language.German)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
             val before = controller.state.value.session
             assertNotNull(before.translation)
@@ -290,21 +318,20 @@ class AppControllerTranslationTest {
             assertEquals(before.text, controller.state.value.session.text)
             assertEquals(before.translation, controller.state.value.session.translation)
 
-            controller.selectTarget(null)
+            engine.outcome = Outcome.Success(sample.copy(text = "other", runningText = "other"))
             controller.recognize()
             advanceUntilIdle()
 
-            assertNull(controller.state.value.session.translation)
+            assertEquals("other", controller.state.value.session.working)
+            assertEquals(before.translation, controller.state.value.session.translation)
+            assertTrue(controller.state.value.session.isOutdated)
         }
 
     @Test
     fun theResultOpensAgainFromHomeWithItsTranslation() =
         runTest {
             val controller = controllerWithImage(Language.German)
-            controller.openResult()
-            assertEquals(Screen.Home, controller.state.value.screen, "nothing was read yet")
-
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
             val before = controller.state.value.session
             controller.back()
@@ -349,35 +376,34 @@ class AppControllerTranslationTest {
         }
 
     @Test
-    fun saveWritesTheTranslationUnderTheNameOfTheTargetOrTheOriginalWhenAskedFor() =
+    fun theTextAndTheTranslationAreSavedApartTheSecondUnderTheNameOfTheTarget() =
         runTest {
             val controller = controllerWithImage(Language.German)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
             val name = photo.name.substringBeforeLast('.')
 
-            controller.saveResult(translated = true)
+            controller.saveTranslation()
             advanceUntilIdle()
             assertEquals("$name.de.txt", saver.savedName)
             assertEquals("[de] hello", saver.savedText)
 
-            controller.saveResult()
+            controller.saveText()
             advanceUntilIdle()
             assertEquals("$name.txt", saver.savedName)
             assertEquals("hello", saver.savedText)
         }
 
     @Test
-    fun saveOfATranslationThatDoesNotExistSavesTheRecognisedText() =
+    fun aTranslationThatDoesNotExistIsNotSaved() =
         runTest {
             val controller = controllerWithImage(target = null)
             controller.recognize()
             advanceUntilIdle()
 
-            controller.saveResult(translated = true)
+            controller.saveTranslation()
             advanceUntilIdle()
 
-            assertEquals("hello", saver.savedText)
-            assertEquals(photo.name.substringBeforeLast('.') + ".txt", saver.savedName)
+            assertNull(saver.savedName)
         }
 }

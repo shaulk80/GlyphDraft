@@ -85,6 +85,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 ),
             online = online,
             onlineTranslation = onlineTranslation(online),
+            languageDetector = engine.languageDetector,
             offersCamera = application.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY),
             speech =
                 SpeechInput(

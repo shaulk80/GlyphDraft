@@ -20,15 +20,17 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.ReadText
 import com.glyphdraft.ui.state.SessionText
+import com.glyphdraft.ui.state.TypedText
 
-/** Pick an image or an audio file, choose the language (or auto-detect), start recognition. */
+/** Pick an image or an audio file, or go and type a text; choose the languages, then recognize, with or without translating. */
 @Composable
 fun HomeScreen(state: AppState, controller: AppController) {
     BoxWithConstraints {
         val wide = maxWidth >= WideLayoutMinWidth
         CenteredColumn {
-            BackToResult(state, controller)
+            state.session.text?.let { OpenTextButton(backToTextLabel(it), state, controller) }
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     InputCard(state, controller, Modifier.weight(1f))
@@ -48,17 +50,19 @@ fun HomeScreen(state: AppState, controller: AppController) {
     }
 }
 
-/**
- * The way back to the text of the session, also after another file was chosen: the button names the file the text came
- * from. Nothing shows before the first text.
- */
-@Composable
-private fun BackToResult(state: AppState, controller: AppController) {
-    val text = state.session.text ?: return
-    OutlinedButton(onClick = controller::openResult, enabled = state.canOpenResult) { Text(backToResultLabel(text)) }
-}
+internal const val TYPE_TEXT_LABEL = "Type or paste text"
 
-internal fun backToResultLabel(text: SessionText): String = "Back to the text of ${text.source.name}"
+/** The way back to the text of the session, also after another file was chosen: it names the file the text came from. */
+internal fun backToTextLabel(text: SessionText): String =
+    when (text) {
+        is ReadText -> "Back to the text of ${text.name}"
+        is TypedText -> "Back to your text"
+    }
+
+@Composable
+private fun OpenTextButton(label: String, state: AppState, controller: AppController) {
+    OutlinedButton(onClick = controller::openResult, enabled = state.canOpenResult) { Text(label) }
+}
 
 @Composable
 private fun InputCard(state: AppState, controller: AppController, modifier: Modifier) {
@@ -77,6 +81,9 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
                 OutlinedButton(onClick = controller::openCamera, enabled = !state.busy && !state.asking) {
                     Text("Take photo")
                 }
+            }
+            if (state.session.text == null) {
+                OpenTextButton(TYPE_TEXT_LABEL, state, controller)
             }
         }
     }
@@ -157,9 +164,7 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
             state.chosenReader?.let { LeavesDeviceMark(it) }
         }
         if (state.activity != Activity.Recognizing) {
-            Button(onClick = controller::recognize, enabled = state.canRecognize) {
-                Text(if (state.takesAudio) "Recognize speech" else "Recognize text")
-            }
+            RecognizeButtons(state, controller)
         } else if (state.takesAudio) {
             SpeechProgressRow(state.speechProgress, state.hearsOnline, controller::cancelRecognition)
         } else {
@@ -168,6 +173,19 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
                 OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
             }
         }
+    }
+}
+
+internal const val RECOGNIZE_AND_TRANSLATE_LABEL = "Recognize + translate"
+
+/** Takes the text alone, or goes on with the translation; the second only when there is a language to translate into. */
+@Composable
+private fun RecognizeButtons(state: AppState, controller: AppController) {
+    Button(onClick = controller::recognize, enabled = state.canRecognize) {
+        Text(if (state.takesAudio) "Recognize speech" else "Recognize text")
+    }
+    if (state.target != null) {
+        Button(onClick = controller::recognizeAndTranslate, enabled = state.canRecognizeAndTranslate) { Text(RECOGNIZE_AND_TRANSLATE_LABEL) }
     }
 }
 

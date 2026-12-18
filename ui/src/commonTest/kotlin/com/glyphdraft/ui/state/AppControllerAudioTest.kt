@@ -186,7 +186,7 @@ class AppControllerAudioTest {
             advanceUntilIdle()
 
             controller.openResult()
-            controller.saveResult()
+            controller.saveText()
             advanceUntilIdle()
             controller.translate()
             advanceUntilIdle()
@@ -313,7 +313,7 @@ class AppControllerAudioTest {
                 val controller = controllerWithAudio()
                 controller.selectTarget(Language.German)
 
-                controller.recognize()
+                controller.recognizeAndTranslate()
                 advanceUntilIdle()
 
                 val state = controller.state.value
@@ -330,12 +330,12 @@ class AppControllerAudioTest {
         runTest {
             val controller = controllerWithAudio()
             controller.selectTarget(Language.German)
-            controller.recognize()
+            controller.recognizeAndTranslate()
             advanceUntilIdle()
 
-            val cases = listOf(false to "talk.txt", true to "talk.de.txt")
-            for ((translated, name) in cases) {
-                controller.saveResult(translated)
+            val cases = listOf(controller::saveText to "talk.txt", controller::saveTranslation to "talk.de.txt")
+            for ((save, name) in cases) {
+                save()
                 advanceUntilIdle()
 
                 assertEquals(name, saver.savedName)
@@ -539,7 +539,7 @@ class AppControllerAudioTest {
         controller.pickAudio()
         advanceUntilIdle()
         controller.selectTarget(Language.German)
-        controller.recognize()
+        controller.recognizeAndTranslate()
         advanceUntilIdle()
 
         return controller
