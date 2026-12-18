@@ -213,31 +213,6 @@ scroll_and_tap() {
   tap_text "$1"
 }
 
-# Online translation (M7, decisions 0045 and 0046). A real call needs a key, which CI does not have, so this checks the
-# screens: Settings offers the choice, choosing it says that the text leaves the device, the key line says no key is
-# stored, and the choice survives leaving Settings (Home says it only beside a target language, which the controller
-# tests cover). The choice is put back, so a device that ran this keeps translating on the device.
-check_online_translation_screens() {
-  local online='Online translation: Claude (Anthropic)'
-  local on_device='Translate on this device'
-
-  tap_when_shown "Settings" "Home has no Settings button"
-  scroll_and_tap "$online" || fail_on_screen "Settings does not offer online translation"
-  # The card sits below the options, and on a short screen below the fold.
-  scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "Choosing online translation does not say that the text is sent"
-  scroll_to_text 'No key is stored\. Online translation needs your own key\.' || fail_on_screen "Online translation without a key does not say that a key is needed"
-
-  press_back
-  tap_when_shown "Settings" "Back from Settings did not lead to Home, or the choice was not kept"
-  scroll_to_text 'Online translation: the text is sent to Claude (Anthropic)\.' || fail_on_screen "The choice of online translation was not kept"
-  scroll_and_tap "$on_device" || fail_on_screen "Settings cannot go back to translating on the device"
-  scroll_to_text "Text is translated on this device[^\"]*" || fail_on_screen "Going back does not say that the text stays on the device"
-  press_back
-  echo "Online translation: Settings says where the text goes"
-}
-
-check_online_translation_screens
-
 # Puts the on-screen keyboard away when there is one; without one, Back would leave the screen instead.
 hide_keyboard() {
   if adb shell dumpsys input_method | grep -q 'mInputShown=true'; then
@@ -297,8 +272,8 @@ check_own_text() {
 
 check_own_text
 
-# Swipes the screen down until an element has exactly this text (a regular expression). The screens share one scroll
-# position, so on a short screen one opens where another was left, and an element above that is out of reach for
+# Swipes the screen down until an element has exactly this text (a regular expression). Home and Result share one scroll
+# position, so on a short screen one opens where the other was left, and an element above that is out of reach for
 # scroll_to_text, which only goes down.
 scroll_up_to_text() {
   local attempt size width height
@@ -317,78 +292,121 @@ scroll_up_to_text() {
   return 1
 }
 
-# Opens Settings from Home at the top of the page.
-open_settings() {
+# Opens a page of Settings from Home (M11, decision 0055: a list of pages, each on a screen of its own).
+open_settings_page() {
   tap_when_shown "Settings" "Home has no Settings button"
-  scroll_up_to_text 'Reading' || fail_on_screen "Settings cannot be scrolled to its top"
+  expect_text 'Version [^"]*, credits' "Settings do not show the list of their pages"
+  tap_when_shown "$1" "Settings have no page: $1"
+  expect_text "$2" "The page $1 does not open"
 }
 
-# Opens Settings, scrolls to an element and taps it, and goes back to Home.
-tap_in_settings() {
-  open_settings
-  scroll_and_tap "$1" || fail_on_screen "Settings does not offer: $1"
+# Opens the page of a step.
+open_step() {
+  open_settings_page "$1" 'Where it is done'
+}
+
+# From a page back to Home: the list of pages is in between.
+leave_settings() {
   press_back
+  expect_text 'Version [^"]*, credits' "Back from a page does not lead to the list of pages"
+  press_back
+  expect_text 'Settings' "Back from the list of pages does not lead to Home"
 }
 
-# The Claude model of an online step (M8, decision 0049): the models are listed once the step is online, the model id
-# under the list follows the tap, and the choice survives leaving Settings. No call is made, so no key is needed. The
-# default model and then the on-device choice are put back.
+# Opens the page of a step, scrolls to an element and taps it, and goes back to Home.
+tap_in_step() {
+  open_step "$1"
+  scroll_and_tap "$2" || fail_on_screen "The page $1 does not offer: $2"
+  leave_settings
+}
+
+# The pages that set no online service: the keys name each service, About names the license.
+check_settings_pages() {
+  open_settings_page 'API keys' 'Claude (Anthropic)'
+  scroll_to_text 'OpenAI' || fail_on_screen "The API keys do not list OpenAI"
+  scroll_to_text 'Gemini (Google)' || fail_on_screen "The API keys do not list Gemini"
+  leave_settings
+  open_settings_page 'About' 'Licensed under Apache-2.0[^"]*'
+  leave_settings
+  echo "Settings: the list leads to the pages and Back leads home"
+}
+
+check_settings_pages
+
+# One online service of one step (M7 to M10, decisions 0045, 0050 and 0052). No file is chosen and no key is stored, so
+# nothing is sent: the page says where the data goes, that a key is missing and leads to the page of the keys, shows what
+# the service does with the data, and that nothing was agreed to; the choice survives leaving the page. The choice is
+# left as it is made. $4 is a sentence that only the terms of this service have, $5 the model it names (none for speech).
+# The terms are folded, but not those of Gemini, which have conditions.
+check_service() {
+  local step="$1" service="$2" sent="$3" term="$4" model="$5"
+  local leaves="Leaves this device: $sent is sent to $service\."
+
+  open_step "$step"
+  scroll_and_tap "Online: $service" || fail_on_screen "The page $step does not offer $service"
+  scroll_to_text "$leaves" || fail_on_screen "Choosing $service does not say that $sent is sent"
+  scroll_to_text "No key for $service is stored\." || fail_on_screen "$step with $service does not say that the key is missing"
+  scroll_and_tap 'Enter a key' || fail_on_screen "$step with $service does not lead to the API keys"
+  expect_text 'One key for each service[^"]*' "The page of the API keys does not open"
+  scroll_to_text "No key is stored\. Used for: [^\"]*$step[^\"]*\." || fail_on_screen "The API keys do not say that $step uses $service"
+
+  press_back
+  expect_text 'Where it is done' "Back from the API keys does not lead to $step"
+  scroll_to_text "$leaves" || fail_on_screen "The choice of $service was not kept"
+  if [ "$service" != 'Gemini (Google)' ]; then
+    scroll_and_tap "What $service does with $sent" || fail_on_screen "$step does not offer the terms of $service"
+  fi
+  scroll_to_text "$term" || fail_on_screen "$step does not show what $service does with $sent"
+  if [ -n "$model" ]; then
+    scroll_to_text "Model: $model" || fail_on_screen "$step does not name the model of $service"
+  fi
+  scroll_to_text 'Nothing yet\. You are asked before anything is sent for the first time\.' || fail_on_screen "$step does not say that nothing was agreed to"
+  leave_settings
+  echo "$step with $service: Settings say where the data goes"
+}
+
+# Puts a step back on the device, so a device that ran this keeps working there.
+back_on_device() {
+  tap_in_step "$1" 'On this device'
+}
+
+# The Claude model of an online step (M8, decision 0049): the choice survives leaving Settings. The default model and
+# then the on-device choice are put back. The step is online with Claude already.
 check_model_choice() {
-  local online="$1" on_device="$2" title="$3" other="$4" other_id="$5" default="$6"
+  local step="$1" sent="$2" title="$3" other="$4" other_id="$5" default="$6"
 
-  tap_in_settings "$online"
-  open_settings
-  scroll_to_text "$title" || fail_on_screen "Settings has no list of models: $title"
-  scroll_and_tap "$other" || fail_on_screen "Settings does not offer the model $other"
-  scroll_to_text "Model: $other_id" || fail_on_screen "Choosing $other does not make it the model"
-  press_back
+  open_step "$step"
+  scroll_to_text "$title" || fail_on_screen "The page $step has no list of models: $title"
+  scroll_and_tap "$other" || fail_on_screen "The page $step does not offer the model $other"
+  leave_settings
 
-  open_settings
+  open_step "$step"
+  scroll_and_tap "What Claude (Anthropic) does with $sent" || fail_on_screen "$step does not offer the terms of Claude"
   scroll_to_text "Model: $other_id" || fail_on_screen "The choice of $other was not kept"
-  press_back
+  leave_settings
 
-  tap_in_settings "$default"
-  tap_in_settings "$on_device"
+  tap_in_step "$step" "$default"
+  back_on_device "$step"
   echo "$title: $other was chosen and kept"
 }
 
-check_model_choice 'Online: Claude (Anthropic)' 'On this device' 'Model that reads' 'Haiku 5.5' 'claude-haiku-5-5' 'Opus 5.5'
-check_model_choice 'Online translation: Claude (Anthropic)' 'Translate on this device' 'Model that translates' 'Sonnet 5.5' 'claude-sonnet-5-5' 'Haiku 5.5'
+check_service 'Translation' 'Claude (Anthropic)' 'the text' 'The text is sent to Anthropic and translated[^"]*' 'claude-haiku-5-5'
+check_model_choice 'Translation' 'the text' 'Model that translates' 'Sonnet 5.5' 'claude-sonnet-5-5' 'Haiku 5.5'
+check_service 'Reading' 'Claude (Anthropic)' 'the image' 'The image is sent to Anthropic and read[^"]*' 'claude-opus-5-5'
+check_model_choice 'Reading' 'the image' 'Model that reads' 'Haiku 5.5' 'claude-haiku-5-5' 'Opus 5.5'
 
-# Reading and translating with OpenAI and Gemini (M10, decision 0052). No image is chosen and no key is stored, so
-# nothing is sent: Settings says where the image and the text go, shows the model and the terms, and holds one key field
-# for both steps under Reading; the choices survive leaving Settings, and Home says where the image goes. The choices are
-# put back. $3 and $4 are sentences that only the reading and only the translating terms of this service have.
+# Reading and translating with OpenAI and Gemini: both at once, and Home says where the image goes.
 check_online_text_service() {
   local service="$1" reading_model="$2" translation_model="$3" reading_term="$4" translation_term="$5"
-  local reader="Online: $service"
-  local translator="Online translation: $service"
-  local image_sent="Online reading: the image leaves this device and is sent to $service\."
-  local text_sent="Online translation: the text is sent to $service\."
 
-  tap_in_settings "$reader"
-  open_settings
-  scroll_to_text "$image_sent" || fail_on_screen "Choosing $service does not say that the image is sent"
-  scroll_to_text "$reading_term" || fail_on_screen "Settings does not show what $service does with an image"
-  scroll_to_text "Model: $reading_model" || fail_on_screen "Settings does not name the model that $service reads with"
-  scroll_to_text 'No key is stored\. Reading online needs your own key\.' || fail_on_screen "$service without a key does not say that reading needs one"
-  press_back
-
-  tap_in_settings "$translator"
-  open_settings
-  scroll_to_text "$image_sent" || fail_on_screen "The choice of $service for reading was not kept"
-  scroll_to_text "$text_sent" || fail_on_screen "The choice of $service for translating was not kept"
-  scroll_to_text "$translation_term" || fail_on_screen "Settings does not show what $service does with a text"
-  scroll_to_text "Model: $translation_model" || fail_on_screen "Settings does not name the model that $service translates with"
-  scroll_to_text 'No key is stored\. Enter your own key under Reading above\.' || fail_on_screen "Translation with $service does not say where its key is entered"
-  press_back
+  check_service 'Reading' "$service" 'the image' "$reading_term" "$reading_model"
+  check_service 'Translation' "$service" 'the text' "$translation_term" "$translation_model"
 
   scroll_up_to_text '1\. Image' || fail_on_screen "Home does not offer an image"
-  scroll_to_text "$image_sent" || fail_on_screen "Home does not say that the image goes to $service"
+  scroll_to_text "Leaves this device: the image is sent to $service\." || fail_on_screen "Home does not say that the image goes to $service"
 
-  tap_in_settings 'Translate on this device'
-  tap_in_settings 'On this device'
-  echo "Reading and translating with $service: Settings and Home say where the data goes"
+  back_on_device 'Translation'
+  back_on_device 'Reading'
 }
 
 check_online_text_service 'OpenAI' 'gpt-6\.2-sol' 'gpt-6\.1-terra' \
@@ -396,33 +414,18 @@ check_online_text_service 'OpenAI' 'gpt-6\.2-sol' 'gpt-6\.1-terra' \
 check_online_text_service 'Gemini (Google)' 'gemini-4-hydrogen' 'gemini-4-hydrogen' \
   'The image is sent to Google and read[^"]*' 'The text is sent to Google and translated[^"]*'
 
-# Online speech recognition (M9, decision 0050). No file is chosen and no key is stored, so nothing is sent: Settings
-# says where the audio goes and that a key is needed, the choice survives leaving Settings, and Home says it where audio
-# is taken. The choice is put back. $2 is a sentence that only the terms of this service have.
+# Online speech recognition: Home says where the audio goes, and after going back that it stays.
 check_online_speech() {
   local service="$1" term="$2"
-  local online="Online speech recognition: $service"
-  local sent="Online speech recognition: the audio is sent to $service\."
 
-  open_settings
-  scroll_and_tap "$online" || fail_on_screen "Settings does not offer: $online"
-  scroll_to_text "$sent" || fail_on_screen "Choosing $service does not say that the audio is sent"
-  scroll_to_text "$term" || fail_on_screen "Settings does not show the terms of $service"
-  scroll_to_text 'No key is stored\. Online speech recognition needs your own key\.' || fail_on_screen "$service without a key does not say that a key is needed"
-  press_back
-
-  open_settings
-  scroll_to_text "$sent" || fail_on_screen "The choice of $service was not kept"
-  press_back
-
+  check_service 'Speech' "$service" 'the audio' "$term" ''
   scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio"
   tap_text 'Audio'
-  scroll_to_text "$sent" || fail_on_screen "Home does not say that the audio goes to $service"
+  scroll_to_text "Leaves this device: the audio is sent to $service\." || fail_on_screen "Home does not say that the audio goes to $service"
 
-  tap_in_settings 'Write down speech on this device'
+  back_on_device 'Speech'
   scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio after Settings"
   scroll_to_text 'Speech is recognized on this device; the audio never leaves it\.' || fail_on_screen "Going back does not say that the audio stays on the device"
-  echo "Online speech with $service: Settings and Home say where the audio goes"
 }
 
 check_online_speech 'OpenAI' 'The audio is sent to OpenAI in pieces[^"]*'

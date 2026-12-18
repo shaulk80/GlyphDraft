@@ -3,8 +3,6 @@ package com.glyphdraft.ui
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
@@ -28,6 +26,8 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -97,24 +97,22 @@ class OnlineSpeechClickThroughTest {
         runComposeUiTest {
             setContent { App(controller, "test") }
 
-            click("Settings")
-            waitForText(SPEECH_SECTION_TITLE)
+            openSettings(SettingsPage.Speech)
             onNodeWithText(serviceInfo.dataUse).assertDoesNotExist()
-            click(onlineSpeechLabel(serviceInfo))
-            waitForText(audioLeavesDeviceNote(serviceInfo))
+            click(onlineLabel(serviceInfo.name))
+            waitForText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name))
+            // The service has conditions, so they show without unfolding anything (decision 0050).
             onNodeWithText(serviceInfo.dataUse).assertExists()
             onNodeWithText(serviceInfo.conditions.single()).assertExists()
-            waitForText(keyLine(KeyStatus.Missing, ONLINE_SPEECH_USE))
-            onNodeWithText(serviceInfo.keyed().fieldLabel).performScrollTo().performTextInput("secret-key")
-            onNodeWithText("Save key").performScrollTo()
-            click("Save key")
-            waitForText(keyLine(KeyStatus.Stored, ONLINE_SPEECH_USE))
-            click("← Back")
+            click(ENTER_KEY_LABEL)
+            enterKey(serviceInfo.name)
+            waitForText(keyLine(KeyStatus.Stored, listOf(OnlineStep.Speech)))
+            backHome()
 
             click(AUDIO_CHOICE)
             click("Choose audio file…")
             waitForText("talk.wav", substring = true)
-            onNodeWithText(audioLeavesDeviceNote(serviceInfo)).assertExists()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name)).assertExists()
             onNodeWithText(AUDIO_STAYS_NOTE).assertDoesNotExist()
             onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
 
@@ -135,11 +133,11 @@ class OnlineSpeechClickThroughTest {
 
             // Back on the device: the notes say so again, and the service gets nothing more.
             click("← Back")
-            click("Settings")
-            click(HEAR_ON_DEVICE_LABEL)
-            click("← Back")
+            openSettings(SettingsPage.Speech)
+            click(ON_DEVICE_LABEL)
+            backHome()
             onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
-            onNodeWithText(audioLeavesDeviceNote(serviceInfo)).assertDoesNotExist()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name)).assertDoesNotExist()
             assertEquals(1, online.calls)
             assertEquals(0, onDevice.calls)
         }

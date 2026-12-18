@@ -20,6 +20,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.ReadText
 import com.glyphdraft.ui.state.SessionText
 import com.glyphdraft.ui.state.TypedText
@@ -134,7 +135,7 @@ private fun TargetSection(state: AppState, controller: AppController) {
         )
         Text(targetNote(state), style = MaterialTheme.typography.bodySmall)
         state.chosenTranslator?.takeIf { state.target != null && state.target != state.language }?.let {
-            HintCard(translationLeavesDeviceNote(it))
+            HintCard(leavesDeviceNote(OnlineStep.Translation, it.name))
         }
     }
 }
@@ -161,7 +162,7 @@ private fun RecognizeSection(state: AppState, controller: AppController) {
         if (state.takesAudio) {
             AudioPlaceNote(state.chosenRecognizer)
         } else {
-            state.chosenReader?.let { LeavesDeviceMark(it) }
+            state.chosenReader?.let { HintCard(leavesDeviceNote(OnlineStep.Reading, it.name)) }
         }
         if (state.activity != Activity.Recognizing) {
             RecognizeButtons(state, controller)

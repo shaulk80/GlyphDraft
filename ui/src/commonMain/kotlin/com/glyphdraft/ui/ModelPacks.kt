@@ -186,12 +186,14 @@ private fun PackDetail(pack: ModelPack) {
     }
 }
 
-/** The settings list of model packs: size, whether installed, and the download button for those that are not. */
+internal fun modelsTitle(packs: List<ModelPack>, state: AppState): String =
+    "Models on this device (${packs.count { state.isInstalled(it) }} of ${packs.size} installed)"
+
+/** The settings list of the [packs] of one step: size, whether installed, and the download button for those that are not. */
 @Composable
-fun ModelPackSection(state: AppState, controller: AppController) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Language models", style = MaterialTheme.typography.titleMedium)
-        for (pack in state.packs) {
+internal fun ModelPackSection(packs: List<ModelPack>, state: AppState, controller: AppController) {
+    SettingsBlock(modelsTitle(packs, state)) {
+        for (pack in packs) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,

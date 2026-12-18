@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -26,9 +30,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Language
+import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Notice
@@ -136,6 +142,14 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, onUndo: () -> Unit, modi
     }
 }
 
+/** The notice of the moment, if there is one, at the width of the content. */
+@Composable
+internal fun ScreenNotice(state: AppState, controller: AppController) {
+    state.notice?.let { notice ->
+        CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice, onUndo = controller.edits::undo) }
+    }
+}
+
 /** A bar across the width: filled up to [fraction] (0 to 1), or moving while the fraction is not known (null). */
 @Composable
 internal fun ProgressBar(fraction: Double?) {
@@ -170,6 +184,24 @@ internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit,
             if (note.isNotEmpty()) {
                 Text(note, style = MaterialTheme.typography.bodySmall)
             }
+        }
+    }
+}
+
+/** Points on to what a row opens. Drawn only; the row itself says what it does. */
+@Composable
+internal fun Chevron(modifier: Modifier = Modifier) {
+    Text("›", style = MaterialTheme.typography.titleLarge, modifier = modifier.clearAndSetSemantics {})
+}
+
+/** [content] that scrolls when it is higher than the place it has, with a scrollbar where the platform shows one. */
+@Composable
+internal fun ScrollingColumn(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val scrollState = rememberScrollState()
+    Box(modifier) {
+        Column(Modifier.fillMaxSize().verticalScroll(scrollState)) { content() }
+        if (scrollState.canScrollForward || scrollState.canScrollBackward) {
+            VerticalScrollIndicator(scrollState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
         }
     }
 }

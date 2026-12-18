@@ -39,7 +39,7 @@ import kotlinx.coroutines.sync.withLock
  * when it could not be saved. With [speech] the app takes audio files too; speech is heard on the device unless the
  * settings name one of its online services, which gets no audio before the user agreed. Its text is translated like that
  * of an image, with a consent of its own before it first goes online. The user can also change the text or write one
- * ([edits]); [languageDetector] tells the language of a text that was typed.
+ * ([edits]); [languageDetector] tells the language of a text that was typed. [layout] is the one of the host's device.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -55,6 +55,7 @@ class AppController(
     offersCamera: Boolean = false,
     onlineTranslation: OnlineTranslation = OnlineTranslation.None,
     languageDetector: LanguageDetector? = null,
+    layout: AppLayout = AppLayout.Phone,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -66,6 +67,7 @@ class AppController(
                 offersAudio = speech != null,
                 onlineRecognizers = speech?.online?.recognizers.orEmpty(),
                 offersCamera = offersCamera,
+                layout = layout,
             ),
         )
     private val installFlow = InstallFlow(mutableState, catalog, installer)
@@ -313,7 +315,7 @@ class AppController(
         }
 
         mutableState.update {
-            it.copy(consentPrompt = null, settings = it.settings.copy(onlineConsents = it.settings.onlineConsents + reader.id))
+            it.copy(consentPrompt = null, settings = it.settings.agreeing(SentKind.Images, reader.id))
         }
         persistSettings()
         if (state.value.onceReader != null) {
@@ -336,8 +338,7 @@ class AppController(
         }
 
         mutableState.update {
-            val agreed = it.settings.recognitionConsents + recognizer.id
-            it.copy(recognitionConsentPrompt = null, settings = it.settings.copy(recognitionConsents = agreed))
+            it.copy(recognitionConsentPrompt = null, settings = it.settings.agreeing(SentKind.Audio, recognizer.id))
         }
         persistSettings()
         startRecognition()
@@ -355,7 +356,9 @@ class AppController(
             return
         }
 
-        mutableState.update { it.copy(translationConsentPrompt = null, settings = it.agreedToTranslate(translator.id)) }
+        mutableState.update {
+            it.copy(translationConsentPrompt = null, settings = it.settings.agreeing(it.sentText, translator.id))
+        }
         persistSettings()
         translate()
     }
@@ -365,6 +368,12 @@ class AppController(
         mutableState.update {
             it.copy(translationConsentPrompt = null, notice = Notice("Nothing was sent, so the text was not translated.", isError = false))
         }
+    }
+
+    /** Takes back the agreement to send data of this [kind] to the service; the next time it is needed the app asks again. */
+    fun withdrawConsent(kind: SentKind, serviceId: String) {
+        mutableState.update { it.copy(settings = it.settings.withdrawing(kind, serviceId)) }
+        persistSettings()
     }
 
     /**
@@ -540,30 +549,36 @@ class AppController(
         }
     }
 
-    fun openSettings() {
-        navigateTo(Screen.Settings)
-        lookUpKeys()
+    /** Opens Settings at [page]; null for their start, the first tab or the phone's list of pages. */
+    fun openSettings(page: SettingsPage? = null) {
+        mutableState.update { it.openingSettings(page) }
+        state.value.onlineServices.forEach { lookUpKey(it.id) }
+    }
+
+    /** Goes to another page while Settings show. */
+    fun showSettingsPage(page: SettingsPage) {
+        mutableState.update { it.showingSettingsPage(page) }
     }
 
     /** Reads images with the online reader [readerId] from now on; null reads them on the device. */
     fun chooseReader(readerId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineReader = readerId)) }
         persistSettings()
-        lookUpKeys()
+        readerId?.let(::lookUpKey)
     }
 
     /** Writes down speech with the online service [recognizerId] from now on; null hears it on the device. */
     fun chooseRecognizer(recognizerId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineRecognizer = recognizerId)) }
         persistSettings()
-        lookUpKeys()
+        recognizerId?.let(::lookUpKey)
     }
 
     /** Translates text with the online translator [translatorId] from now on; null translates it on the device. */
     fun chooseTranslator(translatorId: String?) {
         mutableState.update { it.copy(settings = it.settings.copy(onlineTranslator = translatorId)) }
         persistSettings()
-        lookUpKeys()
+        translatorId?.let(::lookUpKey)
     }
 
     /** Reads online with the model [modelId] from now on. */
@@ -601,8 +616,9 @@ class AppController(
     }
 
     /**
-     * Pops one screen; Home stays. A photo that is being looked at is dropped first, back to the preview. Ignored while
-     * busy so a running action never finishes on a screen the user left.
+     * Pops one screen; Home stays. A photo that is being looked at is dropped first, back to the preview, and a page of
+     * Settings leads to the one it was opened from. Ignored while busy so a running action never finishes on a screen the
+     * user left.
      */
     fun back() {
         mutableState.update { current ->
@@ -610,6 +626,8 @@ class AppController(
                 current
             } else if (current.shot != null) {
                 current.copy(shot = null)
+            } else if (current.screen == Screen.Settings && current.settingsPages.size > 1) {
+                current.copy(settingsPages = current.settingsPages.dropLast(1), notice = null)
             } else {
                 current.copy(backStack = current.backStack.dropLast(1), notice = null)
             }
@@ -701,7 +719,7 @@ class AppController(
     }
 
     private fun askForKey(reader: OnlineReader, key: KeyStatus?) {
-        navigateTo(Screen.Settings)
+        openSettings(SettingsPage.ApiKeys)
         val text =
             if (key == KeyStatus.Unreadable) {
                 "The stored key of ${reader.name} cannot be read. Enter it again, then go back and read again."
@@ -711,14 +729,8 @@ class AppController(
         showNotice(text, isError = false)
     }
 
-    private fun lookUpKeys() {
-        // Reading on the device, the hint offers a reader that has a key (decision 0031), so each of them is looked up.
-        val current = state.value
-        val readerIds = current.settings.onlineReader?.let(::listOf) ?: current.onlineReaders.map { it.id }
-        val ids = readerIds + listOfNotNull(current.settings.onlineTranslator, current.settings.onlineRecognizer)
-        for (id in ids.distinct()) {
-            scope.launch { keyFlow.lookUp(id) }
-        }
+    private fun lookUpKey(serviceId: String) {
+        scope.launch { keyFlow.lookUp(serviceId) }
     }
 
     private fun acceptPickedImage(outcome: Outcome.Success<ImageInput?>) {

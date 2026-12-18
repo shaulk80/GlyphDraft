@@ -79,11 +79,14 @@ Retest of the first round's findings: the dialog should now be the current Windo
 
 | Do | Expect |
 |---|---|
-| Click "Settings" | Reading ("On this device" chosen, "Online: Claude (Anthropic)", the handwriting note), Theme (System, Light, Dark), Default language, the language model list, version line ("GlyphDraft dev" when started with gradle; the packaged app shows the real version, Android shows it too) |
+| Click "Settings" | Tabs on the left: General, Reading, Speech, Translation, API keys, About; General is open with the theme and the languages to start with. On Android a list of the same pages, each with a line on what is set, and Back goes from a page to the list |
+| Click through the tabs | Reading, Speech and Translation each say where the step is done, what you agreed to send and which models are installed; About shows the version ("GlyphDraft dev" when started with gradle; the packaged app shows the real version, Android shows it too) and the credits |
+| In Reading choose "Online: OpenAI", then "Enter a key" | The page says that the image leaves the device; "API keys" opens, with one field for each service, and says that OpenAI is used for Reading. On Android Back leads to Reading again |
+| After agreeing to send something, open the page of that step and click "Withdraw" | The line goes away, and the next time the app asks again before anything is sent |
 | Choose Dark, then Light | The whole window switches at once; "System" follows Windows |
-| Set Default language to "Hebrew", go Back | Home dropdown shows Hebrew |
-| Restart the app | Theme and default language are kept (`<data>/settings.properties`) |
-| With one speech model installed, look at "Language models" | The installed speech model says "Installed" and has "Remove"; the other offers "Download" |
+| In General set "Language of the text" to "Hebrew", go Back | Home dropdown shows Hebrew |
+| Restart the app | Theme and language are kept (`<data>/settings.properties`) |
+| With one speech model installed, look at Speech, "Models on this device" | The installed speech model says "Installed" and has "Remove"; the other offers "Download" |
 | With both speech models installed | Each says "In use" or has "Use this model"; "Use this model" switches at once and survives a restart; recognizing audio then uses the chosen one (the time shows it) |
 | Click "Remove" on a speech model, then "Cancel" | Nothing is deleted. The same with "Remove": the dialog names the model, the space freed and, for the last speech model, that audio cannot be read; afterwards the notice "Removed ..." appears, the model offers "Download" again and its folder under `<data>/models/speech` is gone |
 | Remove the model that was chosen | The other one is in use; after downloading the removed one again the more accurate one is used (the choice was forgotten) |

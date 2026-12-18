@@ -63,6 +63,9 @@ internal fun MutableStateFlow<AppState>.showNotice(text: String, isError: Boolea
 data class AppState(
     /** Last entry is the visible screen; Home is always at the bottom. */
     val backStack: List<Screen> = listOf(Screen.Home),
+    val layout: AppLayout = AppLayout.Phone,
+    /** Last entry is the visible page of Settings; Back goes to the one before it, and from the first leaves Settings. */
+    val settingsPages: List<SettingsPage> = listOf(SettingsPage.Overview),
     /** False when the app was given nothing to take audio with: Home then asks for images only. */
     val offersAudio: Boolean = false,
     /** False when the app has no camera to offer (a desktop, a phone without one): Home then has no "Take photo". */
@@ -114,6 +117,8 @@ data class AppState(
     val recognitionConsentPrompt: OnlineRecognizer? = null,
 ) {
     val screen: Screen get() = backStack.last()
+
+    val settingsPage: SettingsPage get() = settingsPages.last()
 
     /** The same with [screen] on top; a screen that shows already is not stacked a second time. */
     fun opening(screen: Screen): AppState = if (this.screen == screen) this else copy(backStack = backStack + screen)
@@ -168,7 +173,7 @@ data class AppState(
     val nextReading: OnlineChoice? get() = nextReader?.let { OnlineChoice(it.id, settings.readingModel) }
 
     /** The reader of the next image as long as the user has not agreed to send images to it. */
-    val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.onlineConsents }
+    val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.agreedTo(SentKind.Images) }
 
     /** The online service that the user chose to write down speech; null when it is heard on the device. */
     val chosenRecognizer: OnlineRecognizer? get() = onlineRecognizers.firstOrNull { it.id == settings.onlineRecognizer }
@@ -177,7 +182,7 @@ data class AppState(
     val hearsOnline: Boolean get() = chosenRecognizer != null
 
     /** The service that hears the next audio as long as the user has not agreed to send audio to it. */
-    val recognizerWithoutConsent: OnlineRecognizer? get() = chosenRecognizer?.takeIf { it.id !in settings.recognitionConsents }
+    val recognizerWithoutConsent: OnlineRecognizer? get() = chosenRecognizer?.takeIf { it.id !in settings.agreedTo(SentKind.Audio) }
 
     /** The online translator that the user chose; null when the text is translated on the device. */
     val chosenTranslator: OnlineTranslator? get() = onlineTranslators.firstOrNull { it.id == settings.onlineTranslator }
@@ -189,27 +194,19 @@ data class AppState(
     val translatesOnline: Boolean get() = chosenTranslator != null
 
     /** The translator of the text as long as the user has not agreed to send text of its kind to it. */
-    val translatorWithoutConsent: OnlineTranslator?
-        get() {
-            val agreed =
-                when (textOrigin) {
-                    TextOrigin.Image -> settings.translationConsents
-                    TextOrigin.Audio -> settings.audioTranslationConsents
-                    TextOrigin.Typed -> settings.typedTranslationConsents
-                }
-            return chosenTranslator?.takeIf { it.id !in agreed }
-        }
+    val translatorWithoutConsent: OnlineTranslator? get() = chosenTranslator?.takeIf { it.id !in settings.agreedTo(sentText) }
 
     /**
-     * The settings once the user agreed to send text to [translatorId]. The text of images, the text of audio and the
-     * user's own are agreed to apart (decisions 0051, 0054), so the answer counts for the kind of the text only.
+     * What a translation of the text sends. The text of images, the text of audio and the user's own are agreed to apart
+     * (decisions 0051, 0054), so an answer counts for the kind of the text only.
      */
-    fun agreedToTranslate(translatorId: String): Settings =
-        when (textOrigin) {
-            TextOrigin.Image -> settings.copy(translationConsents = settings.translationConsents + translatorId)
-            TextOrigin.Audio -> settings.copy(audioTranslationConsents = settings.audioTranslationConsents + translatorId)
-            TextOrigin.Typed -> settings.copy(typedTranslationConsents = settings.typedTranslationConsents + translatorId)
-        }
+    val sentText: SentKind
+        get() =
+            when (textOrigin) {
+                TextOrigin.Image -> SentKind.ImageText
+                TextOrigin.Audio -> SentKind.AudioText
+                TextOrigin.Typed -> SentKind.TypedText
+            }
 
     /** Where the text came from, whatever the next text is taken from; what is written while there is none is typed. */
     val textOrigin: TextOrigin get() = session.text?.origin ?: TextOrigin.Typed
@@ -230,17 +227,25 @@ data class AppState(
     val hintReader: OnlineReader?
         get() = onlineReaders.firstOrNull { keys[it.id] == KeyStatus.Stored } ?: onlineReaders.firstOrNull()
 
-    /**
-     * One key serves every step of a service, so its field is in the settings of one step only: the first, in the order
-     * they show, that chose the service. Null when none chose it.
-     */
-    fun keyFieldStep(serviceId: String): OnlineStep? =
-        when (serviceId) {
-            chosenReader?.id -> OnlineStep.Reading
-            chosenRecognizer?.id -> OnlineStep.Speech
-            chosenTranslator?.id -> OnlineStep.Translation
-            else -> null
+    /** Every online service of the app, once each: one key serves all steps of a service. */
+    val onlineServices: List<OnlineService>
+        get() =
+            listOf(
+                onlineReaders.map { OnlineService(it.id, it.name) },
+                onlineRecognizers.map { OnlineService(it.id, it.name) },
+                onlineTranslators.map { OnlineService(it.id, it.name) },
+            ).flatten().distinctBy { it.id }
+
+    /** The service that works in [step] now; null when the step is done on the device. */
+    fun chosenServiceId(step: OnlineStep): String? =
+        when (step) {
+            OnlineStep.Reading -> chosenReader?.id
+            OnlineStep.Speech -> chosenRecognizer?.id
+            OnlineStep.Translation -> chosenTranslator?.id
         }
+
+    /** The steps that go to the service [serviceId] now, so that use its key. */
+    fun stepsOf(serviceId: String): List<OnlineStep> = OnlineStep.entries.filter { chosenServiceId(it) == serviceId }
 
     /** True when the doubted reading of the device can be repeated by the [hintReader]. */
     val canReadOnline: Boolean get() = session.doubtedReading != null && !readsOnline && hintReader != null

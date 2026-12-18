@@ -26,6 +26,7 @@ import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.ui.CameraHost
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -86,6 +87,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             online = online,
             onlineTranslation = onlineTranslation(online),
             languageDetector = engine.languageDetector,
+            layout = AppLayout.Phone,
             offersCamera = application.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY),
             speech =
                 SpeechInput(

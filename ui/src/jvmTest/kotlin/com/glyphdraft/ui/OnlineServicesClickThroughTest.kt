@@ -3,13 +3,13 @@ package com.glyphdraft.ui
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.isEnabled
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
@@ -22,6 +22,7 @@ import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Settings
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
@@ -30,12 +31,18 @@ import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
+import com.glyphdraft.ui.state.Consent
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineService
 import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.SentKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
+import kotlin.test.assertEquals
 
 private fun readerOf(id: String, name: String, note: String = "", conditions: List<String> = emptyList()) =
     OnlineReader(id, name, OnlineModels(OnlineModel("$id-model", "$name model")), "https://example.test/$id", "The image goes to $name.", note, conditions)
@@ -56,11 +63,13 @@ private class SavesNowhere : TextSaver {
     override suspend fun save(suggestedName: String, text: String): Outcome<Boolean> = Outcome.Success(false)
 }
 
-/** Settings with two services for reading and translating: each service has one key, so one key field. */
+/** The pages of Settings with two services for reading and translating, on a phone and on a computer. */
 @OptIn(ExperimentalTestApi::class)
 class OnlineServicesClickThroughTest {
     private val catalog = StubModelCatalog()
-    private val controller =
+    private val settings = InMemorySettingsStore()
+
+    private fun controller(layout: AppLayout) =
         AppController(
             CoroutineScope(SupervisorJob() + Dispatchers.Unconfined),
             StubOcrEngine(latencyMillis = 0),
@@ -69,7 +78,7 @@ class OnlineServicesClickThroughTest {
             SavesNowhere(),
             catalog,
             StubModelInstaller(catalog, steps = 2, stepMillis = 0),
-            InMemorySettingsStore(),
+            settings,
             OnlineReading(
                 listOf(alphaReader, betaReader).map { reader -> OnlineProvider(reader) { StubOcrEngine(latencyMillis = 0) } },
                 InMemoryApiKeyStore(),
@@ -80,44 +89,126 @@ class OnlineServicesClickThroughTest {
                         OnlineTranslationProvider(translator) { StubTranslator(latencyMillis = 0) }
                     },
                 ),
+            layout = layout,
         )
 
     @Test
-    fun theKeyOfAServiceIsEnteredAtTheFirstStepThatChoseIt() =
+    fun onAPhoneAListLeadsToThePagesAndBackToIt() =
         runComposeUiTest {
-            setContent { App(controller, "test") }
+            setContent { App(controller(AppLayout.Phone), "1.2.3") }
             click("Settings")
 
-            choose(onlineLabel(alphaReader))
-            choose(onlineTranslationLabel(alphaTranslator))
-            waitForText(keyElsewhereLine(KeyStatus.Missing, OnlineStep.Reading, below = false))
-            assertKeyFields(alphaReader, 1)
+            // The list says what is set on each page.
+            onNodeWithText("Theme: system, auto-detect → don't translate").assertExists()
+            onAllNodes(hasText(ON_DEVICE_LABEL)).assertCountEquals(2)
+            onNodeWithText("0 of 2 stored").assertExists()
+            onNodeWithText("Version 1.2.3, credits").assertExists()
 
-            // Another service for translating: its terms and its own field.
-            choose(onlineTranslationLabel(betaTranslator))
-            waitForText(betaTranslator.dataUse)
-            onNodeWithText(betaTranslator.note).assertExists()
-            onNodeWithText(betaTranslator.conditions.single()).assertExists()
-            onNodeWithText("Model: beta-text").assertExists()
-            assertKeyFields(betaReader, 1)
-            onNodeWithText(betaReader.keyed().fieldLabel).performScrollTo().performTextInput("secret-key")
-            onNode(hasText("Save key") and isEnabled()).performScrollTo().performClick()
-            waitForText(keyLine(KeyStatus.Stored, TRANSLATION_ONLINE_USE))
+            click("Translation")
+            choose(onlineLabel("Beta"))
+            waitForText(keyUseLine("Beta", KeyStatus.Missing))
+            click(ENTER_KEY_LABEL)
+            enterKey("Beta")
+            waitForText(keyLine(KeyStatus.Stored, listOf(OnlineStep.Translation)))
 
-            // The same service for reading too: the field moves up, and translating says where it is.
-            choose(onlineLabel(betaReader))
-            waitForText(betaReader.dataUse)
-            onNodeWithText(betaReader.conditions.single()).assertExists()
-            waitForText(keyElsewhereLine(KeyStatus.Stored, OnlineStep.Reading, below = false))
-            assertKeyFields(betaReader, 1)
+            // Back to the page that asked for the key, then to the list, then to Home.
+            click("← Back")
+            waitForText(keyUseLine("Beta", KeyStatus.Stored))
+            click("← Back")
+            waitForText(onlineLabel("Beta"))
+            onNodeWithText("1 of 2 stored").assertExists()
+            click("← Back")
+            waitForText("Choose image…")
         }
 
-    /** The options of a section are pushed below the edge by the terms of the one above, so it is scrolled to first. */
+    @Test
+    fun onAComputerTheTabsStayBesideThePageAndBackLeavesSettings() =
+        runComposeUiTest {
+            setContent { App(controller(AppLayout.Pc), "1.2.3") }
+            click("Settings")
+            waitForText(START_LANGUAGES_TITLE)
+
+            choose("Reading")
+            onNode(hasText("Reading") and hasClickAction()).assertIsSelected()
+            choose(onlineLabel("Alpha"))
+            waitForText(leavesDeviceNote(OnlineStep.Reading, "Alpha"))
+            choose("About")
+            waitForText("GlyphDraft 1.2.3")
+            onNodeWithText(READING_CREDITS).assertExists()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, "Alpha")).assertDoesNotExist()
+
+            click("← Back")
+            waitForText("Choose image…")
+        }
+
+    @Test
+    fun oneKeyServesEveryStepOfAServiceAndThePageSaysWhich() =
+        runComposeUiTest {
+            setContent { App(controller(AppLayout.Pc), "test") }
+            click("Settings")
+            choose("Reading")
+            choose(onlineLabel("Beta"))
+            choose("Translation")
+            choose(onlineLabel("Beta"))
+
+            choose("API keys")
+            waitForText(keyLine(KeyStatus.Missing, listOf(OnlineStep.Reading, OnlineStep.Translation)))
+            onNodeWithText(keyLine(KeyStatus.Missing, emptyList())).assertExists()
+            enterKey("Beta")
+            waitForText(keyLine(KeyStatus.Stored, listOf(OnlineStep.Reading, OnlineStep.Translation)))
+
+            for (page in listOf("Reading", "Translation")) {
+                choose(page)
+                waitForText(keyUseLine("Beta", KeyStatus.Stored))
+            }
+        }
+
+    @Test
+    fun theTermsOfAServiceAreFoldedUnlessItHasConditions() =
+        runComposeUiTest {
+            setContent { App(controller(AppLayout.Pc), "test") }
+            click("Settings")
+            choose("Translation")
+
+            choose(onlineLabel("Alpha"))
+            waitForText(termsTitle(OnlineStep.Translation, "Alpha"))
+            onNodeWithText(alphaTranslator.dataUse).assertDoesNotExist()
+            choose(termsTitle(OnlineStep.Translation, "Alpha"))
+            waitForText(alphaTranslator.dataUse)
+            onNodeWithText("Model: alpha-text").assertExists()
+            onNodeWithText("Terms: ${alphaTranslator.termsUrl}").assertExists()
+
+            choose(onlineLabel("Beta"))
+            waitForText(betaTranslator.conditions.single())
+            onNodeWithText(betaTranslator.note).assertExists()
+            choose(termsTitle(OnlineStep.Translation, "Beta"))
+            onNodeWithText(betaTranslator.conditions.single()).assertDoesNotExist()
+        }
+
+    @Test
+    fun aConsentShowsOnThePageOfItsStepAndCanBeWithdrawn() =
+        runComposeUiTest {
+            val stored = Settings(translationConsents = setOf("alpha", "beta"), typedTranslationConsents = setOf("beta"))
+            runBlocking { settings.save(stored) }
+            setContent { App(controller(AppLayout.Pc), "test") }
+            click("Settings")
+            choose("Reading")
+            onNodeWithText(NO_CONSENTS_NOTE).assertExists()
+
+            choose("Translation")
+            waitForText(WITHDRAWN_NOTE)
+            val withdrawn = Consent(SentKind.ImageText, OnlineService("beta", "Beta"))
+            onNodeWithText(consentLine(withdrawn)).assertExists()
+            onNodeWithContentDescription(withdrawDescription(withdrawn)).performScrollTo().performClick()
+
+            onNodeWithText(consentLine(withdrawn)).assertDoesNotExist()
+            onNodeWithText("Text from images to Alpha").assertExists()
+            onNodeWithText("Text you typed or pasted to Beta").assertExists()
+            assertEquals(stored.copy(translationConsents = setOf("alpha")), runBlocking { settings.load() })
+        }
+
+    /** What is below the edge of the page is scrolled to first; the tabs are always in view. */
     private fun ComposeUiTest.choose(option: String) {
         onNode(hasText(option) and hasClickAction()).performScrollTo().performClick()
-    }
-
-    private fun ComposeUiTest.assertKeyFields(reader: OnlineReader, count: Int) {
-        onAllNodes(hasText(reader.keyed().fieldLabel)).assertCountEquals(count)
     }
 }

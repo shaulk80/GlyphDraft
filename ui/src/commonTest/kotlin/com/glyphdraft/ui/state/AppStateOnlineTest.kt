@@ -22,19 +22,22 @@ private val state =
 
 class AppStateOnlineTest {
     @Test
-    fun theKeyFieldOfAServiceIsAtTheFirstStepThatChoseIt() {
-        // the chosen reader, recognizer and translator, the service, where its field is
+    fun aServiceOfSeveralStepsIsListedOnceAndTellsWhichStepsItDoes() {
+        assertEquals(listOf("alpha", "beta", "gamma"), state.onlineServices.map { it.id })
+
+        val mixed = Settings(onlineReader = "alpha", onlineRecognizer = "beta", onlineTranslator = "beta")
+        // the settings, the service, the steps that go to it
         val cases =
             listOf(
-                Case(Settings(), "beta", null),
-                Case(Settings(onlineReader = "beta", onlineRecognizer = "beta", onlineTranslator = "beta"), "beta", OnlineStep.Reading),
-                Case(Settings(onlineReader = "alpha", onlineRecognizer = "beta", onlineTranslator = "beta"), "beta", OnlineStep.Speech),
-                Case(Settings(onlineReader = "alpha", onlineTranslator = "beta"), "beta", OnlineStep.Translation),
-                Case(Settings(onlineReader = "alpha", onlineTranslator = "beta"), "gamma", null),
+                Case(Settings(), "beta", emptyList()),
+                Case(Settings(onlineReader = "beta", onlineRecognizer = "beta", onlineTranslator = "beta"), "beta", OnlineStep.entries),
+                Case(mixed, "alpha", listOf(OnlineStep.Reading)),
+                Case(mixed, "beta", listOf(OnlineStep.Speech, OnlineStep.Translation)),
+                Case(mixed, "gamma", emptyList()),
             )
 
-        for ((settings, service, step) in cases) {
-            assertEquals(step, state.copy(settings = settings).keyFieldStep(service), "$service with $settings")
+        for ((settings, service, steps) in cases) {
+            assertEquals(steps, state.copy(settings = settings).stepsOf(service), "$service with $settings")
         }
     }
 
@@ -55,5 +58,5 @@ class AppStateOnlineTest {
         }
     }
 
-    private data class Case(val settings: Settings, val service: String, val step: OnlineStep?)
+    private data class Case(val settings: Settings, val service: String, val steps: List<OnlineStep>)
 }

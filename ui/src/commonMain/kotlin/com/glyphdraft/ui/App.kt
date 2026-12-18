@@ -1,14 +1,10 @@
 package com.glyphdraft.ui
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -19,11 +15,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
+import com.glyphdraft.ui.state.SettingsPage
 import kotlinx.coroutines.Dispatchers
 
 /**
@@ -63,7 +60,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(titleOf(state.screen)) },
+                title = { Text(titleOf(state)) },
                 navigationIcon = {
                     if (state.screen != Screen.Home) {
                         TextButton(onClick = controller::back, enabled = !state.busy) { Text("← Back") }
@@ -71,7 +68,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
                 },
                 actions = {
                     if (state.screen == Screen.Home) {
-                        TextButton(onClick = controller::openSettings, enabled = !state.busy) { Text("Settings") }
+                        TextButton(onClick = { controller.openSettings() }, enabled = !state.busy) { Text("Settings") }
                     }
                 },
             )
@@ -87,31 +84,27 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
             return@Scaffold
         }
 
-        val scrollState = rememberScrollState()
         // The on-screen keyboard shrinks the content, so a text field stays reachable above it.
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-            Column(Modifier.fillMaxSize().verticalScroll(scrollState)) {
-                state.notice?.let { notice ->
-                    CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice, onUndo = controller.edits::undo) }
-                }
-                when (state.screen) {
-                    Screen.Home -> HomeScreen(state, controller)
-                    Screen.Result -> ResultScreen(state, controller)
-                    Screen.Settings -> SettingsScreen(state, controller, version)
-                    Screen.Camera -> Unit // drawn above, outside the scrolling column
-                }
-            }
-            if (scrollState.canScrollForward || scrollState.canScrollBackward) {
-                VerticalScrollIndicator(scrollState, Modifier.align(Alignment.CenterEnd).fillMaxHeight())
+            when (state.screen) {
+                // Settings scroll by themselves: their tabs stay in place.
+                Screen.Settings -> SettingsScreen(state, controller, version)
+                Screen.Camera -> Unit // drawn above
+                Screen.Home, Screen.Result ->
+                    ScrollingColumn {
+                        ScreenNotice(state, controller)
+                        if (state.screen == Screen.Home) HomeScreen(state, controller) else ResultScreen(state, controller)
+                    }
             }
         }
     }
 }
 
-private fun titleOf(screen: Screen): String =
-    when (screen) {
+private fun titleOf(state: AppState): String =
+    when (state.screen) {
         Screen.Home -> "GlyphDraft"
         Screen.Result -> "Result"
-        Screen.Settings -> "Settings"
+        // A phone shows one page at a time, which a computer names beside its tabs.
+        Screen.Settings -> titleOf(if (state.layout == AppLayout.Pc) SettingsPage.Overview else state.settingsPage)
         Screen.Camera -> "Take photo"
     }

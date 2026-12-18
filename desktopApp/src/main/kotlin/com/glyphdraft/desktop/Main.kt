@@ -25,6 +25,7 @@ import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -94,6 +95,7 @@ fun main() {
                         SpeechInput(DesktopAudioPicker(chooser, log), speech, onlineSpeech),
                         onlineTranslation = onlineTranslation(online),
                         languageDetector = engine.languageDetector,
+                        layout = AppLayout.Pc,
                     )
                 }
             App(controller, version)

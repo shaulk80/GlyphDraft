@@ -39,7 +39,7 @@ Part 1, shared base and PC, released as `v0.9.0` (one pull request per task, `do
 1. **Mockups:** clickable PC and phone layouts, Settings included (`docs/mockups/m11/index.html`). Approved by the owner 2026-12-18.
 2. **Work session:** source, text, edits and translation in one state, split out of `AppController`. The current phone screens get a way back to the result.
 3. **Separate actions:** recognize, translate, or both; edited and typed text; the "outdated" mark; the new consent (decision 0054).
-4. **Settings, both platforms:** General, Reading, Speech, Translation, API keys, About. Models sit in their step's group; consent can be withdrawn. Tabs on the PC, list and pages on the phone.
+4. **Settings, both platforms:** General, Reading, Speech, Translation, API keys, About. Models sit in their step's group; consent can be withdrawn. Tabs on the PC, list and pages on the phone (decision 0055).
 5. **PC studio screen:** the four panes, the action bar and the menu bar; progress in the pane being filled.
 6. **PC window:** the saved state is in the data folder; a position on a monitor that is gone falls back to the main one. Drag and drop, the shortcuts of the mock-up's menu (also with a Hebrew or Russian keyboard layout).
 7. **Image preview:** zoom, pan, correct rotation; shared with the phone.

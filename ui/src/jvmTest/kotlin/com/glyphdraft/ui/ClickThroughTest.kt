@@ -61,6 +61,8 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.core.ThemeMode
 import kotlinx.coroutines.runBlocking
@@ -301,8 +303,8 @@ class ClickThroughTest {
             assertEquals(setOf("eslav"), firstUse.state.value.installedPackIds)
 
             click("← Back")
-            click("Settings")
-            waitForText("Language models")
+            openSettings(SettingsPage.Reading)
+            waitForText("Models on this device (1 of 3 installed)")
             waitForText("Download 2.0 MB")
         }
 
@@ -357,10 +359,10 @@ class ClickThroughTest {
             assertEquals("talk.txt", saver.savedName)
 
             click("← Back")
-            click("Settings")
+            openSettings(SettingsPage.About)
             waitForText("Credits")
             onNodeWithText(SPEECH_CREDITS).assertExists()
-            click("← Back")
+            backHome()
             click(IMAGE_CHOICE)
             waitForText("No image chosen yet.")
             onNodeWithText(AUDIO_STAYS_NOTE).assertDoesNotExist()
@@ -377,7 +379,7 @@ class ClickThroughTest {
             showApp(app)
             val memory = "Needs about 2.6 GB of memory while it works."
 
-            click("Settings")
+            openSettings(SettingsPage.Speech)
             waitForText("Speech (more accurate)")
             onNodeWithText("English, Hebrew").assertExists()
             onNodeWithText(memory).assertExists()
@@ -405,7 +407,7 @@ class ClickThroughTest {
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, both, StubModelInstaller(both, steps = 2, stepMillis = 0), settings)
             showApp(app)
 
-            click("Settings")
+            openSettings(SettingsPage.Speech)
             waitForText("In use")
             onNode(hasText("Use this model") and hasClickAction()).performScrollTo().performClick()
             waitUntil(timeoutMillis = WAIT_MILLIS) { app.state.value.settings.speechModel == "speech-base" }
@@ -509,14 +511,10 @@ class ClickThroughTest {
             waitForText("Language: Hebrew (chosen)")
             onNodeWithText(readOnlineNote(reader)).assertExists()
 
-            // No key yet: Settings open with the field for it, while images are still read on the device.
+            // No key yet: the page of the API keys opens, while images are still read on the device; Back leads to the result.
             click(readOnlineLabel(reader))
-            waitForText(hintKeyNote(reader))
-            waitForText(keyLine(KeyStatus.Missing))
-            onNodeWithText(ON_DEVICE_NOTE).assertExists()
-            onNodeWithText(reader.keyed().fieldLabel).performScrollTo().performTextInput("secret-key")
-            onNodeWithText("Save key").performScrollTo().performClick()
-            waitForText(keyLine(KeyStatus.Stored))
+            waitForText(keyLine(KeyStatus.Missing, emptyList()))
+            enterKey(reader.name)
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
             // The key is there, the consent is not: the usual question, then the one reading.
@@ -530,7 +528,7 @@ class ClickThroughTest {
             assertEquals(null, app.state.value.settings.onlineReader)
 
             click("← Back")
-            onNodeWithText(leavesDeviceNote(reader)).assertDoesNotExist()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertDoesNotExist()
         }
 
     @Test
@@ -693,11 +691,11 @@ class ClickThroughTest {
         runComposeUiTest {
             showApp()
 
-            click("Settings")
+            openSettings(SettingsPage.General)
             click("Dark")
             click("Auto-detect")
             click("Hebrew")
-            click("← Back")
+            backHome()
 
             waitForText("Hebrew")
             assertEquals(ThemeMode.Dark, controller.state.value.settings.theme)
@@ -925,14 +923,16 @@ class ClickThroughTest {
             val translating = translatingController()
             showApp(translating)
 
-            click("Settings")
-            waitForText("Default translation")
+            openSettings(SettingsPage.General)
+            waitForText(START_LANGUAGES_TITLE)
             click(NO_TRANSLATION_LABEL)
             click("Russian")
             assertEquals(Language.Russian, translating.state.value.settings.defaultTarget)
+            click("← Back")
+            click("Translation")
             waitForText("Russian to Hebrew")
             waitForText("Experimental")
-            click("← Back")
+            backHome()
             waitForText("Russian")
             assertEquals(Language.Russian, translating.state.value.target)
         }
@@ -941,7 +941,7 @@ class ClickThroughTest {
     fun settingsCreditsTheTranslationModelsOnlyWhenTheyCanTranslate() =
         runComposeUiTest {
             showApp(translatingController())
-            click("Settings")
+            openSettings(SettingsPage.About)
             waitForText("Credits")
             onNodeWithText("Helsinki-NLP", substring = true).assertExists()
             onNodeWithText("CC-BY 4.0", substring = true).assertExists()
@@ -958,25 +958,27 @@ class ClickThroughTest {
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, empty, StubModelInstaller(empty, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), keys))
             showApp(app)
 
-            click("Settings")
+            openSettings(SettingsPage.Reading)
             onNodeWithText(HANDWRITING_NOTE).assertExists()
             onNodeWithText(ON_DEVICE_NOTE).assertExists()
-            click(onlineLabel(reader))
-            waitForText(keyLine(KeyStatus.Missing))
-            onNodeWithText(leavesDeviceNote(reader)).assertExists()
+            click(onlineLabel(reader.name))
+            waitForText(keyUseLine(reader.name, KeyStatus.Missing))
+            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertExists()
+            onNodeWithText(reader.dataUse).assertDoesNotExist()
+            click(termsTitle(OnlineStep.Reading, reader.name))
             onNodeWithText(reader.dataUse).assertExists()
             onNodeWithText("Terms: ${reader.termsUrl}").assertExists()
-            onNodeWithText("Save key").assertIsNotEnabled()
-            onNodeWithText(reader.keyed().fieldLabel).performScrollTo().performTextInput("secret-key")
-            onNodeWithText("Save key").performScrollTo().performClick()
-            waitForText(keyLine(KeyStatus.Stored))
-            onNodeWithText("Save key").assertIsNotEnabled()
+            click(ENTER_KEY_LABEL)
+            onNodeWithText(SAVE_KEY_LABEL).assertIsNotEnabled()
+            enterKey(reader.name)
+            waitForText(keyLine(KeyStatus.Stored, listOf(OnlineStep.Reading)))
+            onNodeWithText(SAVE_KEY_LABEL).assertIsNotEnabled()
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
-            click("← Back")
+            backHome()
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
-            onNodeWithText(leavesDeviceNote(reader)).assertExists()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertExists()
             click("Recognize text")
             waitForText(consentTitle(reader))
             click("Cancel")
@@ -995,10 +997,10 @@ class ClickThroughTest {
             assertEquals(emptySet(), app.state.value.installedPackIds)
 
             click("← Back")
-            click("Settings")
+            openSettings(SettingsPage.Reading)
             click(ON_DEVICE_LABEL)
-            click("← Back")
-            onNodeWithText(leavesDeviceNote(reader)).assertDoesNotExist()
+            backHome()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertDoesNotExist()
             click("Recognize text")
             waitForText("Download language models?")
             onNodeWithText(afterwardsNote(null)).assertExists()
@@ -1015,21 +1017,20 @@ class ClickThroughTest {
             val app =
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), online)
             showApp(app)
-            click("Settings")
-            click(onlineLabel(reader))
-            waitForText(keyLine(KeyStatus.Stored))
+            openSettings(SettingsPage.ApiKeys)
+            waitForText(keyLine(KeyStatus.Stored, emptyList()))
 
             onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
-            waitForText(removeKeyQuestion(reader.keyed()))
+            waitForText(removeKeyQuestion(reader.name))
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(REMOVE_KEY_TITLE)).fetchSemanticsNodes().isEmpty() }
-            onNodeWithText(keyLine(KeyStatus.Stored)).assertExists()
+            onNodeWithText(keyLine(KeyStatus.Stored, emptyList())).assertExists()
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
             onNodeWithText(REMOVE_KEY_LABEL).performScrollTo().performClick()
-            waitForText(removeKeyQuestion(reader.keyed()))
+            waitForText(removeKeyQuestion(reader.name))
             click(CONFIRM_REMOVE_LABEL)
-            waitForText(keyLine(KeyStatus.Missing))
+            waitForText(keyLine(KeyStatus.Missing, emptyList()))
             onNodeWithText(REMOVE_KEY_TITLE).assertDoesNotExist()
             assertEquals(Outcome.Success(null), runBlocking { keys.load(reader.id) })
         }
@@ -1044,13 +1045,13 @@ class ClickThroughTest {
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), InMemoryApiKeyStore()))
             showApp(app)
 
-            click("Settings")
+            openSettings(SettingsPage.Reading)
             onNodeWithText(CORRECTION_LABEL).assertDoesNotExist()
-            click(onlineLabel(reader))
+            click(onlineLabel(reader.name))
             waitForText(CORRECTION_SETTING_NOTE)
             onNodeWithText(CORRECTION_LABEL).assertIsOff().performScrollTo().performClick()
             onNodeWithText(CORRECTION_LABEL).assertIsOn()
-            click("← Back")
+            backHome()
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
             click("Recognize text")
@@ -1089,11 +1090,11 @@ class ClickThroughTest {
         }
 
     @Test
-    fun settingsWithoutTranslationModelsHasNoCredits() =
+    fun settingsWithoutTranslationModelsHasNoCreditsForThem() =
         runComposeUiTest {
             showApp()
-            click("Settings")
-            waitForText("Language models")
-            onNodeWithText("Credits").assertDoesNotExist()
+            openSettings(SettingsPage.About)
+            waitForText(READING_CREDITS)
+            onNodeWithText(TRANSLATION_CREDITS).assertDoesNotExist()
         }
 }
