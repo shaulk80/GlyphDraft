@@ -183,6 +183,21 @@ internal fun HintCard(text: String, action: @Composable () -> Unit = {}) {
     }
 }
 
+/** A hint of one line with its [action] at the end, for where there is little height. */
+@Composable
+internal fun HintLine(text: String, action: @Composable () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text, modifier = Modifier.weight(1f))
+            action()
+        }
+    }
+}
+
 /** One choice of a group where exactly one is selected; a [note] under the label says more about it. */
 @Composable
 internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String = "") {

@@ -2,6 +2,9 @@ package com.glyphdraft.ui
 
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.hasClickAction
@@ -37,6 +40,7 @@ import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineService
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SentKind
+import com.glyphdraft.ui.studio.OPEN_IMAGE_LABEL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -137,8 +141,8 @@ class OnlineServicesClickThroughTest {
             onNodeWithText(READING_CREDITS).assertExists()
             onNodeWithText(leavesDeviceNote(OnlineStep.Reading, "Alpha")).assertDoesNotExist()
 
-            click("← Back")
-            waitForText("Choose image…")
+            click("Back")
+            waitForText(OPEN_IMAGE_LABEL)
         }
 
     @Test
@@ -209,6 +213,8 @@ class OnlineServicesClickThroughTest {
 
     /** What is below the edge of the page is scrolled to first; the tabs are always in view. */
     private fun ComposeUiTest.choose(option: String) {
-        onNode(hasText(option) and hasClickAction()).performScrollTo().performClick()
+        // The menu bar of a computer has an "About" of its own.
+        val isMenu = SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.DropdownList)
+        onNode(hasText(option) and hasClickAction() and !isMenu).performScrollTo().performClick()
     }
 }

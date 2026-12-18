@@ -15,18 +15,21 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
-import com.glyphdraft.ui.state.SettingsPage
+import com.glyphdraft.ui.studio.StudioView
+import com.glyphdraft.ui.studio.StudioWindow
 import kotlinx.coroutines.Dispatchers
 
 /**
  * The whole UI, shared by the desktop and Android apps.
  * [onDarkThemeResolved] lets the platform match its system bars to the theme actually shown.
- * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller).
+ * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller). [onExit]
+ * closes the app from the menu of a computer.
  */
 @Composable
 fun App(
@@ -34,6 +37,7 @@ fun App(
     version: String,
     onDarkThemeResolved: (Boolean) -> Unit = {},
     camera: CameraHost? = null,
+    onExit: () -> Unit = {},
 ) {
     // Unconfined: a typed letter is in the state before the text field is drawn again. Delivered later, as by default, an
     // older text could overwrite letters that were typed in between.
@@ -43,7 +47,11 @@ fun App(
 
     GlyphDraftTheme(dark) {
         Surface(modifier = Modifier.fillMaxSize()) {
-            AppScaffold(state, controller, version, camera)
+            if (state.layout == AppLayout.Pc) {
+                StudioWindow(state, controller, version, remember { StudioView() }, onExit)
+            } else {
+                AppScaffold(state, controller, version, camera)
+            }
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
             ReplaceDialog(state, controller)
@@ -104,7 +112,6 @@ private fun titleOf(state: AppState): String =
     when (state.screen) {
         Screen.Home -> "GlyphDraft"
         Screen.Result -> "Result"
-        // A phone shows one page at a time, which a computer names beside its tabs.
-        Screen.Settings -> titleOf(if (state.layout == AppLayout.Pc) SettingsPage.Overview else state.settingsPage)
+        Screen.Settings -> titleOf(state.settingsPage)
         Screen.Camera -> "Take photo"
     }

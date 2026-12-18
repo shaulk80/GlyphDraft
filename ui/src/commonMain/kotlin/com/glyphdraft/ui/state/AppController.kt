@@ -542,6 +542,11 @@ class AppController(
         showNotice("Copied to the clipboard.", isError = false)
     }
 
+    /** Something that the screen did for the user failed. */
+    fun showError(message: String) {
+        showNotice(message, isError = true)
+    }
+
     /** Goes to the text of this session and its translation, which stay when the user leaves the Result screen, or to write one. */
     fun openResult() {
         if (state.value.canOpenResult) {
