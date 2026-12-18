@@ -21,10 +21,10 @@ val AppState.offeredSettingsPages: List<SettingsPage>
             }
         }
 
-/** Opens Settings at [page], from where Back leaves them; without one at the first tab, or at the phone's list. */
+/** Opens Settings at [page], from where Back leaves them; without one at the first tab, or at the phone's list. Goes to [page] when they are open. */
 internal fun AppState.openingSettings(page: SettingsPage? = null): AppState {
     if (screen == Screen.Settings) {
-        return this
+        return if (page == null) this else showingSettingsPage(page)
     }
 
     val first = if (layout == AppLayout.Pc) SettingsPage.General else SettingsPage.Overview

@@ -120,8 +120,14 @@ data class AppState(
 
     val settingsPage: SettingsPage get() = settingsPages.last()
 
-    /** The same with [screen] on top; a screen that shows already is not stacked a second time. */
-    fun opening(screen: Screen): AppState = if (this.screen == screen) this else copy(backStack = backStack + screen)
+    /**
+     * The same with [screen] on top; a screen that shows already is not stacked a second time. On a computer Home shows the
+     * text and its translation too, so there is no Result to open.
+     */
+    fun opening(screen: Screen): AppState {
+        val shows = this.screen == screen || (screen == Screen.Result && layout == AppLayout.Pc)
+        return if (shows) this else copy(backStack = backStack + screen)
+    }
 
     val takesAudio: Boolean get() = session.inputKind == InputKind.Audio
 
@@ -296,6 +302,9 @@ data class AppState(
 
     /** True when the user may change the text: nothing works on it. */
     val canEdit: Boolean get() = !busy && !asking
+
+    /** True while a step runs that "Cancel" stops; a download has its own "Cancel" in its dialog. */
+    val canCancel: Boolean get() = activity == Activity.Recognizing || activity == Activity.Translating
 
     val canSaveText: Boolean get() = session.working.isNotEmpty() && !busy
 
