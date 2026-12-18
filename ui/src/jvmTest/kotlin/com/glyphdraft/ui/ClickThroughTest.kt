@@ -235,6 +235,32 @@ class ClickThroughTest {
         }
 
     @Test
+    fun homeLeadsBackToTheTextAlsoAfterAnotherFileWasChosen() =
+        runComposeUiTest {
+            showApp(translatingController())
+            onNodeWithText("Back to the text of", substring = true).assertDoesNotExist()
+            click("Choose image…")
+            waitForText("scan.png (3 bytes)")
+            click(NO_TRANSLATION_LABEL)
+            click("German")
+            click("Recognize text")
+            waitForText("Translated from English to German")
+
+            click("← Back")
+            picker.outcome = Outcome.Success(ImageInput("other.png", byteArrayOf(1, 2)))
+            click("Choose another image…")
+            waitForText("other.png (2 bytes)")
+            click("Back to the text of scan.png")
+
+            waitForText("Translated from English to German")
+            onNodeWithText("[de] Sample text from scan.png.", substring = true).assertExists()
+            click("Original")
+            onNodeWithText("Sample text from scan.png.", substring = true).assertExists()
+            click("← Back")
+            waitForText("other.png (2 bytes)")
+        }
+
+    @Test
     fun autoDetectShowsDetectedLanguage() =
         runComposeUiTest {
             showApp()

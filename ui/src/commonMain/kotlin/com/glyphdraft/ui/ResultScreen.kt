@@ -29,36 +29,36 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.SessionText
 import kotlinx.coroutines.launch
 
 /** The recognised text with the language it was read in, the choices of which text to show, plus copy and save. */
 @Composable
 fun ResultScreen(state: AppState, controller: AppController) {
-    val result = state.result
+    val text = state.session.text
     CenteredColumn {
-        if (result == null) {
+        if (text == null) {
             Text("Nothing recognised yet.")
         } else {
-            ResultContent(result, state, controller)
+            ResultContent(text, state, controller)
         }
     }
 }
 
 @Composable
-private fun ResultContent(result: RecognitionResult, state: AppState, controller: AppController) {
+private fun ResultContent(text: SessionText, state: AppState, controller: AppController) {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    val translation = state.translation
+    val result = text.result
+    val translation = state.session.translation
     var showOriginal by remember(translation) { mutableStateOf(false) }
     val shownTranslation = translation.takeIf { !showOriginal }
-    // The text of the input that was chosen, as written or corrected.
-    val original = state.shownText ?: result.asWritten
-    val shownText = shownTranslation?.text ?: original.text
+    val shownText = shownTranslation?.text ?: text.shown.text
 
     Text(languageLine(result), style = MaterialTheme.typography.titleMedium)
-    Text(readStepLine(state), style = MaterialTheme.typography.bodyMedium)
+    Text(readStepLine(text), style = MaterialTheme.typography.bodyMedium)
     // The language of speech is often detected, so what to expect of the device's model is said here too.
-    if (state.takesAudio && state.heardBy == null) {
+    if (text.isSpoken && text.heardBy == null) {
         speechAccuracyNote(state, result.language)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
     }
     // Warns that the text below is probably wrong and says what to try; the text stays visible and can still be copied.

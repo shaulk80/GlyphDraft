@@ -72,7 +72,7 @@ class AppControllerOnlineHintTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(readOnline, state.result)
+            assertEquals(readOnline, state.session.result)
             assertEquals(1, online.calls)
             assertEquals(1, onDevice.calls)
             assertNull(state.settings.onlineReader)
@@ -110,7 +110,7 @@ class AppControllerOnlineHintTest {
                 assertEquals(status, state.keys[hintReader.id], "$status")
                 assertNotNull(state.notice, "$status")
                 assertEquals(0, online.calls, "$status")
-                assertEquals(doubted, state.result, "$status")
+                assertEquals(doubted, state.session.result, "$status")
                 assertEquals(Activity.Idle, state.activity, "$status")
             }
         }
@@ -132,7 +132,7 @@ class AppControllerOnlineHintTest {
 
             val state = controller.state.value
             assertEquals(1, online.calls)
-            assertEquals(readOnline, state.result)
+            assertEquals(readOnline, state.session.result)
             assertNull(state.settings.onlineReader)
             assertEquals(setOf(hintReader.id), state.settings.onlineConsents)
             // No model download is offered on the way: the online reader needs none.
@@ -191,7 +191,7 @@ class AppControllerOnlineHintTest {
 
             assertEquals(1, otherEngine.calls)
             assertEquals(0, online.calls)
-            assertEquals(other, controller.state.value.readBy)
+            assertEquals(other, controller.state.value.session.text?.readBy)
         }
 
     @Test
@@ -206,7 +206,7 @@ class AppControllerOnlineHintTest {
 
             val state = controller.state.value
             assertEquals(Notice("The key is not accepted.", isError = true), state.notice)
-            assertEquals(doubted, state.result)
+            assertEquals(doubted, state.session.result)
             assertNull(state.onceReader)
             assertTrue(state.canReadOnline)
         }
@@ -232,7 +232,7 @@ class AppControllerOnlineHintTest {
                 advanceUntilIdle()
 
                 assertEquals(0, online.calls, name)
-                assertEquals(result, controller.state.value.result, name)
+                assertEquals(result, controller.state.value.session.result, name)
             }
         }
 
@@ -245,7 +245,7 @@ class AppControllerOnlineHintTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(true, controller.state.value.result?.lowQuality)
+            assertEquals(true, controller.state.value.session.result?.lowQuality)
             assertFalse(controller.state.value.canReadOnline)
         }
 }

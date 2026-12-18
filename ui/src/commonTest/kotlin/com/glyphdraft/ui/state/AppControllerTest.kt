@@ -147,7 +147,7 @@ class AppControllerTest {
             controller.pickImage()
             advanceUntilIdle()
 
-            assertEquals(photo, controller.state.value.image)
+            assertEquals(photo, controller.state.value.session.image?.input)
             assertEquals(Activity.Idle, controller.state.value.activity)
         }
 
@@ -161,7 +161,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertEquals(Notice("cannot read", isError = true), controller.state.value.notice)
-            assertNull(controller.state.value.image)
+            assertNull(controller.state.value.session.image?.input)
             assertEquals(Activity.Idle, controller.state.value.activity)
         }
 
@@ -188,7 +188,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertEquals(Activity.Idle, controller.state.value.activity)
-            assertNull(controller.state.value.result)
+            assertNull(controller.state.value.session.result)
         }
 
     @Test
@@ -204,7 +204,7 @@ class AppControllerTest {
                 advanceUntilIdle()
 
                 assertEquals(hint, engine.lastHint)
-                assertEquals(sample, controller.state.value.result)
+                assertEquals(sample, controller.state.value.session.result)
                 assertEquals(Screen.Result, controller.state.value.screen)
             }
         }
@@ -229,7 +229,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertEquals(Activity.Idle, controller.state.value.activity)
-            assertNull(controller.state.value.result)
+            assertNull(controller.state.value.session.result)
         }
 
     @Test
@@ -296,7 +296,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertEquals(Activity.Idle, controller.state.value.activity)
-            assertNull(controller.state.value.result)
+            assertNull(controller.state.value.session.result)
             assertEquals(true, controller.state.value.canRecognize)
         }
 
@@ -325,7 +325,7 @@ class AppControllerTest {
 
             assertEquals(2, engine.calls)
             assertEquals(Activity.Idle, controller.state.value.activity)
-            assertEquals(sample, controller.state.value.result)
+            assertEquals(sample, controller.state.value.session.result)
         }
 
     @Test
@@ -507,7 +507,7 @@ class AppControllerTest {
             assertEquals(listOf("eslav"), installer.installed)
             assertEquals(setOf("eslav"), state.installedPackIds)
             assertNull(state.installPrompt)
-            assertEquals(sample, state.result)
+            assertEquals(sample, state.session.result)
             assertEquals(Screen.Result, state.screen)
             assertEquals(Activity.Idle, state.activity)
         }
@@ -550,7 +550,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertNull(controller.state.value.installPrompt)
-            assertEquals(sample, controller.state.value.result)
+            assertEquals(sample, controller.state.value.session.result)
         }
 
     @Test

@@ -36,7 +36,7 @@ internal class SpeechFlow(
     suspend fun pick(): Outcome<Unit> =
         speech.picker.pick().map { audio ->
             if (audio != null) {
-                state.update { it.copy(audio = audio, result = null, translation = null) }
+                state.update { it.copy(session = it.session.copy(audio = Source.Audio(audio))) }
             }
         }
 

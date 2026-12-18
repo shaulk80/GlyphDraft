@@ -20,6 +20,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.SessionText
 
 /** Pick an image or an audio file, choose the language (or auto-detect), start recognition. */
 @Composable
@@ -27,6 +28,7 @@ fun HomeScreen(state: AppState, controller: AppController) {
     BoxWithConstraints {
         val wide = maxWidth >= WideLayoutMinWidth
         CenteredColumn {
+            BackToResult(state, controller)
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                     InputCard(state, controller, Modifier.weight(1f))
@@ -45,6 +47,18 @@ fun HomeScreen(state: AppState, controller: AppController) {
         }
     }
 }
+
+/**
+ * The way back to the text of the session, also after another file was chosen: the button names the file the text came
+ * from. Nothing shows before the first text.
+ */
+@Composable
+private fun BackToResult(state: AppState, controller: AppController) {
+    val text = state.session.text ?: return
+    OutlinedButton(onClick = controller::openResult, enabled = state.canOpenResult) { Text(backToResultLabel(text)) }
+}
+
+internal fun backToResultLabel(text: SessionText): String = "Back to the text of ${text.source.name}"
 
 @Composable
 private fun InputCard(state: AppState, controller: AppController, modifier: Modifier) {
@@ -68,7 +82,7 @@ private fun InputCard(state: AppState, controller: AppController, modifier: Modi
     }
 }
 
-private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.audio) else describe(state.image)
+private fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)
 
 private fun pickLabel(state: AppState): String {
     val kind = if (state.takesAudio) "audio file" else "image"
@@ -84,7 +98,7 @@ private fun LanguageSection(state: AppState, controller: AppController) {
             state = state,
             enabled = !state.busy,
             onSelected = controller::selectLanguage,
-            input = state.inputKind,
+            input = state.session.inputKind,
         )
         // Both notes are about the speech models of the device.
         if (state.takesAudio && !state.hearsOnline) {

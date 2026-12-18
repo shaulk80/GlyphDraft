@@ -90,7 +90,7 @@ class AppControllerOnlineSpeechTest {
                 assertEquals(serviceInfo.takeIf { case.asks }, controller.state.value.recognitionConsentPrompt, "$case")
                 assertEquals(case.device, onDevice.calls, "$case")
                 assertEquals(case.service, online.calls, "$case")
-                assertEquals(serviceInfo.takeIf { case.service > 0 }, controller.state.value.heardBy, "$case")
+                assertEquals(serviceInfo.takeIf { case.service > 0 }, controller.state.value.session.text?.heardBy, "$case")
             }
         }
 
@@ -107,7 +107,7 @@ class AppControllerOnlineSpeechTest {
 
             var state = controller.state.value
             assertEquals(Language.Hebrew, online.lastHint)
-            assertEquals(heardOnline, state.result)
+            assertEquals(heardOnline, state.session.result)
             assertEquals(Screen.Result, state.screen)
             assertEquals(setOf(serviceInfo.id), settingsStore.saves.last().recognitionConsents)
 
@@ -141,7 +141,7 @@ class AppControllerOnlineSpeechTest {
 
                 val state = controller.state.value
                 assertNull(state.recognitionConsentPrompt, name)
-                assertNull(state.result, name)
+                assertNull(state.session.result, name)
                 assertEquals(Screen.Home, state.screen, name)
                 assertEquals(emptySet(), state.settings.recognitionConsents, name)
                 assertEquals(0, online.calls, name)
@@ -182,7 +182,7 @@ class AppControllerOnlineSpeechTest {
 
             val state = controller.state.value
             assertEquals(Notice("Enter your key.", isError = true), state.notice)
-            assertNull(state.result)
+            assertNull(state.session.result)
             assertEquals(0, onDevice.calls)
         }
 

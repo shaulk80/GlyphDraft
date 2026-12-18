@@ -46,7 +46,7 @@ internal fun InputChoice(state: AppState, controller: AppController) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (kind in InputKind.entries) {
             FilterChip(
-                selected = state.inputKind == kind,
+                selected = state.session.inputKind == kind,
                 onClick = { controller.chooseInput(kind) },
                 enabled = !state.busy,
                 label = { Text(if (kind == InputKind.Audio) AUDIO_CHOICE else IMAGE_CHOICE) },
