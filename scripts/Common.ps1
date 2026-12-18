@@ -35,7 +35,9 @@ function Get-AppVersion {
 # Failures that say the dependency server, not our code, was the problem (Maven Central answers 429 to busy CI runners).
 # For a plugin that cannot be downloaded Gradle prints only "could not resolve plugin artifact", not the server's answer;
 # the answer ("Failed to get resource: GET. [HTTP 429: <url>]") is printed with --info only, so the retry runs with it.
-$script:TransientGradleFailure = 'Received status code 429|Too Many Requests|Read timed out|Connect timed out|Connection reset|could not resolve plugin artifact'
+# A refused connection counts only in the words of Gradle's download client: a test that fails with "Connection refused"
+# is our problem and is not repeated.
+$script:TransientGradleFailure = 'Received status code 429|Too Many Requests|Read timed out|Connect timed out|Connection reset|Connect to \S+ \[.*\] failed: Connection refused|could not resolve plugin artifact'
 $script:GradleRetryDelaySeconds = 30
 
 function ConvertTo-PlainLine {
