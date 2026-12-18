@@ -3,11 +3,9 @@ package com.glyphdraft.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -69,21 +67,26 @@ private fun TranslatingRow(state: AppState, controller: AppController) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         CircularProgressIndicator()
         Text(translatingLine(state.chosenTranslator))
-        OutlinedButton(onClick = controller::cancelRecognition) { Text("Cancel") }
+        OutlinedAction("Cancel", controller::cancelRecognition, icon = AppIcons.Stop)
     }
 }
 
 @Composable
 private fun TranslateRow(state: AppState, controller: AppController) {
     val session = state.session
-    Button(onClick = controller::translate, enabled = state.canTranslate) {
-        Text(if (session.isOutdated) TRANSLATE_AGAIN_LABEL else TRANSLATE_LABEL)
-    }
-    val untranslated = session.translation == null || session.isOutdated
-    if (session.result?.lowQuality == true && state.translatesAfter && state.target != null && untranslated) {
+    val label = if (session.isOutdated) TRANSLATE_AGAIN_LABEL else TRANSLATE_LABEL
+    MainButton(label, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
+    if (state.leftUntranslated) {
         Text(NOT_TRANSLATED_HINT, style = MaterialTheme.typography.bodySmall)
     }
 }
+
+/** True when the translation that was asked for was not made, because the text looks wrong. */
+internal val AppState.leftUntranslated: Boolean
+    get() {
+        val untranslated = session.translation == null || session.isOutdated
+        return session.result?.lowQuality == true && translatesAfter && target != null && untranslated
+    }
 
 /** The translation with the route it took and what to know before relying on it. Shows nothing while there is none. */
 @Composable
@@ -100,16 +103,23 @@ internal fun TranslationOutput(state: AppState, controller: AppController) {
         if (info?.experimental == true) {
             HintCard(EXPERIMENTAL_HINT)
         }
-        TextSurface { ReadOnlyText(translation.text, LocalContentColor.current.copy(alpha = if (outdated) OUTDATED_ALPHA else 1f)) }
+        TextSurface { TranslatedWords(translation.text, outdated) }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CopyButton(COPY_TRANSLATION_LABEL, translation.text, controller)
-            OutlinedButton(onClick = controller::saveTranslation, enabled = !state.busy) { Text(SAVE_TRANSLATION_LABEL) }
+            val copy = rememberCopier(controller)
+            MainButton(COPY_TRANSLATION_LABEL, { copy(translation.text) }, icons = listOf(AppIcons.Copy))
+            OutlinedAction(SAVE_TRANSLATION_LABEL, controller::saveTranslation, enabled = state.canSaveTranslation, icon = AppIcons.Save)
         }
     }
 }
 
+/** A translation that is [outdated] is paler. */
+@Composable
+internal fun TranslatedWords(text: String, outdated: Boolean) {
+    ReadOnlyText(text, LocalContentColor.current.copy(alpha = if (outdated) OUTDATED_ALPHA else 1f))
+}
+
 /** What has changed since [translation] was made: the text, or else the language to translate into. */
-private fun changeHint(state: AppState, translation: Translation): String? {
+internal fun changeHint(state: AppState, translation: Translation): String? {
     val target = state.target
     return when {
         state.session.isOutdated -> OUTDATED_HINT

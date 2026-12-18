@@ -5,13 +5,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -23,18 +21,23 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ReadText
-import com.glyphdraft.ui.state.WorkSession
 import kotlinx.coroutines.launch
 
 internal const val EMPTY_TEXT_HINT = "Recognize a file, or type or paste text here."
@@ -48,6 +51,10 @@ internal const val HIDE_LINES_LABEL = "Back to editing"
 internal const val PAGE_LINES_NOTE = "The lines as on the page, read only and without your edits."
 
 internal const val UNDO_EDITS_LABEL = "Undo all edits"
+
+internal const val COPY_LABEL = "Copy"
+
+internal const val SAVE_LABEL = "Save as…"
 
 internal const val CLEAR_LABEL = "Clear"
 
@@ -64,9 +71,11 @@ internal fun TextSection(state: AppState, controller: AppController) {
             TextSurface { TextEditor(state, controller) }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CopyButton("Copy", state.session.working, controller)
-            OutlinedButton(onClick = controller::saveText, enabled = state.session.working.isNotEmpty() && !state.busy) { Text("Save as…") }
-            OutlinedButton(onClick = controller.edits::clear, enabled = state.session.hasSomething && state.canEdit) { Text(CLEAR_LABEL) }
+            val copy = rememberCopier(controller)
+            val text = state.session.working
+            MainButton(COPY_LABEL, { copy(text) }, enabled = text.isNotEmpty(), icons = listOf(AppIcons.Copy))
+            OutlinedAction(SAVE_LABEL, controller::saveText, enabled = state.canSaveText, icon = AppIcons.Save)
+            OutlinedAction(CLEAR_LABEL, controller.edits::clear, enabled = state.canClear, icon = AppIcons.Clear)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             if (read?.hasPageLines == true) {
@@ -79,15 +88,15 @@ internal fun TextSection(state: AppState, controller: AppController) {
     }
 }
 
-private val WorkSession.hasSomething: Boolean get() = text != null || translated != null
-
 /**
- * The text field. Each text that is read gets a field of its own, so that the field's Ctrl+Z never brings words of an
- * earlier text into it: they would be sent under the consent of the new one. A text that the user emptied keeps its
- * field, and with it the cursor.
+ * The text field. Each text that is read gets a field of its own, with the cursor at its start; a text that the user
+ * emptied keeps its field, and with it the cursor. A click anywhere in the [minHeight] puts the cursor into it.
+ *
+ * Undo and redo go through the history of the session, not through the field's own: that knows only words, and would
+ * bring those of an earlier text into this one, to be sent under its consent.
  */
 @Composable
-private fun TextEditor(state: AppState, controller: AppController) {
+internal fun TextEditor(state: AppState, controller: AppController, minHeight: Dp = 0.dp) {
     val read = state.session.read
     var owner by remember { mutableStateOf(read?.let(::ownerOf)) }
     if (read != null && owner != ownerOf(read)) {
@@ -104,12 +113,25 @@ private fun TextEditor(state: AppState, controller: AppController) {
             }
             PlainTextField(
                 text = state.session.working,
-                onChange = controller.edits::edit,
-                readOnly = !state.canEdit,
-                modifier = described,
+                onChange = if (state.canEdit) controller.edits::edit else null,
+                modifier = described.heightIn(min = minHeight).onPreviewKeyEvent { runUndoKeys(it, controller) },
+                isEditor = true,
             )
         }
     }
+}
+
+/** Ctrl+Z, and Ctrl+Y or Ctrl+Shift+Z. They never reach the field, also when there is nothing to undo. */
+private fun runUndoKeys(event: KeyEvent, controller: AppController): Boolean {
+    val redoes = event.key == Key.Y || (event.key == Key.Z && event.isShiftPressed)
+    if (!event.isCtrlPressed || event.isAltPressed || (event.key != Key.Z && !redoes)) {
+        return false
+    }
+
+    if (event.type == KeyEventType.KeyDown) {
+        if (redoes) controller.edits.redo() else controller.edits.undo()
+    }
+    return true
 }
 
 private fun ownerOf(read: ReadText) = read.result to read.variant
@@ -123,57 +145,17 @@ internal fun TextSurface(content: @Composable () -> Unit) {
     }
 }
 
-/**
- * A text to select and copy with the mouse or the keyboard. A read-only text field rather than a `SelectionContainer`: it
- * takes the standard shortcuts of a text field (Ctrl+C and Ctrl+Insert to copy, Ctrl+A to select all), where the
- * container copies on Ctrl+C only (hand test, finding 2).
- */
+/** Puts a text on the clipboard and says so. */
 @Composable
-internal fun ReadOnlyText(text: String, color: Color = LocalContentColor.current) {
-    PlainTextField(text, onChange = {}, readOnly = true, color = color)
-}
-
-/**
- * The direction follows the first strong character (on the desktop that of the whole text, not of each line), so Hebrew
- * reads right to left, sits at the right edge and keeps its full stop at the left end (hand test, finding 14).
- */
-@Composable
-private fun PlainTextField(
-    text: String,
-    onChange: (String) -> Unit,
-    readOnly: Boolean,
-    modifier: Modifier = Modifier,
-    color: Color = LocalContentColor.current,
-) {
-    BasicTextField(
-        value = text,
-        onValueChange = onChange,
-        readOnly = readOnly,
-        textStyle = MaterialTheme.typography.bodyLarge.copy(
-            color = color,
-            textAlign = TextAlign.Start,
-            textDirection = TextDirection.Content,
-        ),
-        cursorBrush = SolidColor(if (readOnly) Color.Transparent else MaterialTheme.colorScheme.primary),
-        visualTransformation = drawnLineBreaks,
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
-/** Puts [text] on the clipboard and says so. */
-@Composable
-internal fun CopyButton(label: String, text: String, controller: AppController) {
+internal fun rememberCopier(controller: AppController): (String) -> Unit {
     val clipboard = LocalClipboard.current
     val scope = rememberCoroutineScope()
-    Button(
-        onClick = {
-            scope.launch {
-                clipboard.setClipEntry(plainTextClipEntry(text))
-                controller.showCopied()
-            }
-        },
-        enabled = text.isNotEmpty(),
-    ) { Text(label) }
+    return { text ->
+        scope.launch {
+            clipboard.setClipEntry(plainTextClipEntry(text))
+            controller.showCopied()
+        }
+    }
 }
 
 /** Asks before a recognized text takes the place of the user's own words. Shows nothing without a question. */

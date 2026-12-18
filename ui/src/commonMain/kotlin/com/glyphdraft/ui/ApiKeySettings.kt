@@ -6,9 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -104,13 +102,12 @@ private fun ApiKeyField(service: OnlineService, status: KeyStatus?, controller: 
                 .semantics { contentDescription = keyFieldDescription(service.name) },
     )
     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Button(
+        MainButton(
+            SAVE_KEY_LABEL,
             onClick = { controller.saveApiKey(service.id, typed) { typed = "" } },
             enabled = typed.isNotBlank(),
             modifier = Modifier.semantics { contentDescription = saveKeyDescription(service.name) },
-        ) {
-            Text(SAVE_KEY_LABEL)
-        }
+        )
         RemoveKeyButton(service, enabled = status == KeyStatus.Stored || status == KeyStatus.Unreadable, controller)
     }
 }
@@ -120,13 +117,12 @@ private fun ApiKeyField(service: OnlineService, status: KeyStatus?, controller: 
 private fun RemoveKeyButton(service: OnlineService, enabled: Boolean, controller: AppController) {
     // Saveable, so the question stays when an Android screen is rotated.
     var asking by rememberSaveable { mutableStateOf(false) }
-    OutlinedButton(
+    OutlinedAction(
+        REMOVE_KEY_LABEL,
         onClick = { asking = true },
         enabled = enabled,
         modifier = Modifier.semantics { contentDescription = removeKeyDescription(service.name) },
-    ) {
-        Text(REMOVE_KEY_LABEL)
-    }
+    )
     if (!asking) {
         return
     }

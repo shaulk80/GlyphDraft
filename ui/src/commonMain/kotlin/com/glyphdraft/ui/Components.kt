@@ -3,19 +3,23 @@ package com.glyphdraft.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -51,18 +55,26 @@ const val NO_TRANSLATION_LABEL = "Don't translate"
 
 /** A button that opens a menu of [options]; [labelOf] names an option, also the selected one on the button. */
 @Composable
-private fun <T> OptionDropdown(
+internal fun <T> OptionDropdown(
     selected: T,
     options: List<T>,
     labelOf: (T) -> String,
     enabled: Boolean,
     onSelected: (T) -> Unit,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     Box(modifier) {
-        OutlinedButton(onClick = { expanded = true }, enabled = enabled, modifier = Modifier.fillMaxWidth()) {
-            Text(labelOf(selected))
+        OutlinedButton(
+            onClick = { expanded = true },
+            enabled = enabled,
+            shape = ButtonShape,
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            contentPadding = PaddingValues(start = 12.dp, end = 8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Text(labelOf(selected), modifier = Modifier.weight(1f))
+            Icon(AppIcons.Down, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             for (option in options) {
@@ -134,7 +146,7 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, onUndo: () -> Unit, modi
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
             Text(notice.text, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
-            if (notice.undo != null) {
+            if (notice.undoable) {
                 TextButton(onClick = onUndo) { Text("Undo") }
             }
             TextButton(onClick = onDismiss) { Text("Dismiss") }
@@ -166,6 +178,21 @@ internal fun HintCard(text: String, action: @Composable () -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(text)
+            action()
+        }
+    }
+}
+
+/** A hint of one line with its [action] at the end, for where there is little height. */
+@Composable
+internal fun HintLine(text: String, action: @Composable () -> Unit) {
+    Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(text, modifier = Modifier.weight(1f))
             action()
         }
     }

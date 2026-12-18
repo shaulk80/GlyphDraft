@@ -6,14 +6,14 @@ Updated: 2026-12-18. Keep under 3 KB; history belongs in git, pull requests and 
 
 M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Task 2 gave the files, the text and the translation one `WorkSession`. Task 3, separate actions (decision 0054): "Recognize" alone or with the translation; the text can be edited, typed or pasted and translated again; the old translation stays, marked "Outdated"; recognizing asks before it overwrites the user's words; typed text has its own consent. Task 4, Settings in pages (decision 0055): tabs on the PC, a list on the phone; each step has its models, its terms and the consents given, which can be withdrawn; all keys are on one page.
+**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Task 2 gave the files, the text and the translation one `WorkSession`. Task 3, separate actions (decision 0054): "Recognize" alone or with the translation; the text can be edited, typed or pasted and translated again; the old translation stays, marked "Outdated"; recognizing asks before it overwrites the user's words; typed text has its own consent. Task 4, Settings in pages (decision 0055): tabs on the PC, a list on the phone; each step has its models, its terms and the consents given, which can be withdrawn; all keys are on one page. Task 5, the PC studio screen (decision 0056): four panes, action bar, menu bar, Undo and Redo across texts, the look of the mock-up on both platforms.
 
 ## Next
 
-**M11 task 5: the PC studio screen** (four panes, action bar, menu bar). The mock-up is the reference for every screen, its words and its shortcuts; what it adds is under "Agreed" in the plan. It also brings the look (icons, colours from the app icon), also for Settings, and Undo and Redo across texts (the Edit menu).
+**M11 task 6: the PC window** (its place and size kept, drag and drop, the shortcuts of the mock-up's menu and "Key shortcuts"). The mock-up is the reference for every screen; what it adds is under "Agreed" in the plan.
 
 Found in the code while planning:
-- The desktop window opens at Compose's default size.
+- The window opens maximized each time; `MenuItem.keys` only shows keys, and `KeyCatcher` (`StudioWindow.kt`) sees every key first.
 - The desktop audio decoder only reads forward (`AudioSamples.read`), so seeking is the open question of the player (task 8).
 
 ## Known limits and accepted findings

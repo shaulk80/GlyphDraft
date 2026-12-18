@@ -1,0 +1,55 @@
+package com.glyphdraft.ui
+
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.vector.addPathNodes
+import androidx.compose.ui.unit.dp
+
+private const val GRID = 24f
+private const val STROKE = 2f
+
+/** The line icons of the M11 mock-up, on a grid of 24. They stand beside words, so a screen reader is told nothing of them. */
+internal object AppIcons {
+    val Recognize =
+        icon("recognize", "M4 8V5a1 1 0 0 1 1 -1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1 -1 1h-3M8 20H5a1 1 0 0 1 -1 -1v-3M8 9.5h8M8 14.5h5")
+    val Translate =
+        icon(
+            "translate",
+            "M3 6h10M8 3.5V6M11 6c-1 4 -4 7 -7.5 8.5M5.5 9c1 2.5 3 4.5 5.5 5.5M12.5 20.5l4.25 -10l4.25 10M14 17.2h5.5",
+        )
+    val Image = icon("image", "M3.5 4.5h17v15h-17z" + circle(9f, 10f, 1.6f) + "M4 17.5l5 -4l3 2.5l3.5 -4l4.5 5")
+    val Audio = icon("audio", "M4 10v4M8 6.5v11M12 4v16M16 7.5v9M20 10v4")
+    val Open = icon("open", "M3.5 18.5v-13h6l2 2.5h8v3M3.5 18.5l3 -7.5h15l-3 7.5z")
+    val Camera = icon("camera", "M4 7.5h3.5L9 5h6l1.5 2.5H20V19H4z" + circle(12f, 13f, 3.4f))
+    val Copy = icon("copy", "M8.5 8.5h11.5v12h-11.5zM15.5 8.5V4.5a1 1 0 0 0 -1 -1H5a1 1 0 0 0 -1 1V15a1 1 0 0 0 1 1h3.5")
+    val Save = icon("save", "M12 4v11M7.5 11l4.5 4.5l4.5 -4.5M4.5 16v3.5h15V16")
+    val Clear = icon("clear", "M4.5 6.5h15M9.5 6.5V4h5v2.5M6.5 6.5l1 13.5h9l1 -13.5M10.2 10.5v6M13.8 10.5v6")
+    val Stop = icon("stop", "M6 6l12 12M18 6L6 18")
+    val Gear =
+        icon(
+            "gear",
+            circle(12f, 12f, 6.4f) + circle(12f, 12f, 2.2f) +
+                "M12 5.6V2.8M12 18.4v2.8M5.6 12H2.8M18.4 12h2.8M7.5 7.5L5.5 5.5M16.5 7.5l2 -2M7.5 16.5l-2 2M16.5 16.5l2 2",
+        )
+    val Back = icon("back", "M19 12H5M11 6l-6 6l6 6")
+    val Down = icon("down", "M6 9l6 6l6 -6")
+
+    private fun circle(x: Float, y: Float, radius: Float): String {
+        val across = 2 * radius
+        return "M${x - radius} ${y}a$radius $radius 0 1 0 $across 0a$radius $radius 0 1 0 ${-across} 0"
+    }
+
+    private fun icon(name: String, path: String): ImageVector =
+        ImageVector.Builder(name, GRID.dp, GRID.dp, GRID, GRID)
+            .addPath(
+                pathData = addPathNodes(path),
+                // Only a mask: the place where the icon is drawn gives the colour.
+                stroke = SolidColor(Color.Black),
+                strokeLineWidth = STROKE,
+                strokeLineCap = StrokeCap.Round,
+                strokeLineJoin = StrokeJoin.Round,
+            ).build()
+}

@@ -45,6 +45,7 @@ private val TabsWidth: Dp = 210.dp
 private val NarrowTabsWidth: Dp = 132.dp
 private val OverviewRowMinHeight: Dp = 64.dp
 private val TabShape = RoundedCornerShape(10.dp)
+private val PageShape = RoundedCornerShape(12.dp)
 
 internal fun titleOf(page: SettingsPage): String =
     when (page) {
@@ -74,10 +75,10 @@ fun SettingsScreen(state: AppState, controller: AppController, version: String) 
 private fun TabbedSettings(state: AppState, controller: AppController, version: String) {
     BoxWithConstraints {
         val tabsWidth = if (maxWidth < WideLayoutMinWidth) NarrowTabsWidth else TabsWidth
-        Row(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxSize().padding(end = 10.dp, bottom = 10.dp)) {
             SettingsTabs(state, controller, Modifier.width(tabsWidth))
             key(state.settingsPage) {
-                ScrollingColumn(Modifier.weight(1f)) {
+                ScrollingColumn(Modifier.weight(1f).fillMaxHeight().clip(PageShape).background(MaterialTheme.colorScheme.surface)) {
                     Column(
                         modifier = Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = 24.dp, vertical = 16.dp),
                         verticalArrangement = Arrangement.spacedBy(18.dp),
