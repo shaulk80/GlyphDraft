@@ -1,0 +1,1220 @@
+/* M11 mock-up. The colours come from the app icon (teal 0F4C5C, amber FFC857); the shapes are those of Material 3. */
+
+#app {
+  --ground: #e6eced;
+  --pane: #ffffff;
+  --ink: #152226;
+  --soft: #4c5f65;
+  --line: #bccacd;
+  --edge: #9fb0b4;
+  --main: #0f4c5c;
+  --tone: #cfe3e7;
+  --on-tone: #0b3642;
+  --hint: #ffedc2;
+  --on-hint: #3d2c00;
+  --warn: #ffc857;
+  color-scheme: light;
+}
+
+#app[data-theme='dark'] {
+  --ground: #0d1719;
+  --pane: #172427;
+  --ink: #e2ebed;
+  --soft: #a5b8bd;
+  --line: #3a4d52;
+  --edge: #5c7278;
+  --main: #8fd0e0;
+  --tone: #24434b;
+  --on-tone: #d3ebf0;
+  --hint: #45360f;
+  --on-hint: #ffe9b8;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  #app[data-theme='system'] {
+    --ground: #0d1719;
+    --pane: #172427;
+    --ink: #e2ebed;
+    --soft: #a5b8bd;
+    --line: #3a4d52;
+    --edge: #5c7278;
+    --main: #8fd0e0;
+      --tone: #24434b;
+    --on-tone: #d3ebf0;
+    --hint: #45360f;
+    --on-hint: #ffe9b8;
+    color-scheme: dark;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  display: flex;
+  flex-direction: column;
+  background: #8d999c;
+  font: 15px/1.5 'Segoe UI', Roboto, system-ui, sans-serif;
+}
+
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 2px solid var(--main, #0f4c5c);
+  outline-offset: 2px;
+}
+
+/* The review bar is not part of the app. */
+.review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 6px 14px;
+  background: #22292b;
+  color: #f1f4f4;
+  font-size: 14px;
+}
+
+.review button,
+.review select {
+  min-height: 32px;
+  padding: 2px 12px;
+  border: 1px solid #7c888b;
+  border-radius: 4px;
+  background: #22292b;
+}
+
+.review [aria-pressed='true'] {
+  background: #f1f4f4;
+  color: #22292b;
+}
+
+.review .views {
+  display: flex;
+  gap: 4px;
+}
+
+.review .about {
+  color: #c0cacc;
+}
+
+#app {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  color: var(--ink);
+}
+
+#app.is-pc {
+  overflow-x: auto;
+}
+
+#app.is-phone {
+  display: grid;
+  place-items: center;
+  overflow: auto;
+  padding: 12px;
+}
+
+/* ---- Shared pieces ---- */
+
+.row,
+.head,
+.acts,
+.chips,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.acts {
+  gap: 0;
+}
+
+.end {
+  justify-content: flex-end;
+}
+
+.gap {
+  flex: 1;
+}
+
+.even > button {
+  flex: 1;
+}
+
+.small,
+small {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+small {
+  display: block;
+}
+
+#app button {
+  min-height: 38px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: none;
+  white-space: nowrap;
+}
+
+/* Icons stand before the words of a button. */
+#app button:has(> svg) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+#app button > svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+}
+
+#app button > svg + svg {
+  margin-left: -3px;
+}
+
+#app button:disabled {
+  opacity: 0.42;
+  cursor: default;
+}
+
+#app button.text {
+  padding-inline: 10px;
+  color: var(--main);
+  font-weight: 600;
+}
+
+/* The main buttons and a chosen chip look the same. */
+#app button.main,
+#app button.chip[aria-pressed='true'] {
+  border-color: var(--edge);
+  background: var(--tone);
+  color: var(--on-tone);
+  font-weight: 600;
+}
+
+#app button.outlined {
+  border-color: var(--edge);
+  background: var(--pane);
+  color: var(--on-tone);
+  font-weight: 600;
+}
+
+#app button.link {
+  min-height: 24px;
+  padding: 0 4px;
+  color: var(--main);
+  text-decoration: underline;
+}
+
+#app button.chip {
+  min-height: 34px;
+  padding: 4px 14px;
+  border-color: var(--edge);
+}
+
+#app button.tool {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  padding: 0;
+}
+
+#app button.tool.wide {
+  display: inline-flex;
+  align-items: center;
+  width: auto;
+  padding-inline: 10px;
+}
+
+#app button.round {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border-color: var(--edge);
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.tag {
+  padding: 1px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.tag.strong {
+  color: var(--ink);
+}
+
+.tag.warn {
+  border-color: transparent;
+  background: var(--warn);
+  color: #2c2000;
+  font-weight: 600;
+}
+
+.hint {
+  display: grid;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--hint);
+  color: var(--on-hint);
+}
+
+.hint.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#app .hint button.outlined {
+  background: transparent;
+  border-color: currentColor;
+  color: inherit;
+}
+
+.field {
+  display: grid;
+  gap: 2px;
+}
+
+.field > span {
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.field select,
+.field input {
+  width: 100%;
+  min-height: 40px;
+  padding: 4px 10px;
+  border: 1px solid var(--soft);
+  border-radius: 6px;
+  background: var(--pane);
+}
+
+.switch,
+.radio {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding-block: 4px;
+  cursor: pointer;
+}
+
+.switch input,
+.radio input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 2px 0 0;
+  accent-color: var(--main);
+}
+
+.switch.off {
+  color: var(--soft);
+  cursor: default;
+}
+
+.progress {
+  display: grid;
+  gap: 4px;
+}
+
+.progress .bar {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--tone);
+  overflow: hidden;
+}
+
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--main);
+}
+
+/* ---- Panes ---- */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 14px;
+  background: var(--pane);
+  overflow: hidden;
+}
+
+.scrolls {
+  overflow-y: auto;
+}
+
+.head h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.area {
+  flex: 1;
+  min-height: 60px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink);
+  font: 16px/1.6 'Segoe UI', Roboto, system-ui, sans-serif;
+  white-space: pre-wrap;
+  overflow-y: auto;
+  resize: none;
+}
+
+.area.out,
+.area.lines {
+  border-color: transparent;
+  background: var(--ground);
+}
+
+.area.old {
+  color: var(--soft);
+}
+
+.area.blank {
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line);
+  color: var(--soft);
+  text-align: center;
+}
+
+.area::placeholder {
+  color: var(--soft);
+  opacity: 1;
+}
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 8px;
+}
+
+.preview {
+  position: relative;
+  flex: 1;
+  min-height: 90px;
+  border-radius: 8px;
+  background: var(--ground);
+  overflow: hidden;
+}
+
+.preview.empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  padding: 16px;
+  border: 2px dashed var(--line);
+  text-align: center;
+}
+
+.preview.image {
+  cursor: grab;
+  touch-action: none;
+}
+
+.paper {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 620px;
+  padding: 44px 48px;
+  background: #fbf6e6;
+  color: #1c2f66;
+  font: 27px/1.62 'Segoe Print', 'Comic Sans MS', cursive;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.paper.dark {
+  background: #2d2a24;
+  color: #17140f;
+}
+
+.tools {
+  display: flex;
+}
+
+.preview.audio {
+  display: grid;
+  align-content: center;
+  gap: 14px;
+  padding: 16px;
+}
+
+.transport,
+.seek {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.seek input {
+  flex: 1;
+  max-width: 420px;
+  accent-color: var(--main);
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(190px, 40%), 1fr));
+  gap: 10px 14px;
+  align-items: end;
+}
+
+.options .place,
+.options .switch {
+  grid-column: 1 / -1;
+}
+
+/* ---- PC ---- */
+
+.window {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 940px;
+  height: 100%;
+  background: var(--ground);
+}
+
+.caption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 30px;
+  padding-left: 10px;
+  background: var(--pane);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+
+.caption i {
+  width: 42px;
+  text-align: center;
+  font-style: normal;
+  color: var(--soft);
+}
+
+.logo {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  background: #0f4c5c;
+  color: #ffc857;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.menubar {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  padding-inline: 6px;
+  background: var(--pane);
+}
+
+.menu {
+  position: relative;
+}
+
+#app .menuhead,
+#app .menulist button {
+  min-height: 28px;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+
+#app .menuhead:hover,
+#app .menuhead[aria-expanded='true'],
+#app .menulist button:hover:not(:disabled),
+#app .menulist button:focus-visible {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.menulist {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 310px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 0 0 8px 8px;
+  background: var(--pane);
+  box-shadow: 0 8px 20px rgb(0 0 0 / 0.25);
+}
+
+#app .menulist button {
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  width: 100%;
+  min-height: 32px;
+  text-align: left;
+}
+
+.menulist i {
+  font-style: normal;
+}
+
+.menulist hr {
+  margin: 4px 8px;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+kbd {
+  font: inherit;
+  font-size: 13px;
+  color: var(--soft);
+}
+
+.menulist button:hover kbd {
+  color: inherit;
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 24px;
+  margin: 0;
+}
+
+.keys dd {
+  margin: 0;
+}
+
+.actions {
+  padding: 8px 14px;
+}
+
+.actions h2 {
+  font-size: 18px;
+}
+
+.busy {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: 12px;
+}
+
+.panes {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  padding: 0 10px 10px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.column.left {
+  flex: 0 0 var(--v);
+}
+
+.column.right {
+  flex: 1;
+}
+
+.column .pane {
+  border-radius: 12px;
+}
+
+.left > .pane:first-child {
+  flex: 0 0 var(--l);
+}
+
+.right > .pane:first-child {
+  flex: 0 0 var(--r);
+}
+
+.column > .pane:last-child {
+  flex: 1;
+}
+
+.divider {
+  position: relative;
+  flex: 0 0 10px;
+  touch-action: none;
+}
+
+.divider::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 36px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--line);
+}
+
+.divider.horizontal {
+  cursor: row-resize;
+}
+
+.divider.vertical {
+  cursor: col-resize;
+}
+
+.divider.vertical::after {
+  width: 4px;
+  height: 36px;
+}
+
+.divider:hover::after,
+.divider:focus-visible::after {
+  background: var(--main);
+}
+
+/* ---- Settings ---- */
+
+.settings {
+  flex: 1;
+  display: flex;
+  gap: 10px;
+  min-height: 0;
+  padding: 0 10px 10px;
+}
+
+.settings nav {
+  display: flex;
+  flex: 0 0 210px;
+  flex-direction: column;
+  gap: 4px;
+}
+
+#app .settings nav button {
+  border-radius: 10px;
+  text-align: left;
+}
+
+#app .settings nav button[aria-selected='true'] {
+  background: var(--tone);
+  color: var(--on-tone);
+  font-weight: 600;
+}
+
+.page {
+  flex: 1;
+  padding: 16px 24px 28px;
+  border-radius: 12px;
+  background: var(--pane);
+}
+
+.page > * {
+  max-width: 720px;
+}
+
+.page > * + * {
+  margin-top: 18px;
+}
+
+.page h2 {
+  font-size: 22px;
+}
+
+.block {
+  display: grid;
+  gap: 8px;
+}
+
+.block h3 {
+  font-size: 16px;
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  min-height: 46px;
+  padding-block: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.item > span:first-child {
+  flex: 1 1 180px;
+}
+
+.field.wide {
+  max-width: 460px;
+}
+
+details p {
+  margin-top: 8px;
+}
+
+summary {
+  cursor: pointer;
+  color: var(--main);
+  font-weight: 600;
+}
+
+/* ---- Phone ---- */
+
+.phone {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 390px;
+  height: 800px;
+  border: 8px solid #14191a;
+  border-radius: 34px;
+  background: var(--pane);
+  overflow: hidden;
+}
+
+.phone * {
+  scrollbar-width: thin;
+}
+
+.phone.land {
+  width: 816px;
+  height: 406px;
+}
+
+.top {
+  display: grid;
+  grid-template: 52px / 1fr auto;
+  align-items: center;
+}
+
+.top.plain {
+  display: flex;
+  min-height: 56px;
+  gap: 8px;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-title {
+  padding-left: 16px;
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.plain .bar-title {
+  padding: 0;
+}
+
+#app .phone button.tool {
+  min-width: 48px;
+  height: 48px;
+}
+
+#app .langline {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 5px 12px;
+  border-radius: 12px;
+  background: var(--tone);
+  color: var(--on-tone);
+  text-align: left;
+  white-space: normal;
+}
+
+.langline small {
+  color: inherit;
+  line-height: 1.3;
+}
+
+.tabs {
+  flex: none;
+  display: flex;
+  align-self: stretch;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+  background: var(--pane);
+}
+
+/* Everything between the title and the action buttons. It scrolls only while the options are unfolded. */
+.middle {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.middle > .pane {
+  flex: 1;
+  min-height: 0;
+}
+
+.middle.open {
+  overflow-y: auto;
+}
+
+.middle.open > .tabs {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.middle.open > .pane {
+  flex: none;
+  height: 480px;
+}
+
+#app .open > .langline,
+#app .land .langline[aria-expanded='true'] {
+  margin-bottom: 0;
+  border-radius: 12px 12px 0 0;
+}
+
+.unfolded {
+  flex: none;
+  margin: 0 12px 8px;
+  padding: 12px;
+  border: 1px solid var(--tone);
+  border-top: 0;
+  border-radius: 0 0 12px 12px;
+}
+
+.phone:not(.land) .unfolded .options {
+  grid-template-columns: 1fr;
+}
+
+#app .tabs button {
+  flex: 1;
+  border-radius: 0;
+  padding-inline: 6px;
+  color: var(--soft);
+  font-weight: 600;
+}
+
+#app .tabs button[aria-selected='true'] {
+  border-bottom: 3px solid var(--main);
+  color: var(--main);
+}
+
+.dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--warn);
+  border: 1px solid #7a5600;
+}
+
+.phone .acts button {
+  padding-inline: 7px;
+}
+
+.strip {
+  flex: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.strip .preview {
+  height: 130px;
+  border-radius: 0;
+}
+
+.strip .preview.audio {
+  height: 116px;
+  gap: 4px;
+  padding: 8px;
+}
+
+#app .strip .fold {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  padding: 2px 12px;
+  border-radius: 0;
+  font-size: 13px;
+}
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 14px;
+  border-top: 1px solid var(--line);
+}
+
+#app .bottom button {
+  min-height: 46px;
+  padding-inline: 10px;
+}
+
+#app .bottom .main {
+  flex: 1 1 auto;
+}
+
+.keyboard {
+  display: none;
+  place-items: center;
+  flex: 0 0 250px;
+  background: #cfd6d8;
+  color: #3a4649;
+}
+
+/* While the text is edited the keyboard takes the room of everything but the source, the head and the text. */
+.phone:has(#text:focus):not(.land) .keyboard {
+  display: grid;
+}
+
+.phone:has(#text:focus):not(.land) .langline,
+.phone:has(#text:focus):not(.land) .unfolded,
+.phone:has(#text:focus):not(.land) .bottom,
+.phone:has(#text:focus):not(.land) .tab-text > .chips,
+.phone:has(#text:focus):not(.land) .tab-text > .hint,
+.phone:has(#text:focus):not(.land) .tab-text > .foot {
+  display: none;
+}
+
+.phone:has(#text:focus):not(.land) .middle > .pane {
+  flex: 1;
+  height: auto;
+}
+
+.phone .page {
+  border-radius: 0;
+  padding: 16px;
+  overflow-y: auto;
+}
+
+.phone .page.list {
+  padding: 0;
+}
+
+.phone .page.list > * + * {
+  margin-top: 0;
+}
+
+#app .listrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  min-height: 68px;
+  border-radius: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-size: 16px;
+  white-space: normal;
+}
+
+.land .top:not(.plain) {
+  grid-template: 54px / 1fr 300px auto;
+}
+
+.land .middle.open > .pane {
+  height: 270px;
+}
+
+.land .unfolded {
+  margin-top: 8px;
+  border-top: 1px solid var(--tone);
+  border-radius: 12px;
+}
+
+#app .land .langline {
+  margin: 0 8px;
+}
+
+.land .langline small {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.land .pane.tab-source {
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / auto minmax(0, 1fr);
+}
+
+.land .tab-source > :not(:nth-child(-n + 2)) {
+  grid-column: 1 / -1;
+}
+
+.land .pane.tab-text {
+  display: grid;
+  grid-template: 'strip head' auto 'strip body' minmax(0, 1fr) 'strip foot' auto / 280px minmax(0, 1fr);
+}
+
+.land .pane.tab-text:not(:has(.strip)) {
+  grid-template-columns: 0 minmax(0, 1fr);
+}
+
+.land .pane.tab-text > * {
+  grid-column: 2;
+}
+
+.land .pane.tab-text > .strip {
+  grid-area: strip;
+  display: flex;
+  flex-direction: column;
+}
+
+.land .strip .preview {
+  flex: 1;
+  height: auto;
+}
+
+/* ---- Dialogs, notice ---- */
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgb(0 0 0 / 0.45);
+}
+
+.dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(520px, 100%);
+  max-height: 100%;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--pane);
+}
+
+.dialog h2 {
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.words {
+  display: grid;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.words .small {
+  overflow-wrap: anywhere;
+}
+
+.snack {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  bottom: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 6px 8px 6px 18px;
+  border-radius: 10px;
+  background: #22292b;
+  color: #f1f4f4;
+  transform: translateX(-50%);
+}
+
+#app .snack button.text {
+  color: #ffc857;
+}
+
+.phone .snack {
+  bottom: 76px;
+}
+
+/* On a real phone the mock-up is the screen itself: no frame, and the phone's own keyboard. */
+@media (max-width: 600px), (max-height: 480px) {
+  .review .about,
+  .review strong,
+  .review label {
+    display: none;
+  }
+
+  .review select {
+    flex: 1;
+  }
+
+  #app.is-phone {
+    display: block;
+    padding: 0;
+  }
+
+  .phone,
+  .phone.land {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .phone:has(#text:focus):not(.land) .keyboard {
+    display: none;
+  }
+}

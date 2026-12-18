@@ -1,33 +1,35 @@
 # GlyphDraft: status
 
-Updated: 2026-12-16. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-18. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
-M0 to M10 are done; the latest release is `v0.8.0` (online speech, OpenAI and Gemini), see Releases for the rest. Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-M6 (camera): no live reading (decision 0043). Hand test on the phone 2026-12-08: nothing to fix; accepted: a flat, sideways phone gives a sideways photo, and CameraX's temporary file.
+**M11 (studio UI for PC and phone) is planned and agreed with the owner 2026-12-18 (`docs/plan.md`); no app code yet.** Task 1, the clickable mock-up, is in `docs/mockups/m11/` (open `index.html` in a browser); the owner approved it 2026-12-18.
 
 ## Next
 
-M7 (online translation) and M8 (Claude model choice) are released, hand tests passed. The paid real-API tests have not run with M8's final requests; the hand test made real calls through them.
+**M11 task 2: the work session** (source, text, edits and translation in one state, split out of `AppController`). The mock-up is the reference for every screen, its words and its shortcuts; what it adds is under "Agreed" in the plan.
 
-M9 (online speech, decisions 0050, 0051) is released in 0.8.0. Hand test 2026-12-13 on the phone and the computer (`docs/manual/m9.md`): 30 of 31 rows OK, nothing to fix. Accepted: Gemini refused the 1-hour file on a free key (cause unknown; OpenAI took 2 min); OpenAI reads one noisy Hebrew recording wrong.
+Found in the code while planning:
+- Back from Result goes to Home with the result still in `AppState`, but Home cannot reopen it: that is why the phone "starts from the beginning".
+- Only `runningText` is translated; `text` (the page's lines) is what the screen shows today.
+- Consent to a service can be given but not withdrawn. The desktop window opens at Compose's default size.
+- The desktop audio decoder only reads forward (`AudioSamples.read`), so seeking is the open question of the player (task 8).
 
-M10 (OpenAI and Gemini for reading and translating, decision 0052) is released in 0.8.0. Hand test 2026-12-16 on the phone and the computer (`docs/manual/m10.md`): all 33 rows OK, no clear winner of the three services. Two findings: one page loses its lines in translation with every model (accepted); for a picture with no text Claude answers a sentence, which is translated (#154). Real cost (about 10 US cents estimated): read the usage pages later. **Next: not chosen** (the owner's call). Unscheduled: #125 (`heb` misreads numbers, loses parts of lines), #101 (Hebrew speech).
+## Known limits and accepted findings
 
-## Other work and known limits
-
-- #129 (decision 0048): builds ask Google's mirror of Maven Central first, and the retry logs with `--info`. If the flake returns, the log of the retry names the server.
-- `v0.4.0` on the owner's phone 2026-12-06: all ok (`android-device.md`).
-- #100 (decision 0042, closed): choose and remove a speech model in Settings; ok on the phone 2026-12-08.
-- Audio (decisions 0035 to 0038): own voice base/small: en 11/5 %, ru 22/4, he 62/35. Hebrew speech: #101. #93: noise without speech can give a made-up sentence. The desktop refuses MP3 below 32 kHz. Accepted: M5 findings 2, 3, MP3, #93.
-- Handwriting on the device (decision 0023): English good (2.8 % CER), Russian experimental (19.7), Hebrew poor (64.1); the online reader (decisions 0024 to 0026) is off by default. `de-03` stays a known issue (decision 0030).
-- #30 (Linux window icon) is parked until seen on a native Linux desktop. #69: decoding an image on the desktop writes a temp copy.
+- M10: one page loses its lines in translation with every model (accepted); Claude answers a picture without text by a sentence, which is translated (#154). Real cost (about 10 US cents estimated): read the usage pages later.
+- M9: Gemini refused the 1-hour file on a free key (cause unknown); OpenAI reads one noisy Hebrew recording wrong.
+- M8: the paid real-API tests have not run with its final requests; the hand test made real calls through them.
+- Audio (decisions 0035 to 0038): Hebrew speech is poor (#101); noise can give a made-up sentence (#93); the desktop refuses MP3 below 32 kHz.
+- Handwriting on the device (decision 0023): English good, Russian experimental, Hebrew poor. `heb` misreads numbers and loses parts of lines (#125).
+- Camera (decision 0043): a flat, sideways phone gives a sideways photo.
+- Android: state is lost when the OS kills the background process (M11 task 10 keeps the text). Tried on one phone only.
+- #30 (Linux window icon) is parked. #69: decoding an image on the desktop writes a temp copy. CI flakes: #122, #127 (decision 0048).
 
 ## Open
 
 - Trademark search 2026-12-02: no conflict (decision 0029); repeat before a store listing.
 - `stacks/kotlin-multiplatform.md` for the newproject skill is not written (owner's call).
-- Android on a real device: one phone only. Linux hand-tested 2026-11-22 and 2026-11-25.
-- Android: state is lost when the OS kills the background process (only rotation is handled).
