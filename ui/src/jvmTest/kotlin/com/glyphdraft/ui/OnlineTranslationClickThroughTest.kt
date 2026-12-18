@@ -32,6 +32,8 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.ui.state.TextOrigin
 import kotlinx.coroutines.CoroutineScope
@@ -111,23 +113,19 @@ class OnlineTranslationClickThroughTest {
         runComposeUiTest {
             setContent { App(controller, "test") }
 
-            click("Settings")
-            waitForText("Translation")
-            onNodeWithText(TRANSLATE_ON_DEVICE_NOTE).assertExists()
-            click(onlineTranslationLabel(translatorInfo))
-            waitForText(translationLeavesDeviceNote(translatorInfo))
-            onNodeWithText(translatorInfo.dataUse).assertExists()
-            onNodeWithText(keyLine(KeyStatus.Missing, TRANSLATION_ONLINE_USE)).assertExists()
-            onNodeWithText(TRANSLATE_ON_DEVICE_NOTE).assertDoesNotExist()
-            click("← Back")
+            openSettings(SettingsPage.Translation)
+            click(onlineLabel(translatorInfo.name))
+            waitForText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name))
+            onNodeWithText(keyUseLine(translatorInfo.name, KeyStatus.Missing)).assertExists()
+            backHome()
 
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
-            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertDoesNotExist()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertDoesNotExist()
             // Japanese is not a target of any model; the online translator takes it.
             click(NO_TRANSLATION_LABEL)
             click("Japanese")
-            waitForText(translationLeavesDeviceNote(translatorInfo))
+            waitForText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name))
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(translationConsentTitle(translatorInfo))
@@ -154,10 +152,10 @@ class OnlineTranslationClickThroughTest {
             assertEquals(2, online.calls)
 
             click("← Back")
-            click("Settings")
-            click(TRANSLATE_ON_DEVICE_LABEL)
-            click("← Back")
-            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertDoesNotExist()
+            openSettings(SettingsPage.Translation)
+            click(ON_DEVICE_LABEL)
+            backHome()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertDoesNotExist()
         }
 
     @Test
@@ -165,10 +163,9 @@ class OnlineTranslationClickThroughTest {
         runComposeUiTest {
             setContent { App(controller, "test") }
 
-            click("Settings")
-            click(onlineTranslationLabel(translatorInfo))
-            waitForText(TEXT_ASKED_APART_NOTE)
-            click("← Back")
+            openSettings(SettingsPage.Translation)
+            click(onlineLabel(translatorInfo.name))
+            backHome()
 
             // The text of an image is agreed to first.
             click("Choose image…")
@@ -186,7 +183,7 @@ class OnlineTranslationClickThroughTest {
             click("Choose audio file…")
             waitForText("talk.wav", substring = true)
             onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
-            onNodeWithText(translationLeavesDeviceNote(translatorInfo)).assertExists()
+            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertExists()
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(translationConsentTitle(translatorInfo, TextOrigin.Audio))
@@ -203,9 +200,9 @@ class OnlineTranslationClickThroughTest {
     fun aTypedTextIsAskedForApartBeforeItGoesOnline() =
         runComposeUiTest {
             setContent { App(controller, "test") }
-            click("Settings")
-            click(onlineTranslationLabel(translatorInfo))
-            click("← Back")
+            openSettings(SettingsPage.Translation)
+            click(onlineLabel(translatorInfo.name))
+            backHome()
 
             click(TYPE_TEXT_LABEL)
             click(AUTO_DETECT_LABEL)

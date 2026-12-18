@@ -1,87 +1,191 @@
 package com.glyphdraft.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.core.ThemeMode
+import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.SettingsPage
+import com.glyphdraft.ui.state.offeredSettingsPages
 
-/** Where images are read, speech is written down and text is translated, the theme, the default language and translation, and the language models. */
+private val TabsWidth: Dp = 210.dp
+private val NarrowTabsWidth: Dp = 132.dp
+private val OverviewRowMinHeight: Dp = 64.dp
+private val TabShape = RoundedCornerShape(10.dp)
+
+internal fun titleOf(page: SettingsPage): String =
+    when (page) {
+        SettingsPage.Overview -> "Settings"
+        SettingsPage.ApiKeys -> "API keys"
+        SettingsPage.General, SettingsPage.Reading, SettingsPage.Speech, SettingsPage.Translation, SettingsPage.About -> page.name
+    }
+
+/** The pages of Settings: tabs beside the open page on a computer; on a phone a list, and each page on a screen of its own. */
 @Composable
 fun SettingsScreen(state: AppState, controller: AppController, version: String) {
-    CenteredColumn {
-        // First, because these decide what leaves the device.
-        ReadingSection(state, controller)
-        OnlineSpeechSection(state, controller)
-        OnlineTranslationSection(state, controller)
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Theme", style = MaterialTheme.typography.titleMedium)
-            for (mode in ThemeMode.entries) {
-                RadioOption(mode.name, selected = state.settings.theme == mode, onSelect = { controller.setTheme(mode) })
+    Column(Modifier.fillMaxSize()) {
+        // Above the scrolling page, so that it shows also when the button that caused it is far down.
+        ScreenNotice(state, controller)
+        if (state.layout == AppLayout.Pc) {
+            TabbedSettings(state, controller, version)
+        } else {
+            // Keyed, so that each page opens at its top.
+            key(state.settingsPage) {
+                ScrollingColumn { CenteredColumn { SettingsPageContent(state, controller, version) } }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("Default language", style = MaterialTheme.typography.titleMedium)
-            LanguageDropdown(
-                selected = state.settings.defaultLanguage,
-                state = state,
-                enabled = true,
-                onSelected = controller::setDefaultLanguage,
-            )
-        }
-        DefaultTargetSection(state, controller)
-        ModelPackSection(state, controller)
-        CreditsSection(state)
-        Text("GlyphDraft $version", style = MaterialTheme.typography.bodySmall)
     }
 }
 
-/**
- * The CC-BY 4.0 attribution for the translation models (shown when the models can translate at all; the README has the
- * same words) and the credit for the speech models (when the app takes audio).
- */
 @Composable
-private fun CreditsSection(state: AppState) {
-    val credits = listOfNotNull(TRANSLATION_CREDITS.takeIf { state.targets.isNotEmpty() }, SPEECH_CREDITS.takeIf { state.offersAudio })
-    if (credits.isEmpty()) {
-        return
-    }
-
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text("Credits", style = MaterialTheme.typography.titleMedium)
-        for (credit in credits) {
-            Text(credit)
+private fun TabbedSettings(state: AppState, controller: AppController, version: String) {
+    BoxWithConstraints {
+        val tabsWidth = if (maxWidth < WideLayoutMinWidth) NarrowTabsWidth else TabsWidth
+        Row(Modifier.fillMaxSize()) {
+            SettingsTabs(state, controller, Modifier.width(tabsWidth))
+            key(state.settingsPage) {
+                ScrollingColumn(Modifier.weight(1f)) {
+                    Column(
+                        modifier = Modifier.widthIn(max = ContentMaxWidth).padding(horizontal = 24.dp, vertical = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(18.dp),
+                    ) {
+                        Text(
+                            titleOf(state.settingsPage),
+                            style = MaterialTheme.typography.titleLarge,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        SettingsPageContent(state, controller, version)
+                    }
+                }
+            }
         }
     }
 }
 
-/**
- * Translation models are OPUS-MT models by the Helsinki-NLP group (CC-BY 4.0 or Apache 2.0, treated as CC-BY 4.0), converted
- * to ONNX by Xenova and, for the two Hebrew ones, by a community uploader (decisions 0012 and 0016).
- */
-internal const val TRANSLATION_CREDITS =
-    "Translation uses OPUS-MT models by Helsinki-NLP (University of Helsinki), licensed CC-BY 4.0, " +
-        "converted to ONNX by Xenova and, for the Hebrew models, by R4kSo1997. Changes: int8 quantization and conversion only."
-
-/** Shown when the models can translate at all; changing it also preselects the target on the Home screen. */
 @Composable
-private fun DefaultTargetSection(state: AppState, controller: AppController) {
-    if (state.targets.isEmpty()) {
-        return
+private fun SettingsTabs(state: AppState, controller: AppController, modifier: Modifier) {
+    Column(
+        modifier = modifier.fillMaxHeight().verticalScroll(rememberScrollState()).selectableGroup().padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        for (page in state.offeredSettingsPages) {
+            SettingsTab(titleOf(page), selected = page == state.settingsPage) { controller.showSettingsPage(page) }
+        }
+    }
+}
+
+@Composable
+private fun SettingsTab(title: String, selected: Boolean, onSelect: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    Text(
+        title,
+        color = if (selected) colors.onSecondaryContainer else colors.onSurface,
+        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clip(TabShape)
+                .background(if (selected) colors.secondaryContainer else Color.Transparent)
+                .selectable(selected = selected, role = Role.Tab, onClick = onSelect)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+    )
+}
+
+@Composable
+private fun SettingsPageContent(state: AppState, controller: AppController, version: String) {
+    when (state.settingsPage) {
+        SettingsPage.Overview -> SettingsOverview(state, controller, version)
+        SettingsPage.General -> GeneralSettings(state, controller)
+        SettingsPage.Reading -> StepSettings(OnlineStep.Reading, state, controller)
+        SettingsPage.Speech -> StepSettings(OnlineStep.Speech, state, controller)
+        SettingsPage.Translation -> StepSettings(OnlineStep.Translation, state, controller)
+        SettingsPage.ApiKeys -> ApiKeySettings(state, controller)
+        SettingsPage.About -> AboutSettings(state, version)
+    }
+}
+
+/** The phone's list of pages; under each what is set there, so that it is seen without opening the page. */
+@Composable
+private fun SettingsOverview(state: AppState, controller: AppController, version: String) {
+    Column {
+        for (page in state.offeredSettingsPages) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { controller.showSettingsPage(page) }
+                        .heightIn(min = OverviewRowMinHeight)
+                        .padding(vertical = 8.dp),
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(titleOf(page))
+                    Text(summaryOf(page, state, version), style = MaterialTheme.typography.bodySmall)
+                }
+                Chevron(Modifier.padding(horizontal = 8.dp))
+            }
+            HorizontalDivider()
+        }
+    }
+}
+
+internal fun summaryOf(page: SettingsPage, state: AppState, version: String): String =
+    when (page) {
+        SettingsPage.Overview -> ""
+        SettingsPage.General -> generalSummary(state)
+        SettingsPage.Reading -> placeSummary(OnlineStep.Reading, state)
+        SettingsPage.Speech -> placeSummary(OnlineStep.Speech, state)
+        SettingsPage.Translation -> placeSummary(OnlineStep.Translation, state)
+        SettingsPage.ApiKeys -> keysSummary(state)
+        SettingsPage.About -> "Version $version, credits"
     }
 
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text("Default translation", style = MaterialTheme.typography.titleMedium)
-        TargetDropdown(
-            selected = state.settings.defaultTarget,
-            source = null,
-            state = state,
-            enabled = true,
-            onSelected = controller::setDefaultTarget,
-        )
-    }
+private fun generalSummary(state: AppState): String {
+    val settings = state.settings
+    val from = settings.defaultLanguage?.displayName ?: AUTO_DETECT_LABEL.lowercase()
+    val to = settings.defaultTarget?.displayName ?: NO_TRANSLATION_LABEL.lowercase()
+    return "Theme: ${settings.theme.name.lowercase()}, $from → $to"
+}
+
+private fun placeSummary(step: OnlineStep, state: AppState): String {
+    val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
+    return if (service == null) ON_DEVICE_LABEL else onlineLabel(service.name)
+}
+
+private fun keysSummary(state: AppState): String {
+    val stored = state.onlineServices.count { state.keys[it.id] == KeyStatus.Stored }
+    return "$stored of ${state.onlineServices.size} stored"
 }
