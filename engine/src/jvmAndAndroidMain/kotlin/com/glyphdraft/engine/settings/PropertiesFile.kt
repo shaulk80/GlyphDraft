@@ -13,7 +13,7 @@ import java.util.Properties
  * a crash during a write leaves the previous content intact. Calls block; the stores run them on an I/O dispatcher and
  * report the failures.
  */
-internal class PropertiesFile(private val file: Path) {
+class PropertiesFile(private val file: Path) {
     /** Empty when there is no file yet. */
     fun read(): Outcome<Properties> {
         val properties = Properties()
