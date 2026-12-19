@@ -44,7 +44,7 @@ Part 1, shared base and PC, released as `v0.9.0` (one pull request per task, `do
 6. **PC window:** the saved state is in the data folder; a position on a monitor that is gone falls back to the main one. Drag and drop, the shortcuts of the mock-up's menu (also with a Hebrew or Russian keyboard layout).
 7. **Image preview:** zoom, pan, correct rotation; shared with the phone.
 8. **Audio player:** first a short trial of seeking in a one-hour MP3 on the PC, then play, pause and seek on both platforms.
-9. **Docs and hand test on the PC,** plus a phone check of tasks 2 and 4; then `/release 0.9.0`.
+9. **Docs and hand test on the PC,** plus a phone check of tasks 2, 4, 7 and 8; then `/release 0.9.0`.
 
 Part 2, phone, released as `v0.10.0`:
 10. **Phone workspace:** the three tabs, the language line with its unfolding options, the text kept when Android closes the app.
