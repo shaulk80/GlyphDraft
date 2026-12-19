@@ -15,15 +15,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
-import androidx.compose.material3.TooltipAnchorPosition
-import androidx.compose.material3.TooltipBox
-import androidx.compose.material3.TooltipDefaults
-import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -56,6 +50,7 @@ import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SettingsScreen
 import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.TextAction
+import com.glyphdraft.ui.Tip
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Notice
@@ -166,16 +161,9 @@ private fun ActionBar(state: AppState, controller: AppController) {
 }
 
 /** Shows the keys of a button while the mouse is over it. */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun KeyTip(shortcut: Shortcut, button: @Composable () -> Unit) {
-    TooltipBox(
-        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-        tooltip = { PlainTooltip { Text(shortcut.label) } },
-        state = rememberTooltipState(),
-        focusable = false,
-        content = button,
-    )
+    Tip(shortcut.label, button)
 }
 
 @Composable
@@ -191,7 +179,7 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
                 view.sourceShare,
                 "Source and options",
                 column,
-                first = { SourcePane(state, controller, view.fileIsOver, it) },
+                first = { SourcePane(state, controller, view, it) },
                 second = { OptionsPane(state, controller, it) },
             )
         },

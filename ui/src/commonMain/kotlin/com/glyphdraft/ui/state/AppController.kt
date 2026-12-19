@@ -198,6 +198,11 @@ class AppController(
         }
     }
 
+    /** Turns the chosen image by 90 degrees clockwise, as it shows and as it is read next. */
+    fun turnImage() {
+        mutableState.update { if (it.canTurnImage) it.copy(session = it.session.withImageTurned()) else it }
+    }
+
     fun selectLanguage(language: Language?) {
         mutableState.update { it.copy(language = language) }
     }

@@ -45,6 +45,7 @@ internal class FakePicker(var outcome: Outcome<ImageInput?> = Outcome.Success(ph
 /** Waits on [gate] when set, so a test can look at the state while recognition is running. */
 internal class FakeEngine(var outcome: Outcome<RecognitionResult> = Outcome.Success(sample)) : OcrEngine {
     var gate: CompletableDeferred<Unit>? = null
+    var lastImage: ImageInput? = null
     var lastHint: Language? = null
     var lastCorrect: Boolean? = null
     var calls = 0
@@ -54,6 +55,7 @@ internal class FakeEngine(var outcome: Outcome<RecognitionResult> = Outcome.Succ
 
     override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         calls++
+        lastImage = image
         lastHint = languageHint
         lastCorrect = correct
         if (uncancellable) {

@@ -297,6 +297,9 @@ data class AppState(
     /** True when a file can be opened on the screen of a computer. */
     val canOpenFile: Boolean get() = screen == Screen.Home && !busy && !asking
 
+    /** True when the chosen image can be turned: it is the input, and nothing reads it. */
+    val canTurnImage: Boolean get() = session.source is Source.Image && !busy && !asking
+
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
     val canRecognizeAndTranslate: Boolean get() = canRecognize && target != null && target != language

@@ -107,7 +107,13 @@ fun main() {
                         layout = AppLayout.Pc,
                     )
                 }
-            App(controller, version, fileDrop = remember { DesktopFileDrop(images, audio, log) }, onExit = exit)
+            App(
+                controller,
+                version,
+                fileDrop = remember { DesktopFileDrop(images, audio, log) },
+                previews = remember { DesktopPreviewDecoder(decoder, log) },
+                onExit = exit,
+            )
         }
     }
 }

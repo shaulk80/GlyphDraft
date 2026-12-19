@@ -8,11 +8,17 @@ import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.CLEAR_LABEL
+import com.glyphdraft.ui.FIT_LABEL
 import com.glyphdraft.ui.FieldState
+import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SHOW_LINES_LABEL
 import com.glyphdraft.ui.TRANSLATE_LABEL
+import com.glyphdraft.ui.TURN_ITEM
 import com.glyphdraft.ui.UNDO_EDITS_LABEL
+import com.glyphdraft.ui.ZOOM_IN_LABEL
+import com.glyphdraft.ui.ZOOM_OUT_LABEL
+import com.glyphdraft.ui.ZOOM_STEP
 import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry
 import com.glyphdraft.ui.rememberCopier
@@ -21,6 +27,7 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Screen
 import com.glyphdraft.ui.state.SettingsPage
+import com.glyphdraft.ui.state.Source
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -49,8 +56,13 @@ private val SelectAllKeys = Shortcut(Key.A, "A", ctrl = true, owner = KeyOwner.E
 private val CopyTranslationKeys = Shortcut(Key.C, "C", ctrl = true, shift = true)
 internal val RecognizeKeys = Shortcut(Key.F5, "F5")
 internal val TranslateKeys = Shortcut(Key.F6, "F6")
-internal val RecognizeAndTranslateKeys = Shortcut(Key.Enter, "Enter", ctrl = true)
+internal val RecognizeAndTranslateKeys = Shortcut(Key.Enter, "Enter", ctrl = true, otherKeys = setOf(Key.NumPadEnter))
 private val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirst)
+
+/** The plus is typed with Shift on many keyboards; without it the same key counts too, as in a browser. */
+private val ZoomInKeys = Shortcut(Key.Equals, "+", ctrl = true, shift = null, otherKeys = setOf(Key.Plus, Key.NumPadAdd))
+private val ZoomOutKeys = Shortcut(Key.Minus, "-", ctrl = true, otherKeys = setOf(Key.NumPadSubtract))
+private val FitKeys = Shortcut(Key.Zero, "0", ctrl = true, otherKeys = setOf(Key.NumPad0))
 private val ShortcutsKeys = Shortcut(Key.F1, "F1")
 
 /** The menu bar repeats what the screen offers. In Settings only what works there can be used. */
@@ -64,7 +76,7 @@ internal fun studioMenus(state: AppState, controller: AppController, view: Studi
     return listOf(
         fileMenu(state, controller, onStudio, onExit),
         editMenu(state, controller, view, onStudio, fieldEdits, copy),
-        actionMenu(state, controller, onStudio),
+        actionMenu(state, controller, view.preview, onStudio),
         aboutMenu(state, controller, view),
     )
 }
@@ -130,7 +142,7 @@ private fun editMenu(
     )
 }
 
-private fun actionMenu(state: AppState, controller: AppController, onStudio: Boolean): Menu =
+private fun actionMenu(state: AppState, controller: AppController, preview: PreviewState, onStudio: Boolean): Menu =
     Menu(
         "Action",
         listOf(
@@ -145,8 +157,20 @@ private fun actionMenu(state: AppState, controller: AppController, onStudio: Boo
                 ),
                 MenuItem("Cancel", onStudio && state.canCancel, CancelKeys, onClick = controller::cancelRecognition),
             ),
+            imageItems(state, controller, preview, onStudio),
         ),
     )
+
+private fun imageItems(state: AppState, controller: AppController, preview: PreviewState, onStudio: Boolean): List<MenuItem> {
+    val image = (state.session.source as? Source.Image)?.input
+    val shown = onStudio && preview.shows(image)
+    return listOf(
+        MenuItem(ZOOM_IN_LABEL, shown, ZoomInKeys) { image?.let { preview.zoomBy(it, ZOOM_STEP) } },
+        MenuItem(ZOOM_OUT_LABEL, shown, ZoomOutKeys) { image?.let { preview.zoomBy(it, 1 / ZOOM_STEP) } },
+        MenuItem(FIT_LABEL, shown, FitKeys, onClick = preview::fit),
+        MenuItem(TURN_ITEM, onStudio && state.canTurnImage, onClick = controller::turnImage),
+    )
+}
 
 private fun aboutMenu(state: AppState, controller: AppController, view: StudioView): Menu =
     Menu(
