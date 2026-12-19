@@ -22,6 +22,7 @@ import com.glyphdraft.engine.online.AwtJpegEncoder
 import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
+import com.glyphdraft.engine.playback.JvmAudioPlayer
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
@@ -64,6 +65,7 @@ fun main() {
         onlineRecognition(online, audioDecoder) { recognizer, hearing ->
             LoggingSpeechRecognizer(hearing, recognizer.id) { message, cause -> logOutcome(log, message, cause) }
         }
+    val player = JvmAudioPlayer { message, cause -> logOutcome(log, message, cause) }
     removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
@@ -71,6 +73,7 @@ fun main() {
         val placed = rememberPlacedWindow(windowPlace)
         val exit = {
             placed.save()
+            player.close()
             engine.close()
             exitApplication()
         }
@@ -112,6 +115,7 @@ fun main() {
                 version,
                 fileDrop = remember { DesktopFileDrop(images, audio, log) },
                 previews = remember { DesktopPreviewDecoder(decoder, log) },
+                player = player,
                 onExit = exit,
             )
         }

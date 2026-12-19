@@ -104,7 +104,7 @@ The prices are the list prices of 2026-12-13, counted from the tokens used, not 
 
 ## Audio
 
-Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone.
+Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone. The chosen file can be played to check the text against it: play and pause, 10 seconds back or forward, or any place with the slider. It pauses when its player leaves the screen.
 
 **Formats** (the same on your device and online, because the app decodes the file itself).
 
@@ -274,7 +274,7 @@ Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by
 Download the package for your system from the [Releases page](https://github.com/shaulk80/GlyphDraft/releases) and check it against `SHA256SUMS.txt`.
 
 - **Windows (x64):** unzip, run `GlyphDraft.exe`.
-- **Linux (x64):** `tar -xzf` the archive, run `bin/GlyphDraft`.
+- **Linux (x64):** `tar -xzf` the archive, run `bin/GlyphDraft`. Playing audio needs the ALSA library (`libasound2`), which desktop systems usually have.
 - **Android:** open the `.apk` on the device and allow installs from your browser or file manager. It is signed with the project's own key, the same for every release, so an update installs over the previous version.
 
 Windows and Linux packages are not signed. Windows SmartScreen will warn ("More info", then "Run anyway").

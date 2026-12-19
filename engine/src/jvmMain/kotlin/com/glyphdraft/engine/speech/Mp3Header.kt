@@ -32,8 +32,26 @@ internal data class Mp3Header(
     fun matches(other: Mp3Header): Boolean =
         version1 == other.version1 && sampleRate == other.sampleRate && mono == other.mono
 
+    /**
+     * A frame of silence for the stream of this header. Its 192 kbit/s leave more room than the 511 bytes that the frames
+     * after it can reach back for.
+     */
+    fun silentFrame(): ByteArray {
+        val silent = copy(bitsPerSecond = KILOBITS_1[SILENT_BIT_RATE] * 1000, padding = 0)
+        val bytes = ByteArray(silent.frameBytes)
+        // MPEG-1, layer III, without a checksum.
+        bytes[0] = 0xFF.toByte()
+        bytes[1] = 0xFB.toByte()
+        bytes[2] = (((SILENT_BIT_RATE + 1) shl 4) or (RATES_1.indexOf(sampleRate) shl 2)).toByte()
+        bytes[3] = (if (mono) MONO shl 6 else 0).toByte()
+        return bytes
+    }
+
     companion object {
         const val SIZE = 4
+
+        /** 192 kbit/s in [KILOBITS_1]. */
+        private const val SILENT_BIT_RATE = 10
 
         private const val MPEG_1 = 3
         private const val MPEG_2 = 2

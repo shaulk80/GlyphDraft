@@ -3,9 +3,12 @@ package com.glyphdraft.engine.speech
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.flatMap
 import fr.delthas.javamp3.Sound
 import java.io.BufferedInputStream
+import java.io.ByteArrayInputStream
 import java.io.IOException
+import java.io.SequenceInputStream
 import kotlin.time.Duration
 
 /**
@@ -49,21 +52,56 @@ internal class Mp3PcmSource private constructor(
         private const val BLOCK_BYTES = 4608
 
         fun open(audio: AudioInput, content: AudioContent): Outcome<PcmSource> =
-            try {
-                val from = { position: Long -> BufferedInputStream(ContentInputStream(content, position)) }
-                val layout = Mp3Layout.find(audio.sizeBytes, from)
+            layout(audio, content).flatMap { decode(audio.name, content, it) }
+
+        /** Where the sound of the file is; a failure when it has none that can be read here. */
+        fun layout(audio: AudioInput, content: AudioContent): Outcome<Mp3Layout> =
+            reading(audio.name) {
+                val layout = Mp3Layout.find(audio.sizeBytes) { streamFrom(content, it) }
                 when {
                     layout == null -> damaged(audio.name, null)
                     !layout.first.version1 -> lowRate(audio.name, layout.first.sampleRate)
-                    else -> {
-                        val sound = Sound(Mp3FrameStream(from(layout.start), layout.first))
-                        Outcome.Success(Mp3PcmSource(audio.name, content, sound, layout.duration))
-                    }
+                    else -> Outcome.Success(layout)
                 }
+            }
+
+        /** The sound from the frame at [position] of the file on, after the frames in [before]. */
+        fun decode(
+            name: String,
+            content: AudioContent,
+            layout: Mp3Layout,
+            position: Long = layout.start,
+            before: ByteArray = ByteArray(0),
+        ): Outcome<PcmSource> =
+            reading(name) {
+                val frames = Mp3FrameStream(streamFrom(content, position), layout.first)
+                val sound = Sound(SequenceInputStream(ByteArrayInputStream(before), frames))
+                Outcome.Success(Mp3PcmSource(name, content, sound, layout.duration))
+            }
+
+        /** Tells [onFrame] the number of every frame and its place in the file. Success with how many there are. */
+        fun forEachFrame(name: String, content: AudioContent, layout: Mp3Layout, onFrame: (Long, Long) -> Unit): Outcome<Long> =
+            reading(name) {
+                val frames = Mp3FrameStream(streamFrom(content, layout.start), layout.first)
+                var count = 0L
+                while (frames.nextFrame() != null) {
+                    onFrame(count, layout.start + frames.framePosition)
+                    count++
+                }
+
+                Outcome.Success(count)
+            }
+
+        private fun streamFrom(content: AudioContent, position: Long) = BufferedInputStream(ContentInputStream(content, position))
+
+        /** A read that failed, and bytes that the library does not expect, are thrown by what [action] calls. */
+        private fun <T> reading(name: String, action: () -> Outcome<T>): Outcome<T> =
+            try {
+                action()
             } catch (e: IOException) {
-                damaged(audio.name, e)
+                damaged(name, e)
             } catch (e: RuntimeException) {
-                damaged(audio.name, e)
+                damaged(name, e)
             }
 
         private fun damaged(name: String, cause: Throwable?): Outcome.Failure =

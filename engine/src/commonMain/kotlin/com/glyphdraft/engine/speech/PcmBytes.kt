@@ -19,6 +19,18 @@ fun pcm16ToFloats(bytes: ByteArray, length: Int = bytes.size): FloatArray =
         ((high shl BYTE_BITS) or low) / FULL_SCALE_16
     }
 
+/** [samples] as little-endian signed 16 bit samples; what lies beyond -1 and 1 is cut off there. */
+fun floatsToPcm16(samples: FloatArray): ByteArray {
+    val bytes = ByteArray(samples.size * Short.SIZE_BYTES)
+    for ((index, sample) in samples.withIndex()) {
+        val value = (sample * FULL_SCALE_16).coerceIn(-FULL_SCALE_16, FULL_SCALE_16 - 1).toInt()
+        bytes[index * Short.SIZE_BYTES] = value.toByte()
+        bytes[index * Short.SIZE_BYTES + 1] = (value shr BYTE_BITS).toByte()
+    }
+
+    return bytes
+}
+
 /** A mono 16 bit WAV file of [samples] at [sampleRate]; what lies beyond -1 and 1 is cut off there. */
 fun wavOf(samples: FloatArray, sampleRate: Int): ByteArray {
     val dataSize = samples.size * Short.SIZE_BYTES
@@ -48,9 +60,7 @@ fun wavOf(samples: FloatArray, sampleRate: Int): ByteArray {
     number(Short.SIZE_BITS, Short.SIZE_BYTES)
     ascii("data")
     number(dataSize, Int.SIZE_BYTES)
-    for (sample in samples) {
-        number((sample * FULL_SCALE_16).coerceIn(-FULL_SCALE_16, FULL_SCALE_16 - 1).toInt(), Short.SIZE_BYTES)
-    }
+    floatsToPcm16(samples).copyInto(wav, at)
 
     return wav
 }

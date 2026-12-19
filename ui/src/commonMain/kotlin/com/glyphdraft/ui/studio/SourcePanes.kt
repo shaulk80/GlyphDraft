@@ -2,6 +2,7 @@ package com.glyphdraft.ui.studio
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -11,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -34,6 +37,7 @@ import com.glyphdraft.ui.LanguageDropdown
 import com.glyphdraft.ui.ON_DEVICE_LABEL
 import com.glyphdraft.ui.OptionDropdown
 import com.glyphdraft.ui.OutlinedAction
+import com.glyphdraft.ui.PlayerPane
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.ScrollingColumn
 import com.glyphdraft.ui.SpeechLanguageNote
@@ -80,7 +84,7 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
     }
 }
 
-/** What was opened. While a file that can be dropped is over the window, the pane says so. The player comes with M11 task 8. */
+/** What was opened. While a file that can be dropped is over the window, the pane says so. */
 @Composable
 private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
     val source = state.session.source
@@ -94,6 +98,14 @@ private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
     ) {
         if (source is Source.Image && view.preview.canShow && !view.fileIsOver) {
             ImagePane(source.input, view.preview, Modifier.fillMaxSize(), wheelZooms = true)
+            return@Surface
+        }
+
+        if (source is Source.Audio && view.sound.canShow && !view.fileIsOver) {
+            // A low pane scrolls instead of cutting the slider off.
+            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                PlayerPane(source.input, view.sound, Modifier.verticalScroll(rememberScrollState()))
+            }
             return@Surface
         }
 

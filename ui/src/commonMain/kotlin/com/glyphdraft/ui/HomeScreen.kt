@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Card
 import androidx.compose.material3.CircularProgressIndicator
@@ -27,17 +28,18 @@ import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.state.TypedText
 
 private val PictureHeight = 260.dp
+private val PlayerMinHeight = 120.dp
 
 /** Pick an image or an audio file, or go and type a text; choose the languages, then recognize, with or without translating. */
 @Composable
-internal fun HomeScreen(state: AppState, controller: AppController, preview: PreviewState) {
+internal fun HomeScreen(state: AppState, controller: AppController, preview: PreviewState, sound: SoundState) {
     BoxWithConstraints {
         val wide = maxWidth >= WideLayoutMinWidth
         CenteredColumn {
             state.session.text?.let { OpenTextButton(backToTextLabel(it), state, controller) }
             if (wide) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    InputCard(state, controller, preview, Modifier.weight(1f))
+                    InputCard(state, controller, preview, sound, Modifier.weight(1f))
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                         LanguageSection(state, controller)
                         TargetSection(state, controller)
@@ -45,7 +47,7 @@ internal fun HomeScreen(state: AppState, controller: AppController, preview: Pre
                     }
                 }
             } else {
-                InputCard(state, controller, preview, Modifier.fillMaxWidth())
+                InputCard(state, controller, preview, sound, Modifier.fillMaxWidth())
                 LanguageSection(state, controller)
                 TargetSection(state, controller)
                 RecognizeSection(state, controller)
@@ -69,13 +71,14 @@ private fun OpenTextButton(label: String, state: AppState, controller: AppContro
 }
 
 @Composable
-private fun InputCard(state: AppState, controller: AppController, preview: PreviewState, modifier: Modifier) {
+private fun InputCard(state: AppState, controller: AppController, preview: PreviewState, sound: SoundState, modifier: Modifier) {
     Card(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(if (state.takesAudio) "1. Audio" else "1. Image", style = MaterialTheme.typography.titleMedium)
             InputChoice(state, controller)
             Text(describeInput(state), style = MaterialTheme.typography.bodyMedium)
             ChosenPicture(state, controller, preview)
+            ChosenSound(state, sound)
             OutlinedAction(
                 pickLabel(state),
                 onClick = if (state.takesAudio) controller::pickAudio else controller::pickImage,
@@ -105,6 +108,19 @@ private fun ChosenPicture(state: AppState, controller: AppController, preview: P
         ImagePane(source.input, preview)
     }
     ImageTools(source.input, preview, state.canTurnImage, controller::turnImage)
+}
+
+/** The audio that is written down next. */
+@Composable
+private fun ChosenSound(state: AppState, sound: SoundState) {
+    val source = state.session.source
+    if (source !is Source.Audio || !sound.canShow) {
+        return
+    }
+
+    Surface(color = MaterialTheme.colorScheme.surfaceVariant, shape = ButtonShape) {
+        PlayerPane(source.input, sound, Modifier.fillMaxWidth().heightIn(min = PlayerMinHeight))
+    }
 }
 
 internal fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)

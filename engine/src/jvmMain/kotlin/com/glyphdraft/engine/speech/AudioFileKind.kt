@@ -1,5 +1,8 @@
 package com.glyphdraft.engine.speech
 
+import com.glyphdraft.core.AudioContent
+import com.glyphdraft.core.Outcome
+
 /** What the first bytes of a file say it is. [description] names a format in a message; null when it has no name. */
 internal enum class AudioFileKind(val description: String?) {
     Wav("a WAV file"),
@@ -12,6 +15,19 @@ internal enum class AudioFileKind(val description: String?) {
     ;
 
     companion object {
+        private const val HEAD_BYTES = 12
+
+        /** [Wav] or [Mp3], which this app reads on a computer; a failure that says what to do for any other file. */
+        fun readable(name: String, content: AudioContent): Outcome<AudioFileKind> {
+            val head =
+                when (val read = headOf(content)) {
+                    is Outcome.Failure -> return read
+                    is Outcome.Success -> read.value
+                }
+            val kind = of(head, name)
+            return if (kind == Wav || kind == Mp3) Outcome.Success(kind) else refuse(name, kind)
+        }
+
         /** [head] is the start of the file; [name] decides only for an MP3 with something unknown before its sound. */
         fun of(head: ByteArray, name: String): AudioFileKind =
             when {
@@ -25,6 +41,37 @@ internal enum class AudioFileKind(val description: String?) {
                 name.endsWith(".mp3", ignoreCase = true) -> Mp3
                 else -> Unknown
             }
+
+        /** The first bytes of the file, as many as there are up to [HEAD_BYTES]. */
+        private fun headOf(content: AudioContent): Outcome<ByteArray> {
+            val head = ByteArray(HEAD_BYTES)
+            var filled = 0
+            while (filled < HEAD_BYTES) {
+                when (val read = content.read(filled.toLong(), head, filled, HEAD_BYTES - filled)) {
+                    is Outcome.Failure -> return read
+                    is Outcome.Success -> {
+                        if (read.value == AudioContent.END) {
+                            break
+                        }
+
+                        filled += read.value
+                    }
+                }
+            }
+
+            return Outcome.Success(head.copyOf(filled))
+        }
+
+        private fun refuse(name: String, kind: AudioFileKind): Outcome.Failure {
+            val what =
+                if (kind.description == null) {
+                    "\"$name\" is not an audio file this app can read."
+                } else {
+                    "\"$name\" is ${kind.description}, which this app cannot read on a computer."
+                }
+
+            return Outcome.Failure("$what It reads WAV and MP3: convert the file to one of them first.")
+        }
 
         private fun has(head: ByteArray, at: Int, text: String): Boolean =
             head.size >= at + text.length && text.indices.all { head[at + it] == text[it].code.toByte() }
