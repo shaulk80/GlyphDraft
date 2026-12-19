@@ -1,6 +1,7 @@
 package com.glyphdraft.ui.studio
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.ContentMaxWidth
+import com.glyphdraft.ui.FileDropHost
 import com.glyphdraft.ui.LocalFieldTarget
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.NoticeBanner
@@ -68,13 +70,24 @@ private val Edge = 10.dp
 /** The least height of what can be clicked: a mouse needs less than a finger. */
 private val MouseTarget = 32.dp
 
-/** The window of a computer: the menu bar, and below it the studio or Settings. [onExit] closes the app. */
+/**
+ * The window of a computer: the menu bar, and below it the studio or Settings. [onExit] closes the app; files can be
+ * dropped on the window with a [fileDrop].
+ */
 @Composable
-internal fun StudioWindow(state: AppState, controller: AppController, version: String, view: StudioView, onExit: () -> Unit) {
+internal fun StudioWindow(
+    state: AppState,
+    controller: AppController,
+    version: String,
+    view: StudioView,
+    fileDrop: FileDropHost?,
+    onExit: () -> Unit,
+) {
     val menus = studioMenus(state, controller, view, onExit)
     CompositionLocalProvider(LocalFieldTarget provides view.fields, LocalMinimumInteractiveComponentSize provides MouseTarget) {
         KeyCatcher(
             onKey = { view.menuBar.onKey(it, menus) || view.menuBar.runShortcut(it, menus) || leaveSettings(it, state, controller) },
+            modifier = fileDropArea(fileDrop, controller, view),
         ) {
             MenuBar(menus, view.menuBar)
             if (state.screen == Screen.Settings) {
@@ -92,6 +105,16 @@ internal fun StudioWindow(state: AppState, controller: AppController, version: S
             ShortcutsDialog(menus, onClose = { view.showsShortcuts = false })
         }
     }
+}
+
+@Composable
+private fun fileDropArea(host: FileDropHost?, controller: AppController, view: StudioView): Modifier {
+    if (host == null) {
+        return Modifier
+    }
+
+    val target = remember(host, controller, view) { FileDropTarget(host, controller, view) }
+    return Modifier.dragAndDropTarget(target::accepts, target)
 }
 
 /** Esc leaves Settings. */
@@ -168,7 +191,7 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
                 view.sourceShare,
                 "Source and options",
                 column,
-                first = { SourcePane(state, controller, it) },
+                first = { SourcePane(state, controller, view.fileIsOver, it) },
                 second = { OptionsPane(state, controller, it) },
             )
         },
@@ -219,7 +242,7 @@ private fun SettingsHead(state: AppState, controller: AppController) {
  * takes it whenever nothing in it has it.
  */
 @Composable
-private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, content: @Composable ColumnScope.() -> Unit) {
+private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val focus = remember { FocusRequester() }
     var hasFocus by remember { mutableStateOf(false) }
     LaunchedEffect(hasFocus) {
@@ -229,7 +252,7 @@ private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, content: @Composable Column
     }
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .onPreviewKeyEvent(onKey)

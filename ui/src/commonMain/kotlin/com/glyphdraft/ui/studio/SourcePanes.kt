@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.studio
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -41,8 +42,9 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.OnlineStep
 
-internal const val OPEN_IMAGE_HINT = "Open an image to start."
-internal const val OPEN_AUDIO_HINT = "Open an audio file to start."
+internal const val OPEN_IMAGE_HINT = "Drop an image here, or open one."
+internal const val OPEN_AUDIO_HINT = "Drop an audio file here, or open one."
+internal const val DROP_HINT = "Drop the file to open it."
 internal const val TYPE_INSTEAD_HINT = "You can also type or paste text and translate it."
 internal const val STAYS_NOTE = "Everything stays on this device."
 internal const val ONLINE_ONLY_NOTE = "Only with an online reader"
@@ -54,10 +56,10 @@ private val OptionSpacing = 12.dp
 
 private const val DISABLED_ALPHA = 0.6f
 
-/** The file that the next text is taken from. */
+/** The file that the next text is taken from. [fileIsOver] shows that a dragged file can be dropped. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SourcePane(state: AppState, controller: AppController, modifier: Modifier) {
+internal fun SourcePane(state: AppState, controller: AppController, fileIsOver: Boolean, modifier: Modifier) {
     val kind = state.session.inputKind
     Pane(modifier) {
         FlowRow(
@@ -69,21 +71,29 @@ internal fun SourcePane(state: AppState, controller: AppController, modifier: Mo
             val label = if (kind == InputKind.Audio) OPEN_AUDIO_LABEL else OPEN_IMAGE_LABEL
             OutlinedAction(label, { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
         }
-        ChosenFile(state, Modifier.weight(1f))
+        ChosenFile(state, fileIsOver, Modifier.weight(1f))
     }
 }
 
 /** What was opened, by its name; the picture itself and the player come with M11 tasks 7 and 8. */
 @Composable
-private fun ChosenFile(state: AppState, modifier: Modifier) {
+private fun ChosenFile(state: AppState, fileIsOver: Boolean, modifier: Modifier) {
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.surfaceVariant, contentColor = colors.onSurface, shape = PreviewShape, modifier = modifier.fillMaxWidth()) {
+    Surface(
+        color = colors.surfaceVariant,
+        contentColor = colors.onSurface,
+        shape = PreviewShape,
+        border = if (fileIsOver) BorderStroke(2.dp, colors.primary) else null,
+        modifier = modifier.fillMaxWidth(),
+    ) {
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            if (state.inputName == null) {
+            if (fileIsOver) {
+                Text(DROP_HINT, textAlign = TextAlign.Center)
+            } else if (state.inputName == null) {
                 Text(if (state.takesAudio) OPEN_AUDIO_HINT else OPEN_IMAGE_HINT, textAlign = TextAlign.Center)
                 SmallText(TYPE_INSTEAD_HINT)
             } else {

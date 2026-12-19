@@ -82,14 +82,16 @@ fun main() {
         ) {
             SideEffect { window.minimumSize = leastWindowSize }
             val scope = rememberCoroutineScope()
+            val chooser = remember { FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log) }
+            val images = remember { DesktopImagePicker(chooser, log) }
+            val audio = remember { DesktopAudioPicker(chooser, log) }
             val controller =
                 remember {
-                    val chooser = FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log)
                     AppController(
                         scope,
                         onDevice,
                         engine.translator,
-                        DesktopImagePicker(chooser, log),
+                        images,
                         DesktopTextSaver(chooser, log),
                         engine.catalog,
                         engine.installer,
@@ -99,13 +101,13 @@ fun main() {
                             log,
                         ),
                         online,
-                        SpeechInput(DesktopAudioPicker(chooser, log), speech, onlineSpeech),
+                        SpeechInput(audio, speech, onlineSpeech),
                         onlineTranslation = onlineTranslation(online),
                         languageDetector = engine.languageDetector,
                         layout = AppLayout.Pc,
                     )
                 }
-            App(controller, version, onExit = exit)
+            App(controller, version, fileDrop = remember { DesktopFileDrop(images, audio, log) }, onExit = exit)
         }
     }
 }

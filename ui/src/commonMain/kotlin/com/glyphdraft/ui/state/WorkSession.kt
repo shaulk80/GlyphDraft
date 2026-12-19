@@ -115,6 +115,13 @@ data class WorkSession(
     /** What Undo and Redo go through. It starts anew with each text that is taken from a file. */
     val history: TextHistory = TextHistory(),
 ) {
+    /** [newSource] is read next; the chosen file of the other kind stays. */
+    fun withSource(newSource: Source): WorkSession =
+        when (newSource) {
+            is Source.Image -> copy(inputKind = InputKind.Image, image = newSource)
+            is Source.Audio -> copy(inputKind = InputKind.Audio, audio = newSource)
+        }
+
     /** The file that is read next; null while none of the chosen kind was picked. */
     val source: Source? get() = if (inputKind == InputKind.Audio) audio else image
 

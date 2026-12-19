@@ -20,6 +20,9 @@ internal class StudioView {
     /** True while the list of the key shortcuts is open. */
     var showsShortcuts by mutableStateOf(false)
 
+    /** True while a file that can be opened is dragged over the window. */
+    var fileIsOver by mutableStateOf(false)
+
     /** The page whose lines show in place of the text; another page starts with its text again. */
     private var linesOf: PageText? by mutableStateOf(null)
 
