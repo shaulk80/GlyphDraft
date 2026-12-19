@@ -3,12 +3,8 @@ package com.glyphdraft.desktop
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.unit.DpSize
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Window
-import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.application
-import androidx.compose.ui.window.rememberWindowState
 import com.glyphdraft.core.LoggingOcrEngine
 import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
@@ -36,14 +32,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import java.awt.Dimension
 import java.nio.file.Path
 
 private const val DEV_VERSION = "dev"
-
-/** The size of the window when it is not maximized, and the smallest one in which the four panes can be used. */
-private val RestoredSize = DpSize(1200.dp, 800.dp)
-private val leastSize = Dimension(940, 600)
 
 fun main() {
     val version = System.getProperty("jpackage.app-version") ?: DEV_VERSION
@@ -75,27 +66,32 @@ fun main() {
         }
     removeRetiredModels(engine, log)
     val icon = loadWindowIcon(log)
+    val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
     application {
+        val placed = rememberPlacedWindow(windowPlace)
         val exit = {
+            placed.save()
             engine.close()
             exitApplication()
         }
         Window(
             onCloseRequest = exit,
-            state = rememberWindowState(placement = WindowPlacement.Maximized, size = RestoredSize),
+            state = placed.state,
             title = "GlyphDraft",
             icon = icon,
         ) {
-            SideEffect { window.minimumSize = leastSize }
+            SideEffect { window.minimumSize = leastWindowSize }
             val scope = rememberCoroutineScope()
+            val chooser = remember { FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log) }
+            val images = remember { DesktopImagePicker(chooser, log) }
+            val audio = remember { DesktopAudioPicker(chooser, log) }
             val controller =
                 remember {
-                    val chooser = FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log)
                     AppController(
                         scope,
                         onDevice,
                         engine.translator,
-                        DesktopImagePicker(chooser, log),
+                        images,
                         DesktopTextSaver(chooser, log),
                         engine.catalog,
                         engine.installer,
@@ -105,13 +101,13 @@ fun main() {
                             log,
                         ),
                         online,
-                        SpeechInput(DesktopAudioPicker(chooser, log), speech, onlineSpeech),
+                        SpeechInput(audio, speech, onlineSpeech),
                         onlineTranslation = onlineTranslation(online),
                         languageDetector = engine.languageDetector,
                         layout = AppLayout.Pc,
                     )
                 }
-            App(controller, version, onExit = exit)
+            App(controller, version, fileDrop = remember { DesktopFileDrop(images, audio, log) }, onExit = exit)
         }
     }
 }

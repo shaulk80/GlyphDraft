@@ -29,7 +29,7 @@ import kotlinx.coroutines.Dispatchers
  * The whole UI, shared by the desktop and Android apps.
  * [onDarkThemeResolved] lets the platform match its system bars to the theme actually shown.
  * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller). [onExit]
- * closes the app from the menu of a computer.
+ * closes the app from the menu of a computer, and [fileDrop] lets files be dropped on its window.
  */
 @Composable
 fun App(
@@ -37,6 +37,7 @@ fun App(
     version: String,
     onDarkThemeResolved: (Boolean) -> Unit = {},
     camera: CameraHost? = null,
+    fileDrop: FileDropHost? = null,
     onExit: () -> Unit = {},
 ) {
     // Unconfined: a typed letter is in the state before the text field is drawn again. Delivered later, as by default, an
@@ -48,7 +49,7 @@ fun App(
     GlyphDraftTheme(dark) {
         Surface(modifier = Modifier.fillMaxSize()) {
             if (state.layout == AppLayout.Pc) {
-                StudioWindow(state, controller, version, remember { StudioView() }, onExit)
+                StudioWindow(state, controller, version, remember { StudioView() }, fileDrop, onExit)
             } else {
                 AppScaffold(state, controller, version, camera)
             }

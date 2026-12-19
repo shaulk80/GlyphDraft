@@ -1,19 +1,19 @@
 # GlyphDraft: status
 
-Updated: 2026-12-18. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-19. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
 M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Task 2 gave the files, the text and the translation one `WorkSession`. Task 3, separate actions (decision 0054): "Recognize" alone or with the translation; the text can be edited, typed or pasted and translated again; the old translation stays, marked "Outdated"; recognizing asks before it overwrites the user's words; typed text has its own consent. Task 4, Settings in pages (decision 0055): tabs on the PC, a list on the phone; each step has its models, its terms and the consents given, which can be withdrawn; all keys are on one page. Task 5, the PC studio screen (decision 0056): four panes, action bar, menu bar, Undo and Redo across texts, the look of the mock-up on both platforms.
+**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Tasks 2 and 3: one `WorkSession` for files, text and translation; recognize and translate apart, editing and typing, "Outdated" (decision 0054). Task 4: Settings in pages, consents can be withdrawn (0055). Task 5: the PC studio screen, Undo and Redo across texts, the look of the mock-up on both platforms (0056). Task 6, the PC window (0057): it opens as it was left, files can be dropped on it, the shortcuts of the menu work, also with a Russian or Hebrew layout, and "Key shortcuts" lists them.
 
 ## Next
 
-**M11 task 6: the PC window** (its place and size kept, drag and drop, the shortcuts of the mock-up's menu and "Key shortcuts"). The mock-up is the reference for every screen; what it adds is under "Agreed" in the plan.
+**M11 task 7: the image preview** (zoom, pan, rotation that also turns the image that is recognized; their menu items and shortcuts; shared with the phone). The mock-up is the reference for every screen; what it adds is under "Agreed" in the plan.
 
 Found in the code while planning:
-- The window opens maximized each time; `MenuItem.keys` only shows keys, and `KeyCatcher` (`StudioWindow.kt`) sees every key first.
+- `ChosenFile` (`SourcePanes.kt`) shows the name of the file only; a shortcut is one `Shortcut` on its `MenuItem` (`StudioMenus.kt`).
 - The desktop audio decoder only reads forward (`AudioSamples.read`), so seeking is the open question of the player (task 8).
 
 ## Known limits and accepted findings

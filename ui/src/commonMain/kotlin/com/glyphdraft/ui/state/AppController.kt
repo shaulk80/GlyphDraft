@@ -184,6 +184,20 @@ class AppController(
         }
     }
 
+    /** The user dropped a file on the window: it is read next, as if it was chosen with its picker. [open] gets it. */
+    fun takeFile(open: suspend () -> Outcome<Source>) {
+        if (!state.value.canOpenFile) {
+            return
+        }
+
+        launchExclusive(Activity.Picking) {
+            when (val outcome = open()) {
+                is Outcome.Success -> mutableState.update { it.copy(session = it.session.withSource(outcome.value)) }
+                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            }
+        }
+    }
+
     fun selectLanguage(language: Language?) {
         mutableState.update { it.copy(language = language) }
     }
