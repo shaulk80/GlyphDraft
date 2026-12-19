@@ -41,8 +41,17 @@ class MainActivity : ComponentActivity() {
                 onDarkThemeResolved = ::matchStatusBarToTheme,
                 camera = viewModel.camera,
                 previews = viewModel.previews,
+                player = viewModel.player,
             )
         }
+    }
+
+    /** Without the app on the screen there is no button to stop the sound. A turn of the phone stops the activity too. */
+    override fun onStop() {
+        if (!isChangingConfigurations) {
+            viewModel.player.pause()
+        }
+        super.onStop()
     }
 
     override fun onDestroy() {

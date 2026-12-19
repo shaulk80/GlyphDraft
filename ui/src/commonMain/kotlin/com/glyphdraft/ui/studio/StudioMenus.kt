@@ -10,9 +10,11 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.CLEAR_LABEL
 import com.glyphdraft.ui.FIT_LABEL
 import com.glyphdraft.ui.FieldState
+import com.glyphdraft.ui.PLAY_ITEM
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SHOW_LINES_LABEL
+import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.TURN_ITEM
 import com.glyphdraft.ui.UNDO_EDITS_LABEL
@@ -63,6 +65,7 @@ private val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirs
 private val ZoomInKeys = Shortcut(Key.Equals, "+", ctrl = true, shift = null, otherKeys = setOf(Key.Plus, Key.NumPadAdd))
 private val ZoomOutKeys = Shortcut(Key.Minus, "-", ctrl = true, otherKeys = setOf(Key.NumPadSubtract))
 private val FitKeys = Shortcut(Key.Zero, "0", ctrl = true, otherKeys = setOf(Key.NumPad0))
+private val PlayKeys = Shortcut(Key.P, "P", ctrl = true)
 private val ShortcutsKeys = Shortcut(Key.F1, "F1")
 
 /** The menu bar repeats what the screen offers. In Settings only what works there can be used. */
@@ -76,7 +79,7 @@ internal fun studioMenus(state: AppState, controller: AppController, view: Studi
     return listOf(
         fileMenu(state, controller, onStudio, onExit),
         editMenu(state, controller, view, onStudio, fieldEdits, copy),
-        actionMenu(state, controller, view.preview, onStudio),
+        actionMenu(state, controller, view, onStudio),
         aboutMenu(state, controller, view),
     )
 }
@@ -142,7 +145,7 @@ private fun editMenu(
     )
 }
 
-private fun actionMenu(state: AppState, controller: AppController, preview: PreviewState, onStudio: Boolean): Menu =
+private fun actionMenu(state: AppState, controller: AppController, view: StudioView, onStudio: Boolean): Menu =
     Menu(
         "Action",
         listOf(
@@ -157,9 +160,15 @@ private fun actionMenu(state: AppState, controller: AppController, preview: Prev
                 ),
                 MenuItem("Cancel", onStudio && state.canCancel, CancelKeys, onClick = controller::cancelRecognition),
             ),
-            imageItems(state, controller, preview, onStudio),
-        ),
+            imageItems(state, controller, view.preview, onStudio),
+            listOfNotNull(playItem(state, view.sound, onStudio).takeIf { state.offersAudio }),
+        ).filter { it.isNotEmpty() },
     )
+
+private fun playItem(state: AppState, sound: SoundState, onStudio: Boolean): MenuItem {
+    val audio = (state.session.source as? Source.Audio)?.input
+    return MenuItem(PLAY_ITEM, onStudio && sound.canPlay(audio), PlayKeys, onClick = sound::playOrPause)
+}
 
 private fun imageItems(state: AppState, controller: AppController, preview: PreviewState, onStudio: Boolean): List<MenuItem> {
     val image = (state.session.source as? Source.Image)?.input

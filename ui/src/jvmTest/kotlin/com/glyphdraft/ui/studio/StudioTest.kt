@@ -22,6 +22,7 @@ import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.pressKey
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
+import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
@@ -150,11 +151,15 @@ internal abstract class StudioTest {
             layout = AppLayout.Pc,
         )
 
-    protected fun ComposeUiTest.showStudio(engine: OcrEngine = StubOcrEngine(latencyMillis = 0), previews: PreviewDecoder? = null) {
+    protected fun ComposeUiTest.showStudio(
+        engine: OcrEngine = StubOcrEngine(latencyMillis = 0),
+        previews: PreviewDecoder? = null,
+        player: AudioPlayer? = null,
+    ) {
         val controller = controller(engine)
         setContent {
             CompositionLocalProvider(LocalClipboard provides clipboard) {
-                App(controller, "1.2.3", previews = previews, onExit = { exits++ })
+                App(controller, "1.2.3", previews = previews, player = player, onExit = { exits++ })
             }
         }
     }

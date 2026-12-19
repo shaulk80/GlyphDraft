@@ -6,6 +6,7 @@ import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.LoggingOcrEngine
 import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
@@ -22,6 +23,7 @@ import com.glyphdraft.engine.online.AndroidJpegEncoder
 import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
+import com.glyphdraft.engine.playback.AndroidAudioPlayer
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.ui.CameraHost
@@ -50,6 +52,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val decoder = AndroidImageDecoder()
 
     val previews: PreviewDecoder = AndroidPreviewDecoder(decoder)
+
+    /** It outlives the activity too, so a turn of the phone does not stop the sound. */
+    val player: AudioPlayer = AndroidAudioPlayer(application, ::logRecognition)
 
     /** What the camera screen draws. */
     val camera: CameraHost = AndroidCameraHost(previews)
@@ -128,6 +133,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     override fun onCleared() {
+        player.close()
         engine.close()
         super.onCleared()
     }
