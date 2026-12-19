@@ -56,6 +56,18 @@ class AnthropicOcrEngineTest {
     }
 
     @Test
+    fun theImageIsSentAsTheUserTurnedIt() {
+        server.answer(finished("Hello"))
+
+        runBlocking { engine.recognize(page.turned(), null) }
+
+        val message = (jsonOf(server.requests.single().body)["messages"] as List<*>).single() as Map<*, *>
+        val source = ((message["content"] as List<*>)[0] as Map<*, *>)["source"] as Map<*, *>
+        val sent = ImageIO.read(Base64.getDecoder().decode(source["data"] as String).inputStream())
+        assertEquals(512 to 2048, sent.width to sent.height)
+    }
+
+    @Test
     fun theRequestOfEachModelHasItsEffortAndAsksForAFallbackOnlyWhereThereIsOne() {
         // model, its effort, its fallbacks
         val cases =

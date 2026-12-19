@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.map
 
 /**
  * A decoded image: [pixels] row by row, one `0xRRGGBB` value each (no alpha; the decoder has already put the image
@@ -44,3 +46,6 @@ interface ImageDecoder {
     /** A [Outcome.Failure] with a message for the user when the bytes are not an image this platform can read. */
     fun decode(bytes: ByteArray): Outcome<PixelImage>
 }
+
+/** The pixels of [image] as the user turned it; what every reader starts with. */
+fun ImageDecoder.decode(image: ImageInput): Outcome<PixelImage> = decode(image.bytes).map { ImageOps.turn(it, image.quarterTurns) }

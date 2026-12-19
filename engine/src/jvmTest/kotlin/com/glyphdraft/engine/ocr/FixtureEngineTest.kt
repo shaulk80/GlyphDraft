@@ -91,6 +91,28 @@ class FixtureEngineTest {
         assertTrue(problems.isEmpty(), problems.joinToString("\n"))
     }
 
+    /** A page that was photographed or scanned on its side, which only the user can know; they turn it until it stands. */
+    @Test
+    fun aPageThatTheUserTurnedIsReadUpright() {
+        val catalog = TestModels.catalogWith("FixtureEngineTest", setOf(ModelManifest.LATIN_CJK))
+        if (catalog == null) {
+            return
+        }
+
+        val page = ImageIO.read(File(TestModels.fixtures, "en-clean.png"))
+        val problems = ArrayList<String>()
+        val paddle = PaddleReader(PaddleModels(catalog))
+        OnDeviceOcrEngine(AwtImageDecoder(), catalog, paddle, TextLanguageDetector()).use { engine ->
+            for (turns in 1..3) {
+                val lying = ImageInput("turned-$turns.png", png(rotated(page, -turns * Math.PI / 2)))
+                val image = (1..turns).fold(lying) { turned, _ -> turned.turned() }
+                problems.addAll(check(engine, Case("en-clean", Language.English, 0.02), Language.English, image).map { "$turns turns, $it" })
+            }
+        }
+
+        assertTrue(problems.isEmpty(), problems.joinToString("\n"))
+    }
+
     /** A photo of a page that lies at a slant: its lines have to come out in their order (#63). */
     @Test
     fun theLinesOfASlantedPageAreReadInOrder() {

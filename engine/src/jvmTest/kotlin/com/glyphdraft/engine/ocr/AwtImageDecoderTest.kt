@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -143,6 +144,17 @@ class AwtImageDecoderTest {
         (BLOCK / 2 until page.height step BLOCK).flatMap { y ->
             (BLOCK / 2 until page.width step BLOCK).map { x -> (page.blue(y * page.width + x) + GRAY_STEP / 2) / GRAY_STEP }
         }
+
+    @Test
+    fun theTurnOfTheUserComesAfterTheExifOrientation() {
+        val photo = ExifJpeg.withSegment(ExifJpeg.jpeg(blocks()), ExifJpeg.exifSegment(6))
+        val image = ImageInput("photo.jpg", photo).turned()
+
+        val decoded = (decoder.decode(image) as Outcome.Success).value
+
+        // Orientation 6 and one more turn are half a turn of the stored blocks.
+        assertEquals(listOf(5, 4, 3, 2, 1, 0), blocksOf(decoded))
+    }
 
     @Test
     fun aFixtureImageIsDecodedAtItsFullSize() {
