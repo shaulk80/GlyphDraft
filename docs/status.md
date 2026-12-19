@@ -6,15 +6,11 @@ Updated: 2026-12-19. Keep under 3 KB; history belongs in git, pull requests and 
 
 M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Tasks 2 and 3: one `WorkSession` for files, text and translation; recognize and translate apart, editing and typing, "Outdated" (decision 0054). Task 4: Settings in pages, consents can be withdrawn (0055). Task 5: the PC studio screen, Undo and Redo across texts, the look of the mock-up on both platforms (0056). Task 6, the PC window (0057): it opens as it was left, files can be dropped on it, the shortcuts of the menu work, also with a Russian or Hebrew layout, and "Key shortcuts" lists them. Task 7, the image preview (0058): zoom, pan and a turn that also turns what is read, on both platforms; the desktop writes no temporary copy of an image any more (#69).
+**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Tasks 2 and 3: one `WorkSession` for files, text and translation; recognize and translate apart, editing and typing, "Outdated" (decision 0054). Task 4: Settings in pages, consents can be withdrawn (0055). Task 5: the PC studio screen, Undo and Redo across texts, the look of the mock-up on both platforms (0056). Task 6, the PC window (0057): it opens as it was left, files can be dropped on it, the shortcuts of the menu work, also with a Russian or Hebrew layout, and "Key shortcuts" lists them. Task 7, the image preview (0058): zoom, pan and a turn that also turns what is read, on both platforms; the desktop writes no temporary copy of an image any more (#69). Task 8, the audio player (0059): play, pause, 10 seconds back and forward and a slider on both platforms, Ctrl+P on the PC; an MP3 jumps to the exact place. Nobody has listened to it yet (hand test).
 
 ## Next
 
-**M11 task 8: the audio player** (first a short trial of seeking in a one-hour MP3 on the PC, then play, pause and seek on both platforms, with the menu item and its shortcut). The mock-up is the reference for every screen; what it adds is under "Agreed" in the plan.
-
-Found in the code while planning:
-- `ChosenFile` (`SourcePanes.kt`) shows only an icon for audio; a shortcut is one `Shortcut` on its `MenuItem` (`StudioMenus.kt`).
-- The desktop audio decoder only reads forward (`AudioSamples.read`), so seeking is the open question of the player.
+**M11 task 9: docs and hand test on the PC** (`docs/manual/m11.md`), plus a phone check of tasks 2 and 4; then `/release 0.9.0`. By hand, because only tests tried them: a file dragged from the Explorer, two monitors, the preview in the real window, the sound of the player (also while a recognition runs, and on Linux), on the phone a call or pulled-out headphones while it plays.
 
 ## Known limits and accepted findings
 
