@@ -7,16 +7,26 @@ import android.net.Uri
 import android.os.SystemClock
 import android.util.Log
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.engine.playback.AndroidAudioPlayer
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.engine.speech.AudioSamples
 import com.glyphdraft.engine.speech.fileAudioInput
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import kotlin.math.sqrt
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Debug builds only (it lives in `src/debug`, so no release APK has it). Starts with the process; when the app's files
  * folder has `audio-probe.txt`, decodes every file named there (one per line, relative to the files folder) and logs, to
- * logcat tag `GlyphDraftProbe`, what came out: length, level, the frequency of a clean tone and the time it took.
+ * logcat tag `GlyphDraftProbe`, what came out: length, level, the frequency of a clean tone and the time it took. Then it
+ * plays each file with the player of the app, with a jump, a pause and the end, and logs where the player says it is.
  */
 class AudioProbe : ContentProvider() {
     private class Totals {
@@ -49,9 +59,40 @@ class AudioProbe : ContentProvider() {
         if (script.isFile) {
             val names = script.readLines().filter { it.isNotBlank() }
             Thread({ names.forEach { decode(File(files, it)) } }, "audio-probe").start()
+            CoroutineScope(Dispatchers.Main).launch { names.forEach { play(File(files, it)) } }
         }
 
         return true
+    }
+
+    private suspend fun play(file: File) {
+        val player = AndroidAudioPlayer(context ?: return) { message, cause -> log("$message $cause") }
+        player.load(fileAudioInput(file))
+        val opened = withTimeoutOrNull(OPEN_WAIT) { player.state.first { it.isReady || it.problem != null } }
+        val length = opened?.duration
+        if (length == null) {
+            log("${file.name}: not played: $opened")
+            player.close()
+            return
+        }
+
+        player.play()
+        delay(SHORT_WAIT)
+        val started = player.state.value
+        player.seekTo(length / 2)
+        delay(SHORT_WAIT)
+        val jumped = player.state.value
+        player.pause()
+        delay(SHORT_WAIT)
+        val paused = player.state.value
+        player.seekTo(length - SHORT_WAIT)
+        player.play()
+        val ended = withTimeoutOrNull(OPEN_WAIT) { player.state.first { !it.isPlaying } }
+        log(
+            "${file.name}: player $length, after $SHORT_WAIT ${started.position}, from the middle ${jumped.position}, " +
+                "paused ${paused.position} ${!paused.isPlaying}, at the end ${ended?.position} ${ended?.problem}",
+        )
+        player.close()
     }
 
     private fun decode(file: File) {
@@ -105,5 +146,7 @@ class AudioProbe : ContentProvider() {
         const val TAG = "GlyphDraftProbe"
         const val SCRIPT = "audio-probe.txt"
         const val MILLIS = 1000.0
+        val OPEN_WAIT = 10.seconds
+        val SHORT_WAIT = 400.milliseconds
     }
 }
