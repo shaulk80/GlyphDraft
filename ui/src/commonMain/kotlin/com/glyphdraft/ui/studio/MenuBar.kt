@@ -53,11 +53,11 @@ private val ListShape = RoundedCornerShape(bottomStart = 8.dp, bottomEnd = 8.dp)
 
 private const val DISABLED_ALPHA = 0.42f
 
-/** One line of a menu. [keys] are the keys that do the same, as the user reads them. */
+/** One line of a menu. The [shortcut] does the same. */
 internal class MenuItem(
     val label: String,
     val enabled: Boolean,
-    val keys: String = "",
+    val shortcut: Shortcut? = null,
     val checked: Boolean = false,
     val onClick: () -> Unit,
 )
@@ -242,7 +242,7 @@ private fun MenuRow(item: MenuItem, index: Int, state: MenuBarState) {
         Text(if (item.checked) "✓" else "", color = ink, modifier = Modifier.width(CheckWidth))
         Text(item.label, color = ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(
-            item.keys,
+            item.shortcut?.label.orEmpty(),
             color = if (marked) ink else colors.onSurfaceVariant,
             style = MaterialTheme.typography.bodySmall,
             modifier = Modifier.padding(start = 24.dp),

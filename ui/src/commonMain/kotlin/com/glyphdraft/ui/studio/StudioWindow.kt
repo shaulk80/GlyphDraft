@@ -14,9 +14,15 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -29,8 +35,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -63,7 +73,9 @@ private val MouseTarget = 32.dp
 internal fun StudioWindow(state: AppState, controller: AppController, version: String, view: StudioView, onExit: () -> Unit) {
     val menus = studioMenus(state, controller, view, onExit)
     CompositionLocalProvider(LocalFieldTarget provides view.fields, LocalMinimumInteractiveComponentSize provides MouseTarget) {
-        KeyCatcher(onKey = { view.menuBar.onKey(it, menus) }) {
+        KeyCatcher(
+            onKey = { view.menuBar.onKey(it, menus) || view.menuBar.runShortcut(it, menus) || leaveSettings(it, state, controller) },
+        ) {
             MenuBar(menus, view.menuBar)
             if (state.screen == Screen.Settings) {
                 SettingsHead(state, controller)
@@ -76,7 +88,22 @@ internal fun StudioWindow(state: AppState, controller: AppController, version: S
                 }
             }
         }
+        if (view.showsShortcuts) {
+            ShortcutsDialog(menus, onClose = { view.showsShortcuts = false })
+        }
     }
+}
+
+/** Esc leaves Settings. */
+private fun leaveSettings(event: KeyEvent, state: AppState, controller: AppController): Boolean {
+    if (event.key != Key.Escape || state.screen != Screen.Settings) {
+        return false
+    }
+
+    if (event.type == KeyEventType.KeyDown) {
+        controller.back()
+    }
+    return true
 }
 
 /** The steps of the work, the way to stop one, and Settings. */
@@ -92,14 +119,20 @@ private fun ActionBar(state: AppState, controller: AppController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            MainButton(RECOGNIZE_LABEL, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
-            MainButton(TRANSLATE_LABEL, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
-            MainButton(
-                RECOGNIZE_AND_TRANSLATE_LABEL,
-                controller::recognizeAndTranslate,
-                enabled = state.canRecognizeAndTranslate,
-                icons = listOf(AppIcons.Recognize, AppIcons.Translate),
-            )
+            KeyTip(RecognizeKeys) {
+                MainButton(RECOGNIZE_LABEL, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
+            }
+            KeyTip(TranslateKeys) {
+                MainButton(TRANSLATE_LABEL, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
+            }
+            KeyTip(RecognizeAndTranslateKeys) {
+                MainButton(
+                    RECOGNIZE_AND_TRANSLATE_LABEL,
+                    controller::recognizeAndTranslate,
+                    enabled = state.canRecognizeAndTranslate,
+                    icons = listOf(AppIcons.Recognize, AppIcons.Translate),
+                )
+            }
             if (state.canCancel) {
                 OutlinedAction("Cancel", controller::cancelRecognition, Modifier.padding(start = 12.dp), icon = AppIcons.Stop)
                 SmallText(workLabel(state).orEmpty())
@@ -107,6 +140,19 @@ private fun ActionBar(state: AppState, controller: AppController) {
         }
         TextAction("Settings", { controller.openSettings() }, enabled = !state.busy, icon = AppIcons.Gear)
     }
+}
+
+/** Shows the keys of a button while the mouse is over it. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun KeyTip(shortcut: Shortcut, button: @Composable () -> Unit) {
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
+        tooltip = { PlainTooltip { Text(shortcut.label) } },
+        state = rememberTooltipState(),
+        focusable = false,
+        content = button,
+    )
 }
 
 @Composable

@@ -3,6 +3,7 @@ package com.glyphdraft.ui.studio
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import com.glyphdraft.core.Outcome
@@ -33,6 +34,25 @@ internal const val COPY_TRANSLATION_ITEM = "Copy the translation"
 internal const val CLEAR_ITEM = "$CLEAR_LABEL text and translation"
 internal const val ABOUT_ITEM = "About GlyphDraft"
 
+private val OpenImageKeys = Shortcut(Key.O, "O", ctrl = true)
+private val OpenAudioKeys = Shortcut(Key.O, "O", ctrl = true, shift = true)
+private val SaveTextKeys = Shortcut(Key.S, "S", ctrl = true)
+private val SaveTranslationKeys = Shortcut(Key.S, "S", ctrl = true, shift = true)
+private val SettingsKeys = Shortcut(Key.Comma, ",", ctrl = true)
+private val ExitKeys = Shortcut(Key.F4, "F4", alt = true, owner = KeyOwner.Elsewhere)
+private val UndoKeys = Shortcut(Key.Z, "Z", ctrl = true, owner = KeyOwner.WindowFirst)
+private val RedoKeys = Shortcut(Key.Y, "Y", ctrl = true, owner = KeyOwner.WindowFirst)
+private val CutKeys = Shortcut(Key.X, "X", ctrl = true, owner = KeyOwner.Elsewhere)
+private val CopyKeys = Shortcut(Key.C, "C", ctrl = true, owner = KeyOwner.Elsewhere)
+private val PasteKeys = Shortcut(Key.V, "V", ctrl = true, owner = KeyOwner.Elsewhere)
+private val SelectAllKeys = Shortcut(Key.A, "A", ctrl = true, owner = KeyOwner.Elsewhere)
+private val CopyTranslationKeys = Shortcut(Key.C, "C", ctrl = true, shift = true)
+internal val RecognizeKeys = Shortcut(Key.F5, "F5")
+internal val TranslateKeys = Shortcut(Key.F6, "F6")
+internal val RecognizeAndTranslateKeys = Shortcut(Key.Enter, "Enter", ctrl = true)
+private val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirst)
+private val ShortcutsKeys = Shortcut(Key.F1, "F1")
+
 /** The menu bar repeats what the screen offers. In Settings only what works there can be used. */
 @Composable
 internal fun studioMenus(state: AppState, controller: AppController, view: StudioView, onExit: () -> Unit): List<Menu> {
@@ -45,25 +65,25 @@ internal fun studioMenus(state: AppState, controller: AppController, view: Studi
         fileMenu(state, controller, onStudio, onExit),
         editMenu(state, controller, view, onStudio, fieldEdits, copy),
         actionMenu(state, controller, onStudio),
-        Menu("About", listOf(listOf(MenuItem(ABOUT_ITEM, enabled = !state.busy) { controller.openSettings(SettingsPage.About) }))),
+        aboutMenu(state, controller, view),
     )
 }
 
 private fun fileMenu(state: AppState, controller: AppController, onStudio: Boolean, onExit: () -> Unit): Menu {
-    val mayOpen = onStudio && !state.busy
+    val mayOpen = state.canOpenFile
     return Menu(
         "File",
         listOf(
             listOfNotNull(
-                MenuItem(OPEN_IMAGE_LABEL, mayOpen) { controller.openFile(InputKind.Image) },
-                MenuItem(OPEN_AUDIO_LABEL, mayOpen) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
+                MenuItem(OPEN_IMAGE_LABEL, mayOpen, OpenImageKeys) { controller.openFile(InputKind.Image) },
+                MenuItem(OPEN_AUDIO_LABEL, mayOpen, OpenAudioKeys) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
             ),
             listOf(
-                MenuItem(SAVE_TEXT_ITEM, onStudio && state.canSaveText, onClick = controller::saveText),
-                MenuItem(SAVE_TRANSLATION_ITEM, onStudio && state.canSaveTranslation, onClick = controller::saveTranslation),
+                MenuItem(SAVE_TEXT_ITEM, onStudio && state.canSaveText, SaveTextKeys, onClick = controller::saveText),
+                MenuItem(SAVE_TRANSLATION_ITEM, onStudio && state.canSaveTranslation, SaveTranslationKeys, onClick = controller::saveTranslation),
             ),
-            listOf(MenuItem("Settings", !state.busy) { controller.openSettings() }),
-            listOf(MenuItem("Exit", enabled = true, keys = "Alt+F4", onClick = onExit)),
+            listOf(MenuItem("Settings", !state.busy, SettingsKeys) { controller.openSettings() }),
+            listOf(MenuItem("Exit", enabled = true, shortcut = ExitKeys, onClick = onExit)),
         ),
     )
 }
@@ -84,18 +104,18 @@ private fun editMenu(
         "Edit",
         listOf(
             listOf(
-                MenuItem("Undo", onStudio && state.canUndo, keys = "Ctrl+Z", onClick = controller.edits::undo),
-                MenuItem("Redo", onStudio && state.canRedo, keys = "Ctrl+Y", onClick = controller.edits::redo),
+                MenuItem("Undo", onStudio && state.canUndo, UndoKeys, onClick = controller.edits::undo),
+                MenuItem("Redo", onStudio && state.canRedo, RedoKeys, onClick = controller.edits::redo),
             ),
             listOf(
-                MenuItem("Cut", changeable && hasSelection, keys = "Ctrl+X") { field?.let(fieldEdits::cut) },
-                MenuItem("Copy", hasSelection, keys = "Ctrl+C") { field?.let(fieldEdits::copy) },
-                MenuItem("Paste", changeable, keys = "Ctrl+V") { field?.let(fieldEdits::paste) },
-                MenuItem("Select all", onStudio && field != null && field.value.text.isNotEmpty(), keys = "Ctrl+A") { field?.selectAll() },
+                MenuItem("Cut", changeable && hasSelection, CutKeys) { field?.let(fieldEdits::cut) },
+                MenuItem("Copy", hasSelection, CopyKeys) { field?.let(fieldEdits::copy) },
+                MenuItem("Paste", changeable, PasteKeys) { field?.let(fieldEdits::paste) },
+                MenuItem("Select all", onStudio && field != null && field.value.text.isNotEmpty(), SelectAllKeys) { field?.selectAll() },
             ),
             listOf(
                 MenuItem(COPY_TEXT_ITEM, onStudio && state.session.working.isNotEmpty()) { copy(state.session.working) },
-                MenuItem(COPY_TRANSLATION_ITEM, onStudio && state.session.translation != null) {
+                MenuItem(COPY_TRANSLATION_ITEM, onStudio && state.session.translation != null, CopyTranslationKeys) {
                     copy(state.session.translation?.text.orEmpty())
                 },
             ),
@@ -115,14 +135,26 @@ private fun actionMenu(state: AppState, controller: AppController, onStudio: Boo
         "Action",
         listOf(
             listOf(
-                MenuItem(RECOGNIZE_LABEL, onStudio && state.canRecognize, onClick = controller::recognize),
-                MenuItem(TRANSLATE_LABEL, onStudio && state.canTranslate, onClick = controller::translate),
+                MenuItem(RECOGNIZE_LABEL, onStudio && state.canRecognize, RecognizeKeys, onClick = controller::recognize),
+                MenuItem(TRANSLATE_LABEL, onStudio && state.canTranslate, TranslateKeys, onClick = controller::translate),
                 MenuItem(
                     RECOGNIZE_AND_TRANSLATE_LABEL,
                     onStudio && state.canRecognizeAndTranslate,
+                    RecognizeAndTranslateKeys,
                     onClick = controller::recognizeAndTranslate,
                 ),
-                MenuItem("Cancel", onStudio && state.canCancel, onClick = controller::cancelRecognition),
+                MenuItem("Cancel", onStudio && state.canCancel, CancelKeys, onClick = controller::cancelRecognition),
+            ),
+        ),
+    )
+
+private fun aboutMenu(state: AppState, controller: AppController, view: StudioView): Menu =
+    Menu(
+        "About",
+        listOf(
+            listOf(
+                MenuItem(SHORTCUTS_ITEM, enabled = true, ShortcutsKeys) { view.showsShortcuts = true },
+                MenuItem(ABOUT_ITEM, enabled = !state.busy) { controller.openSettings(SettingsPage.About) },
             ),
         ),
     )

@@ -17,6 +17,9 @@ internal class StudioView {
     val menuBar = MenuBarState()
     val fields = FieldTarget()
 
+    /** True while the list of the key shortcuts is open. */
+    var showsShortcuts by mutableStateOf(false)
+
     /** The page whose lines show in place of the text; another page starts with its text again. */
     private var linesOf: PageText? by mutableStateOf(null)
 

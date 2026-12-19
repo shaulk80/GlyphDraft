@@ -294,6 +294,9 @@ data class AppState(
     private val consentAsked: Boolean
         get() = consentPrompt != null || translationConsentPrompt != null || recognitionConsentPrompt != null
 
+    /** True when a file can be opened on the screen of a computer. */
+    val canOpenFile: Boolean get() = screen == Screen.Home && !busy && !asking
+
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
     val canRecognizeAndTranslate: Boolean get() = canRecognize && target != null && target != language
