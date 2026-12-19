@@ -6,6 +6,7 @@ import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.ByteOrder
+import java.nio.file.Files
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -154,6 +155,20 @@ class AwtImageDecoderTest {
 
         // Orientation 6 and one more turn are half a turn of the stored blocks.
         assertEquals(listOf(5, 4, 3, 2, 1, 0), blocksOf(decoded))
+    }
+
+    /** With a cache folder that does not exist, ImageIO fails as soon as it wants to write a copy of the picture (#69). */
+    @Test
+    fun noCopyOfThePictureIsWrittenWhileItIsDecoded() {
+        val picture = png(BufferedImage(4, 4, BufferedImage.TYPE_INT_RGB))
+        val missing = Files.createTempDirectory("glyphdraft-cache")
+        ImageIO.setCacheDirectory(missing.toFile())
+        Files.delete(missing)
+        try {
+            assertIs<Outcome.Success<PixelImage>>(decoder.decode(picture))
+        } finally {
+            ImageIO.setCacheDirectory(null)
+        }
     }
 
     @Test
