@@ -42,7 +42,7 @@ class OnDeviceOcrEngine(
     /** Reads the text as it is written; there is no correcting on the device, so [correct] changes nothing. */
     override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> =
         withContext(Dispatchers.Default) {
-            when (val decoded = decoder.decode(image.bytes)) {
+            when (val decoded = decoder.decode(image)) {
                 is Outcome.Failure -> decoded
                 is Outcome.Success -> {
                     if (languageHint != null) {

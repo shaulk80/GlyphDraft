@@ -14,6 +14,7 @@ import com.glyphdraft.engine.ocr.ImageDecoder
 import com.glyphdraft.engine.ocr.ImageOps
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.PixelImage
+import com.glyphdraft.engine.ocr.decode
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -39,7 +40,7 @@ internal class OnlineOcrEngine(
         }
 
     private fun prepared(image: ImageInput): Outcome<ByteArray> =
-        decoder.decode(image.bytes).flatMap { page -> encoded(ImageOps.shrink(page, LONG_SIDE)) }
+        decoder.decode(image).flatMap { page -> encoded(ImageOps.shrink(page, LONG_SIDE)) }
 
     /** A model may make up a page of text for a picture that holds nothing (decision 0053). */
     private fun encoded(page: PixelImage): Outcome<ByteArray> {

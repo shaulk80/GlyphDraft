@@ -29,7 +29,8 @@ import kotlinx.coroutines.Dispatchers
  * The whole UI, shared by the desktop and Android apps.
  * [onDarkThemeResolved] lets the platform match its system bars to the theme actually shown.
  * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller). [onExit]
- * closes the app from the menu of a computer, and [fileDrop] lets files be dropped on its window.
+ * closes the app from the menu of a computer, and [fileDrop] lets files be dropped on its window. [previews] decodes the
+ * chosen image to show it; without it only the name of the file shows.
  */
 @Composable
 fun App(
@@ -38,6 +39,7 @@ fun App(
     onDarkThemeResolved: (Boolean) -> Unit = {},
     camera: CameraHost? = null,
     fileDrop: FileDropHost? = null,
+    previews: PreviewDecoder? = null,
     onExit: () -> Unit = {},
 ) {
     // Unconfined: a typed letter is in the state before the text field is drawn again. Delivered later, as by default, an
@@ -46,12 +48,13 @@ fun App(
     val dark = isDarkTheme(state.settings.theme)
     SideEffect { onDarkThemeResolved(dark) }
 
+    val preview = remember(previews) { PreviewState(previews) }
     GlyphDraftTheme(dark) {
         Surface(modifier = Modifier.fillMaxSize()) {
             if (state.layout == AppLayout.Pc) {
-                StudioWindow(state, controller, version, remember { StudioView() }, fileDrop, onExit)
+                StudioWindow(state, controller, version, remember(preview) { StudioView(preview) }, fileDrop, onExit)
             } else {
-                AppScaffold(state, controller, version, camera)
+                AppScaffold(state, controller, version, camera, preview)
             }
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
@@ -65,7 +68,7 @@ fun App(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraHost?) {
+private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraHost?, preview: PreviewState) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -102,7 +105,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
                 Screen.Home, Screen.Result ->
                     ScrollingColumn {
                         ScreenNotice(state, controller)
-                        if (state.screen == Screen.Home) HomeScreen(state, controller) else ResultScreen(state, controller)
+                        if (state.screen == Screen.Home) HomeScreen(state, controller, preview) else ResultScreen(state, controller)
                     }
             }
         }

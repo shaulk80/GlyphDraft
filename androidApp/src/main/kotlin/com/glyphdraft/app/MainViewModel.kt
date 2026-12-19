@@ -25,6 +25,7 @@ import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.AndroidAudioDecoder
 import com.glyphdraft.ui.CameraHost
+import com.glyphdraft.ui.PreviewDecoder
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.SpeechInput
@@ -48,8 +49,10 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val decoder = AndroidImageDecoder()
 
-    /** What the camera screen draws; it shows a taken photo with the decoder that also reads it. */
-    val camera: CameraHost = AndroidCameraHost { bytes -> decoder.decodeUpright(bytes, REVIEW_MAX_SIDE) }
+    val previews: PreviewDecoder = AndroidPreviewDecoder(decoder)
+
+    /** What the camera screen draws. */
+    val camera: CameraHost = AndroidCameraHost(previews)
 
     private val audioDecoder = AndroidAudioDecoder()
 
@@ -153,8 +156,5 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private companion object {
         const val TAG = "GlyphDraft"
-
-        /** Longer side of the photo shown for review: enough for a phone screen to show whether the text is sharp. */
-        const val REVIEW_MAX_SIDE = 2048
     }
 }

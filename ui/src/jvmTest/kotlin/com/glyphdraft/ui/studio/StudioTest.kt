@@ -47,6 +47,7 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.NO_TRANSLATION_LABEL
+import com.glyphdraft.ui.PreviewDecoder
 import com.glyphdraft.ui.click
 import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry
@@ -149,11 +150,11 @@ internal abstract class StudioTest {
             layout = AppLayout.Pc,
         )
 
-    protected fun ComposeUiTest.showStudio(engine: OcrEngine = StubOcrEngine(latencyMillis = 0)) {
+    protected fun ComposeUiTest.showStudio(engine: OcrEngine = StubOcrEngine(latencyMillis = 0), previews: PreviewDecoder? = null) {
         val controller = controller(engine)
         setContent {
             CompositionLocalProvider(LocalClipboard provides clipboard) {
-                App(controller, "1.2.3", onExit = { exits++ })
+                App(controller, "1.2.3", previews = previews, onExit = { exits++ })
             }
         }
     }
@@ -198,6 +199,13 @@ internal abstract class StudioTest {
             pressKey(key)
             held.forEach { keyUp(it) }
         }
+        waitForIdle()
+    }
+
+    protected fun ComposeUiTest.holdingCtrl(action: () -> Unit) {
+        onAllNodes(isRoot()).onFirst().performKeyInput { keyDown(Key.CtrlLeft) }
+        action()
+        onAllNodes(isRoot()).onFirst().performKeyInput { keyUp(Key.CtrlLeft) }
         waitForIdle()
     }
 

@@ -37,22 +37,27 @@ internal enum class KeyOwner {
     Elsewhere,
 }
 
-/** The keys that do the same as a menu item. [keyName] is the [key] as the user reads it. */
+/**
+ * The keys that do the same as a menu item. [keyName] is the [key] as the user reads it; [otherKeys] do the same without
+ * being shown. [shift] is null when it does not matter whether it is held.
+ */
 internal class Shortcut(
     private val key: Key,
     keyName: String,
     private val ctrl: Boolean = false,
-    private val shift: Boolean = false,
+    private val shift: Boolean? = false,
     alt: Boolean = false,
+    private val otherKeys: Set<Key> = emptySet(),
     val owner: KeyOwner = KeyOwner.Window,
 ) {
-    val label: String = listOfNotNull("Ctrl".takeIf { ctrl }, "Alt".takeIf { alt }, "Shift".takeIf { shift }, keyName).joinToString("+")
+    val label: String = listOfNotNull("Ctrl".takeIf { ctrl }, "Alt".takeIf { alt }, "Shift".takeIf { shift == true }, keyName).joinToString("+")
 
     /** No key of the window has Alt: with Ctrl it types letters on some keyboards. */
     fun isPressed(event: KeyEvent): Boolean {
         val pressed = event.keyByPlace()
-        val sameKey = pressed == key || (key == Key.Enter && pressed == Key.NumPadEnter)
-        return sameKey && event.isCtrlPressed == ctrl && event.isShiftPressed == shift && !event.isAltPressed && !event.isMetaPressed
+        val sameKey = pressed == key || pressed in otherKeys
+        val sameShift = shift == null || event.isShiftPressed == shift
+        return sameKey && sameShift && event.isCtrlPressed == ctrl && !event.isAltPressed && !event.isMetaPressed
     }
 }
 

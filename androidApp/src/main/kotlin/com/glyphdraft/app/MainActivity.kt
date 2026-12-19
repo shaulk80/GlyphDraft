@@ -40,6 +40,7 @@ class MainActivity : ComponentActivity() {
                 BuildConfig.VERSION_NAME,
                 onDarkThemeResolved = ::matchStatusBarToTheme,
                 camera = viewModel.camera,
+                previews = viewModel.previews,
             )
         }
     }

@@ -18,9 +18,14 @@ sealed interface Source {
     /** The file name. */
     val name: String
 
+    /** True when [other] is the same file; an image may be turned since. */
+    fun isSameFileAs(other: Source?): Boolean = this == other
+
     /** [isPhoto] is true when the image was taken with the camera, not picked. */
     data class Image(val input: ImageInput, val isPhoto: Boolean = false) : Source {
         override val name: String get() = input.name
+
+        override fun isSameFileAs(other: Source?): Boolean = other is Image && input.isSameFileAs(other.input)
     }
 
     data class Audio(val input: AudioInput) : Source {
@@ -122,6 +127,9 @@ data class WorkSession(
             is Source.Audio -> copy(inputKind = InputKind.Audio, audio = newSource)
         }
 
+    /** The image is read turned by 90 degrees clockwise from now on; the text that was read from it stays. */
+    fun withImageTurned(): WorkSession = copy(image = image?.let { it.copy(input = it.input.turned()) })
+
     /** The file that is read next; null while none of the chosen kind was picked. */
     val source: Source? get() = if (inputKind == InputKind.Audio) audio else image
 
@@ -141,7 +149,7 @@ data class WorkSession(
     val hasOwnWords: Boolean get() = read?.isEdited ?: working.isNotBlank()
 
     /** True when [text] came from the file chosen now, so that taking the text again gives a new version of it. */
-    val textIsOfSource: Boolean get() = read != null && read?.source == source
+    val textIsOfSource: Boolean get() = read?.source?.isSameFileAs(source) == true
 
     /** The result of a doubted reading of the chosen image, which the hints offer to read again; else null. */
     val doubtedReading: RecognitionResult?

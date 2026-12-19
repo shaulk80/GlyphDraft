@@ -51,6 +51,33 @@ object ImageOps {
         return PixelImage(width, height, pixels)
     }
 
+    /** [source] turned clockwise by [quarterTurns] of 90 degrees (0 to 3), pixel by pixel; the same image for 0. */
+    fun turn(source: PixelImage, quarterTurns: Int): PixelImage {
+        if (quarterTurns == 0) {
+            return source
+        }
+
+        val sideways = quarterTurns % 2 == 1
+        val width = if (sideways) source.height else source.width
+        val height = if (sideways) source.width else source.height
+        val lastColumn = source.width - 1
+        val lastRow = source.height - 1
+        val pixels = IntArray(source.pixels.size)
+        for (y in 0 until height) {
+            for (x in 0 until width) {
+                val index =
+                    when (quarterTurns) {
+                        1 -> (lastRow - x) * source.width + y
+                        2 -> (lastRow - y) * source.width + lastColumn - x
+                        else -> x * source.width + lastColumn - y
+                    }
+                pixels[y * width + x] = source.pixels[index]
+            }
+        }
+
+        return PixelImage(width, height, pixels)
+    }
+
     /**
      * How far [source] is from one colour: the largest difference, in red, green or blue, between the means of its
      * blocks of [SPREAD_BLOCK] by [SPREAD_BLOCK] pixels. The means even out the noise of a camera; a pen stroke stays.

@@ -40,6 +40,27 @@ class ImageOpsTest {
     }
 
     @Test
+    fun turnMovesEveryPixelClockwise() {
+        // 1 2 3
+        // 4 5 6
+        val image = PixelImage(3, 2, intArrayOf(1, 2, 3, 4, 5, 6))
+        val cases =
+            listOf(
+                Triple(0, 3, intArrayOf(1, 2, 3, 4, 5, 6)),
+                Triple(1, 2, intArrayOf(4, 1, 5, 2, 6, 3)),
+                Triple(2, 3, intArrayOf(6, 5, 4, 3, 2, 1)),
+                Triple(3, 2, intArrayOf(3, 6, 2, 5, 1, 4)),
+            )
+
+        for ((quarterTurns, width, expected) in cases) {
+            val turned = ImageOps.turn(image, quarterTurns)
+
+            assertEquals(width to 6 / width, turned.width to turned.height, "$quarterTurns")
+            assertContentEquals(expected, turned.pixels, "$quarterTurns")
+        }
+    }
+
+    @Test
     fun resizeToTheSameSizeKeepsEveryPixel() {
         val image = TestImages.gradient(12, 9)
 
