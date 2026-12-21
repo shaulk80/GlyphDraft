@@ -2,8 +2,8 @@ package com.glyphdraft.core
 
 /**
  * One online service that can write down speech, as the user gets to know it (decision 0050). It has one model, so there
- * is nothing to choose apart from the service. The [id] is one per vendor, so that another step of the same vendor can
- * use the API key in the [ApiKeyStore]; a consent is never shared between steps.
+ * is nothing to choose apart from the service. The [id] is one per vendor, so that the API key in the [ApiKeyStore] and the
+ * user's consent count for every step of the same vendor.
  */
 data class OnlineRecognizer(
     /** Kept in the settings and with the key, so it never changes. */

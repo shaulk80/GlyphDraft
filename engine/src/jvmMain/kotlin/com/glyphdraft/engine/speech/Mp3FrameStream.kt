@@ -11,6 +11,11 @@ internal class Mp3FrameStream(private val input: InputStream, private val first:
     private var frame = ByteArray(0)
     private var taken = 0
 
+    /** How far into [input] the last frame that was taken starts. */
+    var framePosition = 0L
+        private set
+    private var position = 0L
+
     override fun read(): Int {
         if (!fill()) {
             return -1
@@ -47,7 +52,8 @@ internal class Mp3FrameStream(private val input: InputStream, private val first:
         return true
     }
 
-    private fun nextFrame(): ByteArray? {
+    /** The next whole frame; null at the end. For a caller that wants frames instead of bytes. */
+    fun nextFrame(): ByteArray? {
         while (true) {
             input.mark(Mp3Header.SIZE)
             val head = input.readNBytes(Mp3Header.SIZE)
@@ -60,6 +66,7 @@ internal class Mp3FrameStream(private val input: InputStream, private val first:
                 // Not a frame: look again one byte further on.
                 input.reset()
                 input.read()
+                position++
                 continue
             }
 
@@ -68,6 +75,8 @@ internal class Mp3FrameStream(private val input: InputStream, private val first:
                 return null
             }
 
+            framePosition = position
+            position += header.frameBytes
             return head + rest
         }
     }

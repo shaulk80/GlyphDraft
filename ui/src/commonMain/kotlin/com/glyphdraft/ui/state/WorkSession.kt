@@ -18,9 +18,14 @@ sealed interface Source {
     /** The file name. */
     val name: String
 
+    /** True when [other] is the same file; an image may be turned since. */
+    fun isSameFileAs(other: Source?): Boolean = this == other
+
     /** [isPhoto] is true when the image was taken with the camera, not picked. */
     data class Image(val input: ImageInput, val isPhoto: Boolean = false) : Source {
         override val name: String get() = input.name
+
+        override fun isSameFileAs(other: Source?): Boolean = other is Image && input.isSameFileAs(other.input)
     }
 
     data class Audio(val input: AudioInput) : Source {
@@ -31,13 +36,8 @@ sealed interface Source {
 /** The texts of one reading: the writer's own words, and the same with the mistakes corrected. */
 enum class TextVariant { AsWritten, Corrected }
 
-/** Where a text came from. What may be sent to an online translator is agreed to apart for each (decisions 0051, 0054). */
-enum class TextOrigin { Image, Audio, Typed }
-
 /** The text the user works on: taken from a file ([ReadText]) or the user's own ([TypedText]). */
 sealed interface SessionText {
-    val origin: TextOrigin
-
     /** What the text is called when it is saved, like a file name. */
     val name: String
 
@@ -50,8 +50,6 @@ data class TypedText(
     override val working: String,
     val detected: Language? = null,
 ) : SessionText {
-    override val origin: TextOrigin get() = TextOrigin.Typed
-
     override val name: String get() = "text"
 }
 
@@ -68,8 +66,6 @@ data class ReadText(
     val variant: TextVariant = if (result.corrected?.valueOrNull() == null) TextVariant.AsWritten else TextVariant.Corrected,
     val edits: Map<TextVariant, String> = emptyMap(),
 ) : SessionText {
-    override val origin: TextOrigin get() = if (isSpoken) TextOrigin.Audio else TextOrigin.Image
-
     override val name: String get() = source.name
 
     /** True for a text that was heard, not read. */
@@ -115,6 +111,16 @@ data class WorkSession(
     /** What Undo and Redo go through. It starts anew with each text that is taken from a file. */
     val history: TextHistory = TextHistory(),
 ) {
+    /** [newSource] is read next; the chosen file of the other kind stays. */
+    fun withSource(newSource: Source): WorkSession =
+        when (newSource) {
+            is Source.Image -> copy(inputKind = InputKind.Image, image = newSource)
+            is Source.Audio -> copy(inputKind = InputKind.Audio, audio = newSource)
+        }
+
+    /** The image is read turned by 90 degrees clockwise from now on; the text that was read from it stays. */
+    fun withImageTurned(): WorkSession = copy(image = image?.let { it.copy(input = it.input.turned()) })
+
     /** The file that is read next; null while none of the chosen kind was picked. */
     val source: Source? get() = if (inputKind == InputKind.Audio) audio else image
 
@@ -134,7 +140,7 @@ data class WorkSession(
     val hasOwnWords: Boolean get() = read?.isEdited ?: working.isNotBlank()
 
     /** True when [text] came from the file chosen now, so that taking the text again gives a new version of it. */
-    val textIsOfSource: Boolean get() = read != null && read?.source == source
+    val textIsOfSource: Boolean get() = read?.source?.isSameFileAs(source) == true
 
     /** The result of a doubted reading of the chosen image, which the hints offer to read again; else null. */
     val doubtedReading: RecognitionResult?
@@ -160,7 +166,7 @@ data class WorkSession(
 
     /**
      * The user changed the text to [newText]. What is written into an empty text is the user's own, whatever was there
-     * before: an emptied text is a new start, with its own consent to send it.
+     * before: an emptied text is a new start.
      */
     fun editedTo(newText: String): WorkSession {
         if (newText == working) {

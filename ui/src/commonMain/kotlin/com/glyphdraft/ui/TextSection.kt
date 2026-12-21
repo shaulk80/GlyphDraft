@@ -93,7 +93,7 @@ internal fun TextSection(state: AppState, controller: AppController) {
  * emptied keeps its field, and with it the cursor. A click anywhere in the [minHeight] puts the cursor into it.
  *
  * Undo and redo go through the history of the session, not through the field's own: that knows only words, and would
- * bring those of an earlier text into this one, to be sent under its consent.
+ * bring those of an earlier text into this one.
  */
 @Composable
 internal fun TextEditor(state: AppState, controller: AppController, minHeight: Dp = 0.dp) {

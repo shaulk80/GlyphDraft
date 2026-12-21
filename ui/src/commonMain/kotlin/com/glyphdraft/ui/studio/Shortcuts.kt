@@ -1,0 +1,109 @@
+package com.glyphdraft.ui.studio
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.unit.dp
+
+internal const val SHORTCUTS_ITEM = "Key shortcuts"
+internal const val CLOSE_LABEL = "Close"
+internal const val PLAYER_KEYS_TITLE = "While the audio player has the focus"
+
+/** Who takes the keys of a menu item. */
+internal enum class KeyOwner {
+    /** The window, also while the item cannot be used: they must not do something else then. */
+    Window,
+
+    /** The window while the item can be used, else the part that has the focus, which knows the same keys. */
+    WindowFirst,
+
+    /** The text field or the system; the menu only shows them. */
+    Elsewhere,
+}
+
+/**
+ * The keys that do the same as a menu item. [keyName] is the [key] as the user reads it; [otherKeys] do the same without
+ * being shown. [shift] is null when it does not matter whether it is held.
+ */
+internal class Shortcut(
+    private val key: Key,
+    keyName: String,
+    private val ctrl: Boolean = false,
+    private val shift: Boolean? = false,
+    alt: Boolean = false,
+    private val otherKeys: Set<Key> = emptySet(),
+    val owner: KeyOwner = KeyOwner.Window,
+) {
+    val label: String = listOfNotNull("Ctrl".takeIf { ctrl }, "Alt".takeIf { alt }, "Shift".takeIf { shift == true }, keyName).joinToString("+")
+
+    /** No key of the window has Alt: with Ctrl it types letters on some keyboards. */
+    fun isPressed(event: KeyEvent): Boolean {
+        val pressed = event.keyByPlace()
+        val sameKey = pressed == key || pressed in otherKeys
+        val sameShift = shift == null || event.isShiftPressed == shift
+        return sameKey && sameShift && event.isCtrlPressed == ctrl && !event.isAltPressed && !event.isMetaPressed
+    }
+}
+
+/** The pressed key by its place, so that a shortcut is the same key with a Hebrew or a Russian keyboard layout. */
+internal expect fun KeyEvent.keyByPlace(): Key
+
+/** Runs the item of [menus] that the keys belong to; true when nothing else may use them. */
+internal fun MenuBarState.runShortcut(event: KeyEvent, menus: List<Menu>): Boolean {
+    val item = menus.flatMap { it.items }.firstOrNull { it.shortcut?.isPressed(event) == true }
+    val owner = item?.shortcut?.owner ?: KeyOwner.Elsewhere
+    if (item == null || owner == KeyOwner.Elsewhere || (owner == KeyOwner.WindowFirst && !item.enabled)) {
+        return false
+    }
+
+    if (event.type == KeyEventType.KeyDown && item.enabled) {
+        run(item)
+    }
+    return true
+}
+
+/** Every item of [menus] that has keys, with them, and the keys of the audio player. */
+@Composable
+internal fun ShortcutsDialog(menus: List<Menu>, onClose: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onClose,
+        title = { Text(SHORTCUTS_ITEM) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                for (item in menus.flatMap { it.items }) {
+                    item.shortcut?.let { ShortcutRow(item.label, it.label) }
+                }
+                Text(PLAYER_KEYS_TITLE, style = MaterialTheme.typography.titleSmall)
+                for (key in PlayerKeys) {
+                    ShortcutRow(key.label, key.shortcut.label)
+                }
+            }
+        },
+        confirmButton = { TextButton(onClick = onClose) { Text(CLOSE_LABEL) } },
+    )
+}
+
+@Composable
+private fun ShortcutRow(label: String, keys: String) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(keys, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+    }
+}

@@ -29,6 +29,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val NO_TARGET = "Choose a language under \"Translate into\", then translate again."
+
+private const val NOT_SENT = "Nothing was sent, so the text was not translated."
+
 /**
  * Holds the screen state and runs the user's actions; the work on the text itself is in [WorkFlow]. Not tied to any UI
  * framework or lifecycle library. Call it from one thread (the UI thread); [scope] decides where the work runs, the
@@ -37,8 +41,8 @@ import kotlinx.coroutines.sync.withLock
  * [onDevice] reads unless the settings name one of the [online] readers, and [translator] translates unless they name one
  * of the [onlineTranslation] translators. The choice is taken from the state, so that it is what the screen shows even
  * when it could not be saved. With [speech] the app takes audio files too; speech is heard on the device unless the
- * settings name one of its online services, which gets no audio before the user agreed. Its text is translated like that
- * of an image, with a consent of its own before it first goes online. The user can also change the text or write one
+ * settings name one of its online services. Its text is translated like that of an image. No service gets anything before
+ * the user agreed to it, once for every step (decision 0060). The user can also change the text or write one
  * ([edits]); [languageDetector] tells the language of a text that was typed. [layout] is the one of the host's device.
  */
 class AppController(
@@ -184,6 +188,25 @@ class AppController(
         }
     }
 
+    /** The user dropped a file on the window: it is read next, as if it was chosen with its picker. [open] gets it. */
+    fun takeFile(open: suspend () -> Outcome<Source>) {
+        if (!state.value.canOpenFile) {
+            return
+        }
+
+        launchExclusive(Activity.Picking) {
+            when (val outcome = open()) {
+                is Outcome.Success -> mutableState.update { it.copy(session = it.session.withSource(outcome.value)) }
+                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            }
+        }
+    }
+
+    /** Turns the chosen image by 90 degrees clockwise, as it shows and as it is read next. */
+    fun turnImage() {
+        mutableState.update { if (it.canTurnImage) it.copy(session = it.session.withImageTurned()) else it }
+    }
+
     fun selectLanguage(language: Language?) {
         mutableState.update { it.copy(language = language) }
     }
@@ -307,84 +330,47 @@ class AppController(
         workJob = launchExclusive(Activity.Recognizing) { readOnce(reader, image) }
     }
 
-    /** The user agreed that images are sent to the reader that was asked about; the reading goes on. */
+    /** The user agreed that data is sent to the service that was asked about, in every step; the one that waited goes on. */
     fun confirmConsent() {
-        val reader = state.value.consentPrompt
-        if (reader == null) {
-            return
-        }
-
-        mutableState.update {
-            it.copy(consentPrompt = null, settings = it.settings.agreeing(SentKind.Images, reader.id))
-        }
+        val request = state.value.consentPrompt ?: return
+        mutableState.update { it.copy(consentPrompt = null, settings = it.settings.agreeing(request.service.id)) }
         persistSettings()
-        if (state.value.onceReader != null) {
-            startReadingOnline()
-        } else {
-            startRecognition()
+        when (request.step) {
+            OnlineStep.Reading -> if (state.value.onceReader != null) startReadingOnline() else startRecognition()
+            OnlineStep.Speech -> startRecognition()
+            OnlineStep.Translation -> translate()
         }
     }
 
-    /** The user did not agree: nothing is sent, and the next reading asks again. */
+    /** The user did not agree: nothing is sent, a text stays as it is, and the next time the app asks again. */
     fun dismissConsent() {
+        val request = state.value.consentPrompt ?: return
         mutableState.update { it.copy(consentPrompt = null, onceReader = null) }
-    }
-
-    /** The user agreed that audio is sent to the service that was asked about; the audio is written down. */
-    fun confirmRecognitionConsent() {
-        val recognizer = state.value.recognitionConsentPrompt
-        if (recognizer == null) {
-            return
-        }
-
-        mutableState.update {
-            it.copy(recognitionConsentPrompt = null, settings = it.settings.agreeing(SentKind.Audio, recognizer.id))
-        }
-        persistSettings()
-        startRecognition()
-    }
-
-    /** The user did not agree: nothing is sent, and the next recognition asks again. */
-    fun dismissRecognitionConsent() {
-        mutableState.update { it.copy(recognitionConsentPrompt = null) }
-    }
-
-    /** The user agreed that text is sent to the translator that was asked about; the translation goes on. */
-    fun confirmTranslationConsent() {
-        val translator = state.value.translationConsentPrompt
-        if (translator == null) {
-            return
-        }
-
-        mutableState.update {
-            it.copy(translationConsentPrompt = null, settings = it.settings.agreeing(it.sentText, translator.id))
-        }
-        persistSettings()
-        translate()
-    }
-
-    /** The user did not agree: nothing is sent, the text stays as it is, and the next translation asks again. */
-    fun dismissTranslationConsent() {
-        mutableState.update {
-            it.copy(translationConsentPrompt = null, notice = Notice("Nothing was sent, so the text was not translated.", isError = false))
+        if (request.step == OnlineStep.Translation) {
+            showNotice(NOT_SENT, isError = false)
         }
     }
 
-    /** Takes back the agreement to send data of this [kind] to the service; the next time it is needed the app asks again. */
-    fun withdrawConsent(kind: SentKind, serviceId: String) {
-        mutableState.update { it.copy(settings = it.settings.withdrawing(kind, serviceId)) }
+    /** Takes back the agreement to send data to the service, in every step; the next time it is needed the app asks again. */
+    fun withdrawConsent(serviceId: String) {
+        mutableState.update { it.copy(settings = it.settings.withdrawing(serviceId)) }
         persistSettings()
     }
 
     /**
      * Translates the text, as the user changed or wrote it, into the chosen target, also when there is a translation
      * already; offers the download of the models of the route first, with their total size. An online translator needs no models,
-     * but asks for the user's consent before the first text is sent to it.
+     * but asks for the user's consent before the first text is sent to it. Without a target it says that one is needed.
      */
     fun translate() {
         val text = state.value.session.text
         val target = state.value.target
-        if (text == null || target == null || !state.value.canTranslate) {
+        if (text == null || !state.value.canTranslate) {
+            return
+        }
+
+        if (target == null) {
+            showNotice(NO_TARGET, isError = false)
             return
         }
 
@@ -648,8 +634,6 @@ class AppController(
             state.value.installPrompt != null -> dismissInstall()
             state.value.replacePrompt != null -> dismissReplace()
             state.value.consentPrompt != null -> dismissConsent()
-            state.value.recognitionConsentPrompt != null -> dismissRecognitionConsent()
-            state.value.translationConsentPrompt != null -> dismissTranslationConsent()
             state.value.activity == Activity.Recognizing || state.value.activity == Activity.Translating -> cancelRecognition()
             else -> back()
         }

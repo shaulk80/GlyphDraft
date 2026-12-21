@@ -132,12 +132,12 @@ class AppControllerEditsTest {
     fun theTextCannotBeEditedWhileSomethingWorksOnItOrAsks() =
         runTest {
             val controller = controllerAfterReading(Settings(onlineTranslator = translatorInfo.id))
-            assertNotNull(controller.state.value.translationConsentPrompt)
+            assertNotNull(controller.state.value.consentPrompt)
             controller.edits.edit("while it asks")
             assertEquals("hello", controller.state.value.session.working)
 
             online.gate = CompletableDeferred()
-            controller.confirmTranslationConsent()
+            controller.confirmConsent()
             runCurrent()
             controller.edits.edit("while it translates")
             controller.edits.clear()
@@ -337,47 +337,27 @@ class AppControllerEditsTest {
         }
 
     @Test
-    fun aTypedTextIsSentOnlineOnlyAfterItsOwnConsent() =
+    fun aTypedTextIsSentOnlineOnlyAfterTheConsentForItsTranslator() =
         runTest {
             val id = translatorInfo.id
-            val others = Settings(onlineTranslator = id, translationConsents = setOf(id), audioTranslationConsents = setOf(id))
-            val controller = controller(others)
+            val stored = Settings(onlineTranslator = id, serviceConsents = setOf("another"))
+            val controller = controller(stored)
             controller.edits.edit("my words")
 
             controller.translate()
             advanceUntilIdle()
-            assertEquals(translatorInfo, controller.state.value.translationConsentPrompt)
+            assertEquals(translatorInfo.id, controller.state.value.consentPrompt?.service?.id)
             assertEquals(0, online.calls.size)
 
-            controller.dismissTranslationConsent()
+            controller.dismissConsent()
             assertEquals(0, online.calls.size)
 
             controller.translate()
             advanceUntilIdle()
-            controller.confirmTranslationConsent()
+            controller.confirmConsent()
             advanceUntilIdle()
 
             assertEquals(listOf("my words"), online.calls.map { it.first })
-            assertEquals(others.copy(typedTranslationConsents = setOf(id)), settingsStore.saves.last())
-        }
-
-    @Test
-    fun aConsentForTypedTextSaysNothingAboutTheTextOfImages() =
-        runTest {
-            val id = translatorInfo.id
-            val typedOnly = Settings(onlineTranslator = id, typedTranslationConsents = setOf(id))
-
-            val controller = controllerAfterReading(typedOnly)
-            assertEquals(translatorInfo, controller.state.value.translationConsentPrompt)
-            controller.dismissTranslationConsent()
-
-            // Emptied, then written anew: it is the user's own text now, which was agreed to.
-            controller.edits.edit("")
-            controller.edits.edit("my words")
-            controller.translate()
-            advanceUntilIdle()
-
-            assertNull(controller.state.value.translationConsentPrompt)
-            assertEquals(listOf("my words"), online.calls.map { it.first })
+            assertEquals(stored.copy(serviceConsents = setOf("another", id)), settingsStore.saves.last())
         }
 }

@@ -9,7 +9,6 @@ import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
-import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -19,7 +18,6 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -27,7 +25,7 @@ internal val translatorInfo = OnlineTranslator("fake", "Fake translator", Online
 private val readerInfo = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 
 private val chosenOnly = Settings(onlineTranslator = translatorInfo.id)
-private val chosenAndAgreed = Settings(onlineTranslator = translatorInfo.id, translationConsents = setOf(translatorInfo.id))
+private val chosenAndAgreed = Settings(onlineTranslator = translatorInfo.id, serviceConsents = setOf(translatorInfo.id))
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerOnlineTranslationTest {
@@ -64,22 +62,22 @@ class AppControllerOnlineTranslationTest {
             advanceUntilIdle()
 
             val asked = controller.state.value
-            assertEquals(translatorInfo, asked.translationConsentPrompt)
+            assertEquals(translatorInfo.id, asked.consentPrompt?.service?.id)
             assertEquals(sample, asked.session.result)
             assertEquals(false, asked.canTranslate)
             assertEquals(Activity.Idle, asked.activity)
             assertEquals(0, online.calls.size)
             assertEquals(0, onDevice.calls.size)
 
-            controller.confirmTranslationConsent()
+            controller.confirmConsent()
             advanceUntilIdle()
 
             val done = controller.state.value
-            assertNull(done.translationConsentPrompt)
+            assertNull(done.consentPrompt)
             assertEquals(listOf(Triple("hello", Language.English, Language.German)), online.calls)
             assertEquals(translatorInfo.id, done.session.translation?.onlineService)
             assertEquals(translatorInfo, done.translatedBy)
-            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().translationConsents)
+            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().serviceConsents)
             assertEquals(0, onDevice.calls.size)
         }
 
@@ -127,7 +125,7 @@ class AppControllerOnlineTranslationTest {
             controller.recognizeAndTranslate()
             advanceUntilIdle()
 
-            assertNull(controller.state.value.translationConsentPrompt)
+            assertNull(controller.state.value.consentPrompt)
             assertEquals(1, online.calls.size)
         }
 
@@ -138,19 +136,19 @@ class AppControllerOnlineTranslationTest {
             controller.recognizeAndTranslate()
             advanceUntilIdle()
 
-            controller.dismissTranslationConsent()
+            controller.dismissConsent()
 
             val dismissed = controller.state.value
-            assertNull(dismissed.translationConsentPrompt)
+            assertNull(dismissed.consentPrompt)
             assertNull(dismissed.session.translation)
-            assertEquals(emptySet(), dismissed.settings.translationConsents)
+            assertEquals(emptySet(), dismissed.settings.serviceConsents)
             assertEquals(false, dismissed.notice?.isError)
             assertEquals(0, online.calls.size)
 
             controller.translate()
             advanceUntilIdle()
 
-            assertEquals(translatorInfo, controller.state.value.translationConsentPrompt)
+            assertEquals(translatorInfo.id, controller.state.value.consentPrompt?.service?.id)
             assertEquals(0, online.calls.size)
         }
 
@@ -163,7 +161,7 @@ class AppControllerOnlineTranslationTest {
 
             controller.handleBack()
 
-            assertNull(controller.state.value.translationConsentPrompt)
+            assertNull(controller.state.value.consentPrompt)
             assertEquals(Screen.Result, controller.state.value.screen)
             assertEquals(0, online.calls.size)
         }
@@ -233,7 +231,7 @@ class AppControllerOnlineTranslationTest {
             val cases = listOf(readerInfo.id to readerInfo, null to null)
 
             for ((chosen, expected) in cases) {
-                settingsStore.stored = Settings(onlineReader = chosen, onlineConsents = setOf(readerInfo.id))
+                settingsStore.stored = Settings(onlineReader = chosen, serviceConsents = setOf(readerInfo.id))
                 val reader = OnlineReading(listOf(OnlineProvider(readerInfo) { FakeEngine() }), InMemoryApiKeyStore())
                 val controller = AppController(this, reading, onDevice, picker, saver, catalog, installer, settingsStore, reader)
                 controller.pickImage()

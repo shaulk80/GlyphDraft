@@ -4,6 +4,7 @@ import com.glyphdraft.core.Outcome
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import javax.imageio.ImageIO
+import javax.imageio.stream.MemoryCacheImageInputStream
 
 /**
  * [ImageDecoder] for the desktop: Java's ImageIO (PNG, JPEG, GIF, BMP). The EXIF orientation of JPEG photos is
@@ -18,7 +19,8 @@ class AwtImageDecoder : ImageDecoder {
         }
 
     private fun decodeOrFailure(bytes: ByteArray): Outcome<PixelImage> {
-        ImageIO.createImageInputStream(ByteArrayInputStream(bytes)).use { stream ->
+        // Not ImageIO.createImageInputStream: it would put a copy of the picture into the temp folder of the system.
+        MemoryCacheImageInputStream(ByteArrayInputStream(bytes)).use { stream ->
             val reader = ImageIO.getImageReaders(stream).asSequence().firstOrNull()
             if (reader == null) {
                 return Outcome.Failure("The file is not an image this app can read (it reads PNG, JPEG, GIF and BMP).")

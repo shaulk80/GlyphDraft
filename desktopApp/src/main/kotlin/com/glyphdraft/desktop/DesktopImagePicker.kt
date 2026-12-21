@@ -33,7 +33,10 @@ class DesktopImagePicker(
         return read(path)
     }
 
-    private fun read(path: Path): Outcome<ImageInput?> {
+    /** Reads the image at [path] without asking for one. */
+    suspend fun open(path: Path): Outcome<ImageInput> = withContext(dispatcher) { read(path) }
+
+    private fun read(path: Path): Outcome<ImageInput> {
         try {
             val size = Files.size(path)
             if (size > ImageInput.MAX_BYTES) {

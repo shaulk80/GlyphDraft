@@ -20,7 +20,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -33,27 +32,15 @@ import com.glyphdraft.core.reading
 import com.glyphdraft.core.speech
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.ui.state.Consent
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
-import com.glyphdraft.ui.state.SentKind
 import com.glyphdraft.ui.state.SettingsPage
-import com.glyphdraft.ui.state.consentsOf
 
 internal const val PLACE_TITLE = "Where it is done"
 
 internal const val ENTER_KEY_LABEL = "Enter a key"
 
 internal const val OPEN_KEYS_LABEL = "Open API keys"
-
-internal const val CONSENTS_TITLE = "What you agreed to send"
-
-internal const val NO_CONSENTS_NOTE = "Nothing yet. You are asked before anything is sent for the first time."
-
-internal const val WITHDRAWN_NOTE =
-    "After you withdraw, you are asked again before the next time. What was already sent is not called back."
-
-internal const val WITHDRAW_LABEL = "Withdraw"
 
 private val RowMinHeight: Dp = 48.dp
 
@@ -101,7 +88,7 @@ private fun choiceOf(step: OnlineStep, state: AppState, controller: AppControlle
             )
     }
 
-/** One step: where it is done, what that means, what the user agreed to send, and the models on the device. */
+/** One step: where it is done, what that means, whether the user agreed to it, and the models on the device. */
 @Composable
 internal fun StepSettings(step: OnlineStep, state: AppState, controller: AppController) {
     val choice = choiceOf(step, state, controller)
@@ -110,6 +97,7 @@ internal fun StepSettings(step: OnlineStep, state: AppState, controller: AppCont
     if (service != null) {
         HintCard(leavesDeviceNote(step, service.name))
         KeyRow(service.name, state.keys[service.id], controller)
+        Text(consentLine(service.name, service.id in state.settings.serviceConsents), style = MaterialTheme.typography.bodySmall)
         service.models?.let { ModelChoice(choice.modelTitle, it, choice.modelId, choice.onChooseModel) }
         if (step == OnlineStep.Reading) {
             CorrectionSetting(state, controller)
@@ -117,9 +105,6 @@ internal fun StepSettings(step: OnlineStep, state: AppState, controller: AppCont
         FoldedTerms(step, service, choice.modelId)
     }
 
-    if (choice.services.isNotEmpty()) {
-        ConsentBlock(state.consentsOf(step), controller)
-    }
     if (choice.packs.isNotEmpty()) {
         ModelPackSection(choice.packs, state, controller)
     }
@@ -212,41 +197,9 @@ private fun FoldedTerms(step: OnlineStep, service: ServiceDetails, modelId: Stri
     }
 }
 
-internal fun consentLine(consent: Consent): String {
-    val sent =
-        when (consent.kind) {
-            SentKind.Images -> "Images"
-            SentKind.Audio -> "Audio"
-            SentKind.ImageText -> "Text from images"
-            SentKind.AudioText -> "Text from audio"
-            SentKind.TypedText -> "Text you typed or pasted"
-        }
-    return "$sent to ${consent.service.name}"
-}
-
-/** What a screen reader says for the button, which looks the same in each line. */
-internal fun withdrawDescription(consent: Consent): String = "$WITHDRAW_LABEL: ${consentLine(consent)}"
-
-/** The consents given for a step, each of which can be withdrawn. */
-@Composable
-private fun ConsentBlock(consents: List<Consent>, controller: AppController) {
-    SettingsBlock(CONSENTS_TITLE) {
-        for (consent in consents) {
-            SettingsRow(consentLine(consent)) {
-                OutlinedAction(
-                    WITHDRAW_LABEL,
-                    onClick = { controller.withdrawConsent(consent.kind, consent.service.id) },
-                    modifier = Modifier.semantics { contentDescription = withdrawDescription(consent) },
-                )
-            }
-        }
-        Text(if (consents.isEmpty()) NO_CONSENTS_NOTE else WITHDRAWN_NOTE, style = MaterialTheme.typography.bodySmall)
-    }
-}
-
 /** A line of text with its action at the end. */
 @Composable
-private fun SettingsRow(text: String, action: @Composable () -> Unit) {
+internal fun SettingsRow(text: String, action: @Composable () -> Unit) {
     Column {
         Row(
             verticalAlignment = Alignment.CenterVertically,

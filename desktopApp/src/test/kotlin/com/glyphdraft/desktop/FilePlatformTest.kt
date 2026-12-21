@@ -15,7 +15,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-private class FakeChooser(var toOpen: Path? = null, var toSave: Path? = null) : FileChooser {
+internal class FakeChooser(var toOpen: Path? = null, var toSave: Path? = null) : FileChooser {
     var suggestedName: String? = null
     var failure: Outcome.Failure? = null
 

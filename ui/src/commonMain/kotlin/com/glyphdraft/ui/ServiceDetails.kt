@@ -11,12 +11,10 @@ import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.OnlineStep
 
 internal const val ON_DEVICE_LABEL = "On this device"
-
-/** The last line of every question before the first upload. */
-internal const val ASKED_ONCE_NOTE = "You are asked once. You can withdraw this in Settings."
 
 /** What the user gets to know about an online service in one step; the same for reading, speech and translating. */
 internal data class ServiceDetails(
@@ -36,6 +34,17 @@ internal fun OnlineRecognizer.details() = ServiceDetails(id, name, note, dataUse
 
 internal fun OnlineTranslator.details() = ServiceDetails(id, name, note, dataUse, conditions, termsUrl, models)
 
+/** What the service with [serviceId] does in each step that it offers. */
+internal fun AppState.detailsOf(serviceId: String): Map<OnlineStep, ServiceDetails> {
+    val offered =
+        mapOf(
+            OnlineStep.Reading to onlineReaders.map { it.details() },
+            OnlineStep.Speech to onlineRecognizers.map { it.details() },
+            OnlineStep.Translation to onlineTranslators.map { it.details() },
+        )
+    return offered.mapNotNull { (step, services) -> services.firstOrNull { it.id == serviceId }?.let { step to it } }.toMap()
+}
+
 internal fun onlineLabel(serviceName: String): String = "Online: $serviceName"
 
 /** What a [step] sends, as in "the image is sent to ...". */
@@ -50,9 +59,9 @@ internal fun sentIn(step: OnlineStep): String =
 internal fun leavesDeviceNote(step: OnlineStep, serviceName: String): String =
     "Leaves this device: ${sentIn(step)} is sent to $serviceName."
 
-/** What happens to what is sent to [service], which model works on it and where the terms are. */
+/** What happens to what is sent to [service], which model works on it and, when it [showsAddress], where the terms are. */
 @Composable
-internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null) {
+internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null, showsAddress: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(service.dataUse)
         for (condition in service.conditions) {
@@ -60,6 +69,8 @@ internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null) {
         }
         service.models?.let { Text("Model: ${it.chosen(modelId).id}", style = MaterialTheme.typography.bodySmall) }
         // Selectable, so the address can be copied into a browser.
-        SelectionContainer { Text("Terms: ${service.termsUrl}", style = MaterialTheme.typography.bodySmall) }
+        if (showsAddress) {
+            SelectionContainer { Text("Terms: ${service.termsUrl}", style = MaterialTheme.typography.bodySmall) }
+        }
     }
 }

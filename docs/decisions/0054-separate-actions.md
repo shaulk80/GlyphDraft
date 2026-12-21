@@ -1,6 +1,6 @@
 # 0054: Separate actions, edited and typed text
 
-Date: 2026-12-18. Status: proposed (M11 task 3; accepted by merging its pull request). Follows the owner's agreement of 2026-12-18 in `docs/plan.md` and the mock-up (`docs/mockups/m11/`). Changes 0018 and 0019 (the target chosen on Home no longer translates by itself, and there is no switch between translation and original), 0026 (a change of text no longer drops the translation) and adds a third consent to 0051.
+Date: 2026-12-18. Status: proposed (M11 task 3; accepted by merging its pull request). Follows the owner's agreement of 2026-12-18 in `docs/plan.md` and the mock-up (`docs/mockups/m11/`). Changes 0018 and 0019 (the target chosen on Home no longer translates by itself, and there is no switch between translation and original), 0026 (a change of text no longer drops the translation) and adds a third consent to 0051. Point 6 is replaced by 0060.
 
 ## Decision
 

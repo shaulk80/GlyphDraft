@@ -97,9 +97,7 @@ internal class WorkFlow(
     /** Translates [text] into [target] with models that are installed, or online. The old translation stays until then. */
     private suspend fun runTranslation(text: SessionText, from: Language, target: Language) {
         // The one gate before text can leave the device. Nothing suspends between it and the engine's choice of translator.
-        val unasked = state.value.translatorWithoutConsent
-        if (unasked != null) {
-            state.update { it.copy(translationConsentPrompt = unasked) }
+        if (asksConsentFor(OnlineStep.Translation)) {
             return
         }
 
@@ -110,11 +108,16 @@ internal class WorkFlow(
         }
     }
 
+    /** Asks the user when [step] would send something to a service that they have not agreed to; then nothing may be sent. */
+    private fun asksConsentFor(step: OnlineStep): Boolean {
+        val request = state.value.consentMissingFor(step) ?: return false
+        state.update { it.copy(consentPrompt = request) }
+        return true
+    }
+
     private suspend fun read(image: Source.Image) {
         // The one gate before an image can leave the device. Nothing suspends between it and the engine's choice of reader.
-        val unasked = state.value.readerWithoutConsent
-        if (unasked != null) {
-            state.update { it.copy(consentPrompt = unasked) }
+        if (asksConsentFor(OnlineStep.Reading)) {
             return
         }
 
@@ -129,9 +132,7 @@ internal class WorkFlow(
     private suspend fun listen(audio: Source.Audio) {
         val flow = speechFlow ?: return
         // The one gate before audio can leave the device. Nothing suspends between it and the choice of the recognizer.
-        val unasked = state.value.recognizerWithoutConsent
-        if (unasked != null) {
-            state.update { it.copy(recognitionConsentPrompt = unasked) }
+        if (asksConsentFor(OnlineStep.Speech)) {
             return
         }
 

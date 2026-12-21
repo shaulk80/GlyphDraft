@@ -23,11 +23,18 @@ class DesktopAudioPicker(
             chooser.chooseToOpen("Choose an audio file", AUDIO_EXTENSIONS).flatMap(::inputOf)
         }
 
+    /** The audio at [path], without asking for one. */
+    suspend fun open(path: Path): Outcome<AudioInput> = withContext(dispatcher) { inputAt(path) }
+
     private fun inputOf(path: Path?): Outcome<AudioInput?> {
         if (path == null) {
             return Outcome.Success(null)
         }
 
+        return inputAt(path)
+    }
+
+    private fun inputAt(path: Path): Outcome<AudioInput> {
         if (!Files.isRegularFile(path)) {
             log.info("Not a file: $path")
             return Outcome.Failure("Cannot read ${path.fileName}: there is no such file.")

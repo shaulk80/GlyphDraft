@@ -6,9 +6,9 @@ import com.glyphdraft.core.Outcome
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.channels.FileChannel
+import java.nio.file.StandardOpenOption
 
 /** An audio file on the device's own file system. */
 fun fileAudioInput(file: File): AudioInput =
@@ -16,8 +16,9 @@ fun fileAudioInput(file: File): AudioInput =
 
 private fun openFile(file: File): Outcome<AudioContent> =
     try {
-        val opened = RandomAccessFile(file, "r")
-        Outcome.Success(channelAudioContent(file.name, opened.channel, opened))
+        // Unlike a RandomAccessFile this lets the user delete or rename the file on Windows while it is open in the player.
+        val channel = FileChannel.open(file.toPath(), StandardOpenOption.READ)
+        Outcome.Success(channelAudioContent(file.name, channel, channel))
     } catch (e: IOException) {
         Outcome.Failure("\"${file.name}\" cannot be opened.", e)
     } catch (e: SecurityException) {

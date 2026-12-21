@@ -151,7 +151,14 @@ if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   tap_when_shown "Use photo" "No photo came back to be used or retaken"
   expect_text 'photo.jpg ([^"]*' "The used photo is not on Home"
 
-  echo "Camera screen: a photo was taken and is on Home"
+  # The picture of the photo (decision 0058). A turn shows it whole again, so the zoom tells that the turn was taken.
+  expect_text "100 %" "Home does not show the zoom of the photo"
+  tap_when_shown "+" "The photo cannot be zoomed"
+  expect_text "125 %" "The photo was not zoomed"
+  tap_when_shown "Turn" "The photo cannot be turned"
+  expect_text "100 %" "The photo was not turned"
+
+  echo "Camera screen: a photo was taken, is on Home, and was zoomed and turned"
 else
   echo "The emulator has no camera: checking that Home hides the Take photo button"
   if screen_text | grep -q 'text="Take photo"'; then
@@ -353,6 +360,7 @@ check_service() {
   press_back
   expect_text 'Where it is done' "Back from the API keys does not lead to $step"
   scroll_to_text "$leaves" || fail_on_screen "The choice of $service was not kept"
+  scroll_to_text "You are asked before anything is sent to $service for the first time\." || fail_on_screen "$step does not say that nothing was agreed to"
   if [ "$service" != 'Gemini (Google)' ]; then
     scroll_and_tap "What $service does with $sent" || fail_on_screen "$step does not offer the terms of $service"
   fi
@@ -360,7 +368,6 @@ check_service() {
   if [ -n "$model" ]; then
     scroll_to_text "Model: $model" || fail_on_screen "$step does not name the model of $service"
   fi
-  scroll_to_text 'Nothing yet\. You are asked before anything is sent for the first time\.' || fail_on_screen "$step does not say that nothing was agreed to"
   leave_settings
   echo "$step with $service: Settings say where the data goes"
 }

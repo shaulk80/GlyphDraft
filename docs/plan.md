@@ -28,7 +28,7 @@ DoD: source, text and translation stay available together on both platforms; eac
 Agreed with the owner 2026-12-18 (drafts of the PC screens: `MainScreen.png`, `Settings.png` in `C:\Vibe\z_tmp\GlyphDraftTests`, outside the repository):
 - **The joined text (`runningText`) is edited**, which is what gets translated; the page's line breaks stay as a read-only view.
 - **After an edit the old translation stays**, marked "outdated". Recognizing again asks before it overwrites edits.
-- **"Translate" also takes typed or pasted text**, with its own consent for each online service.
+- **"Translate" also takes typed or pasted text**, with its own consent for each online service (since decision 0060 one consent for each service covers all data).
 - **PC window:** maximized on first start; its state, size and position are saved on exit and restored.
 - **PC layout:** action bar (Recognize, Translate, Recognize + translate; Cancel while running), left source with preview and below it short options (languages, device or service, correction), right the editable text and below it the translation; draggable dividers. The main buttons look alike (pale teal, thin grey border, slightly round corners) and have icons, on the phone too. A menu bar (File, Edit, Action, About) repeats the screen's functions and shows their key shortcuts.
 - **Phone layout:** tabs Source, Text, Translation; the main buttons of each tab at the bottom ("Recognize" and "Recognize + translate"; "Translate"); a language line on top unfolds the options in place (folded at first): the tabs move below them and the middle scrolls, while the action buttons stay fixed at the bottom. Starting a step folds them again.
@@ -44,7 +44,7 @@ Part 1, shared base and PC, released as `v0.9.0` (one pull request per task, `do
 6. **PC window:** the saved state is in the data folder; a position on a monitor that is gone falls back to the main one. Drag and drop, the shortcuts of the mock-up's menu (also with a Hebrew or Russian keyboard layout).
 7. **Image preview:** zoom, pan, correct rotation; shared with the phone.
 8. **Audio player:** first a short trial of seeking in a one-hour MP3 on the PC, then play, pause and seek on both platforms.
-9. **Docs and hand test on the PC,** plus a phone check of tasks 2 and 4; then `/release 0.9.0`.
+9. **Docs and hand test on the PC,** plus a phone check of tasks 2, 4, 7 and 8; then `/release 0.9.0`.
 
 Part 2, phone, released as `v0.10.0`:
 10. **Phone workspace:** the three tabs, the language line with its unfolding options, the text kept when Android closes the app.

@@ -48,30 +48,14 @@ class ResampledSamples(private val source: PcmSource) : AudioSamples {
         // The rate can change within a file (a decoder may announce it late); what the old rate still owes comes first.
         val current = resampler
         if (current != null && current.inputRate == block.sampleRate) {
-            return Outcome.Success(current.process(mono(block)))
+            return Outcome.Success(current.process(block.mono()))
         }
 
         val replacement = Resampler(block.sampleRate)
         resampler = replacement
         val tail = current?.finish() ?: FloatArray(0)
 
-        return Outcome.Success(tail + replacement.process(mono(block)))
-    }
-
-    private fun mono(block: PcmBlock): FloatArray {
-        val channels = block.channels
-        if (channels == 1) {
-            return block.samples
-        }
-
-        return FloatArray(block.samples.size / channels) { frame ->
-            var sum = 0f
-            for (channel in 0 until channels) {
-                sum += block.samples[frame * channels + channel]
-            }
-
-            sum / channels
-        }
+        return Outcome.Success(tail + replacement.process(block.mono()))
     }
 
     private companion object {

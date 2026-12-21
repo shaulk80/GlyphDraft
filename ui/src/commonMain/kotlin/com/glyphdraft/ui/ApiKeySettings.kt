@@ -69,7 +69,7 @@ internal fun keyLine(status: KeyStatus?, steps: List<OnlineStep>): String {
     return "$stored $used"
 }
 
-/** The user's own key for each online service of the app. */
+/** The user's own key for each online service of the app, and whether data may be sent there. */
 @Composable
 internal fun ApiKeySettings(state: AppState, controller: AppController) {
     Text(API_KEYS_NOTE)
@@ -79,8 +79,12 @@ internal fun ApiKeySettings(state: AppState, controller: AppController) {
                 val status = state.keys[service.id]
                 Text(keyLine(status, state.stepsOf(service.id)), style = MaterialTheme.typography.bodySmall)
                 ApiKeyField(service, status, controller)
+                ConsentRow(service, service.id in state.settings.serviceConsents, controller)
             }
         }
+    }
+    if (state.settings.serviceConsents.isNotEmpty()) {
+        Text(WITHDRAWN_NOTE, style = MaterialTheme.typography.bodySmall)
     }
 }
 

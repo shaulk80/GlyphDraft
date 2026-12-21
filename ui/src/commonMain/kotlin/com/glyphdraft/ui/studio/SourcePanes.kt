@@ -1,6 +1,8 @@
 package com.glyphdraft.ui.studio
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -10,8 +12,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -26,11 +30,15 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.CORRECTION_LABEL
 import com.glyphdraft.ui.HintCard
+import com.glyphdraft.ui.ImagePane
+import com.glyphdraft.ui.ImageTools
 import com.glyphdraft.ui.InputChoice
 import com.glyphdraft.ui.LanguageDropdown
 import com.glyphdraft.ui.ON_DEVICE_LABEL
 import com.glyphdraft.ui.OptionDropdown
 import com.glyphdraft.ui.OutlinedAction
+import com.glyphdraft.ui.PlayerPane
+import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.ScrollingColumn
 import com.glyphdraft.ui.SpeechLanguageNote
 import com.glyphdraft.ui.TargetDropdown
@@ -40,9 +48,11 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.OnlineStep
+import com.glyphdraft.ui.state.Source
 
-internal const val OPEN_IMAGE_HINT = "Open an image to start."
-internal const val OPEN_AUDIO_HINT = "Open an audio file to start."
+internal const val OPEN_IMAGE_HINT = "Drop an image here, or open one."
+internal const val OPEN_AUDIO_HINT = "Drop an audio file here, or open one."
+internal const val DROP_HINT = "Drop the file to open it."
 internal const val TYPE_INSTEAD_HINT = "You can also type or paste text and translate it."
 internal const val STAYS_NOTE = "Everything stays on this device."
 internal const val ONLINE_ONLY_NOTE = "Only with an online reader"
@@ -54,10 +64,10 @@ private val OptionSpacing = 12.dp
 
 private const val DISABLED_ALPHA = 0.6f
 
-/** The file that the next text is taken from. */
+/** The file that the next text is taken from, to open it and to look at it. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun SourcePane(state: AppState, controller: AppController, modifier: Modifier) {
+internal fun SourcePane(state: AppState, controller: AppController, view: StudioView, modifier: Modifier) {
     val kind = state.session.inputKind
     Pane(modifier) {
         FlowRow(
@@ -69,28 +79,68 @@ internal fun SourcePane(state: AppState, controller: AppController, modifier: Mo
             val label = if (kind == InputKind.Audio) OPEN_AUDIO_LABEL else OPEN_IMAGE_LABEL
             OutlinedAction(label, { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
         }
-        ChosenFile(state, Modifier.weight(1f))
+        ChosenFile(state, view, Modifier.weight(1f))
+        FileLine(state, controller, view.preview)
     }
 }
 
-/** What was opened, by its name; the picture itself and the player come with M11 tasks 7 and 8. */
+/** What was opened. While a file that can be dropped is over the window, the pane says so. */
 @Composable
-private fun ChosenFile(state: AppState, modifier: Modifier) {
+private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
+    val source = state.session.source
     val colors = MaterialTheme.colorScheme
-    Surface(color = colors.surfaceVariant, contentColor = colors.onSurface, shape = PreviewShape, modifier = modifier.fillMaxWidth()) {
+    Surface(
+        color = colors.surfaceVariant,
+        contentColor = colors.onSurface,
+        shape = PreviewShape,
+        border = if (view.fileIsOver) BorderStroke(2.dp, colors.primary) else null,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        if (source is Source.Image && view.preview.canShow && !view.fileIsOver) {
+            ImagePane(source.input, view.preview, Modifier.fillMaxSize(), wheelZooms = true)
+            return@Surface
+        }
+
+        if (source is Source.Audio && view.sound.canShow && !view.fileIsOver) {
+            val keys = if (view.sound.canPlay(source.input)) Modifier.playedWithKeys(view.sound, PreviewShape) else Modifier
+            // A low pane scrolls instead of cutting the slider off.
+            Box(keys.fillMaxSize(), contentAlignment = Alignment.Center) {
+                PlayerPane(source.input, view.sound, Modifier.verticalScroll(rememberScrollState()))
+            }
+            return@Surface
+        }
+
         Column(
             modifier = Modifier.fillMaxSize().padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            if (state.inputName == null) {
+            if (view.fileIsOver) {
+                Text(DROP_HINT, textAlign = TextAlign.Center)
+            } else if (source == null) {
                 Text(if (state.takesAudio) OPEN_AUDIO_HINT else OPEN_IMAGE_HINT, textAlign = TextAlign.Center)
                 SmallText(TYPE_INSTEAD_HINT)
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
                 Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(PreviewIconSize))
-                Text(describeInput(state), textAlign = TextAlign.Center)
             }
+        }
+    }
+}
+
+/** The name of the opened file, and the tools for a picture. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FileLine(state: AppState, controller: AppController, preview: PreviewState) {
+    val source = state.session.source ?: return
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        SmallText(describeInput(state))
+        if (source is Source.Image) {
+            ImageTools(source.input, preview, state.canTurnImage, controller::turnImage)
         }
     }
 }

@@ -10,6 +10,7 @@ import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.UnsupportedAudioFileException
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.DurationUnit
 
 /** A WAV file through `javax.sound`, which converts its encoding (8 to 32 bit, float, A-law, u-law) to 16 bit. */
 internal class WavPcmSource private constructor(
@@ -45,14 +46,17 @@ internal class WavPcmSource private constructor(
         private const val BLOCK_FRAMES = 8192
         private const val BITS = 16
 
-        fun open(name: String, content: AudioContent): Outcome<PcmSource> =
+        /** The sound of the file, [from] a place in it on. The [duration] stays that of the whole file. */
+        fun open(name: String, content: AudioContent, from: Duration = Duration.ZERO): Outcome<PcmSource> =
             try {
                 val file = AudioSystem.getAudioInputStream(BufferedInputStream(ContentInputStream(content)))
                 val declared = file.format
+                val duration = durationOf(file)
+                skip(file, from)
                 val target = AudioFormat(declared.sampleRate, BITS, declared.channels, true, false)
                 val pcm = AudioSystem.getAudioInputStream(target, file)
 
-                Outcome.Success(WavPcmSource(name, content, pcm, durationOf(file)))
+                Outcome.Success(WavPcmSource(name, content, pcm, duration))
             } catch (e: UnsupportedAudioFileException) {
                 Outcome.Failure("\"$name\" is damaged or is a WAV file this app cannot read.", e)
             } catch (e: IOException) {
@@ -61,6 +65,19 @@ internal class WavPcmSource private constructor(
                 // No conversion to 16 bit exists for the encoding of the file.
                 Outcome.Failure("\"$name\" uses a WAV encoding this app cannot read. Save it as 16 bit PCM first.", e)
             }
+
+        private fun skip(file: AudioInputStream, from: Duration) {
+            val frames = (from.toDouble(DurationUnit.SECONDS) * file.format.frameRate).toLong()
+            var left = frames * file.format.frameSize
+            while (left > 0) {
+                val skipped = file.skip(left)
+                if (skipped <= 0) {
+                    return
+                }
+
+                left -= skipped
+            }
+        }
 
         private fun durationOf(file: AudioInputStream): Duration? {
             val rate = file.format.frameRate

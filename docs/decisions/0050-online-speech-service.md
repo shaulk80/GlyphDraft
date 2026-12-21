@@ -1,6 +1,6 @@
 # 0050: The services for online speech recognition
 
-Date: 2026-12-12. Status: **accepted** by the owner on 2026-12-12 at the M9 task 1 gate, with one change to the proposal: Gemini is offered too. Evidence: `docs/spikes/m9-online-speech.md`.
+Date: 2026-12-12. Status: **accepted** by the owner on 2026-12-12 at the M9 task 1 gate, with one change to the proposal: Gemini is offered too. Evidence: `docs/spikes/m9-online-speech.md`. The consent for audio alone is replaced by 0060.
 
 ## Decision
 

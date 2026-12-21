@@ -1,6 +1,7 @@
 package com.glyphdraft.ui.studio
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
@@ -29,13 +30,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.ContentMaxWidth
+import com.glyphdraft.ui.FileDropHost
 import com.glyphdraft.ui.LocalFieldTarget
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.NoticeBanner
@@ -44,6 +50,7 @@ import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SettingsScreen
 import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.TextAction
+import com.glyphdraft.ui.Tip
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Notice
@@ -58,12 +65,25 @@ private val Edge = 10.dp
 /** The least height of what can be clicked: a mouse needs less than a finger. */
 private val MouseTarget = 32.dp
 
-/** The window of a computer: the menu bar, and below it the studio or Settings. [onExit] closes the app. */
+/**
+ * The window of a computer: the menu bar, and below it the studio or Settings. [onExit] closes the app; files can be
+ * dropped on the window with a [fileDrop].
+ */
 @Composable
-internal fun StudioWindow(state: AppState, controller: AppController, version: String, view: StudioView, onExit: () -> Unit) {
+internal fun StudioWindow(
+    state: AppState,
+    controller: AppController,
+    version: String,
+    view: StudioView,
+    fileDrop: FileDropHost?,
+    onExit: () -> Unit,
+) {
     val menus = studioMenus(state, controller, view, onExit)
     CompositionLocalProvider(LocalFieldTarget provides view.fields, LocalMinimumInteractiveComponentSize provides MouseTarget) {
-        KeyCatcher(onKey = { view.menuBar.onKey(it, menus) }) {
+        KeyCatcher(
+            onKey = { view.menuBar.onKey(it, menus) || view.menuBar.runShortcut(it, menus) || leaveSettings(it, state, controller) },
+            modifier = fileDropArea(fileDrop, controller, view),
+        ) {
             MenuBar(menus, view.menuBar)
             if (state.screen == Screen.Settings) {
                 SettingsHead(state, controller)
@@ -76,7 +96,32 @@ internal fun StudioWindow(state: AppState, controller: AppController, version: S
                 }
             }
         }
+        if (view.showsShortcuts) {
+            ShortcutsDialog(menus, onClose = { view.showsShortcuts = false })
+        }
     }
+}
+
+@Composable
+private fun fileDropArea(host: FileDropHost?, controller: AppController, view: StudioView): Modifier {
+    if (host == null) {
+        return Modifier
+    }
+
+    val target = remember(host, controller, view) { FileDropTarget(host, controller, view) }
+    return Modifier.dragAndDropTarget(target::accepts, target)
+}
+
+/** Esc leaves Settings. */
+private fun leaveSettings(event: KeyEvent, state: AppState, controller: AppController): Boolean {
+    if (event.key != Key.Escape || state.screen != Screen.Settings) {
+        return false
+    }
+
+    if (event.type == KeyEventType.KeyDown) {
+        controller.back()
+    }
+    return true
 }
 
 /** The steps of the work, the way to stop one, and Settings. */
@@ -92,14 +137,20 @@ private fun ActionBar(state: AppState, controller: AppController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            MainButton(RECOGNIZE_LABEL, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
-            MainButton(TRANSLATE_LABEL, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
-            MainButton(
-                RECOGNIZE_AND_TRANSLATE_LABEL,
-                controller::recognizeAndTranslate,
-                enabled = state.canRecognizeAndTranslate,
-                icons = listOf(AppIcons.Recognize, AppIcons.Translate),
-            )
+            KeyTip(RecognizeKeys) {
+                MainButton(RECOGNIZE_LABEL, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
+            }
+            KeyTip(TranslateKeys) {
+                MainButton(TRANSLATE_LABEL, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
+            }
+            KeyTip(RecognizeAndTranslateKeys) {
+                MainButton(
+                    RECOGNIZE_AND_TRANSLATE_LABEL,
+                    controller::recognizeAndTranslate,
+                    enabled = state.canRecognizeAndTranslate,
+                    icons = listOf(AppIcons.Recognize, AppIcons.Translate),
+                )
+            }
             if (state.canCancel) {
                 OutlinedAction("Cancel", controller::cancelRecognition, Modifier.padding(start = 12.dp), icon = AppIcons.Stop)
                 SmallText(workLabel(state).orEmpty())
@@ -107,6 +158,12 @@ private fun ActionBar(state: AppState, controller: AppController) {
         }
         TextAction("Settings", { controller.openSettings() }, enabled = !state.busy, icon = AppIcons.Gear)
     }
+}
+
+/** Shows the keys of a button while the mouse is over it. */
+@Composable
+private fun KeyTip(shortcut: Shortcut, button: @Composable () -> Unit) {
+    Tip(shortcut.label, button)
 }
 
 @Composable
@@ -122,7 +179,7 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
                 view.sourceShare,
                 "Source and options",
                 column,
-                first = { SourcePane(state, controller, it) },
+                first = { SourcePane(state, controller, view, it) },
                 second = { OptionsPane(state, controller, it) },
             )
         },
@@ -173,7 +230,7 @@ private fun SettingsHead(state: AppState, controller: AppController) {
  * takes it whenever nothing in it has it.
  */
 @Composable
-private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, content: @Composable ColumnScope.() -> Unit) {
+private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val focus = remember { FocusRequester() }
     var hasFocus by remember { mutableStateOf(false) }
     LaunchedEffect(hasFocus) {
@@ -183,7 +240,7 @@ private fun KeyCatcher(onKey: (KeyEvent) -> Boolean, content: @Composable Column
     }
     Column(
         modifier =
-            Modifier
+            modifier
                 .fillMaxSize()
                 .background(MaterialTheme.colorScheme.surfaceVariant)
                 .onPreviewKeyEvent(onKey)

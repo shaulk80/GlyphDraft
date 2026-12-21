@@ -1,18 +1,10 @@
 package com.glyphdraft.engine.speech
 
-import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.ocr.TestModels
-import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import javax.sound.sampled.AudioFileFormat
 import javax.sound.sampled.AudioFormat
-import javax.sound.sampled.AudioInputStream
-import javax.sound.sampled.AudioSystem
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertContains
@@ -31,33 +23,10 @@ import kotlin.time.DurationUnit
 class JvmAudioDecoderTest {
     private val decoder = JvmAudioDecoder()
 
-    private class Bytes(private val bytes: ByteArray, private val failFrom: Int = Int.MAX_VALUE) : AudioContent {
-        var closed = false
-
-        override fun read(position: Long, buffer: ByteArray, offset: Int, length: Int): Outcome<Int> {
-            if (position + length > failFrom) {
-                return Outcome.Failure("the disk is gone")
-            }
-
-            if (position >= bytes.size) {
-                return Outcome.Success(AudioContent.END)
-            }
-
-            val count = minOf(length, bytes.size - position.toInt())
-            bytes.copyInto(buffer, offset, position.toInt(), position.toInt() + count)
-
-            return Outcome.Success(count)
-        }
-
-        override fun close() {
-            closed = true
-        }
-    }
-
-    private fun input(name: String, content: Bytes, size: Int): AudioInput =
+    private fun input(name: String, content: AudioBytes, size: Int): AudioInput =
         AudioInput(name, size.toLong()) { Outcome.Success(content) }
 
-    private fun input(name: String, bytes: ByteArray): AudioInput = input(name, Bytes(bytes), bytes.size)
+    private fun input(name: String, bytes: ByteArray): AudioInput = input(name, AudioBytes(bytes), bytes.size)
 
     private fun fixture(name: String): ByteArray = File(TestModels.fixtures, "audio/$name").readBytes()
 
@@ -78,24 +47,6 @@ class JvmAudioDecoderTest {
         assertTrue(abs(level - amplitude * SINE_LEVEL) < amplitude * 0.05, "$case: level $level")
     }
 
-    /** A WAV file of one second of the tone, every channel the same, converted by the JDK from 16 bit. */
-    private fun wav(rate: Int, channels: Int, encoding: AudioFormat.Encoding, bits: Int): ByteArray {
-        val tone = Signals.tone(rate, TONE, rate)
-        val pcm = ByteBuffer.allocate(rate * channels * Short.SIZE_BYTES).order(ByteOrder.LITTLE_ENDIAN)
-        for (sample in tone) {
-            repeat(channels) { pcm.putShort((sample * Short.MAX_VALUE).toInt().toShort()) }
-        }
-
-        val source = AudioFormat(rate.toFloat(), 16, channels, true, false)
-        val stream = AudioInputStream(ByteArrayInputStream(pcm.array()), source, rate.toLong())
-        val frameSize = channels * bits / 8
-        val target = AudioFormat(encoding, rate.toFloat(), bits, channels, frameSize, rate.toFloat(), false)
-        val output = ByteArrayOutputStream()
-        AudioSystem.write(AudioSystem.getAudioInputStream(target, stream), AudioFileFormat.Type.WAVE, output)
-
-        return output.toByteArray()
-    }
-
     @Test
     fun wavFilesOfEveryEncodingBecomeTheSoundOfTheModels() {
         val signed = AudioFormat.Encoding.PCM_SIGNED
@@ -113,7 +64,7 @@ class JvmAudioDecoderTest {
         for ((rate, channels, format) in cases) {
             val case = "$rate Hz, $channels channels, ${format.first} ${format.second} bit"
 
-            val decoded = decode(input("tone.wav", wav(rate, channels, format.first, format.second)))
+            val decoded = decode(input("tone.wav", toneWav(rate, channels, format.first, format.second)))
 
             assertEquals(AudioSamples.SAMPLE_RATE, decoded.samples.size, case)
             assertEquals(1.seconds, decoded.duration, case)
@@ -151,7 +102,7 @@ class JvmAudioDecoderTest {
 
     @Test
     fun aCutOffFileGivesTheSoundThatIsThere() {
-        val cases = listOf("cut.wav" to wav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), "cut.mp3" to fixture("tone-48k-mono.mp3"))
+        val cases = listOf("cut.wav" to toneWav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), "cut.mp3" to fixture("tone-48k-mono.mp3"))
         for ((name, whole) in cases) {
             val decoded = decode(input(name, whole.copyOf(whole.size / 2)))
 
@@ -185,7 +136,7 @@ class JvmAudioDecoderTest {
                 Triple("empty.wav", ByteArray(0), "is not an audio file"),
             )
         for ((name, bytes, expected) in cases) {
-            val content = Bytes(bytes)
+            val content = AudioBytes(bytes)
 
             val outcome = decoder.open(input(name, content, bytes.size))
 
@@ -205,7 +156,7 @@ class JvmAudioDecoderTest {
                 "tag-only.mp3" to "ID3".encodeToByteArray() + byteArrayOf(3, 0, 0, 0, 0, 0, 0),
             )
         for ((name, bytes) in cases) {
-            val content = Bytes(bytes)
+            val content = AudioBytes(bytes)
 
             val outcome = decoder.open(input(name, content, bytes.size))
 
@@ -225,9 +176,9 @@ class JvmAudioDecoderTest {
 
     @Test
     fun aFileThatStopsBeingReadableIsAFailure() {
-        val cases = listOf("gone.wav" to wav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), "gone.mp3" to fixture("tone-48k-mono.mp3"))
+        val cases = listOf("gone.wav" to toneWav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), "gone.mp3" to fixture("tone-48k-mono.mp3"))
         for ((name, bytes) in cases) {
-            val content = Bytes(bytes, failFrom = bytes.size / 2)
+            val content = AudioBytes(bytes, failFrom = bytes.size / 2)
 
             val failure =
                 when (val opened = decoder.open(input(name, content, bytes.size))) {
@@ -271,7 +222,6 @@ class JvmAudioDecoderTest {
     }
 
     private companion object {
-        const val TONE = 440.0
         const val SINE_LEVEL = 0.7071
 
         /** What `ffmpeg`'s sine source makes. */

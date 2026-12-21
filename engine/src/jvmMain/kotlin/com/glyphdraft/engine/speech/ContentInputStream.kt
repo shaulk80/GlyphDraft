@@ -16,6 +16,13 @@ internal class ContentInputStream(private val content: AudioContent, private var
         return one[0].toInt() and 0xFF
     }
 
+    /** Goes on without reading what lies between, so a jump far into a long file takes no time. */
+    override fun skip(n: Long): Long {
+        val skipped = n.coerceAtLeast(0)
+        position += skipped
+        return skipped
+    }
+
     override fun read(b: ByteArray, off: Int, len: Int): Int {
         if (len == 0) {
             return 0

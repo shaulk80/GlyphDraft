@@ -12,15 +12,18 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
+import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.studio.StudioView
 import com.glyphdraft.ui.studio.StudioWindow
 import kotlinx.coroutines.Dispatchers
@@ -29,7 +32,8 @@ import kotlinx.coroutines.Dispatchers
  * The whole UI, shared by the desktop and Android apps.
  * [onDarkThemeResolved] lets the platform match its system bars to the theme actually shown.
  * [camera] is the camera screen of a host that has a camera (pair it with `offersCamera` of the controller). [onExit]
- * closes the app from the menu of a computer.
+ * closes the app from the menu of a computer, and [fileDrop] lets files be dropped on its window. [previews] decodes the
+ * chosen image to show it and [player] plays the chosen audio; without them only the name of the file shows.
  */
 @Composable
 fun App(
@@ -37,6 +41,9 @@ fun App(
     version: String,
     onDarkThemeResolved: (Boolean) -> Unit = {},
     camera: CameraHost? = null,
+    fileDrop: FileDropHost? = null,
+    previews: PreviewDecoder? = null,
+    player: AudioPlayer? = null,
     onExit: () -> Unit = {},
 ) {
     // Unconfined: a typed letter is in the state before the text field is drawn again. Delivered later, as by default, an
@@ -45,26 +52,36 @@ fun App(
     val dark = isDarkTheme(state.settings.theme)
     SideEffect { onDarkThemeResolved(dark) }
 
+    val preview = remember(previews) { PreviewState(previews) }
+    val sound = remember(player) { SoundState(player) }
+    val audible = state.session.source.takeIf { state.screen == Screen.Home } as? Source.Audio
+    LaunchedEffect(sound) { sound.follow() }
+    LaunchedEffect(sound, audible?.input) { sound.show(audible?.input) }
     GlyphDraftTheme(dark) {
         Surface(modifier = Modifier.fillMaxSize()) {
             if (state.layout == AppLayout.Pc) {
-                StudioWindow(state, controller, version, remember { StudioView() }, onExit)
+                StudioWindow(state, controller, version, remember(preview, sound) { StudioView(preview, sound) }, fileDrop, onExit)
             } else {
-                AppScaffold(state, controller, version, camera)
+                AppScaffold(state, controller, version, camera, preview, sound)
             }
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
             ReplaceDialog(state, controller)
             ConsentDialog(state, controller)
-            TranslationConsentDialog(state, controller)
-            RecognitionConsentDialog(state, controller)
         }
     }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppScaffold(state: AppState, controller: AppController, version: String, camera: CameraHost?) {
+private fun AppScaffold(
+    state: AppState,
+    controller: AppController,
+    version: String,
+    camera: CameraHost?,
+    preview: PreviewState,
+    sound: SoundState,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -101,7 +118,7 @@ private fun AppScaffold(state: AppState, controller: AppController, version: Str
                 Screen.Home, Screen.Result ->
                     ScrollingColumn {
                         ScreenNotice(state, controller)
-                        if (state.screen == Screen.Home) HomeScreen(state, controller) else ResultScreen(state, controller)
+                        if (state.screen == Screen.Home) HomeScreen(state, controller, preview, sound) else ResultScreen(state, controller)
                     }
             }
         }

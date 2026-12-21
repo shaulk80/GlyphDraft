@@ -100,8 +100,8 @@ data class AppState(
     val onlineReaders: List<OnlineReader> = emptyList(),
     /** The stored API key of each reader, by id; no entry until it was looked up. */
     val keys: Map<String, KeyStatus> = emptyMap(),
-    /** Set while the user is asked whether images may be sent to this reader. */
-    val consentPrompt: OnlineReader? = null,
+    /** Set while the user is asked whether data may be sent to a service. */
+    val consentPrompt: ConsentRequest? = null,
     /**
      * The online reader that reads the next image once, though the settings read on the device (the hint of a doubted
      * reading, decision 0031). Set only while that reading runs or waits for the consent; the settings do not change.
@@ -109,12 +109,8 @@ data class AppState(
     val onceReader: OnlineReader? = null,
     /** The online translators the user can choose, in the order the UI shows them. */
     val onlineTranslators: List<OnlineTranslator> = emptyList(),
-    /** Set while the user is asked whether text may be sent to this translator. */
-    val translationConsentPrompt: OnlineTranslator? = null,
     /** The online services that write down speech, in the order the UI shows them. */
     val onlineRecognizers: List<OnlineRecognizer> = emptyList(),
-    /** Set while the user is asked whether audio may be sent to this service. */
-    val recognitionConsentPrompt: OnlineRecognizer? = null,
 ) {
     val screen: Screen get() = backStack.last()
 
@@ -178,17 +174,11 @@ data class AppState(
     /** What the next image goes online with; null when it is read on the device. */
     val nextReading: OnlineChoice? get() = nextReader?.let { OnlineChoice(it.id, settings.readingModel) }
 
-    /** The reader of the next image as long as the user has not agreed to send images to it. */
-    val readerWithoutConsent: OnlineReader? get() = nextReader?.takeIf { it.id !in settings.agreedTo(SentKind.Images) }
-
     /** The online service that the user chose to write down speech; null when it is heard on the device. */
     val chosenRecognizer: OnlineRecognizer? get() = onlineRecognizers.firstOrNull { it.id == settings.onlineRecognizer }
 
     /** True when speech is written down by an online service, so the audio leaves the device. */
     val hearsOnline: Boolean get() = chosenRecognizer != null
-
-    /** The service that hears the next audio as long as the user has not agreed to send audio to it. */
-    val recognizerWithoutConsent: OnlineRecognizer? get() = chosenRecognizer?.takeIf { it.id !in settings.agreedTo(SentKind.Audio) }
 
     /** The online translator that the user chose; null when the text is translated on the device. */
     val chosenTranslator: OnlineTranslator? get() = onlineTranslators.firstOrNull { it.id == settings.onlineTranslator }
@@ -198,24 +188,6 @@ data class AppState(
 
     /** True when the next translation sends the text to an online service. */
     val translatesOnline: Boolean get() = chosenTranslator != null
-
-    /** The translator of the text as long as the user has not agreed to send text of its kind to it. */
-    val translatorWithoutConsent: OnlineTranslator? get() = chosenTranslator?.takeIf { it.id !in settings.agreedTo(sentText) }
-
-    /**
-     * What a translation of the text sends. The text of images, the text of audio and the user's own are agreed to apart
-     * (decisions 0051, 0054), so an answer counts for the kind of the text only.
-     */
-    val sentText: SentKind
-        get() =
-            when (textOrigin) {
-                TextOrigin.Image -> SentKind.ImageText
-                TextOrigin.Audio -> SentKind.AudioText
-                TextOrigin.Typed -> SentKind.TypedText
-            }
-
-    /** Where the text came from, whatever the next text is taken from; what is written while there is none is typed. */
-    val textOrigin: TextOrigin get() = session.text?.origin ?: TextOrigin.Typed
 
     /** The language of the text as far as it is known; a text of the user's own is in the [language] chosen, if any. */
     val textLanguage: Language?
@@ -289,16 +261,20 @@ data class AppState(
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean
-        get() = installPrompt != null || consentAsked || removePrompt != null || replacePrompt != null
+        get() = installPrompt != null || consentPrompt != null || removePrompt != null || replacePrompt != null
 
-    private val consentAsked: Boolean
-        get() = consentPrompt != null || translationConsentPrompt != null || recognitionConsentPrompt != null
+    /** True when a file can be opened on the screen of a computer. */
+    val canOpenFile: Boolean get() = screen == Screen.Home && !busy && !asking
+
+    /** True when the chosen image can be turned: it is the input, and nothing reads it. */
+    val canTurnImage: Boolean get() = session.source is Source.Image && !busy && !asking
 
     val canRecognize: Boolean get() = inputName != null && !busy && !asking
 
     val canRecognizeAndTranslate: Boolean get() = canRecognize && target != null && target != language
 
-    val canTranslate: Boolean get() = session.working.isNotBlank() && target != null && !busy && !asking
+    /** Also true without a [target]: "Translate" then says that one has to be chosen. No file is needed. */
+    val canTranslate: Boolean get() = session.working.isNotBlank() && targets.isNotEmpty() && !busy && !asking
 
     /** True when the user may change the text: nothing works on it. */
     val canEdit: Boolean get() = !busy && !asking
