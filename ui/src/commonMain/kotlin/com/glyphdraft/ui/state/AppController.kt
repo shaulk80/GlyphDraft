@@ -29,6 +29,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
+private const val NO_TARGET = "Choose a language under \"Translate into\", then translate again."
+
 /**
  * Holds the screen state and runs the user's actions; the work on the text itself is in [WorkFlow]. Not tied to any UI
  * framework or lifecycle library. Call it from one thread (the UI thread); [scope] decides where the work runs, the
@@ -398,12 +400,17 @@ class AppController(
     /**
      * Translates the text, as the user changed or wrote it, into the chosen target, also when there is a translation
      * already; offers the download of the models of the route first, with their total size. An online translator needs no models,
-     * but asks for the user's consent before the first text is sent to it.
+     * but asks for the user's consent before the first text is sent to it. Without a target it says that one is needed.
      */
     fun translate() {
         val text = state.value.session.text
         val target = state.value.target
-        if (text == null || target == null || !state.value.canTranslate) {
+        if (text == null || !state.value.canTranslate) {
+            return
+        }
+
+        if (target == null) {
+            showNotice(NO_TARGET, isError = false)
             return
         }
 

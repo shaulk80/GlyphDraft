@@ -106,6 +106,20 @@ internal class StudioClickThroughTest : StudioTest() {
         }
 
     @Test
+    fun aTypedTextWithoutALanguageToTranslateIntoSaysWhatIsMissing() =
+        runComposeUiTest {
+            showStudio()
+            editor().performTextInput("Good day")
+            click(TRANSLATE_LABEL)
+            waitForText("Choose a language under", substring = true)
+
+            chooseGerman()
+            click(TRANSLATE_LABEL)
+            waitForText("[de] Good day")
+            onNodeWithText("Choose a language under", substring = true).assertDoesNotExist()
+        }
+
+    @Test
     fun aDoubtedReadingWarnsInBothPanes() =
         runComposeUiTest {
             showStudio(Reads(RecognitionResult("xq zzv", Language.English, detected = true, lowQuality = true)))

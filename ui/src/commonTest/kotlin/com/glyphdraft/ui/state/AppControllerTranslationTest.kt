@@ -328,6 +328,23 @@ class AppControllerTranslationTest {
         }
 
     @Test
+    fun aTextWithoutATargetAsksForTheLanguageAndNeedsNoFile() =
+        runTest {
+            val controller = AppController(this, engine, translator, picker, saver, catalog, installer, settingsStore)
+            advanceUntilIdle()
+            assertEquals(false, controller.state.value.canTranslate)
+
+            controller.edits.edit("Good day")
+            assertTrue(controller.state.value.canTranslate)
+            controller.translate()
+            advanceUntilIdle()
+
+            assertEquals("Choose a language under \"Translate into\", then translate again.", controller.state.value.notice?.text)
+            assertEquals(Activity.Idle, controller.state.value.activity)
+            assertEquals(0, translator.calls.size)
+        }
+
+    @Test
     fun theResultOpensAgainFromHomeWithItsTranslation() =
         runTest {
             val controller = controllerWithImage(Language.German)
