@@ -90,20 +90,20 @@ class WorkSessionTest {
         val read = WorkSession(image = letter).withText(ReadText(letter, plain))
         val blankPage = WorkSession(image = letter).withText(ReadText(letter, plain.copy(text = "", runningText = "")))
 
-        // what is written into, where the new text then comes from
+        // what is written into, whether the new text is then a changed one of the file
         val cases =
             mapOf(
-                "nothing" to (WorkSession() to TextOrigin.Typed),
-                "the user's own text" to (WorkSession().editedTo("first") to TextOrigin.Typed),
-                "a text that was read" to (read to TextOrigin.Image),
-                "a text that was read and then emptied" to (read.editedTo("") to TextOrigin.Typed),
-                "a page without a text" to (blankPage to TextOrigin.Typed),
+                "nothing" to (WorkSession() to false),
+                "the user's own text" to (WorkSession().editedTo("first") to false),
+                "a text that was read" to (read to true),
+                "a text that was read and then emptied" to (read.editedTo("") to false),
+                "a page without a text" to (blankPage to false),
             )
 
         for ((name, case) in cases) {
             val written = case.first.editedTo("new words")
 
-            assertEquals(case.second, written.text?.origin, name)
+            assertEquals(case.second, written.text is ReadText, name)
             assertEquals("new words", written.working, name)
             assertEquals(true, written.hasOwnWords, name)
         }

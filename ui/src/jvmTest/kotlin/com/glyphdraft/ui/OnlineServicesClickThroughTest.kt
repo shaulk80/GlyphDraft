@@ -35,11 +35,11 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
-import com.glyphdraft.ui.state.Consent
+import com.glyphdraft.ui.state.AppState
+import com.glyphdraft.ui.state.ConsentRequest
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineService
 import com.glyphdraft.ui.state.OnlineStep
-import com.glyphdraft.ui.state.SentKind
 import com.glyphdraft.ui.studio.OPEN_IMAGE_LABEL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -57,7 +57,7 @@ private fun translatorOf(id: String, name: String, note: String = "", conditions
 private val alphaReader = readerOf("alpha", "Alpha")
 private val betaReader = readerOf("beta", "Beta", "Beta costs a little.", listOf("Beta is for adults."))
 private val alphaTranslator = translatorOf("alpha", "Alpha")
-private val betaTranslator = translatorOf("beta", "Beta", "Beta text costs a little.", listOf("Beta is for adults only."))
+private val betaTranslator = translatorOf("beta", "Beta", "Beta text costs a little.", listOf("Beta is for adults."))
 
 private class PicksNothingAtAll : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(null)
@@ -190,25 +190,58 @@ class OnlineServicesClickThroughTest {
         }
 
     @Test
-    fun aConsentShowsOnThePageOfItsStepAndCanBeWithdrawn() =
+    fun theConsentForAServiceShowsOnThePagesOfItsStepsAndIsWithdrawnBesideItsKey() =
         runComposeUiTest {
-            val stored = Settings(translationConsents = setOf("alpha", "beta"), typedTranslationConsents = setOf("beta"))
+            val stored = Settings(onlineReader = "beta", onlineTranslator = "beta", serviceConsents = setOf("alpha", "beta"))
             runBlocking { settings.save(stored) }
             setContent { App(controller(AppLayout.Pc), "test") }
             click("Settings")
-            choose("Reading")
-            onNodeWithText(NO_CONSENTS_NOTE).assertExists()
+            for (page in listOf("Reading", "Translation")) {
+                choose(page)
+                waitForText(consentLine("Beta", agreed = true))
+            }
 
-            choose("Translation")
+            choose("API keys")
             waitForText(WITHDRAWN_NOTE)
-            val withdrawn = Consent(SentKind.ImageText, OnlineService("beta", "Beta"))
-            onNodeWithText(consentLine(withdrawn)).assertExists()
-            onNodeWithContentDescription(withdrawDescription(withdrawn)).performScrollTo().performClick()
+            onNodeWithContentDescription(withdrawDescription("Beta")).performScrollTo().performClick()
+            waitForText(consentLine("Beta", agreed = false))
+            onNodeWithText(agreedLine("Beta")).assertDoesNotExist()
+            onNodeWithText(agreedLine("Alpha")).assertExists()
+            assertEquals(stored.copy(serviceConsents = setOf("alpha")), runBlocking { settings.load() })
 
-            onNodeWithText(consentLine(withdrawn)).assertDoesNotExist()
-            onNodeWithText("Text from images to Alpha").assertExists()
-            onNodeWithText("Text you typed or pasted to Beta").assertExists()
-            assertEquals(stored.copy(translationConsents = setOf("alpha")), runBlocking { settings.load() })
+            for (page in listOf("Reading", "Translation")) {
+                choose(page)
+                waitForText(consentLine("Beta", agreed = false))
+            }
+        }
+
+    @Test
+    fun theQuestionSaysWhatTheServiceDoesInEveryStepAndRepeatsNothing() =
+        runComposeUiTest {
+            val state =
+                AppState(
+                    onlineReaders = listOf(alphaReader, betaReader),
+                    onlineTranslators = listOf(alphaTranslator, betaTranslator),
+                    consentPrompt = ConsentRequest(OnlineService("beta", "Beta"), OnlineStep.Translation),
+                )
+            setContent { ConsentDialog(state, controller(AppLayout.Pc)) }
+
+            onNodeWithText(consentTitle("Beta")).assertExists()
+            onNodeWithText(consentScope("Beta", listOf(OnlineStep.Reading, OnlineStep.Translation))).assertExists()
+            val once =
+                listOf(
+                    betaTranslator.note,
+                    betaTranslator.dataUse,
+                    betaReader.note,
+                    betaReader.dataUse,
+                    betaReader.conditions.single(),
+                    "Terms: ${betaReader.termsUrl}",
+                    ASKED_ONCE_NOTE,
+                )
+            for (text in once) {
+                onAllNodes(hasText(text)).assertCountEquals(1)
+            }
+            onNodeWithText(alphaReader.dataUse).assertDoesNotExist()
         }
 
     /** What is below the edge of the page is scrolled to first; the tabs are always in view. */

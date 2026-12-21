@@ -62,17 +62,15 @@ class TextEditsTest {
         assertEquals("two", session.working)
     }
 
-    /** What may be sent to a translator follows the origin, so it has to come back with the words. */
     @Test
-    fun undoBringsBackTheTextWithItsOrigin() {
+    fun undoBringsBackTheTextWithItsFile() {
         typeAfterAPause("")
         typeAfterAPause("my own words")
-        assertEquals(TextOrigin.Typed, state.value.textOrigin)
+        assertEquals(TypedText("my own words"), session.text)
 
         edits.undo()
         assertEquals("", session.working)
         edits.undo()
-        assertEquals(TextOrigin.Image, state.value.textOrigin)
         assertEquals(read, session.text)
 
         edits.redo()

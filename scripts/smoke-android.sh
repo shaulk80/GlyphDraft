@@ -360,6 +360,7 @@ check_service() {
   press_back
   expect_text 'Where it is done' "Back from the API keys does not lead to $step"
   scroll_to_text "$leaves" || fail_on_screen "The choice of $service was not kept"
+  scroll_to_text "You are asked before anything is sent to $service for the first time\." || fail_on_screen "$step does not say that nothing was agreed to"
   if [ "$service" != 'Gemini (Google)' ]; then
     scroll_and_tap "What $service does with $sent" || fail_on_screen "$step does not offer the terms of $service"
   fi
@@ -367,7 +368,6 @@ check_service() {
   if [ -n "$model" ]; then
     scroll_to_text "Model: $model" || fail_on_screen "$step does not name the model of $service"
   fi
-  scroll_to_text 'Nothing yet\. You are asked before anything is sent for the first time\.' || fail_on_screen "$step does not say that nothing was agreed to"
   leave_settings
   echo "$step with $service: Settings say where the data goes"
 }

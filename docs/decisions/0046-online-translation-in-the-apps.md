@@ -1,6 +1,6 @@
 # 0046: Online translation in the apps
 
-Date: 2026-12-09. Status: proposed (M7 task 5; accepted by merging its pull request). Follows 0045 (the model and the prompt) and 0025 (online reading in the apps).
+Date: 2026-12-09. Status: proposed (M7 task 5; accepted by merging its pull request). Follows 0045 (the model and the prompt) and 0025 (online reading in the apps). The consent for text alone is replaced by 0060.
 
 - **Consent per translator, asked at the first translation**, apart from the consent for images: agreeing to send an image is not agreeing to send text. It is kept in the settings (`translationConsents`) and survives going back to the device. The question stands next to the text that is about to be sent.
 - **One gate.** `AppController.runTranslation` asks immediately before it calls the translator; the paths through the model offer, the Translate button and the end of a download all end there. A "no" sends nothing and says so; the next translation asks again.

@@ -1,6 +1,6 @@
 # 0051: The text of audio may be translated online
 
-Date: 2026-12-12. Status: proposed (M9 task 2; accepted by merging its pull request). Follows the owner's decision of 2026-12-12 in `docs/plan.md`. Replaces point 7 of 0045 and "audio text stays on the device" of 0046.
+Date: 2026-12-12. Status: proposed (M9 task 2; accepted by merging its pull request). Follows the owner's decision of 2026-12-12 in `docs/plan.md`. Replaces point 7 of 0045 and "audio text stays on the device" of 0046. Point 2 is replaced by 0060.
 
 ## Decision
 

@@ -71,9 +71,8 @@ class ModelChoiceClickThroughTest {
         Settings(
             defaultTarget = Language.German,
             onlineReader = reader.id,
-            onlineConsents = setOf(reader.id),
             onlineTranslator = translator.id,
-            translationConsents = setOf(translator.id),
+            serviceConsents = setOf(reader.id, translator.id),
         )
     private val controller =
         AppController(

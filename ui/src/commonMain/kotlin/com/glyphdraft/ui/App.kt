@@ -68,8 +68,6 @@ fun App(
             RemoveDialog(state, controller)
             ReplaceDialog(state, controller)
             ConsentDialog(state, controller)
-            TranslationConsentDialog(state, controller)
-            RecognitionConsentDialog(state, controller)
         }
     }
 }
