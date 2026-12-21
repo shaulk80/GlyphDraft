@@ -51,6 +51,7 @@ import com.glyphdraft.ui.translationStepLine
 
 internal const val EDITED_TAG = "Edited"
 internal const val OUTDATED_TAG = "Outdated"
+internal const val RECOGNIZE_NOW_LABEL = "Recognize now"
 internal const val NO_TARGET_HINT = "No language to translate into is chosen."
 
 /** The text to read, correct or write. */
@@ -76,6 +77,7 @@ internal fun TextPane(state: AppState, controller: AppController, view: StudioVi
         PaneProgress(state, Activity.Recognizing)
         CorrectionHeader(state, controller)
         TextArea(Modifier.weight(1f)) { height ->
+            OtherFileHint(state, controller)
             read?.let { DoubtedReadingHint(it.result, state, controller) }
             if (read != null && view.showsLines(read)) {
                 ReadOnlyText(read.shown.text)
@@ -121,9 +123,21 @@ private fun TextFoot(state: AppState, controller: AppController, view: StudioVie
 
 private fun footLine(state: AppState, read: ReadText): String {
     val accuracy = if (read.isSpoken && read.heardBy == null) speechAccuracyNote(state, read.result.language) else null
+    return listOfNotNull(readStepLine(read), accuracy).joinToString(" ")
+}
+
+/** Says that the text is not of the file beside it, which is easy to miss, and offers to recognize that file. */
+@Composable
+private fun OtherFileHint(state: AppState, controller: AppController) {
+    val read = state.session.read
     val chosen = state.inputName
-    val other = if (chosen == null || state.session.textIsOfSource) null else otherFileNote(read.name, chosen)
-    return listOfNotNull(readStepLine(read), accuracy, other).joinToString(" ")
+    if (read == null || chosen == null || state.session.textIsOfSource || state.activity == Activity.Recognizing) {
+        return
+    }
+
+    HintLine(otherFileNote(read.name, chosen)) {
+        OutlinedAction(RECOGNIZE_NOW_LABEL, controller::recognize, enabled = state.canRecognize, icon = AppIcons.Recognize)
+    }
 }
 
 internal fun otherFileNote(textName: String, chosenName: String): String =
