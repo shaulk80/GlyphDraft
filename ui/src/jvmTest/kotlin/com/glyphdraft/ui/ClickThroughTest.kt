@@ -520,7 +520,7 @@ class ClickThroughTest {
             // The key is there, the consent is not: the usual question, then the one reading.
             click("← Back")
             click(readOnlineLabel(reader))
-            waitForText(consentTitle(reader))
+            waitForText(consentTitle(reader.name))
             click("Send")
             waitForText("Read by the fake.")
             onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
@@ -806,7 +806,7 @@ class ClickThroughTest {
             waitForText("Good day")
         }
 
-    /** Ctrl+Z must not bring the words of an earlier text into a new one: they would be sent under its consent. */
+    /** Ctrl+Z must not bring the words of an earlier text into a new one. */
     @Test
     fun undoInTheTextFieldDoesNotReachBackToAnEarlierText() =
         runComposeUiTest {
@@ -981,20 +981,20 @@ class ClickThroughTest {
             waitForText("scan.png (3 bytes)")
             onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertExists()
             click("Recognize text")
-            waitForText(consentTitle(reader))
+            waitForText(consentTitle(reader.name))
             click("Cancel")
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(reader))).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(reader.name))).fetchSemanticsNodes().isEmpty() }
             onNodeWithText("Read by the fake.").assertDoesNotExist()
 
             click("Recognize text")
-            waitForText(consentTitle(reader))
+            waitForText(consentTitle(reader.name))
             click("Send")
             waitForText("Read by the fake.")
 
             click("← Back")
             click("Recognize text")
             waitForText("Read by the fake.")
-            onNodeWithText(consentTitle(reader)).assertDoesNotExist()
+            onNodeWithText(consentTitle(reader.name)).assertDoesNotExist()
             assertEquals(emptySet(), app.state.value.installedPackIds)
 
             click("← Back")
@@ -1056,7 +1056,7 @@ class ClickThroughTest {
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
             click("Recognize text")
-            waitForText(consentTitle(reader))
+            waitForText(consentTitle(reader.name))
             click("Send")
 
             waitForText("I have a dog.")

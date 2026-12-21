@@ -28,7 +28,7 @@ DoD: source, text and translation stay available together on both platforms; eac
 Agreed with the owner 2026-12-18 (drafts of the PC screens: `MainScreen.png`, `Settings.png` in `C:\Vibe\z_tmp\GlyphDraftTests`, outside the repository):
 - **The joined text (`runningText`) is edited**, which is what gets translated; the page's line breaks stay as a read-only view.
 - **After an edit the old translation stays**, marked "outdated". Recognizing again asks before it overwrites edits.
-- **"Translate" also takes typed or pasted text**, with its own consent for each online service.
+- **"Translate" also takes typed or pasted text**, with its own consent for each online service (since decision 0060 one consent for each service covers all data).
 - **PC window:** maximized on first start; its state, size and position are saved on exit and restored.
 - **PC layout:** action bar (Recognize, Translate, Recognize + translate; Cancel while running), left source with preview and below it short options (languages, device or service, correction), right the editable text and below it the translation; draggable dividers. The main buttons look alike (pale teal, thin grey border, slightly round corners) and have icons, on the phone too. A menu bar (File, Edit, Action, About) repeats the screen's functions and shows their key shortcuts.
 - **Phone layout:** tabs Source, Text, Translation; the main buttons of each tab at the bottom ("Recognize" and "Recognize + translate"; "Translate"); a language line on top unfolds the options in place (folded at first): the tabs move below them and the middle scrolls, while the action buttons stay fixed at the bottom. Starting a step folds them again.

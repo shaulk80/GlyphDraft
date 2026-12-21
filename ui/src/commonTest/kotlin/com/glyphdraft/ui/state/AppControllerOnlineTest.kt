@@ -23,7 +23,7 @@ import kotlin.test.assertNull
 private val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
 private val onlineResult = RecognitionResult("read online", Language.English, detected = true)
 
-private val chosenAndAgreed = Settings(onlineReader = reader.id, onlineConsents = setOf(reader.id))
+private val chosenAndAgreed = Settings(onlineReader = reader.id, serviceConsents = setOf(reader.id))
 private val chosenOnly = Settings(onlineReader = reader.id)
 
 /** A store whose every call fails, as with a key file that cannot be read or written. */
@@ -59,7 +59,7 @@ class AppControllerOnlineTest {
     fun readingOnlineNeedsNoModelsAndReadingOnTheDeviceOffersThem() =
         runTest {
             // settings, whether a download is offered, calls of the online engine
-            val cases = listOf(Triple(chosenAndAgreed, false, 1), Triple(Settings(onlineConsents = setOf(reader.id)), true, 0))
+            val cases = listOf(Triple(chosenAndAgreed, false, 1), Triple(Settings(serviceConsents = setOf(reader.id)), true, 0))
 
             for ((settings, offered, onlineCalls) in cases) {
                 online.calls = 0
@@ -120,7 +120,7 @@ class AppControllerOnlineTest {
             advanceUntilIdle()
 
             val asked = controller.state.value
-            assertEquals(reader, asked.consentPrompt)
+            assertEquals(reader.id, asked.consentPrompt?.service?.id)
             assertEquals(false, asked.canRecognize)
             assertEquals(Activity.Idle, asked.activity)
             assertEquals(0, online.calls)
@@ -161,7 +161,7 @@ class AppControllerOnlineTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                assertEquals(reader, controller.state.value.consentPrompt)
+                assertEquals(reader.id, controller.state.value.consentPrompt?.service?.id)
                 assertEquals(0, online.calls)
                 assertEquals(emptyList(), settingsStore.saves)
             }

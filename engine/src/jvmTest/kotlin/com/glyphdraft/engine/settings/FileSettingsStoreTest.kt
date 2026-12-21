@@ -32,26 +32,18 @@ class FileSettingsStoreTest {
                     Settings(ThemeMode.System, null, Language.English),
                     Settings(ThemeMode.Dark, Language.Hebrew, Language.Russian),
                     Settings(onlineReader = "anthropic"),
-                    Settings(onlineReader = "anthropic", onlineConsents = setOf("anthropic")),
-                    // The consent stays when the user goes back to reading on the device.
-                    Settings(onlineConsents = setOf("anthropic")),
+                    Settings(onlineReader = "anthropic", serviceConsents = setOf("anthropic")),
+                    // The consent stays when the user goes back to working on the device.
+                    Settings(serviceConsents = setOf("anthropic")),
                     Settings(onlineReader = "anthropic", correctMistakes = true),
                     Settings(correctMistakes = true),
                     Settings(speechModel = "speech-base"),
                     Settings(onlineTranslator = "anthropic"),
-                    Settings(onlineTranslator = "anthropic", translationConsents = setOf("anthropic")),
-                    // The consent for text is kept apart from the consent for images, both ways.
-                    Settings(onlineConsents = setOf("anthropic")),
-                    Settings(translationConsents = setOf("anthropic")),
-                    Settings(audioTranslationConsents = setOf("anthropic")),
-                    Settings(typedTranslationConsents = setOf("anthropic")),
                     Settings(readingModel = "claude-haiku-5-5"),
                     Settings(translationModel = "claude-opus-5-5"),
                     Settings(readingModel = "claude-sonnet-5-5", translationModel = "claude-sonnet-5-5"),
                     Settings(onlineRecognizer = "openai"),
-                    Settings(onlineRecognizer = "google", recognitionConsents = setOf("google", "openai")),
-                    // The consent stays when the user goes back to hearing on the device.
-                    Settings(recognitionConsents = setOf("openai")),
+                    Settings(onlineRecognizer = "google", serviceConsents = setOf("google", "openai")),
                 )
 
             for (settings in cases) {
@@ -75,8 +67,11 @@ class FileSettingsStoreTest {
                     "onlineReader=anthropic\n" to Settings(onlineReader = "anthropic"),
                     // A reader of another version: the image stays on the device.
                     "theme=Dark\nonlineReader=someone-else\n" to Settings(ThemeMode.Dark),
-                    "onlineConsents=someone-else, anthropic,\n" to Settings(onlineConsents = setOf("anthropic")),
-                    "onlineConsents=\n" to Settings(),
+                    "serviceConsents=someone-else, anthropic, openai,\n" to Settings(serviceConsents = setOf("anthropic", "openai")),
+                    "serviceConsents=\n" to Settings(),
+                    // What was agreed to before 0.9 was less than what the question covers now, so the user is asked again.
+                    "onlineConsents=anthropic\ntranslationConsents=anthropic\naudioTranslationConsents=anthropic\n" +
+                        "typedTranslationConsents=anthropic\nrecognitionConsents=openai\n" to Settings(),
                     "correctMistakes=true\n" to Settings(correctMistakes = true),
                     "correctMistakes=yes\n" to Settings(),
                     "speechModel= speech-small \n" to Settings(speechModel = "speech-small"),
@@ -84,22 +79,15 @@ class FileSettingsStoreTest {
                     "onlineTranslator=anthropic\n" to Settings(onlineTranslator = "anthropic"),
                     // A translator of another version: the text stays on the device.
                     "theme=Dark\nonlineTranslator=someone-else\n" to Settings(ThemeMode.Dark),
-                    "translationConsents=someone-else, anthropic,\n" to Settings(translationConsents = setOf("anthropic")),
-                    "translationConsents=\n" to Settings(),
-                    "audioTranslationConsents=someone-else, anthropic\n" to Settings(audioTranslationConsents = setOf("anthropic")),
-                    "typedTranslationConsents=someone-else, anthropic\n" to Settings(typedTranslationConsents = setOf("anthropic")),
                     "readingModel= claude-sonnet-5-5 \ntranslationModel=claude-opus-5-5\n" to
                         Settings(readingModel = "claude-sonnet-5-5", translationModel = "claude-opus-5-5"),
                     // A model that this version does not offer: the default one.
                     "theme=Dark\nreadingModel=claude-old\ntranslationModel=\n" to Settings(ThemeMode.Dark),
-                    // A reader's consent is not a translation consent.
-                    "onlineConsents=anthropic\n" to Settings(onlineConsents = setOf("anthropic")),
                     "onlineRecognizer= google \n" to Settings(onlineRecognizer = "google"),
                     // A recognizer of another version: the audio stays on the device.
                     "theme=Dark\nonlineRecognizer=someone-else\n" to Settings(ThemeMode.Dark),
-                    "recognitionConsents=someone-else, openai,\n" to Settings(recognitionConsents = setOf("openai")),
                     // A service that only reads images hears no audio.
-                    "onlineRecognizer=anthropic\nrecognitionConsents=anthropic\n" to Settings(),
+                    "onlineRecognizer=anthropic\n" to Settings(),
                 )
 
             for ((content, expected) in cases) {

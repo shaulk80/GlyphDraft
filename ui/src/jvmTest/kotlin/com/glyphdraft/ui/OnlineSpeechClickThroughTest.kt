@@ -117,15 +117,15 @@ class OnlineSpeechClickThroughTest {
             onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
 
             click("Recognize speech")
-            waitForText(recognitionConsentTitle(serviceInfo))
+            waitForText(consentTitle(serviceInfo.name))
             onNodeWithText(serviceInfo.note).assertExists()
             onNodeWithText(serviceInfo.conditions.single()).assertExists()
             click("Cancel")
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(recognitionConsentTitle(serviceInfo))).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(serviceInfo.name))).fetchSemanticsNodes().isEmpty() }
             assertEquals(0, online.calls)
 
             click("Recognize speech")
-            waitForText(recognitionConsentTitle(serviceInfo))
+            waitForText(consentTitle(serviceInfo.name))
             click("Send")
             waitForText("Heard there.")
             onNodeWithText(heardOnlineLine(serviceInfo.name)).assertExists()

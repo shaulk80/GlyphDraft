@@ -1,6 +1,6 @@
 # 0025: Online reading in the apps
 
-Date: 2026-11-29. Status: proposed (M4 task 9; accepted by merging its pull request). Follows 0024 (the online reader).
+Date: 2026-11-29. Status: proposed (M4 task 9; accepted by merging its pull request). Follows 0024 (the online reader). The consent for images alone is replaced by 0060.
 
 - **Consent per reader, asked at the first reading**, not when the reader is picked in Settings: the question then stands next to the image that is about to be sent, and it also covers a settings file that names a reader without a consent. It is kept in the settings (`onlineConsents`) and survives going back to reading on the device. Nothing withdraws it; choosing "On this device" stops the uploads.
 - **One gate.** `AppController` asks immediately before it calls the engine, so no path reaches an online engine around the question.

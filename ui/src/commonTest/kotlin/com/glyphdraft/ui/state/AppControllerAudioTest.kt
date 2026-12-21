@@ -11,7 +11,6 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
-import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
@@ -174,12 +173,11 @@ class AppControllerAudioTest {
         }
 
     @Test
-    fun theTextOfAudioKeepsItsNameAndItsConsentAfterAnImageWasChosen() =
+    fun theTextOfAudioKeepsItsNameAndIsAskedForAfterAnImageWasChosen() =
         runTest {
             val online = FakeTranslator()
-            val imagesAgreed = Settings(onlineTranslator = translatorInfo.id, translationConsents = setOf(translatorInfo.id))
-            val controller = recognizedSpeech(imagesAgreed, online)
-            controller.dismissTranslationConsent()
+            val controller = recognizedSpeech(Settings(onlineTranslator = translatorInfo.id), online)
+            controller.dismissConsent()
             controller.back()
             controller.chooseInput(InputKind.Image)
             controller.pickImage()
@@ -192,14 +190,14 @@ class AppControllerAudioTest {
             advanceUntilIdle()
 
             assertEquals("talk.txt", saver.savedName)
-            assertEquals(translatorInfo, controller.state.value.translationConsentPrompt)
+            assertEquals(translatorInfo.id, controller.state.value.consentPrompt?.service?.id)
             assertEquals(0, online.calls.size)
 
-            controller.confirmTranslationConsent()
+            controller.confirmConsent()
             advanceUntilIdle()
 
             assertEquals(1, online.calls.size)
-            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().audioTranslationConsents)
+            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().serviceConsents)
         }
 
     @Test
@@ -468,15 +466,15 @@ class AppControllerAudioTest {
         }
 
     @Test
-    fun theTextOfAudioGoesOnlineOnlyAfterItsOwnConsent() =
+    fun theTextOfAudioGoesOnlineOnlyAfterTheConsentForItsTranslator() =
         runTest {
             val id = translatorInfo.id
             // stored settings, whether the user is asked before the text of the speech goes out
             val cases =
                 listOf(
                     Settings(onlineTranslator = id) to true,
-                    Settings(onlineTranslator = id, translationConsents = setOf(id)) to true,
-                    Settings(onlineTranslator = id, audioTranslationConsents = setOf(id)) to false,
+                    Settings(onlineTranslator = id, serviceConsents = setOf("another")) to true,
+                    Settings(onlineTranslator = id, serviceConsents = setOf(id)) to false,
                 )
 
             for ((stored, asks) in cases) {
@@ -484,26 +482,25 @@ class AppControllerAudioTest {
                 val controller = recognizedSpeech(stored, online)
 
                 val state = controller.state.value
-                assertEquals(translatorInfo.takeIf { asks }, state.translationConsentPrompt, "$stored")
+                assertEquals(translatorInfo.id.takeIf { asks }, state.consentPrompt?.service?.id, "$stored")
                 assertEquals(if (asks) 0 else 1, online.calls.size, "$stored")
                 assertEquals(0, translator.calls.size, "$stored")
             }
         }
 
     @Test
-    fun agreeingToSendTheTextOfAudioSaysNothingAboutTheTextOfImages() =
+    fun agreeingSendsTheTextOfTheAudio() =
         runTest {
             val online = FakeTranslator()
             val controller = recognizedSpeech(Settings(onlineTranslator = translatorInfo.id), online)
 
-            controller.confirmTranslationConsent()
+            controller.confirmConsent()
             advanceUntilIdle()
 
             val state = controller.state.value
             assertEquals(listOf(Triple("good morning", Language.English, Language.German)), online.calls)
             assertEquals(translatorInfo.id, state.session.translation?.onlineService)
-            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().audioTranslationConsents)
-            assertEquals(emptySet(), settingsStore.saves.last().translationConsents)
+            assertEquals(setOf(translatorInfo.id), settingsStore.saves.last().serviceConsents)
         }
 
     @Test
@@ -512,12 +509,12 @@ class AppControllerAudioTest {
             val online = FakeTranslator()
             val controller = recognizedSpeech(Settings(onlineTranslator = translatorInfo.id), online)
 
-            controller.dismissTranslationConsent()
+            controller.dismissConsent()
             advanceUntilIdle()
 
             val state = controller.state.value
             assertNull(state.session.translation)
-            assertEquals(emptySet(), state.settings.audioTranslationConsents)
+            assertEquals(emptySet(), state.settings.serviceConsents)
             assertEquals(0, online.calls.size)
             assertEquals(0, translator.calls.size)
         }

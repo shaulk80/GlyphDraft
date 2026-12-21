@@ -35,7 +35,6 @@ import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
-import com.glyphdraft.ui.state.TextOrigin
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -128,14 +127,14 @@ class OnlineTranslationClickThroughTest {
             waitForText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name))
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
-            waitForText(translationConsentTitle(translatorInfo))
+            waitForText(consentTitle(translatorInfo.name))
             click("Cancel")
-            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(translationConsentTitle(translatorInfo))).fetchSemanticsNodes().isEmpty() }
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(translatorInfo.name))).fetchSemanticsNodes().isEmpty() }
             assertEquals(0, online.calls)
             onNodeWithText(READ_HERE_LINE).assertExists()
 
             click("Translate")
-            waitForText(translationConsentTitle(translatorInfo))
+            waitForText(consentTitle(translatorInfo.name))
             click("Send")
             waitForText("[online ja] Good morning.")
 
@@ -148,7 +147,7 @@ class OnlineTranslationClickThroughTest {
             click("← Back")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("[online ja] Good morning.")
-            onNodeWithText(translationConsentTitle(translatorInfo)).assertDoesNotExist()
+            onNodeWithText(consentTitle(translatorInfo.name)).assertDoesNotExist()
             assertEquals(2, online.calls)
 
             click("← Back")
@@ -159,7 +158,7 @@ class OnlineTranslationClickThroughTest {
         }
 
     @Test
-    fun theTextOfSpeechIsAskedForApartAndThenTranslatedOnline() =
+    fun theTextOfSpeechIsCoveredByTheAnswerForTheTextOfAnImage() =
         runComposeUiTest {
             setContent { App(controller, "test") }
 
@@ -167,14 +166,13 @@ class OnlineTranslationClickThroughTest {
             click(onlineLabel(translatorInfo.name))
             backHome()
 
-            // The text of an image is agreed to first.
             click("Choose image…")
             waitForText("scan.png (3 bytes)")
             click(NO_TRANSLATION_LABEL)
             click("Japanese")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
-            waitForText(translationConsentTitle(translatorInfo))
-            onNodeWithText(TEXT_ASKED_APART_NOTE).assertExists()
+            waitForText(consentTitle(translatorInfo.name))
+            onNodeWithText(consentScope(translatorInfo.name, listOf(OnlineStep.Translation))).assertExists()
             click("Send")
             waitForText("[online ja] Good morning.")
             click("← Back")
@@ -186,18 +184,15 @@ class OnlineTranslationClickThroughTest {
             onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertExists()
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
-            waitForText(translationConsentTitle(translatorInfo, TextOrigin.Audio))
-            onNodeWithText(AUDIO_TEXT_ONLY_NOTE).assertExists()
-            assertEquals(1, online.calls)
-
-            click("Send")
             waitForText("[online ja] See you tomorrow.")
+            onNodeWithText(consentTitle(translatorInfo.name)).assertDoesNotExist()
             onNodeWithText(HEARD_HERE_LINE).assertExists()
             onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
             assertEquals(2, online.calls)
         }
+
     @Test
-    fun aTypedTextIsAskedForApartBeforeItGoesOnline() =
+    fun aTypedTextIsAskedForBeforeItGoesOnline() =
         runComposeUiTest {
             setContent { App(controller, "test") }
             openSettings(SettingsPage.Translation)
@@ -212,7 +207,7 @@ class OnlineTranslationClickThroughTest {
             onNode(hasSetTextAction()).performTextInput("My own words.")
             waitForText("My own words.")
             click(TRANSLATE_LABEL)
-            waitForText(translationConsentTitle(translatorInfo, TextOrigin.Typed))
+            waitForText(consentTitle(translatorInfo.name))
             assertEquals(0, online.calls)
 
             click("Send")

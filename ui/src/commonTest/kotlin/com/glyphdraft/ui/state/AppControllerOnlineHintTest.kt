@@ -46,7 +46,7 @@ class AppControllerOnlineHintTest {
     private var keys: ApiKeyStore = InMemoryApiKeyStore()
 
     /** An app that has read the image on the device already. */
-    private fun TestScope.controllerAfterReading(settings: Settings = Settings(onlineConsents = setOf(hintReader.id)), readers: Boolean = true): AppController {
+    private fun TestScope.controllerAfterReading(settings: Settings = Settings(serviceConsents = setOf(hintReader.id)), readers: Boolean = true): AppController {
         settingsStore.stored = settings
         val reading = if (readers) OnlineReading(listOf(OnlineProvider(hintReader) { online }), keys) else OnlineReading.None
         val controller = AppController(this, onDevice, FakeTranslator(), FakePicker(), FakeSaver(), catalog, FakeInstaller { catalog }, settingsStore, reading)
@@ -124,7 +124,7 @@ class AppControllerOnlineHintTest {
             controller.readOnline()
             advanceUntilIdle()
 
-            assertEquals(hintReader, controller.state.value.consentPrompt)
+            assertEquals(hintReader.id, controller.state.value.consentPrompt?.service?.id)
             assertEquals(0, online.calls)
 
             controller.confirmConsent()
@@ -134,7 +134,7 @@ class AppControllerOnlineHintTest {
             assertEquals(1, online.calls)
             assertEquals(readOnline, state.session.result)
             assertNull(state.settings.onlineReader)
-            assertEquals(setOf(hintReader.id), state.settings.onlineConsents)
+            assertEquals(setOf(hintReader.id), state.settings.serviceConsents)
             // No model download is offered on the way: the online reader needs none.
             assertNull(state.installPrompt)
         }
@@ -169,7 +169,7 @@ class AppControllerOnlineHintTest {
             val other = hintReader.copy(id = "other", name = "Other reader")
             val otherEngine = FakeEngine(Outcome.Success(readOnline))
             keys.save(other.id, "secret-key")
-            settingsStore.stored = Settings(onlineConsents = setOf(hintReader.id))
+            settingsStore.stored = Settings(serviceConsents = setOf(hintReader.id))
             val reading = OnlineReading(listOf(OnlineProvider(hintReader) { online }, OnlineProvider(other) { otherEngine }), keys)
             val controller = AppController(this, onDevice, FakeTranslator(), FakePicker(), FakeSaver(), catalog, FakeInstaller { catalog }, settingsStore, reading)
             controller.pickImage()
@@ -184,7 +184,7 @@ class AppControllerOnlineHintTest {
             controller.readOnline()
             advanceUntilIdle()
 
-            assertEquals(other, controller.state.value.consentPrompt)
+            assertEquals(other.id, controller.state.value.consentPrompt?.service?.id)
 
             controller.confirmConsent()
             advanceUntilIdle()
@@ -240,7 +240,7 @@ class AppControllerOnlineHintTest {
     fun whenImagesAreReadOnlineAlreadyThereIsNoHint() =
         runTest {
             storeKey()
-            val controller = controllerAfterReading(Settings(onlineReader = hintReader.id, onlineConsents = setOf(hintReader.id)))
+            val controller = controllerAfterReading(Settings(onlineReader = hintReader.id, serviceConsents = setOf(hintReader.id)))
             online.outcome = Outcome.Success(readOnline.copy(lowQuality = true))
             controller.recognize()
             advanceUntilIdle()

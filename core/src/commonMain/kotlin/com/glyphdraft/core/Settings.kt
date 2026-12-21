@@ -13,8 +13,11 @@ data class Settings(
     val onlineReader: String? = null,
     /** [OnlineModel.id] that reads online; null, or one that the reader does not offer, means its default. */
     val readingModel: String? = null,
-    /** [OnlineReader.id]s the user agreed to send images to; each is asked once, before its first upload. */
-    val onlineConsents: Set<String> = emptySet(),
+    /**
+     * The ids of the online services the user agreed to send data to, whatever the step: images, audio and text (decision
+     * 0060). Each is asked once, before its first upload.
+     */
+    val serviceConsents: Set<String> = emptySet(),
     /** Asks an online reader for a text with the writer's mistakes corrected, too; reading on the device ignores it. */
     val correctMistakes: Boolean = false,
     /** [OnlineTranslator.id] of the service that translates text; null means it is translated on the device. */
@@ -22,23 +25,12 @@ data class Settings(
     /** [OnlineModel.id] that translates online; null, or one that the translator does not offer, means its default. */
     val translationModel: String? = null,
     /**
-     * [OnlineTranslator.id]s the user agreed to send the text of images to; each is asked once, apart from the consent for
-     * the images themselves.
-     */
-    val translationConsents: Set<String> = emptySet(),
-    /** [OnlineTranslator.id]s the user agreed to send the text of audio to; asked apart from [translationConsents]. */
-    val audioTranslationConsents: Set<String> = emptySet(),
-    /** [OnlineTranslator.id]s the user agreed to send text to that they typed or pasted; asked apart from the other two. */
-    val typedTranslationConsents: Set<String> = emptySet(),
-    /**
      * [ModelPack.id] of the speech model the user chose; null means the most accurate one that is installed. A choice that
      * is not installed (removed since) counts as none.
      */
     val speechModel: String? = null,
     /** [OnlineRecognizer.id] of the service that writes down speech; null means it is heard on the device. */
     val onlineRecognizer: String? = null,
-    /** [OnlineRecognizer.id]s the user agreed to send audio to; each is asked once, before its first upload. */
-    val recognitionConsents: Set<String> = emptySet(),
 )
 
 /**

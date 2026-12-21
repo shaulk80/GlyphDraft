@@ -1,6 +1,6 @@
 # 0055: Settings in pages, consent that can be withdrawn
 
-Date: 2026-12-18. Status: proposed (M11 task 4; accepted by merging its pull request). Follows the owner's agreement of 2026-12-18 in `docs/plan.md` and the mock-up (`docs/mockups/m11/`). Changes 0025, 0031, 0050 and 0052 in where a key is entered, and adds the way back that the consents of 0025, 0046, 0050, 0051 and 0054 did not have.
+Date: 2026-12-18. Status: proposed (M11 task 4; accepted by merging its pull request). Follows the owner's agreement of 2026-12-18 in `docs/plan.md` and the mock-up (`docs/mockups/m11/`). Changes 0025, 0031, 0050 and 0052 in where a key is entered, and adds the way back that the consents of 0025, 0046, 0050, 0051 and 0054 did not have. Point 4 is replaced by 0060.
 
 ## Decision
 

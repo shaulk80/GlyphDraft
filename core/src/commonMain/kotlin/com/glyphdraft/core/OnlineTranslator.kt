@@ -2,8 +2,8 @@ package com.glyphdraft.core
 
 /**
  * One online service that can translate text, as the user gets to know it (decision 0045). The [id] is that of the
- * [OnlineReader] of the same service when there is one, so the API key in the [ApiKeyStore] serves both. The consent is
- * not shared: agreeing to send images is not agreeing to send text.
+ * [OnlineReader] of the same service when there is one, so the API key in the [ApiKeyStore] and the user's consent
+ * count for both.
  */
 data class OnlineTranslator(
     /** Kept in the settings and with the key, so it never changes. */

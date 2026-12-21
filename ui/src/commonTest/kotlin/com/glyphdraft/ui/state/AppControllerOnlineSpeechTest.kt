@@ -23,7 +23,7 @@ private val heardOnline = heard.copy(text = "good evening")
 
 private val chosen = Settings(onlineRecognizer = serviceInfo.id)
 
-private val chosenAndAgreed = chosen.copy(recognitionConsents = setOf(serviceInfo.id))
+private val chosenAndAgreed = chosen.copy(serviceConsents = setOf(serviceInfo.id))
 
 private val speechPack = ModelPack("speech-base", "Speech", Language.Supported.toSet(), 78, kind = PackKind.Speech)
 
@@ -69,13 +69,8 @@ class AppControllerOnlineSpeechTest {
                     Case(Settings(), asks = false, device = 1, service = 0),
                     Case(Settings(onlineRecognizer = "gone"), asks = false, device = 1, service = 0),
                     Case(chosen, asks = true, device = 0, service = 0),
-                    // A consent for images or for the text of audio is not one for the audio itself.
-                    Case(
-                        chosen.copy(onlineConsents = setOf(serviceInfo.id), audioTranslationConsents = setOf(serviceInfo.id)),
-                        asks = true,
-                        device = 0,
-                        service = 0,
-                    ),
+                    // A consent for another service is not one for this.
+                    Case(chosen.copy(serviceConsents = setOf("another")), asks = true, device = 0, service = 0),
                     Case(chosenAndAgreed, asks = false, device = 0, service = 1),
                 )
 
@@ -87,7 +82,7 @@ class AppControllerOnlineSpeechTest {
                 controller.recognize()
                 advanceUntilIdle()
 
-                assertEquals(serviceInfo.takeIf { case.asks }, controller.state.value.recognitionConsentPrompt, "$case")
+                assertEquals(serviceInfo.id.takeIf { case.asks }, controller.state.value.consentPrompt?.service?.id, "$case")
                 assertEquals(case.device, onDevice.calls, "$case")
                 assertEquals(case.service, online.calls, "$case")
                 assertEquals(serviceInfo.takeIf { case.service > 0 }, controller.state.value.session.read?.heardBy, "$case")
@@ -102,21 +97,21 @@ class AppControllerOnlineSpeechTest {
             controller.recognize()
             advanceUntilIdle()
 
-            controller.confirmRecognitionConsent()
+            controller.confirmConsent()
             advanceUntilIdle()
 
             var state = controller.state.value
             assertEquals(Language.Hebrew, online.lastHint)
             assertEquals(heardOnline, state.session.result)
             assertEquals(Screen.Result, state.screen)
-            assertEquals(setOf(serviceInfo.id), settingsStore.saves.last().recognitionConsents)
+            assertEquals(setOf(serviceInfo.id), settingsStore.saves.last().serviceConsents)
 
             controller.back()
             controller.recognize()
             advanceUntilIdle()
 
             state = controller.state.value
-            assertNull(state.recognitionConsentPrompt)
+            assertNull(state.consentPrompt)
             assertEquals(2, online.calls)
         }
 
@@ -125,7 +120,7 @@ class AppControllerOnlineSpeechTest {
         runTest {
             catalog = catalogWith(speechPack.id)
             val cases = listOf<Pair<String, (AppController) -> Unit>>(
-                "Cancel" to { it.dismissRecognitionConsent() },
+                "Cancel" to { it.dismissConsent() },
                 "Back" to { it.handleBack() },
             )
 
@@ -140,10 +135,10 @@ class AppControllerOnlineSpeechTest {
                 advanceUntilIdle()
 
                 val state = controller.state.value
-                assertNull(state.recognitionConsentPrompt, name)
+                assertNull(state.consentPrompt, name)
                 assertNull(state.session.result, name)
                 assertEquals(Screen.Home, state.screen, name)
-                assertEquals(emptySet(), state.settings.recognitionConsents, name)
+                assertEquals(emptySet(), state.settings.serviceConsents, name)
                 assertEquals(0, online.calls, name)
                 assertEquals(0, onDevice.calls, name)
             }

@@ -24,6 +24,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 private const val TERMS = "https://example.test/terms"
 private val oneModel = OnlineModels(OnlineModel("model", "Model"))
@@ -37,14 +38,10 @@ private val allAgreed =
         onlineReader = "alpha",
         onlineTranslator = "beta",
         onlineRecognizer = "beta",
-        onlineConsents = setOf("alpha", "beta"),
-        recognitionConsents = setOf("beta", "gamma"),
-        translationConsents = setOf("alpha", "beta"),
-        audioTranslationConsents = setOf("alpha", "beta"),
-        typedTranslationConsents = setOf("alpha", "beta"),
+        serviceConsents = setOf("alpha", "beta", "gamma"),
     )
 
-/** The pages of Settings, the consents on them and the keys (M11 task 4, decision 0055). */
+/** The pages of Settings, the consent for each service (decision 0060) and the keys (decision 0055). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerSettingsPagesTest {
     private val settingsStore = FakeSettingsStore()
@@ -145,28 +142,16 @@ class AppControllerSettingsPagesTest {
     }
 
     @Test
-    fun aWithdrawnConsentIsGoneForThatKindAndServiceOnlyAndIsSaved() =
+    fun aWithdrawnConsentIsGoneForThatServiceOnlyAndIsSaved() =
         runTest {
-            // the kind, the service, the settings that are left
-            val cases =
-                listOf(
-                    Triple(SentKind.Images, "alpha", allAgreed.copy(onlineConsents = setOf("beta"))),
-                    Triple(SentKind.Audio, "beta", allAgreed.copy(recognitionConsents = setOf("gamma"))),
-                    Triple(SentKind.ImageText, "beta", allAgreed.copy(translationConsents = setOf("alpha"))),
-                    Triple(SentKind.AudioText, "beta", allAgreed.copy(audioTranslationConsents = setOf("alpha"))),
-                    Triple(SentKind.TypedText, "alpha", allAgreed.copy(typedTranslationConsents = setOf("beta"))),
-                )
-            assertEquals(SentKind.entries, cases.map { it.first })
+            val controller = controller(stored = allAgreed)
 
-            for ((kind, service, left) in cases) {
-                val controller = controller(stored = allAgreed)
+            controller.withdrawConsent("beta")
+            advanceUntilIdle()
 
-                controller.withdrawConsent(kind, service)
-                advanceUntilIdle()
-
-                assertEquals(left, controller.state.value.settings, "$kind")
-                assertEquals(left, settingsStore.saves.last(), "$kind")
-            }
+            val left = allAgreed.copy(serviceConsents = setOf("alpha", "gamma"))
+            assertEquals(left, controller.state.value.settings)
+            assertEquals(left, settingsStore.saves.last())
         }
 
     @Test
@@ -176,38 +161,58 @@ class AppControllerSettingsPagesTest {
             controller.pickImage()
             advanceUntilIdle()
 
-            controller.withdrawConsent(SentKind.Images, "alpha")
+            controller.withdrawConsent("alpha")
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals("alpha", controller.state.value.consentPrompt?.id)
+            assertEquals(ConsentRequest(OnlineService("alpha", "alpha"), OnlineStep.Reading), controller.state.value.consentPrompt)
             assertEquals(0, online.calls)
 
             controller.confirmConsent()
             advanceUntilIdle()
 
             assertEquals(1, online.calls)
-            assertEquals(setOf("alpha", "beta"), settingsStore.saves.last().onlineConsents)
+            assertEquals(allAgreed.serviceConsents, settingsStore.saves.last().serviceConsents)
         }
 
     @Test
-    fun theConsentsOfAStepNameTheKindAndTheServiceAlsoOfOnesNotChosenNow() =
+    fun oneAnswerCoversEveryStepOfAServiceAndNoOtherService() =
         runTest {
-            val settings = Settings(onlineConsents = setOf("beta", "gone"), translationConsents = setOf("alpha"), typedTranslationConsents = setOf("alpha", "beta"))
-            val state = controller(stored = settings).state.value
-            val alpha = OnlineService("alpha", "alpha")
-            val beta = OnlineService("beta", "beta")
+            val controller = controller(stored = Settings(onlineReader = "beta", onlineRecognizer = "beta", onlineTranslator = "beta"))
+            controller.pickImage()
+            advanceUntilIdle()
+            controller.pickAudio()
+            advanceUntilIdle()
+            controller.selectTarget(Language.German)
 
-            val expected =
-                mapOf(
-                    OnlineStep.Reading to listOf(Consent(SentKind.Images, beta)),
-                    OnlineStep.Speech to emptyList(),
-                    OnlineStep.Translation to
-                        listOf(Consent(SentKind.ImageText, alpha), Consent(SentKind.TypedText, alpha), Consent(SentKind.TypedText, beta)),
-                )
-            for ((step, consents) in expected) {
-                assertEquals(consents, state.consentsOf(step), "$step")
-            }
+            controller.chooseInput(InputKind.Image)
+            controller.recognizeAndTranslate()
+            advanceUntilIdle()
+            assertEquals(OnlineStep.Reading, controller.state.value.consentPrompt?.step)
+            controller.confirmConsent()
+            advanceUntilIdle()
+            assertNull(controller.state.value.consentPrompt, "the text of the image")
+            assertEquals("beta", controller.state.value.session.translation?.onlineService)
+
+            controller.chooseInput(InputKind.Audio)
+            controller.recognizeAndTranslate()
+            advanceUntilIdle()
+            assertNull(controller.state.value.consentPrompt, "the audio and its text")
+            assertEquals("beta", controller.state.value.session.read?.heardBy?.id)
+
+            controller.edits.clear()
+            controller.edits.edit("my words")
+            controller.selectLanguage(Language.English)
+            controller.translate()
+            advanceUntilIdle()
+            assertNull(controller.state.value.consentPrompt, "a typed text")
+            assertEquals("beta", controller.state.value.session.translation?.onlineService)
+
+            controller.edits.clear()
+            controller.chooseRecognizer("gamma")
+            controller.recognize()
+            advanceUntilIdle()
+            assertEquals("gamma", controller.state.value.consentPrompt?.service?.id)
         }
 
     @Test
