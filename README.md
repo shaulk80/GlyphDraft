@@ -2,7 +2,7 @@
 
 AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.8.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages, an optional online translation (each with a choice of the Claude model, or OpenAI or Gemini) and optional online speech recognition (OpenAI or Gemini). The one screen on a computer, correcting and typing a text, the picture and the audio player in the app and the pages of Settings, as described here, are not in 0.8.0; they come with version 0.9. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.9.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages, an optional online translation (each with a choice of the Claude model, or OpenAI or Gemini) and optional online speech recognition (OpenAI or Gemini). The text can be corrected and translated again, on a computer next to its picture or audio. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
@@ -234,7 +234,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 7. ~~Choice of the Claude model for online reading and online translation (see "Which Claude model").~~ (version 0.7)
 8. ~~Online speech recognition with your own API key (see "Online speech recognition").~~ (version 0.8)
 9. ~~Reading and translating with OpenAI or Gemini (see "OpenAI and Gemini for reading and translating").~~ (version 0.8)
-10. ~~One screen on a computer with the source, the text and the translation; correcting and typing a text; the picture and an audio player in the app (see "The window on a computer").~~ (to be released as version 0.9)
+10. ~~One screen on a computer with the source, the text and the translation; correcting and typing a text; the picture and an audio player in the app (see "The window on a computer").~~ (version 0.9)
 11. The same on the phone: source, text and translation as tabs, and the text kept when Android closes the app.
 12. Many files in one run.
 

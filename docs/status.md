@@ -4,13 +4,13 @@ Updated: 2026-12-21. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, OpenAI and Gemini). Hand tests: `docs/manual/m3.md` to `m10.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen on the computer, correcting the text). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`) is in progress.** Task 1, the clickable mock-up (`docs/mockups/m11/index.html`), was approved 2026-12-18. Tasks 2 and 3: one `WorkSession` for files, text and translation; recognize and translate apart, editing and typing, "Outdated" (decision 0054). Task 4: Settings in pages, consents can be withdrawn (0055). Task 5: the PC studio screen, Undo and Redo across texts, the look of the mock-up on both platforms (0056). Task 6, the PC window (0057): its place, dropped files, shortcuts in every keyboard layout. Task 7, the image preview (0058): zoom, pan and a turn that also turns what is read, on both platforms. Task 8, the audio player on both platforms (0059). Task 9, the docs: the README describes the PC window and its keys, `docs/manual-testing.md` the new screen, and the hand-test checklist is `docs/manual/m11.md`.
+**M11 (studio UI for PC and phone, `docs/plan.md`):** part 1 (tasks 1 to 9: the shared base and the PC, decisions 0054 to 0060) is released in 0.9.0. The owner's hand test and the re-test of its fixes passed 2026-12-21 (`docs/manual/m11.md`: Windows, phone, Linux in WSL). Since then one consent for each AI service covers all data (0060). The mock-up for both platforms is `docs/mockups/m11/index.html`.
 
 ## Next
 
-**M11 task 9:** the owner's hand test is done (2026-12-21, `docs/manual/m11.md`: Windows, the phone, Linux in WSL). Fixed: "Translate" without a target says what is missing, a yellow line above a text of another file, Space and the arrows in the player, closing the Linux file dialog by its X. One consent for each AI service covers all data (finding 5, 0060). Next: re-test (section L), then `/release 0.9.0`.
+**M11 part 2, the phone (`v0.10.0`):** task 10, the workspace with the tabs Source, Text and Translation, and the text kept when Android closes the app.
 
 ## Known limits and accepted findings
 
@@ -21,7 +21,7 @@ M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, O
 - Handwriting on the device (decision 0023): English good, Russian experimental, Hebrew poor. `heb` misreads numbers and loses parts of lines (#125).
 - Camera (decision 0043): a flat, sideways phone gives a sideways photo; "Turn" puts it right.
 - Android: state is lost when the OS kills the background process (M11 task 10 keeps the text). Tried on one phone only.
-- Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048).
+- Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048), #171.
 
 ## Open
 
