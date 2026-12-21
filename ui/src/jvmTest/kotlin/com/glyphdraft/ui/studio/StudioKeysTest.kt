@@ -125,6 +125,9 @@ internal class StudioKeysTest : StudioTest() {
             waitForText("Ctrl+Shift+O")
             onNodeWithText("Ctrl+Enter").assertExists()
             onNodeWithText("Alt+F4").assertExists()
+            onNodeWithText("Space").assertExists()
+            onNodeWithText("Left").assertExists()
+            onNodeWithText("Right").assertExists()
             click(CLOSE_LABEL)
             onNodeWithText("Ctrl+Shift+O").assertDoesNotExist()
 
