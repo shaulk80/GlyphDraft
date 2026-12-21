@@ -79,9 +79,9 @@ The dialog should be the current Windows one (address bar, paste a path, favouri
 | Do | Expect |
 |---|---|
 | Click "Settings" | Tabs on the left: General, Reading, Speech, Translation, API keys, About; General is open with the theme and the languages to start with. On Android a list of the same pages, each with a line on what is set, and Back goes from a page to the list |
-| Click through the tabs | Reading, Speech and Translation each say where the step is done, what you agreed to send and which models are installed; About shows the version ("GlyphDraft dev" when started with gradle; the packaged app shows the real version, Android shows it too) and the credits |
+| Click through the tabs | Reading, Speech and Translation each say where the step is done, whether you agreed to send data to the chosen service and which models are installed; About shows the version ("GlyphDraft dev" when started with gradle; the packaged app shows the real version, Android shows it too) and the credits |
 | In Reading choose "Online: OpenAI", then "Enter a key" | The page says that the image leaves the device; "API keys" opens, with one field for each service, and says that OpenAI is used for Reading. On Android Back leads to Reading again |
-| After agreeing to send something, open the page of that step and click "Withdraw" | The line goes away, and the next time the app asks again before anything is sent |
+| After agreeing to send data to a service, open "API keys" and click "Withdraw" under that service | "You are asked before anything is sent to … for the first time."; the next time, in any step, the app asks again |
 | Choose Dark, then Light | The whole window switches at once; "System" follows Windows |
 | In General set "Language of the text" to "Hebrew", go Back | Home dropdown shows Hebrew |
 | Restart the app | Theme and language are kept (`<data>/settings.properties`) |

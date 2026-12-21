@@ -10,7 +10,7 @@ M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, O
 
 ## Next
 
-**M11 task 9:** the owner's hand test is done (2026-12-21, `docs/manual/m11.md`: Windows, the phone, Linux in WSL). Fixed: "Translate" without a target says what is missing, a yellow line above a text of another file, Space and the arrows in the player, closing the Linux file dialog by its X. Next: one consent per AI supplier for all data (finding 5, agreed), then `/release 0.9.0`.
+**M11 task 9:** the owner's hand test is done (2026-12-21, `docs/manual/m11.md`: Windows, the phone, Linux in WSL). Fixed: "Translate" without a target says what is missing, a yellow line above a text of another file, Space and the arrows in the player, closing the Linux file dialog by its X. One consent for each AI service covers all data (finding 5, 0060). Next: re-test (section L), then `/release 0.9.0`.
 
 ## Known limits and accepted findings
 
