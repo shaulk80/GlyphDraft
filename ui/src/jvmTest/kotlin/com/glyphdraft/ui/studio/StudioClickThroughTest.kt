@@ -29,6 +29,7 @@ import com.glyphdraft.ui.AUDIO_CHOICE
 import com.glyphdraft.ui.AUTO_DETECT_LABEL
 import com.glyphdraft.ui.EMPTY_TEXT_HINT
 import com.glyphdraft.ui.HIDE_LINES_LABEL
+import com.glyphdraft.ui.IMAGE_CHOICE
 import com.glyphdraft.ui.LOW_QUALITY_HINT
 import com.glyphdraft.ui.NOT_TRANSLATED_HINT
 import com.glyphdraft.ui.ON_DEVICE_LABEL
@@ -103,6 +104,41 @@ internal class StudioClickThroughTest : StudioTest() {
             onNodeWithText("[de] Good day").assertDoesNotExist()
             mainClock.advanceTimeBy(9_000)
             onNodeWithText("Text and translation are cleared.").assertDoesNotExist()
+        }
+
+    @Test
+    fun aTypedTextWithoutALanguageToTranslateIntoSaysWhatIsMissing() =
+        runComposeUiTest {
+            showStudio()
+            editor().performTextInput("Good day")
+            click(TRANSLATE_LABEL)
+            waitForText("Choose a language under", substring = true)
+
+            chooseGerman()
+            click(TRANSLATE_LABEL)
+            waitForText("[de] Good day")
+            onNodeWithText("Choose a language under", substring = true).assertDoesNotExist()
+        }
+
+    @Test
+    fun aTextOfAnotherFileSaysSoAboveItWithTheWayToReadTheChosenOne() =
+        runComposeUiTest {
+            showStudio()
+            recognizeScan()
+            onNodeWithText("Recognize now").assertDoesNotExist()
+            click(AUDIO_CHOICE)
+            click(OPEN_AUDIO_LABEL)
+
+            waitForText("This text is from scan.png; talk.wav is not recognized yet.")
+            onNodeWithText(STUB_TEXT, substring = true).assertExists()
+            click("Recognize now")
+            waitForText("Writing down the speech: 0:12 of 1:05")
+            onNodeWithText("Recognize now").assertDoesNotExist()
+
+            click("Cancel")
+            waitForText("Recognize now")
+            click(IMAGE_CHOICE)
+            onNodeWithText("Recognize now").assertDoesNotExist()
         }
 
     @Test

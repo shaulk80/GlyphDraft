@@ -304,7 +304,8 @@ data class AppState(
 
     val canRecognizeAndTranslate: Boolean get() = canRecognize && target != null && target != language
 
-    val canTranslate: Boolean get() = session.working.isNotBlank() && target != null && !busy && !asking
+    /** Also true without a [target]: "Translate" then says that one has to be chosen. No file is needed. */
+    val canTranslate: Boolean get() = session.working.isNotBlank() && targets.isNotEmpty() && !busy && !asking
 
     /** True when the user may change the text: nothing works on it. */
     val canEdit: Boolean get() = !busy && !asking

@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-19. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-21. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,7 +10,7 @@ M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, O
 
 ## Next
 
-**M11 task 9, the owner's hand test** on the packages of a manual CI run (`docs/manual/m11.md`: the PC, and section K on the phone); the rows marked "first time" were only tried by tests or with the sound muted. Then fixes or issues for the findings, and `/release 0.9.0`.
+**M11 task 9:** the owner's hand test is done (2026-12-21, `docs/manual/m11.md`: Windows, the phone, Linux in WSL). Fixed: "Translate" without a target says what is missing, a yellow line above a text of another file, Space and the arrows in the player, closing the Linux file dialog by its X. Next: one consent per AI supplier for all data (finding 5, agreed), then `/release 0.9.0`.
 
 ## Known limits and accepted findings
 
@@ -21,7 +21,7 @@ M0 to M10 are done; the latest release is `v0.8.0` (2026-12-16: online speech, O
 - Handwriting on the device (decision 0023): English good, Russian experimental, Hebrew poor. `heb` misreads numbers and loses parts of lines (#125).
 - Camera (decision 0043): a flat, sideways phone gives a sideways photo; "Turn" puts it right.
 - Android: state is lost when the OS kills the background process (M11 task 10 keeps the text). Tried on one phone only.
-- #30 (Linux window icon) is parked. CI flakes: #122, #127 (decision 0048).
+- Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048).
 
 ## Open
 

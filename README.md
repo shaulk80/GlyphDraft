@@ -23,7 +23,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 ## The window on a computer
 
 - **Open a file** with "Open image…" or "Open audio…", or drop one file anywhere on the window. The text you have stays until you recognize the new file.
-- **The menus** (File, Edit, Action, About) repeat what the screen offers. F10 opens them without the mouse, and "About", "Key shortcuts" (F1) lists every key. The keys below work wherever the cursor is, and by their place on the keyboard, so also with a Russian or Hebrew layout.
+- **The menus** (File, Edit, Action, About) repeat what the screen offers. F10 opens them without the mouse, and "About", "Key shortcuts" (F1) lists every key. The keys below work wherever the cursor is (Space and the arrows only in the audio player), and by their place on the keyboard, so also with a Russian or Hebrew layout.
 - **Undo and Redo** take back changes of the text one by one, also "Clear" and "Undo all edits", up to 100 steps. Recognizing a file starts anew.
 - **The window** opens maximized the first time, and after that as you left it. The dividers between the parts can be dragged; their places are not kept.
 
@@ -37,6 +37,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 | Ctrl+Shift+C | copy the translation |
 | Ctrl with plus, minus or 0 | zoom in, zoom out, show the whole picture (the mouse wheel zooms too) |
 | Ctrl+P | play or pause the audio |
+| Space, Left, Right | in the audio player, after a click on it: play or pause, back 10 seconds, forward 10 seconds |
 | Ctrl+comma | Settings |
 
 ## Handwriting

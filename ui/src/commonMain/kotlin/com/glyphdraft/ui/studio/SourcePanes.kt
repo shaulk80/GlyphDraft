@@ -102,8 +102,9 @@ private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
         }
 
         if (source is Source.Audio && view.sound.canShow && !view.fileIsOver) {
+            val keys = if (view.sound.canPlay(source.input)) Modifier.playedWithKeys(view.sound, PreviewShape) else Modifier
             // A low pane scrolls instead of cutting the slider off.
-            Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Box(keys.fillMaxSize(), contentAlignment = Alignment.Center) {
                 PlayerPane(source.input, view.sound, Modifier.verticalScroll(rememberScrollState()))
             }
             return@Surface

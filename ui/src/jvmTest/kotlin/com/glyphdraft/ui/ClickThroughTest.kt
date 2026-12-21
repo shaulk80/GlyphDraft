@@ -900,7 +900,8 @@ class ClickThroughTest {
             waitForText("scan.png (3 bytes)")
             click("Recognize text")
             waitForText("Language: English (detected)")
-            onNodeWithText(TRANSLATE_LABEL).assertIsNotEnabled()
+            click(TRANSLATE_LABEL)
+            waitForText("Choose a language under", substring = true)
 
             click(NO_TRANSLATION_LABEL)
             click("German")

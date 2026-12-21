@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 
 internal const val SHORTCUTS_ITEM = "Key shortcuts"
 internal const val CLOSE_LABEL = "Close"
+internal const val PLAYER_KEYS_TITLE = "While the audio player has the focus"
 
 /** Who takes the keys of a menu item. */
 internal enum class KeyOwner {
@@ -78,7 +79,7 @@ internal fun MenuBarState.runShortcut(event: KeyEvent, menus: List<Menu>): Boole
     return true
 }
 
-/** Every item of [menus] that has keys, with them. */
+/** Every item of [menus] that has keys, with them, and the keys of the audio player. */
 @Composable
 internal fun ShortcutsDialog(menus: List<Menu>, onClose: () -> Unit) {
     AlertDialog(
@@ -88,6 +89,10 @@ internal fun ShortcutsDialog(menus: List<Menu>, onClose: () -> Unit) {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (item in menus.flatMap { it.items }) {
                     item.shortcut?.let { ShortcutRow(item.label, it.label) }
+                }
+                Text(PLAYER_KEYS_TITLE, style = MaterialTheme.typography.titleSmall)
+                for (key in PlayerKeys) {
+                    ShortcutRow(key.label, key.shortcut.label)
                 }
             }
         },

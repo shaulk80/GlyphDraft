@@ -95,6 +95,51 @@ internal class PlayerTest : StudioTest() {
         }
 
     @Test
+    fun spaceAndTheArrowsWorkWhateverPartOfThePlayerWasUsedLast() =
+        runComposeUiTest {
+            openTalk()
+            waitForText("2:05")
+            val uses =
+                listOf<() -> Unit>(
+                    { onNodeWithContentDescription(FORWARD_LABEL).performClick() },
+                    { onNodeWithContentDescription(BACK_LABEL).performClick() },
+                    { onNodeWithContentDescription(POSITION_LABEL).performClick() },
+                    // Beside the buttons.
+                    { onNodeWithText("2:05").performClick() },
+                )
+
+            for ((index, use) in uses.withIndex()) {
+                use()
+                waitForIdle()
+                player.seekTo(60.seconds)
+                waitForText("1:00")
+                press(Key.Spacebar)
+                assertTrue(isPlaying, "use $index")
+                press(Key.DirectionRight)
+                press(Key.DirectionRight)
+                assertEquals(80.seconds, position, "use $index")
+                press(Key.DirectionLeft)
+                assertEquals(70.seconds, position, "use $index")
+                press(Key.Spacebar)
+                assertFalse(isPlaying, "use $index")
+            }
+        }
+
+    @Test
+    fun theKeysOfThePlayerDoNothingInTheText() =
+        runComposeUiTest {
+            openTalk()
+            waitForText("2:05")
+            player.seekTo(60.seconds)
+            editor().performTextInput("one")
+            press(Key.Spacebar)
+            press(Key.DirectionLeft)
+            press(Key.DirectionRight)
+            assertFalse(isPlaying)
+            assertEquals(60.seconds, position)
+        }
+
+    @Test
     fun theSoundJumpsWhenTheSliderIsLetGo() =
         runComposeUiTest {
             openTalk()
