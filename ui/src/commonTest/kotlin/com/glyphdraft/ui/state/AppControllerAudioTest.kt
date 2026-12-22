@@ -183,7 +183,7 @@ class AppControllerAudioTest {
             controller.pickImage()
             advanceUntilIdle()
 
-            controller.openResult()
+            controller.showTab(WorkTab.Text)
             controller.saveText()
             advanceUntilIdle()
             controller.translate()
@@ -201,7 +201,7 @@ class AppControllerAudioTest {
         }
 
     @Test
-    fun recognizingAudioSendsTheHintOpensTheResultAndNeverAsksTheImageEngines() =
+    fun recognizingAudioSendsTheHintOpensTheTextAndNeverAsksTheImageEngines() =
         runTest {
             val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "Goes to a fake.")
             val online = OnlineReading(listOf(OnlineProvider(reader) { engine }), InMemoryApiKeyStore())
@@ -219,7 +219,7 @@ class AppControllerAudioTest {
                 val state = controller.state.value
                 assertEquals(hint, recognizer.lastHint)
                 assertEquals(heard, state.session.result, "hint $hint")
-                assertEquals(Screen.Result, state.screen, "hint $hint")
+                assertEquals(WorkTab.Text, state.tab, "hint $hint")
                 assertNull(state.consentPrompt, "hint $hint")
                 assertNull(state.speechProgress, "hint $hint")
                 assertEquals(0, engine.calls, "hint $hint")

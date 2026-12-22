@@ -19,10 +19,12 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.TAKE_PHOTO_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakePicker
 import com.glyphdraft.ui.state.FakeSaver
+import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -69,7 +71,7 @@ class CameraClickThroughTest {
         runComposeUiTest {
             setContent { App(controller, "test", camera = FakeCamera()) }
 
-            click("Take photo")
+            click(TAKE_PHOTO_LABEL)
             click("Light off")
             click("Capture")
             waitForText("picture of shot.jpg")
@@ -83,19 +85,19 @@ class CameraClickThroughTest {
             waitForText("shot.jpg (2 bytes)")
 
             // Another visit starts afresh.
-            click("Take photo")
+            click(TAKE_PHOTO_LABEL)
             waitForText("Light off")
         }
 
     @Test
-    fun aDoubtedPhotoOffersARetakeOnTheResult() =
+    fun aDoubtedPhotoOffersARetakeAboveItsText() =
         runComposeUiTest {
             setContent { App(controller, "test", camera = FakeCamera()) }
 
-            click("Take photo")
+            click(TAKE_PHOTO_LABEL)
             click("Capture")
             click("Use photo")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText(RETAKE_NOTE)
 
             click(RETAKE_LABEL)

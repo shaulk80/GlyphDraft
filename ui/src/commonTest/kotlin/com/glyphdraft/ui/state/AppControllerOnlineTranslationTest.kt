@@ -162,7 +162,7 @@ class AppControllerOnlineTranslationTest {
             controller.handleBack()
 
             assertNull(controller.state.value.consentPrompt)
-            assertEquals(Screen.Result, controller.state.value.screen)
+            assertEquals(WorkTab.Text, controller.state.value.tab)
             assertEquals(0, online.calls.size)
         }
 

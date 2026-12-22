@@ -21,6 +21,7 @@ import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
@@ -59,7 +60,17 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
+import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
+import com.glyphdraft.ui.phone.NO_AUDIO_HINT
+import com.glyphdraft.ui.phone.NO_IMAGE_HINT
+import com.glyphdraft.ui.phone.CHOOSE_LANGUAGE_LABEL
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.WorkTab
+import com.glyphdraft.ui.studio.OUTDATED_TAG
+import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
+import com.glyphdraft.ui.studio.SHORT_SAVE_LABEL
+import com.glyphdraft.ui.studio.otherFileNote
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
@@ -210,18 +221,16 @@ class ClickThroughTest {
     fun pickChooseLanguageRecognizeCopySaveAndGoBack() =
         runComposeUiTest {
             showApp()
-            onNodeWithText("No image chosen yet.").assertExists()
-            onNodeWithText("Recognize text").assertIsNotEnabled()
+            onNodeWithText(NO_IMAGE_HINT).assertExists()
+            onNodeWithText(RECOGNIZE_LABEL).assertIsNotEnabled()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            onNodeWithText("Recognize text").assertIsEnabled()
+            onNodeWithText(RECOGNIZE_LABEL).assertIsEnabled()
 
-            click("Auto-detect")
-            click("Russian")
-            waitForText("Russian")
-            click("Recognize text")
-            waitForText("Language: Russian (chosen)")
+            chooseOption(AUTO_DETECT_LABEL, "Russian")
+            click(RECOGNIZE_LABEL)
+            waitForText("Russian, chosen")
             onNodeWithText("Sample text from scan.png.", substring = true).assertExists()
 
             click("Copy")
@@ -229,37 +238,37 @@ class ClickThroughTest {
             assertNotNull(clipboard.entry)
             assertEquals("Sample text from scan.png.\nThis is fixed output of the stub engine; real recognition arrives in M2.", clipboard.text())
 
-            click("Save as…")
+            click(SHORT_SAVE_LABEL)
             waitForText("Saved.")
             assertEquals("scan.txt", saver.savedName)
             assertEquals(clipboard.text(), saver.savedText)
 
-            click("← Back")
+            openTab(WorkTab.Source)
             waitForText("scan.png (3 bytes)")
-            onNodeWithText("Recognize text").assertIsEnabled()
+            onNodeWithText(RECOGNIZE_LABEL).assertIsEnabled()
         }
 
     @Test
-    fun homeLeadsBackToTheTextAlsoAfterAnotherFileWasChosen() =
+    fun theTabsKeepTheTextAndTheTranslationAfterAnotherFileWasChosen() =
         runComposeUiTest {
             showApp(translatingController())
-            onNodeWithText("Back to the text of", substring = true).assertDoesNotExist()
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click(NO_TRANSLATION_LABEL)
-            click("German")
+            chooseOption(NO_TRANSLATION_LABEL, "German")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
-            waitForText("Translated from English to German")
+            waitForText("[de] Sample text from scan.png.", substring = true)
 
-            click("← Back")
+            openTab(WorkTab.Source)
             picker.outcome = Outcome.Success(ImageInput("other.png", byteArrayOf(1, 2)))
-            click("Choose another image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("other.png (2 bytes)")
-            click("Back to the text of scan.png")
 
-            waitForText("Translated from English to German")
-            onAllNodes(hasText("Sample text from scan.png.", substring = true)).assertCountEquals(2)
-            click("← Back")
+            openTab(WorkTab.Translation)
+            waitForText("[de] Sample text from scan.png.", substring = true)
+            openTab(WorkTab.Text)
+            waitForText("Sample text from scan.png.", substring = true)
+            onNodeWithText(otherFileNote("scan.png", "other.png")).assertExists()
+            openTab(WorkTab.Source)
             waitForText("other.png (2 bytes)")
         }
 
@@ -268,11 +277,11 @@ class ClickThroughTest {
         runComposeUiTest {
             showApp()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
 
-            waitForText("Language: English (detected)")
+            waitForText("English, detected")
         }
 
     @Test
@@ -283,26 +292,25 @@ class ClickThroughTest {
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, empty, StubModelInstaller(empty, steps = 2, stepMillis = 0), InMemorySettingsStore())
             showApp(firstUse)
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Auto-detect")
+            openOption(AUTO_DETECT_LABEL)
             waitForText("Russian (download needed)")
             click("Russian (download needed)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText("Download language models?")
             waitForText("Russian models", substring = true)
 
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText("Download language models?")).fetchSemanticsNodes().isEmpty() }
-            onNodeWithText("Recognize text").assertIsEnabled()
+            onNodeWithText(RECOGNIZE_LABEL).assertIsEnabled()
 
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText("Download language models?")
             click("Download")
-            waitForText("Language: Russian (chosen)")
+            waitForText("Russian, chosen")
             assertEquals(setOf("eslav"), firstUse.state.value.installedPackIds)
 
-            click("← Back")
             openSettings(SettingsPage.Reading)
             waitForText("Models on this device (1 of 3 installed)")
             waitForText("Download 2.0 MB")
@@ -329,43 +337,45 @@ class ClickThroughTest {
             showApp(app)
 
             click(AUDIO_CHOICE)
-            waitForText("No audio chosen yet.")
-            onNodeWithText("Recognize speech").assertIsNotEnabled()
-            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
-            onNodeWithText(DETECTION_NOTE).assertExists()
-            click("Choose audio file…")
+            waitForText(NO_AUDIO_HINT)
+            onNodeWithText(RECOGNIZE_LABEL).assertIsNotEnabled()
+            onNodeWithText(ON_DEVICE_LABEL).assertExists()
+            onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
+            openOptions()
+            waitForText(DETECTION_NOTE)
+            click(CHOOSE_AUDIO_LABEL)
             waitForText("talk.wav (3.0 MB)")
 
-            click("Recognize speech")
+            click(RECOGNIZE_LABEL)
             waitForText("Download a speech model?")
             click("Download")
-            waitForText("0:12 of 1:05")
+            waitForText("0:12 of 1:05", substring = true)
+            onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
             click("Cancel")
-            waitForText("Recognize speech")
-            onNodeWithText("0:12 of 1:05").assertDoesNotExist()
+            waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText("0:12 of 1:05", substring = true)).fetchSemanticsNodes().isEmpty() }
 
-            click("Recognize speech")
-            waitForText("0:12 of 1:05")
+            openTab(WorkTab.Source)
+            click(RECOGNIZE_LABEL)
+            waitForText("0:12 of 1:05", substring = true)
             recognizer.finish()
-            waitForText("Language: English (detected)")
-            onNodeWithText("English speech is experimental: expect mistakes.").assertExists()
+            waitForText("English, detected")
+            onNodeWithText("English speech is experimental: expect mistakes.", substring = true).assertExists()
             onNodeWithText("good morning").assertExists()
 
             click("Copy")
             waitForText("Copied to the clipboard.")
             assertEquals("good morning", clipboard.text())
-            click("Save as…")
+            click(SHORT_SAVE_LABEL)
             waitForText("Saved.")
             assertEquals("talk.txt", saver.savedName)
 
-            click("← Back")
             openSettings(SettingsPage.About)
             waitForText("Credits")
             onNodeWithText(SPEECH_CREDITS).assertExists()
             backHome()
+            openTab(WorkTab.Source)
             click(IMAGE_CHOICE)
-            waitForText("No image chosen yet.")
-            onNodeWithText(AUDIO_STAYS_NOTE).assertDoesNotExist()
+            waitForText(NO_IMAGE_HINT)
         }
 
     @Test
@@ -438,14 +448,14 @@ class ClickThroughTest {
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, updated, StubModelInstaller(updated, steps = 2, stepMillis = 0), InMemorySettingsStore())
             showApp(controller)
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText("This version reads with new models, so a download is needed again.")
             waitForText("needs 2 model packs: 47.0 MB", substring = true)
 
             click("Download")
-            waitForText("Language: English (detected)")
+            waitForText("English, detected")
             assertEquals(setOf("hebrew", "latin-cjk", "eslav"), controller.state.value.installedPackIds)
         }
 
@@ -456,17 +466,17 @@ class ClickThroughTest {
             val doubting = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore())
             showApp(doubting)
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Language: English (detected)")
+            click(RECOGNIZE_LABEL)
+            waitForText("English, detected")
             onNodeWithText(LOW_QUALITY_HINT).assertExists()
             onNodeWithText(", . 4").assertExists()
             onNodeWithText("Copy").assertIsEnabled()
 
-            click("← Back")
+            openTab(WorkTab.Source)
             engine.result = RecognitionResult("Hello world", Language.English, detected = true)
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText("Hello world")
             onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
         }
@@ -479,10 +489,10 @@ class ClickThroughTest {
             val app = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, partial, StubModelInstaller(partial, steps = 2, stepMillis = 0), InMemorySettingsStore())
             showApp(app)
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Language: English (detected)")
+            click(RECOGNIZE_LABEL)
+            waitForText("English, detected")
             val label = installMissingLabel(partial.packs.filter { it.id != "latin-cjk" })
             onNodeWithText(label).assertExists()
 
@@ -490,7 +500,7 @@ class ClickThroughTest {
             click(label)
             waitForText("Reading Russian, Hebrew needs 2 model packs: 19.0 MB", substring = true)
             click("Download")
-            waitForText("Language: Russian (detected)")
+            waitForText("Russian, detected")
             onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
         }
 
@@ -505,13 +515,13 @@ class ClickThroughTest {
                 AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), OnlineReading(listOf(OnlineProvider(reader) { online }), keys))
             showApp(app)
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Language: Hebrew (chosen)")
+            click(RECOGNIZE_LABEL)
+            waitForText("Hebrew, chosen")
             onNodeWithText(readOnlineNote(reader)).assertExists()
 
-            // No key yet: the page of the API keys opens, while images are still read on the device; Back leads to the result.
+            // No key yet: the page of the API keys opens, while images are still read on the device; Back leads to the text.
             click(readOnlineLabel(reader))
             waitForText(keyLine(KeyStatus.Missing, emptyList()))
             enterKey(reader.name)
@@ -527,8 +537,7 @@ class ClickThroughTest {
             onNodeWithText(readOnlineLabel(reader)).assertDoesNotExist()
             assertEquals(null, app.state.value.settings.onlineReader)
 
-            click("← Back")
-            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertDoesNotExist()
+            onNodeWithText(ON_DEVICE_LABEL).assertExists()
         }
 
     @Test
@@ -609,16 +618,16 @@ class ClickThroughTest {
             assertEquals(text, clipboard.text())
         }
 
-    /** Reads an image whose text is [text] and stays on the Result screen. */
+    /** Reads an image whose text is [text] and stays in the Text tab. */
     private fun ComposeUiTest.showReading(text: String) = showReading(RecognitionResult(text, Language.English, detected = true))
 
     private fun ComposeUiTest.showReading(result: RecognitionResult) {
         val engine = FixedEngine(result)
         showApp(AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore()))
-        click("Choose image…")
+        click(CHOOSE_IMAGE_LABEL)
         waitForText("scan.png (3 bytes)")
-        click("Recognize text")
-        waitForText("Language: English (detected)")
+        click(RECOGNIZE_LABEL)
+        waitForText("English, detected")
     }
 
     /** Hand test finding 9: after Cancel the progress indicator stayed, and then every button was off, until the engine left its native step. */
@@ -628,16 +637,17 @@ class ClickThroughTest {
             val engine = StuckEngine()
             val reading = AppController(scope, engine, StubTranslator(latencyMillis = 0), picker, saver, catalog, StubModelInstaller(catalog, steps = 2, stepMillis = 0), InMemorySettingsStore())
             showApp(reading)
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText("Cancel")
 
             click("Cancel")
             try {
                 waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText("Cancel")).fetchSemanticsNodes().isEmpty() }
-                onNodeWithText("Recognize text").assertIsEnabled()
-                onNodeWithText("Choose another image…").assertIsEnabled()
+                openTab(WorkTab.Source)
+                onNodeWithText(RECOGNIZE_LABEL).assertIsEnabled()
+                onNodeWithText(CHOOSE_IMAGE_LABEL).assertIsEnabled()
             } finally {
                 engine.release()
             }
@@ -678,9 +688,9 @@ class ClickThroughTest {
             picker.outcome = Outcome.Failure("Cannot read scan.png: access denied")
             showApp()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("Cannot read scan.png: access denied")
-            onNodeWithText("Recognize text").assertIsNotEnabled()
+            onNodeWithText(RECOGNIZE_LABEL).assertIsNotEnabled()
 
             click("Dismiss")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText("Cannot read", substring = true)).fetchSemanticsNodes().isEmpty() }
@@ -706,30 +716,29 @@ class ClickThroughTest {
         AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, translatingCatalog, StubModelInstaller(translatingCatalog, steps = 2, stepMillis = 0), InMemorySettingsStore(), languageDetector = StubLanguageDetector())
 
     @Test
-    fun theTextAndItsTranslationShowTogetherAndAreCopiedAndSavedApart() =
+    fun theTextAndItsTranslationAreCopiedAndSavedApart() =
         runComposeUiTest {
             showApp(translatingController())
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            onNodeWithText("The text is only read, not translated.").assertExists()
+            onNodeWithText("$AUTO_DETECT_LABEL → $NO_TRANSLATION_LABEL").assertExists()
             onNodeWithText(RECOGNIZE_AND_TRANSLATE_LABEL).assertDoesNotExist()
 
-            click(NO_TRANSLATION_LABEL)
-            click("German")
-            waitForText("The route and the models it needs are shown after the text is read.")
+            chooseOption(NO_TRANSLATION_LABEL, "German")
+            waitForText("$AUTO_DETECT_LABEL → German")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
-            waitForText("Translated from English to German")
-            onAllNodes(hasText("Sample text from scan.png.", substring = true)).assertCountEquals(2)
+            waitForText("[de] Sample text from scan.png.", substring = true)
             onNodeWithText(EXPERIMENTAL_HINT).assertDoesNotExist()
 
             click(COPY_TRANSLATION_LABEL)
             waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.text()?.startsWith("[de] Sample text from scan.png.") == true }
-            click(SAVE_TRANSLATION_LABEL)
+            click(SHORT_SAVE_LABEL)
             waitUntil(timeoutMillis = WAIT_MILLIS) { saver.savedName == "scan.de.txt" }
 
-            click("Copy")
+            openTab(WorkTab.Text)
+            click(COPY_LABEL)
             waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.text()?.startsWith("Sample text") == true }
-            click("Save as…")
+            click(SHORT_SAVE_LABEL)
             waitUntil(timeoutMillis = WAIT_MILLIS) { saver.savedName == "scan.txt" }
         }
 
@@ -737,39 +746,41 @@ class ClickThroughTest {
     fun recognizeAloneThenEditTheTextAndTranslateItAgain() =
         runComposeUiTest {
             showApp(translatingController())
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click(NO_TRANSLATION_LABEL)
-            click("German")
-            click("Recognize text")
-            waitForText("Language: English (detected)")
-            onNodeWithText("[de]", substring = true).assertDoesNotExist()
+            chooseOption(NO_TRANSLATION_LABEL, "German")
+            click(RECOGNIZE_LABEL)
+            waitForText("English, detected")
             onNodeWithText(UNDO_EDITS_LABEL).assertDoesNotExist()
             click(TRANSLATE_LABEL)
-            waitForText("Translated from English to German")
+            waitForText("[de] Sample text from scan.png.", substring = true)
+            onNodeWithContentDescription(OUTDATED_TAG).assertDoesNotExist()
 
+            openTab(WorkTab.Text)
             onNode(hasSetTextAction()).performTextReplacement("My own words.")
+            onNodeWithContentDescription(OUTDATED_TAG).assertExists()
+            openTab(WorkTab.Translation)
             waitForText(OUTDATED_HINT)
             onNodeWithText("[de] Sample text from scan.png.", substring = true).assertExists()
             click(TRANSLATE_AGAIN_LABEL)
             waitForText("[de] My own words.")
             onNodeWithText(OUTDATED_HINT).assertDoesNotExist()
 
-            click("← Back")
-            click("Recognize text")
+            openTab(WorkTab.Source)
+            click(RECOGNIZE_LABEL)
             waitForText(replaceTitle(typed = false))
             click("Cancel")
-            click("Back to the text of scan.png")
+            openTab(WorkTab.Text)
             waitForText("My own words.")
 
             click(UNDO_EDITS_LABEL)
-            waitForText(OUTDATED_HINT)
+            waitForText("Sample text from scan.png.", substring = true)
             onNodeWithText("My own words.").assertDoesNotExist()
             click("Undo")
             waitForText("My own words.")
 
-            click("← Back")
-            click("Recognize text")
+            openTab(WorkTab.Source)
+            click(RECOGNIZE_LABEL)
             waitForText(replaceTitle(typed = false))
             click("Replace")
             waitForText("Sample text from scan.png.", substring = true)
@@ -780,11 +791,10 @@ class ClickThroughTest {
     fun typeATextTranslateItClearItAndUndo() =
         runComposeUiTest {
             showApp(translatingController())
-            click(TYPE_TEXT_LABEL)
+            openTab(WorkTab.Text)
             waitForText(EMPTY_TEXT_HINT)
-            onNodeWithText("Copy").assertIsNotEnabled()
-            click(NO_TRANSLATION_LABEL)
-            click("German")
+            onNodeWithText(COPY_LABEL).assertIsNotEnabled()
+            chooseOption(NO_TRANSLATION_LABEL, "German")
             onNodeWithText(TRANSLATE_LABEL).assertIsNotEnabled()
 
             for (letter in "Good day") {
@@ -796,14 +806,13 @@ class ClickThroughTest {
             click(TRANSLATE_LABEL)
             waitForText("[de] Good day")
 
+            openTab(WorkTab.Text)
             click(CLEAR_LABEL)
             waitForText(EMPTY_TEXT_HINT)
-            onNodeWithText("[de] Good day").assertDoesNotExist()
             click("Undo")
-            waitForText("[de] Good day")
-            click("← Back")
-            click("Back to your text")
             waitForText("Good day")
+            openTab(WorkTab.Translation)
+            waitForText("[de] Good day")
         }
 
     /** Ctrl+Z must not bring the words of an earlier text into a new one. */
@@ -811,16 +820,16 @@ class ClickThroughTest {
     fun undoInTheTextFieldDoesNotReachBackToAnEarlierText() =
         runComposeUiTest {
             showApp()
-            click(TYPE_TEXT_LABEL)
+            openTab(WorkTab.Text)
             onNode(hasSetTextAction()).performTextInput("private words")
             waitForText("private words")
-            click("← Back")
-            click("Choose image…")
+            openTab(WorkTab.Source)
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText(replaceTitle(typed = true))
             click("Replace")
-            waitForText("Language: English (detected)")
+            waitForText("English, detected")
 
             onNode(hasSetTextAction()).performClick()
             onNode(hasSetTextAction()).performKeyInput {
@@ -871,11 +880,10 @@ class ClickThroughTest {
         runComposeUiTest {
             val catalog = translatingCatalog()
             showApp(translatingController(catalog))
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Auto-detect")
-            click("English")
-            click(NO_TRANSLATION_LABEL)
+            chooseOption(AUTO_DETECT_LABEL, "English")
+            openOption(NO_TRANSLATION_LABEL)
 
             waitForText("German")
             waitForText("Russian (download needed)")
@@ -887,35 +895,32 @@ class ClickThroughTest {
             waitForText("Part of this translation is experimental: the quality is lower.")
 
             click("Download")
-            waitForText("Translated from English to Hebrew, via Russian")
+            waitForText("${TRANSLATED_HERE_LINE.removeSuffix(".")}, via Russian.")
             waitForText(EXPERIMENTAL_HINT)
             onNodeWithText("[he] Sample text from scan.png.", substring = true).assertExists()
         }
 
     @Test
-    fun anotherTargetOnTheResultScreenIsTranslatedAfterTranslateAndTheOldTranslationStaysUntilThen() =
+    fun anotherTargetIsTranslatedAfterTranslateAndTheOldTranslationStaysUntilThen() =
         runComposeUiTest {
             showApp(translatingController())
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
-            waitForText("Language: English (detected)")
+            click(RECOGNIZE_LABEL)
+            waitForText("English, detected")
+            // Without a language there is nothing to translate into, so the button leads to the choice.
+            click(CHOOSE_LANGUAGE_LABEL)
+            chooseOption(NO_TRANSLATION_LABEL, "German")
             click(TRANSLATE_LABEL)
-            waitForText("Choose a language under", substring = true)
+            waitForText("[de] Sample text from scan.png.", substring = true)
 
-            click(NO_TRANSLATION_LABEL)
-            click("German")
-            click("Translate")
-            waitForText("Translated from English to German")
-
-            click("German")
-            click("Russian (download needed)")
+            chooseOption("German", "Russian (download needed)")
             waitForText("Russian is chosen now; this translation is in German.")
             onNodeWithText("[de] Sample text from scan.png.", substring = true).assertExists()
             click(TRANSLATE_LABEL)
             waitForText("Download language models?")
             click("Download")
-            waitForText("Translated from English to Russian")
+            waitForText("[ru] Sample text from scan.png.", substring = true)
         }
 
     @Test
@@ -934,7 +939,7 @@ class ClickThroughTest {
             waitForText("Russian to Hebrew")
             waitForText("Experimental")
             backHome()
-            waitForText("Russian")
+            waitForText("$AUTO_DETECT_LABEL → Russian")
             assertEquals(Language.Russian, translating.state.value.target)
         }
 
@@ -977,32 +982,32 @@ class ClickThroughTest {
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
             backHome()
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertExists()
-            click("Recognize text")
+            onNodeWithText("Sends the image to ${reader.name}").assertExists()
+            click(RECOGNIZE_LABEL)
             waitForText(consentTitle(reader.name))
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(reader.name))).fetchSemanticsNodes().isEmpty() }
             onNodeWithText("Read by the fake.").assertDoesNotExist()
 
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText(consentTitle(reader.name))
             click("Send")
             waitForText("Read by the fake.")
 
-            click("← Back")
-            click("Recognize text")
+            openTab(WorkTab.Source)
+            click(RECOGNIZE_LABEL)
             waitForText("Read by the fake.")
             onNodeWithText(consentTitle(reader.name)).assertDoesNotExist()
             assertEquals(emptySet(), app.state.value.installedPackIds)
 
-            click("← Back")
             openSettings(SettingsPage.Reading)
             click(ON_DEVICE_LABEL)
             backHome()
-            onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertDoesNotExist()
-            click("Recognize text")
+            onNodeWithText(ON_DEVICE_LABEL).assertExists()
+            openTab(WorkTab.Source)
+            click(RECOGNIZE_LABEL)
             waitForText("Download language models?")
             onNodeWithText(afterwardsNote(null)).assertExists()
         }
@@ -1053,41 +1058,44 @@ class ClickThroughTest {
             onNodeWithText(CORRECTION_LABEL).assertIsOff().performScrollTo().performClick()
             onNodeWithText(CORRECTION_LABEL).assertIsOn()
             backHome()
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click("Recognize text")
+            click(RECOGNIZE_LABEL)
             waitForText(consentTitle(reader.name))
             click("Send")
 
             waitForText("I have a dog.")
             onNodeWithText(CORRECTION_RESULT_NOTE).assertExists()
             onNodeWithText("I has a dog.").assertDoesNotExist()
-            click(NO_TRANSLATION_LABEL)
-            click("German")
-            click("Translate")
+            chooseOption(NO_TRANSLATION_LABEL, "German")
+            click(TRANSLATE_LABEL)
             waitForText("[de] I have a dog.")
 
+            openTab(WorkTab.Text)
             click(AS_WRITTEN_LABEL)
             waitForText("I has a dog.")
+            click(COPY_LABEL)
+            waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.text() == "I has a dog." }
+            openTab(WorkTab.Translation)
             waitForText(OUTDATED_HINT)
             onNodeWithText("[de] I have a dog.").assertExists()
-            onNodeWithText("Copy").performScrollTo().performClick()
-            waitUntil(timeoutMillis = WAIT_MILLIS) { clipboard.text() == "I has a dog." }
-            onNodeWithText(TRANSLATE_AGAIN_LABEL).performScrollTo().performClick()
+            click(TRANSLATE_AGAIN_LABEL)
             waitForText("[de] I has a dog.")
 
+            openTab(WorkTab.Text)
             click(CORRECTED_LABEL)
             waitForText("I have a dog.")
-            onNodeWithText("Save as…").performScrollTo().performClick()
+            click(SHORT_SAVE_LABEL)
             waitUntil(timeoutMillis = WAIT_MILLIS) { saver.savedText == "I have a dog." }
 
             online.corrected = Outcome.Failure("No corrected text came.")
-            click("← Back")
+            openTab(WorkTab.Source)
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
+            waitForText("[de] I has a dog.")
+            openTab(WorkTab.Text)
             waitForText("No corrected text came.")
             onNodeWithText(AS_WRITTEN_LABEL).assertDoesNotExist()
             onNodeWithText(CORRECTED_LABEL).assertDoesNotExist()
-            waitForText("[de] I has a dog.")
         }
 
     @Test

@@ -40,11 +40,13 @@ import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.PlayerPane
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.ScrollingColumn
+import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.SpeechLanguageNote
 import com.glyphdraft.ui.TargetDropdown
 import com.glyphdraft.ui.describeInput
 import com.glyphdraft.ui.sentIn
 import com.glyphdraft.ui.state.AppController
+import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.OnlineStep
@@ -79,33 +81,45 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
             val label = if (kind == InputKind.Audio) OPEN_AUDIO_LABEL else OPEN_IMAGE_LABEL
             OutlinedAction(label, { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
         }
-        ChosenFile(state, view, Modifier.weight(1f))
+        val hint = if (state.takesAudio) OPEN_AUDIO_HINT else OPEN_IMAGE_HINT
+        ChosenFile(state, view.preview, view.sound, hint, Modifier.weight(1f), view.fileIsOver)
         FileLine(state, controller, view.preview)
     }
 }
 
-/** What was opened. While a file that can be dropped is over the window, the pane says so. */
+/**
+ * What was opened; [emptyHint] stands in its place before that. While a file that can be dropped [fileIsOver] the window,
+ * the pane says so. The mouse wheel and the keys work in it on a computer only.
+ */
 @Composable
-private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
+internal fun ChosenFile(
+    state: AppState,
+    preview: PreviewState,
+    sound: SoundState,
+    emptyHint: String,
+    modifier: Modifier,
+    fileIsOver: Boolean = false,
+) {
     val source = state.session.source
+    val onComputer = state.layout == AppLayout.Pc
     val colors = MaterialTheme.colorScheme
     Surface(
         color = colors.surfaceVariant,
         contentColor = colors.onSurface,
         shape = PreviewShape,
-        border = if (view.fileIsOver) BorderStroke(2.dp, colors.primary) else null,
+        border = if (fileIsOver) BorderStroke(2.dp, colors.primary) else null,
         modifier = modifier.fillMaxWidth(),
     ) {
-        if (source is Source.Image && view.preview.canShow && !view.fileIsOver) {
-            ImagePane(source.input, view.preview, Modifier.fillMaxSize(), wheelZooms = true)
+        if (source is Source.Image && preview.canShow && !fileIsOver) {
+            ImagePane(source.input, preview, Modifier.fillMaxSize(), wheelZooms = onComputer)
             return@Surface
         }
 
-        if (source is Source.Audio && view.sound.canShow && !view.fileIsOver) {
-            val keys = if (view.sound.canPlay(source.input)) Modifier.playedWithKeys(view.sound, PreviewShape) else Modifier
+        if (source is Source.Audio && sound.canShow && !fileIsOver) {
+            val keys = if (onComputer && sound.canPlay(source.input)) Modifier.playedWithKeys(sound, PreviewShape) else Modifier
             // A low pane scrolls instead of cutting the slider off.
             Box(keys.fillMaxSize(), contentAlignment = Alignment.Center) {
-                PlayerPane(source.input, view.sound, Modifier.verticalScroll(rememberScrollState()))
+                PlayerPane(source.input, sound, Modifier.verticalScroll(rememberScrollState()))
             }
             return@Surface
         }
@@ -115,10 +129,10 @@ private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
-            if (view.fileIsOver) {
+            if (fileIsOver) {
                 Text(DROP_HINT, textAlign = TextAlign.Center)
             } else if (source == null) {
-                Text(if (state.takesAudio) OPEN_AUDIO_HINT else OPEN_IMAGE_HINT, textAlign = TextAlign.Center)
+                Text(emptyHint, textAlign = TextAlign.Center)
                 SmallText(TYPE_INSTEAD_HINT)
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
@@ -131,7 +145,7 @@ private fun ChosenFile(state: AppState, view: StudioView, modifier: Modifier) {
 /** The name of the opened file, and the tools for a picture. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun FileLine(state: AppState, controller: AppController, preview: PreviewState) {
+internal fun FileLine(state: AppState, controller: AppController, preview: PreviewState) {
     val source = state.session.source ?: return
     FlowRow(
         modifier = Modifier.fillMaxWidth(),
@@ -145,21 +159,24 @@ private fun FileLine(state: AppState, controller: AppController, preview: Previe
     }
 }
 
-/** The short options of the next step. A service chosen here is the one in Settings. */
 @Composable
 internal fun OptionsPane(state: AppState, controller: AppController, modifier: Modifier) {
     Surface(shape = PaneShape, modifier = modifier) {
-        ScrollingColumn {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(OptionSpacing)) {
-                OptionFields(listOfNotNull(languageField(state, controller), targetField(state, controller)))
-                SpeechLanguageNote(state)
-                OptionFields(listOfNotNull(takingField(state, controller), translatingField(state, controller)))
-                if (!state.takesAudio && state.onlineReaders.isNotEmpty()) {
-                    CorrectionOption(state, controller)
-                }
-                PlaceNote(state)
-            }
+        ScrollingColumn { Options(state, controller) }
+    }
+}
+
+/** The short options of the next step. A service chosen here is the one in Settings. */
+@Composable
+internal fun Options(state: AppState, controller: AppController) {
+    Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(OptionSpacing)) {
+        OptionFields(listOfNotNull(languageField(state, controller), targetField(state, controller)))
+        SpeechLanguageNote(state)
+        OptionFields(listOfNotNull(takingField(state, controller), translatingField(state, controller)))
+        if (!state.takesAudio && state.onlineReaders.isNotEmpty()) {
+            CorrectionOption(state, controller)
         }
+        PlaceNote(state)
     }
 }
 
@@ -258,8 +275,8 @@ private fun CorrectionOption(state: AppState, controller: AppController) {
     }
 }
 
-/** What leaves the device with the options chosen now; null when nothing does. */
-internal fun leavingNote(state: AppState): String? {
+/** What leaves the device with the options chosen now, as in "the image to ..."; null when nothing does. */
+internal fun leavingData(state: AppState): String? {
     val taking = if (state.takesAudio) OnlineStep.Speech else OnlineStep.Reading
     val steps = listOfNotNull(taking, OnlineStep.Translation.takeIf { state.target != null })
     val sent =
@@ -267,15 +284,17 @@ internal fun leavingNote(state: AppState): String? {
             val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
             service?.let { "${sentIn(step)} to ${it.name}" }
         }
-    return if (sent.isEmpty()) null else "Leaves this device: ${sent.joinToString()}."
+    return sent.joinToString().ifEmpty { null }
 }
+
+internal fun leavingNote(leavingData: String): String = "Leaves this device: $leavingData."
 
 @Composable
 private fun PlaceNote(state: AppState) {
-    val leaving = leavingNote(state)
+    val leaving = leavingData(state)
     if (leaving == null) {
         SmallText(STAYS_NOTE)
     } else {
-        HintCard(leaving)
+        HintCard(leavingNote(leaving))
     }
 }

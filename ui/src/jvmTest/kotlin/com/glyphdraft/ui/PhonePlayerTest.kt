@@ -10,10 +10,12 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakeSaver
 import com.glyphdraft.ui.state.SpeechInput
+import com.glyphdraft.ui.state.WorkTab
 import com.glyphdraft.ui.studio.HearsForever
 import com.glyphdraft.ui.studio.PicksScan
 import com.glyphdraft.ui.studio.PicksTalk
@@ -26,7 +28,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
-/** The player of the chosen audio on Home of the phone, which scrolls by itself. */
+/** The player of the chosen audio in the Source tab of the phone. */
 @OptIn(ExperimentalTestApi::class)
 class PhonePlayerTest {
     private val catalog = StubModelCatalog()
@@ -45,21 +47,26 @@ class PhonePlayerTest {
         )
 
     @Test
-    fun theChosenAudioPlaysOnHomeAndPausesInSettings() =
+    fun theChosenAudioPlaysOnInTheOtherTabsAndPausesInSettings() =
         runSkikoComposeUiTest(size = Size(380f, 640f)) {
             setContent { App(controller, "test", player = player) }
             click(AUDIO_CHOICE)
-            click("Choose audio file…")
+            click(CHOOSE_AUDIO_LABEL)
             waitForText("2:05")
             onNodeWithContentDescription(FORWARD_LABEL).performScrollTo().performClick()
             onNodeWithContentDescription(PLAY_LABEL).performScrollTo().performClick()
             waitForText("0:10")
             assertTrue(player.state.value.isPlaying)
 
-            click("Settings")
+            openTab(WorkTab.Text)
+            waitForIdle()
+            assertTrue(player.state.value.isPlaying)
+
+            clickSettings()
             waitForIdle()
             assertFalse(player.state.value.isPlaying)
             backHome()
+            openTab(WorkTab.Source)
             waitForText("0:10")
             assertEquals(10.seconds, player.state.value.position)
         }

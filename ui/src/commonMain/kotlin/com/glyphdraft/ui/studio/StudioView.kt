@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.studio
 
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -28,12 +29,17 @@ internal class StudioView(
     /** True while a file that can be opened is dragged over the window. */
     var fileIsOver by mutableStateOf(false)
 
-    /** The page whose lines show in place of the text; another page starts with its text again. */
+    val lines = PageLines()
+}
+
+/** Whether the lines of a page show in place of the text that is edited; another page starts with its text again. */
+@Stable
+internal class PageLines {
     private var linesOf: PageText? by mutableStateOf(null)
 
-    fun showsLines(read: ReadText?): Boolean = read != null && read.hasPageLines && linesOf == read.shown
+    fun showFor(read: ReadText?): Boolean = read != null && read.hasPageLines && linesOf == read.shown
 
-    fun switchLines(read: ReadText) {
-        linesOf = if (showsLines(read)) null else read.shown
+    fun switch(read: ReadText) {
+        linesOf = if (showFor(read)) null else read.shown
     }
 }

@@ -1,16 +1,9 @@
 package com.glyphdraft.ui
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,66 +51,43 @@ internal const val SAVE_LABEL = "Save as…"
 
 internal const val CLEAR_LABEL = "Clear"
 
-/** The text of the session, to edit or to write, with what can be done to it. An image also has its page's lines to look at. */
+/**
+ * What the place of the text on the screen is keyed with: each text that is read gets a field of its own, which starts at
+ * its top with the cursor there, while a text that the user emptied keeps its field, and with it the cursor.
+ */
 @Composable
-internal fun TextSection(state: AppState, controller: AppController) {
+internal fun rememberTextOwner(state: AppState): Any? {
     val read = state.session.read
-    var showsLines by remember(read?.shown) { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showsLines && read != null) {
-            Text(PAGE_LINES_NOTE, style = MaterialTheme.typography.bodySmall)
-            TextSurface { ReadOnlyText(read.shown.text) }
-        } else {
-            TextSurface { TextEditor(state, controller) }
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            val copy = rememberCopier(controller)
-            val text = state.session.working
-            MainButton(COPY_LABEL, { copy(text) }, enabled = text.isNotEmpty(), icons = listOf(AppIcons.Copy))
-            OutlinedAction(SAVE_LABEL, controller::saveText, enabled = state.canSaveText, icon = AppIcons.Save)
-            OutlinedAction(CLEAR_LABEL, controller.edits::clear, enabled = state.canClear, icon = AppIcons.Clear)
-        }
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            if (read?.hasPageLines == true) {
-                TextButton(onClick = { showsLines = !showsLines }) { Text(if (showsLines) HIDE_LINES_LABEL else SHOW_LINES_LABEL) }
-            }
-            if (read?.isEdited == true) {
-                TextButton(onClick = controller.edits::undoAll, enabled = state.canEdit) { Text(UNDO_EDITS_LABEL) }
-            }
-        }
+    var owner by remember { mutableStateOf(read?.let(::ownerOf)) }
+    if (read != null && owner != ownerOf(read)) {
+        owner = ownerOf(read)
     }
+    return owner
 }
 
+private fun ownerOf(read: ReadText) = read.result to read.variant
+
 /**
- * The text field. Each text that is read gets a field of its own, with the cursor at its start; a text that the user
- * emptied keeps its field, and with it the cursor. A click anywhere in the [minHeight] puts the cursor into it.
+ * The text field. A click anywhere in the [minHeight] puts the cursor into it.
  *
  * Undo and redo go through the history of the session, not through the field's own: that knows only words, and would
  * bring those of an earlier text into this one.
  */
 @Composable
 internal fun TextEditor(state: AppState, controller: AppController, minHeight: Dp = 0.dp) {
-    val read = state.session.read
-    var owner by remember { mutableStateOf(read?.let(::ownerOf)) }
-    if (read != null && owner != ownerOf(read)) {
-        owner = ownerOf(read)
-    }
-
     // The field covers the hint, so a screen reader hears it from the field itself.
     val empty = state.session.working.isEmpty()
     val described = if (empty) Modifier.semantics { contentDescription = EMPTY_TEXT_HINT } else Modifier
-    key(owner) {
-        Box {
-            if (empty) {
-                Text(EMPTY_TEXT_HINT, color = LocalContentColor.current.copy(alpha = HINT_ALPHA))
-            }
-            PlainTextField(
-                text = state.session.working,
-                onChange = if (state.canEdit) controller.edits::edit else null,
-                modifier = described.heightIn(min = minHeight).onPreviewKeyEvent { runUndoKeys(it, controller) },
-                isEditor = true,
-            )
+    Box {
+        if (empty) {
+            Text(EMPTY_TEXT_HINT, color = LocalContentColor.current.copy(alpha = HINT_ALPHA))
         }
+        PlainTextField(
+            text = state.session.working,
+            onChange = if (state.canEdit) controller.edits::edit else null,
+            modifier = described.heightIn(min = minHeight).onPreviewKeyEvent { runUndoKeys(it, controller) },
+            isEditor = true,
+        )
     }
 }
 
@@ -134,16 +104,7 @@ private fun runUndoKeys(event: KeyEvent, controller: AppController): Boolean {
     return true
 }
 
-private fun ownerOf(read: ReadText) = read.result to read.variant
-
 private const val HINT_ALPHA = 0.6f
-
-@Composable
-internal fun TextSurface(content: @Composable () -> Unit) {
-    Surface(tonalElevation = 2.dp, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
-        Box(Modifier.padding(16.dp)) { content() }
-    }
-}
 
 /** Puts a text on the clipboard and says so. */
 @Composable

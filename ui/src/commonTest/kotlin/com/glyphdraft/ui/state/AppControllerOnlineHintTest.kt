@@ -77,7 +77,8 @@ class AppControllerOnlineHintTest {
             assertEquals(1, onDevice.calls)
             assertNull(state.settings.onlineReader)
             assertNull(state.onceReader)
-            assertEquals(listOf(Screen.Home, Screen.Result), state.backStack)
+            assertEquals(listOf(Screen.Home), state.backStack)
+            assertEquals(WorkTab.Text, state.tab)
             assertFalse(state.canReadOnline)
             assertEquals(emptyList(), settingsStore.saves)
 

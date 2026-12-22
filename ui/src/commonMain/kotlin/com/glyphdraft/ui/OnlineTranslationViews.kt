@@ -33,7 +33,7 @@ private fun withModels(models: List<String>): String {
     return ", model ${models.joinToString(" and ")}"
 }
 
-/** What the Result screen says about the step that read the text, in plain words. */
+/** What the app says about the step that read the text, in plain words. */
 internal fun readStepLine(text: ReadText): String =
     when {
         text.isSpoken -> text.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
@@ -41,7 +41,7 @@ internal fun readStepLine(text: ReadText): String =
         else -> READ_HERE_LINE
     }
 
-/** What the Result screen says about the step that translated the text, in plain words. */
+/** What the app says about the step that translated the text, in plain words. */
 internal fun translationStepLine(state: AppState): String {
     val translator = state.translatedBy
     if (translator == null) {

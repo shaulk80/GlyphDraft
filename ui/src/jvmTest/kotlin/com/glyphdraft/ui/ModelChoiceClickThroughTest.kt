@@ -29,8 +29,10 @@ import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
+import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.SettingsPage
+import com.glyphdraft.ui.state.WorkTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -63,7 +65,7 @@ private class ModelTranslates(private val model: OnlineModel) : Translator {
         Outcome.Success(Translation("Guten Morgen.", from, to, listOf(from, to), onlineModels = listOf(model.name)))
 }
 
-/** The way the owner chooses the models: one on the page of each step in Settings, then sees on the Result screen which ones worked. */
+/** The way the owner chooses the models: one on the page of each step in Settings, then sees in the tabs which ones worked. */
 @OptIn(ExperimentalTestApi::class)
 class ModelChoiceClickThroughTest {
     private val catalog = StubModelCatalog()
@@ -89,7 +91,7 @@ class ModelChoiceClickThroughTest {
         )
 
     @Test
-    fun chooseAModelForEachStepAndSeeOnTheResultWhichOneWorked() =
+    fun chooseAModelForEachStepAndSeeInItsTabWhichOneWorked() =
         runComposeUiTest {
             setContent { App(controller, "test") }
 
@@ -102,11 +104,12 @@ class ModelChoiceClickThroughTest {
             onNode(hasText("Big model") and hasClickAction()).performScrollTo().performClick()
             backHome()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("Guten Morgen.")
-            onNodeWithText(readOnlineLine(reader.name, "Big model")).assertExists()
             onNodeWithText(translatedOnlineLine(translator, listOf("Small model"))).assertExists()
+            openTab(WorkTab.Text)
+            onNodeWithText(readOnlineLine(reader.name, "Big model")).assertExists()
         }
 }

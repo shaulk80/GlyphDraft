@@ -101,7 +101,7 @@ internal class WorkFlow(
             return
         }
 
-        state.update { it.copy(activity = Activity.Translating) }
+        state.update { it.working(Activity.Translating) }
         when (val outcome = translator.translate(text.working, from, target)) {
             is Outcome.Success -> state.update { it.copy(session = it.session.withTranslation(outcome.value, text)) }
             is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
@@ -121,6 +121,7 @@ internal class WorkFlow(
             return
         }
 
+        state.update { it.working(Activity.Recognizing) }
         val current = state.value
         val reader = current.nextReader
         when (val outcome = engine.recognize(image.input, current.language, current.settings.correctMistakes)) {
@@ -136,6 +137,7 @@ internal class WorkFlow(
             return
         }
 
+        state.update { it.working(Activity.Recognizing) }
         val recognizer = state.value.chosenRecognizer
         when (val outcome = flow.recognize(audio.input)) {
             is Outcome.Success -> heard(ReadText(audio, outcome.value, heardBy = recognizer))
@@ -163,7 +165,7 @@ internal class WorkFlow(
             state.value.onlineReaders.forEach { keyFlow.lookUp(it.id) }
         }
 
-        state.update { it.copy(session = it.session.withText(text)).opening(Screen.Result) }
+        state.update { it.copy(session = it.session.withText(text)) }
         val target = state.value.target
         if (state.value.translatesAfter && target != null && !doubted) {
             translate(text, target)

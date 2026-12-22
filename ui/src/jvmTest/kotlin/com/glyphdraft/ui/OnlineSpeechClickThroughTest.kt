@@ -24,11 +24,14 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
+import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
+import com.glyphdraft.ui.studio.leavingNote
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -110,13 +113,14 @@ class OnlineSpeechClickThroughTest {
             backHome()
 
             click(AUDIO_CHOICE)
-            click("Choose audio file…")
+            click(CHOOSE_AUDIO_LABEL)
             waitForText("talk.wav", substring = true)
-            onNodeWithText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name)).assertExists()
-            onNodeWithText(AUDIO_STAYS_NOTE).assertDoesNotExist()
+            onNodeWithText("Sends the audio to ${serviceInfo.name}").assertExists()
+            openOptions()
+            waitForText(leavingNote("the audio to ${serviceInfo.name}"))
             onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
 
-            click("Recognize speech")
+            click(RECOGNIZE_LABEL)
             waitForText(consentTitle(serviceInfo.name))
             onNodeWithText(serviceInfo.note).assertExists()
             onNodeWithText(serviceInfo.conditions.single()).assertExists()
@@ -124,20 +128,18 @@ class OnlineSpeechClickThroughTest {
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(serviceInfo.name))).fetchSemanticsNodes().isEmpty() }
             assertEquals(0, online.calls)
 
-            click("Recognize speech")
+            click(RECOGNIZE_LABEL)
             waitForText(consentTitle(serviceInfo.name))
             click("Send")
             waitForText("Heard there.")
             onNodeWithText(heardOnlineLine(serviceInfo.name)).assertExists()
             assertEquals(1, online.calls)
 
-            // Back on the device: the notes say so again, and the service gets nothing more.
-            click("← Back")
+            // Back on the device: the language line says so again, and the service gets nothing more.
             openSettings(SettingsPage.Speech)
             click(ON_DEVICE_LABEL)
             backHome()
-            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
-            onNodeWithText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name)).assertDoesNotExist()
+            onNodeWithText(ON_DEVICE_LABEL).assertExists()
             assertEquals(1, online.calls)
             assertEquals(0, onDevice.calls)
         }
