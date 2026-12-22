@@ -15,10 +15,12 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakeSaver
 import com.glyphdraft.ui.studio.PicksScan
+import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
 import com.glyphdraft.ui.studio.TwoColours
 import com.glyphdraft.ui.studio.scanDescription
 import com.glyphdraft.ui.studio.waitForPicture
@@ -29,7 +31,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-/** The chosen image on Home of the phone, which scrolls by itself. */
+/** The chosen image in the Source tab of the phone, where the middle scrolls while the options are unfolded. */
 @OptIn(ExperimentalTestApi::class)
 class PhonePreviewTest {
     private val catalog = StubModelCatalog()
@@ -58,11 +60,12 @@ class PhonePreviewTest {
         }
 
     @Test
-    fun aFingerScrollsTheScreenUntilThePictureIsZoomed() =
+    fun withTheOptionsUnfoldedAFingerScrollsTheScreenUntilThePictureIsZoomed() =
         runSkikoComposeUiTest(size = Size(380f, 640f)) {
             setContent { App(controller, "test", previews = TwoColours()) }
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForPicture()
+            openOptions()
 
             val before = picture().top()
             picture().dragUp()
@@ -82,10 +85,10 @@ class PhonePreviewTest {
     fun theImageIsReadAsItWasTurned() =
         runSkikoComposeUiTest(size = Size(380f, 640f)) {
             setContent { App(controller, "test", previews = TwoColours()) }
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForPicture()
-            onNodeWithContentDescription(TURN_ITEM).performScrollTo().performClick()
-            onNodeWithText("Recognize text").performScrollTo().performClick()
+            onNodeWithContentDescription(TURN_ITEM).performClick()
+            onNodeWithText(RECOGNIZE_LABEL).performClick()
 
             waitUntil(timeoutMillis = WAIT_MILLIS) { engine.calls == 1 }
             assertEquals(1, engine.lastImage?.quarterTurns)

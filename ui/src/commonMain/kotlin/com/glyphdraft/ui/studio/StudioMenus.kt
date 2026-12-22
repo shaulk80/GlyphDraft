@@ -135,8 +135,8 @@ private fun editMenu(
                 },
             ),
             listOf(
-                MenuItem(SHOW_LINES_LABEL, onStudio && read?.hasPageLines == true, checked = view.showsLines(read)) {
-                    read?.let(view::switchLines)
+                MenuItem(SHOW_LINES_LABEL, onStudio && read?.hasPageLines == true, checked = view.lines.showFor(read)) {
+                    read?.let(view.lines::switch)
                 },
                 MenuItem(UNDO_EDITS_LABEL, onStudio && state.canUndoAll, onClick = controller.edits::undoAll),
                 MenuItem(CLEAR_ITEM, onStudio && state.canClear, onClick = controller.edits::clear),

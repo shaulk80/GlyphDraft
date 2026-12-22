@@ -19,6 +19,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.glyphdraft.core.AudioPlayer
+import com.glyphdraft.ui.phone.PhoneWorkspace
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -61,8 +62,10 @@ fun App(
         Surface(modifier = Modifier.fillMaxSize()) {
             if (state.layout == AppLayout.Pc) {
                 StudioWindow(state, controller, version, remember(preview, sound) { StudioView(preview, sound) }, fileDrop, onExit)
+            } else if (state.screen == Screen.Home) {
+                PhoneWorkspace(state, controller, preview, sound)
             } else {
-                AppScaffold(state, controller, version, camera, preview, sound)
+                PhonePage(state, controller, version, camera)
             }
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
@@ -72,29 +75,16 @@ fun App(
     }
 }
 
+/** What a phone opens over Home, with the way back to it: Settings and the camera. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun AppScaffold(
-    state: AppState,
-    controller: AppController,
-    version: String,
-    camera: CameraHost?,
-    preview: PreviewState,
-    sound: SoundState,
-) {
+private fun PhonePage(state: AppState, controller: AppController, version: String, camera: CameraHost?) {
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(titleOf(state)) },
+                title = { Text(if (state.screen == Screen.Camera) "Take photo" else titleOf(state.settingsPage)) },
                 navigationIcon = {
-                    if (state.screen != Screen.Home) {
-                        TextButton(onClick = controller::back, enabled = !state.busy) { Text("← Back") }
-                    }
-                },
-                actions = {
-                    if (state.screen == Screen.Home) {
-                        TextButton(onClick = { controller.openSettings() }, enabled = !state.busy) { Text("Settings") }
-                    }
+                    TextButton(onClick = controller::back, enabled = !state.busy) { Text("← Back") }
                 },
             )
         },
@@ -111,24 +101,7 @@ private fun AppScaffold(
 
         // The on-screen keyboard shrinks the content, so a text field stays reachable above it.
         Box(Modifier.padding(padding).consumeWindowInsets(padding).imePadding()) {
-            when (state.screen) {
-                // Settings scroll by themselves: their tabs stay in place.
-                Screen.Settings -> SettingsScreen(state, controller, version)
-                Screen.Camera -> Unit // drawn above
-                Screen.Home, Screen.Result ->
-                    ScrollingColumn {
-                        ScreenNotice(state, controller)
-                        if (state.screen == Screen.Home) HomeScreen(state, controller, preview, sound) else ResultScreen(state, controller)
-                    }
-            }
+            SettingsScreen(state, controller, version)
         }
     }
 }
-
-private fun titleOf(state: AppState): String =
-    when (state.screen) {
-        Screen.Home -> "GlyphDraft"
-        Screen.Result -> "Result"
-        Screen.Settings -> titleOf(state.settingsPage)
-        Screen.Camera -> "Take photo"
-    }

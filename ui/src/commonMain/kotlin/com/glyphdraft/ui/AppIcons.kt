@@ -39,6 +39,7 @@ internal object AppIcons {
     val Turn = icon("turn", "M19.5 12a7.5 7.5 0 1 1 -2.5 -5.6M19.5 3.5v4h-4")
     val Back = icon("back", "M19 12H5M11 6l-6 6l6 6")
     val Down = icon("down", "M6 9l6 6l6 -6")
+    val Up = icon("up", "M6 15l6 -6l6 6")
 
     private fun circle(x: Float, y: Float, radius: Float): String {
         val across = 2 * radius

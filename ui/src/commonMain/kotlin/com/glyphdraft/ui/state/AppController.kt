@@ -44,6 +44,7 @@ private const val NOT_SENT = "Nothing was sent, so the text was not translated."
  * settings name one of its online services. Its text is translated like that of an image. No service gets anything before
  * the user agreed to it, once for every step (decision 0060). The user can also change the text or write one
  * ([edits]); [languageDetector] tells the language of a text that was typed. [layout] is the one of the host's device.
+ * [keptWork] is what [AppState.workToKeep] gave before the system closed the app; null on a start by the user.
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -60,6 +61,7 @@ class AppController(
     onlineTranslation: OnlineTranslation = OnlineTranslation.None,
     languageDetector: LanguageDetector? = null,
     layout: AppLayout = AppLayout.Phone,
+    private val keptWork: Map<String, String>? = null,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -72,7 +74,7 @@ class AppController(
                 onlineRecognizers = speech?.online?.recognizers.orEmpty(),
                 offersCamera = offersCamera,
                 layout = layout,
-            ),
+            ).withKeptWork(keptWork.orEmpty()),
         )
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
@@ -116,8 +118,8 @@ class AppController(
     }
 
     /**
-     * Opens the camera screen, where the host's camera takes the photo (see [photoTaken]): from Home with an image as
-     * the input, or from a doubted Result of a photo to take it again; only when the app has a camera and nothing runs.
+     * Opens the camera screen, where the host's camera takes the photo (see [photoTaken]), from Home with an image as the
+     * input; only when the app has a camera and nothing runs.
      */
     fun openCamera() {
         mutableState.update { current ->
@@ -134,7 +136,7 @@ class AppController(
         updateOnCameraScreen { it.copy(shot = photo, notice = null) }
     }
 
-    /** The photo on the camera screen becomes the image to read, like a picked one; the app goes to Home. */
+    /** The photo on the camera screen becomes the image to read, like a picked one; the app goes to Home and shows it. */
     fun usePhoto() {
         updateOnCameraScreen { current ->
             val photo = current.shot
@@ -145,6 +147,7 @@ class AppController(
                     session = current.session.copy(image = Source.Image(photo, isPhoto = true)),
                     shot = null,
                     backStack = listOf(Screen.Home),
+                    tab = WorkTab.Source,
                     notice = null,
                 )
             }
@@ -533,11 +536,14 @@ class AppController(
         showNotice(message, isError = true)
     }
 
-    /** Goes to the text of this session and its translation, which stay when the user leaves the Result screen, or to write one. */
-    fun openResult() {
-        if (state.value.canOpenResult) {
-            navigateTo(Screen.Result)
-        }
+    /** Shows another part of the work on a phone, also while a step runs. */
+    fun showTab(tab: WorkTab) {
+        mutableState.update { it.copy(tab = tab) }
+    }
+
+    /** Unfolds the options under the language line of a phone, or folds them. */
+    fun showOptions(open: Boolean) {
+        mutableState.update { it.copy(optionsOpen = open) }
     }
 
     /** Opens Settings at [page]; null for their start, the first tab or the phone's list of pages. */
@@ -607,14 +613,16 @@ class AppController(
     }
 
     /**
-     * Pops one screen; Home stays. A photo that is being looked at is dropped first, back to the preview, and a page of
-     * Settings leads to the one it was opened from. Ignored while busy so a running action never finishes on a screen the
-     * user left.
+     * Pops one screen; Home stays, and there Back folds the options, then goes to the first tab. A photo that is being
+     * looked at is dropped first, back to the preview, and a page of Settings leads to the one it was opened from. Ignored
+     * while busy so a running action never finishes on a screen the user left.
      */
     fun back() {
         mutableState.update { current ->
-            if (current.busy || current.backStack.size < 2) {
+            if (current.busy) {
                 current
+            } else if (current.backStack.size < 2) {
+                current.goingBackOnHome()
             } else if (current.shot != null) {
                 current.copy(shot = null)
             } else if (current.screen == Screen.Settings && current.settingsPages.size > 1) {
@@ -666,12 +674,17 @@ class AppController(
         persistSettings()
     }
 
-    /** Applies the stored settings, unless the user has already changed one while they were being read. */
+    /**
+     * Applies the stored settings, unless the user has already changed one while they were being read. Kept work has the
+     * languages the user chose last, and "auto-detect" is one of these choices.
+     */
     private suspend fun loadSettings() {
         val loaded = settingsStore.load()
         mutableState.update { current ->
             if (settingsChanged) {
                 current
+            } else if (!keptWork.isNullOrEmpty()) {
+                current.copy(settings = loaded)
             } else {
                 current.copy(
                     settings = loaded,
@@ -729,16 +742,6 @@ class AppController(
         }
 
         mutableState.update { it.copy(session = it.session.copy(image = Source.Image(image))) }
-    }
-
-    private fun navigateTo(screen: Screen) {
-        mutableState.update { current ->
-            if (current.screen == screen) {
-                current
-            } else {
-                current.opening(screen).copy(notice = null)
-            }
-        }
     }
 
     private fun confirmSaved(saved: Boolean) {

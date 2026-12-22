@@ -111,18 +111,21 @@ $sdk = "C:\Users\Admin\AppData\Local\Android\Sdk"
 | Start the app | Status bar clock and icons are dark on the light background (this was a bug in v0.0.1) |
 | Switch Settings → General → Dark | Status bar icons turn light |
 | Tap "Choose image…" | The system photo picker opens (on some devices the document picker). Choose a photo and confirm; the card shows its name and size. The name may be the provider's own (for example `35.png`), not the original file name. Cancel (Back key or X) changes nothing and shows no message |
-| Tap "Recognize text" | Result screen with the language line and sample text |
+| Tap "Recognize" | The tab Text opens with the text and the tag of its language |
 | Tap "Copy" | Banner "Copied to the clipboard."; Android shows its clipboard preview |
-| Tap "Save as…" | The system "save" screen opens with the suggested name `<image name>.txt`. Save: banner "Saved." and the file contains the text (UTF-8). Cancel with the Back key: no banner |
-| Press the system Back key on Result or Settings | Goes back one screen (Home keeps the chosen image). On Home it leaves the app. While recognition is running it cancels the recognition instead |
-| Rotate the device on Home and on Result (also while the picker or the save screen is open) | Nothing is lost: same screen, image, language and text. A result chosen in the picker after rotating still arrives |
+| Tap "Save" | The system "save" screen opens with the suggested name `<image name>.txt`. Save: banner "Saved." and the file contains the text (UTF-8). Cancel with the Back key: no banner |
+| Press the system Back key | It folds the options if they are unfolded, goes from Text or Translation to Source, and leaves the app from there; from Settings it goes back one screen. While recognition is running it cancels the recognition instead |
+| Tap the line with the languages | The options unfold below it and the tabs move down; the buttons at the bottom stay. "Recognize" folds them again |
+| Tap into the text | Above the keyboard only the title, the tabs and the text show |
+| Change the text, press Home, run `& "$sdk\platform-tools\adb.exe" shell am kill com.glyphdraft.app`, open the app again | The text with the change and the translation are there; a notice names the file to choose again |
+| Rotate the device in each tab (also while the picker or the save screen is open) | Nothing is lost: same tab, image, language and text. A result chosen in the picker after rotating still arrives |
 | Check the top and bottom edges | Content is not hidden under the status bar or the gesture bar |
-| Try a small and a large phone, and a tablet if you have one | Layout stays readable; the tablet shows the two-column Home |
+| Try a small and a large phone, and a tablet if you have one | Layout stays readable |
 
 ### Known gaps (Android)
 
 - Tried on one real phone (Redmi Note 11, Android 13, `v0.4.0`, results in `docs/manual/android-device.md`); the emulator is API 37.
-- State is lost when Android kills the app process in the background (only rotation is handled).
+- When Android closes the app in the background, the image or audio has to be chosen again (decision 0061).
 - Theme and default language are kept (since M2); the real checks are in `docs/manual/m2.md`.
 
 ## When something looks wrong

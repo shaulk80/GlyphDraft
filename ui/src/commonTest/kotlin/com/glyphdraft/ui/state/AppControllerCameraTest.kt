@@ -139,12 +139,12 @@ class AppControllerCameraTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(Screen.Result, controller.state.value.screen)
+            assertEquals(WorkTab.Text, controller.state.value.tab)
             assertNotNull(controller.state.value.session.result)
         }
 
     @Test
-    fun aDoubtedPhotoCanBeTakenAgainFromTheResult() =
+    fun aDoubtedPhotoCanBeTakenAgainFromTheText() =
         runTest {
             val controller = controller()
             readPhoto(controller, doubted = true)
@@ -155,12 +155,13 @@ class AppControllerCameraTest {
 
             // Back keeps the reading that was there.
             controller.back()
-            assertEquals(Screen.Result, controller.state.value.screen)
+            assertEquals(WorkTab.Text, controller.state.value.tab)
             assertNotNull(controller.state.value.session.result)
 
             controller.takeAndUse(ImageInput("again.jpg", byteArrayOf(9)))
 
             assertEquals(listOf(Screen.Home), controller.state.value.backStack)
+            assertEquals(WorkTab.Source, controller.state.value.tab)
             assertEquals("again.jpg", controller.state.value.session.image?.name)
             assertEquals(false, controller.state.value.canRetake, "the doubted text is not of this photo")
         }
@@ -171,10 +172,7 @@ class AppControllerCameraTest {
             val controller = controller()
             readPhoto(controller, doubted = false)
             assertEquals(false, controller.state.value.canRetake)
-            controller.openCamera()
-            assertEquals(Screen.Result, controller.state.value.screen)
 
-            controller.back()
             engine.outcome = Outcome.Success(RecognitionResult(", . 4", Language.English, detected = true, lowQuality = true))
             controller.pickImage()
             advanceUntilIdle()
@@ -182,8 +180,6 @@ class AppControllerCameraTest {
             advanceUntilIdle()
 
             assertEquals(false, controller.state.value.canRetake)
-            controller.openCamera()
-            assertEquals(Screen.Result, controller.state.value.screen)
         }
 
     @Test

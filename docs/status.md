@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-21. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-22. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,7 +10,7 @@ M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen
 
 ## Next
 
-**M11 part 2, the phone (`v0.10.0`):** task 10, the workspace with the tabs Source, Text and Translation, and the text kept when Android closes the app.
+**M11 part 2, the phone (`v0.10.0`):** task 10 is in its pull request: the tabs Source, Text and Translation in place of Home and Result, the language line that unfolds the options, and the text kept when Android closes the app (decision 0061). Next is task 11, the image strip or small player above the text. The README still describes the phone of 0.9.0; task 12 changes it.
 
 ## Known limits and accepted findings
 
@@ -20,7 +20,7 @@ M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen
 - Audio (decisions 0035 to 0038): Hebrew speech is poor (#101); noise can give a made-up sentence (#93); the desktop refuses MP3 below 32 kHz.
 - Handwriting on the device (decision 0023): English good, Russian experimental, Hebrew poor. `heb` misreads numbers and loses parts of lines (#125).
 - Camera (decision 0043): a flat, sideways phone gives a sideways photo; "Turn" puts it right.
-- Android: state is lost when the OS kills the background process (M11 task 10 keeps the text). Tried on one phone only.
+- Android: when the system closes the app in the background, the image or audio has to be chosen again (0061). Tried on one phone only.
 - Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048), #171.
 
 ## Open

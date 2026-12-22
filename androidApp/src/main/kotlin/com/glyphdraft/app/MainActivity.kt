@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
@@ -27,6 +28,8 @@ class MainActivity : ComponentActivity() {
         registerForActivityResult(ActivityResultContracts.CreateDocument(TEXT_MIME_TYPE)) { uri: Uri? -> viewModel.saveBridge.deliver(uri) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Newer versions do this by themselves. On older ones the app would not be told that the keyboard is open.
+        enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         viewModel.openBridge.launcher = { mimeType -> launchSafely("file picker") { openDocument.launch(arrayOf(mimeType)) } }
         viewModel.saveBridge.launcher = { name -> launchSafely("file saver") { createDocument.launch(name) } }

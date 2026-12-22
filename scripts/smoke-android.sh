@@ -61,8 +61,18 @@ screen_text() {
 
 # Taps the element with exactly this text; false when the screen has none.
 tap_text() {
+  tap_element "text=\"$1\""
+}
+
+# Taps the element that is drawn as a sign and has exactly this name for a screen reader.
+tap_named() {
+  tap_element "content-desc=\"$1\""
+}
+
+# Taps the first element with this attribute (a regular expression).
+tap_element() {
   local bounds
-  bounds="$(screen_text | grep -o "text=\"$1\"[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | head -n 1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' || true)"
+  bounds="$(screen_text | grep -o "$1[^>]*bounds=\"\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]\"" | head -n 1 | grep -o '\[[0-9]*,[0-9]*\]\[[0-9]*,[0-9]*\]' || true)"
   if [ -z "$bounds" ]; then
     return 1
   fi
@@ -75,9 +85,14 @@ tap_text() {
 
 # Waits until an element has exactly this text (a regular expression); false when it does not come.
 wait_text() {
+  wait_element "text=\"$1\""
+}
+
+# Waits until an element has this attribute (a regular expression); false when it does not come.
+wait_element() {
   local attempt
   for attempt in 1 2 3 4 5 6 7 8 9 10; do
-    if screen_text | grep -q "text=\"$1\""; then
+    if screen_text | grep -q "$1"; then
       return 0
     fi
 
@@ -108,6 +123,15 @@ tap_when_shown() {
 
 press_back() {
   adb shell input keyevent KEYCODE_BACK
+}
+
+# Home of the phone has the button of Settings, which is a sign without a word.
+expect_home() {
+  wait_element 'content-desc="Settings"' || fail_on_screen "$1"
+}
+
+open_tab() {
+  tap_when_shown "$1" "Home has no tab $1"
 }
 
 # Every answer to the camera question: closed without an answer, refused, refused for good, and opened again after
@@ -254,10 +278,10 @@ tap_text_field() {
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
 
-# A text of the user's own (M11, decision 0054): Home leads to an empty text field, what is typed there is the user's own
-# text, Home leads back to it, and "Clear" empties it. Nothing is translated, so nothing is sent.
+# A text of the user's own (M11, decisions 0054 and 0061): the Text tab has an empty text field, what is typed there is the
+# user's own text, stays while another tab shows, and "Clear" empties it. Nothing is translated, so nothing is sent.
 check_own_text() {
-  scroll_and_tap 'Type or paste text' || fail_on_screen "Home does not offer to type a text"
+  open_tab 'Text'
   wait_empty_field || fail_on_screen "The empty text field does not show"
   tap_text_field || fail_on_screen "The text field cannot be tapped"
   sleep 1
@@ -268,40 +292,45 @@ check_own_text() {
   expect_text 'Your own text\.' "A typed text is not called the user's own"
 
   press_back
-  tap_when_shown 'Back to your text' "Home does not lead back to the typed text"
+  expect_text 'Image' "Back from the Text tab does not lead to the source"
+  open_tab 'Text'
   expect_text 'Good day' "The typed text was not kept"
-  scroll_and_tap 'Clear' || fail_on_screen "The text cannot be cleared"
+  check_kept_text
+  tap_when_shown 'Clear' "The text cannot be cleared"
   wait_empty_field || fail_on_screen "Clear does not empty the text"
-  press_back
-  expect_text 'Settings' "Back did not lead to Home"
+  open_tab 'Source'
   echo "Own text: typed, kept and cleared"
+}
+
+# Android may close an app in the background to get its memory. The text is there when the user comes back (decision 0061).
+check_kept_text() {
+  local before after
+  before="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+  adb shell input keyevent KEYCODE_HOME
+  sleep 3
+  adb shell am kill "$APP_ID"
+  sleep 2
+  if adb shell pidof "$APP_ID" > /dev/null; then
+    fail_on_screen "The app is still running after the system was told to close it"
+  fi
+
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+  expect_text 'Good day' "The text is lost after the system closed the app in the background"
+  after="$(adb shell pidof "$APP_ID" | tr -d '\r')"
+  if [ "$before" = "$after" ]; then
+    fail_on_screen "The app was not started again, so nothing was checked"
+  fi
+
+  echo "Own text: there again after the system closed the app"
 }
 
 check_own_text
 
-# Swipes the screen down until an element has exactly this text (a regular expression). Home and Result share one scroll
-# position, so on a short screen one opens where the other was left, and an element above that is out of reach for
-# scroll_to_text, which only goes down.
-scroll_up_to_text() {
-  local attempt size width height
-  size="$(screen_size)"
-  width="${size%x*}"
-  height="${size#*x}"
-  for attempt in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    if screen_text | grep -q "text=\"$1\""; then
-      return 0
-    fi
-
-    adb shell input swipe $((width / 2)) $((height * 35 / 100)) $((width / 2)) $((height * 75 / 100)) 500
-    sleep 1
-  done
-
-  return 1
-}
-
 # Opens a page of Settings from Home (M11, decision 0055: a list of pages, each on a screen of its own).
 open_settings_page() {
-  tap_when_shown "Settings" "Home has no Settings button"
+  expect_home "Home has no Settings button"
+  sleep 1
+  tap_named 'Settings'
   expect_text 'Version [^"]*, credits' "Settings do not show the list of their pages"
   tap_when_shown "$1" "Settings have no page: $1"
   expect_text "$2" "The page $1 does not open"
@@ -317,7 +346,7 @@ leave_settings() {
   press_back
   expect_text 'Version [^"]*, credits' "Back from a page does not lead to the list of pages"
   press_back
-  expect_text 'Settings' "Back from the list of pages does not lead to Home"
+  expect_home "Back from the list of pages does not lead to Home"
 }
 
 # Opens the page of a step, scrolls to an element and taps it, and goes back to Home.
@@ -409,11 +438,24 @@ check_online_text_service() {
   check_service 'Reading' "$service" 'the image' "$reading_term" "$reading_model"
   check_service 'Translation' "$service" 'the text' "$translation_term" "$translation_model"
 
-  scroll_up_to_text '1\. Image' || fail_on_screen "Home does not offer an image"
-  scroll_to_text "Leaves this device: the image is sent to $service\." || fail_on_screen "Home does not say that the image goes to $service"
+  tap_when_shown 'Image' "Home does not offer an image"
+  expect_text "Sends the image to $service[^\"]*" "Home does not say that the image goes to $service"
+  check_options "$service"
 
   back_on_device 'Translation'
   back_on_device 'Reading'
+}
+
+# The language line unfolds the options in place, which say the same and offer the other choices, and Back folds them.
+check_options() {
+  tap_text "Sends the image to $1[^\"]*"
+  expect_text 'Read with' "The language line does not unfold the options"
+  scroll_to_text "Leaves this device: the image to $1[^\"]*" || fail_on_screen "The options do not say that the image goes to $1"
+  press_back
+  sleep 1
+  if screen_text | grep -q 'text="Read with"'; then
+    fail_on_screen "Back does not fold the options"
+  fi
 }
 
 check_online_text_service 'OpenAI' 'gpt-6\.2-sol' 'gpt-6\.1-terra' \
@@ -426,13 +468,11 @@ check_online_speech() {
   local service="$1" term="$2"
 
   check_service 'Speech' "$service" 'the audio' "$term" ''
-  scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio"
-  tap_text 'Audio'
-  scroll_to_text "Leaves this device: the audio is sent to $service\." || fail_on_screen "Home does not say that the audio goes to $service"
+  tap_when_shown 'Audio' "Home does not offer audio"
+  expect_text "Sends the audio to $service" "Home does not say that the audio goes to $service"
 
   back_on_device 'Speech'
-  scroll_up_to_text 'Audio' || fail_on_screen "Home does not offer audio after Settings"
-  scroll_to_text 'Speech is recognized on this device; the audio never leaves it\.' || fail_on_screen "Going back does not say that the audio stays on the device"
+  expect_text 'On this device' "Going back does not say that the audio stays on the device"
 }
 
 check_online_speech 'OpenAI' 'The audio is sent to OpenAI in pieces[^"]*'

@@ -17,7 +17,7 @@ import com.glyphdraft.core.speechPack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class Screen { Home, Result, Settings, Camera }
+enum class Screen { Home, Settings, Camera }
 
 /**
  * What the app is busy with. Only one thing at a time: a second request while busy is ignored. [Cancelling] is the short
@@ -64,6 +64,10 @@ data class AppState(
     /** Last entry is the visible screen; Home is always at the bottom. */
     val backStack: List<Screen> = listOf(Screen.Home),
     val layout: AppLayout = AppLayout.Phone,
+    /** The part of Home that a phone shows. */
+    val tab: WorkTab = WorkTab.Source,
+    /** True while the options are unfolded under the language line of a phone. */
+    val optionsOpen: Boolean = false,
     /** Last entry is the visible page of Settings; Back goes to the one before it, and from the first leaves Settings. */
     val settingsPages: List<SettingsPage> = listOf(SettingsPage.Overview),
     /** False when the app was given nothing to take audio with: Home then asks for images only. */
@@ -116,14 +120,8 @@ data class AppState(
 
     val settingsPage: SettingsPage get() = settingsPages.last()
 
-    /**
-     * The same with [screen] on top; a screen that shows already is not stacked a second time. On a computer Home shows the
-     * text and its translation too, so there is no Result to open.
-     */
-    fun opening(screen: Screen): AppState {
-        val shows = this.screen == screen || (screen == Screen.Result && layout == AppLayout.Pc)
-        return if (shows) this else copy(backStack = backStack + screen)
-    }
+    /** The same with [screen] on top; a screen that shows already is not stacked a second time. */
+    fun opening(screen: Screen): AppState = if (this.screen == screen) this else copy(backStack = backStack + screen)
 
     val takesAudio: Boolean get() = session.inputKind == InputKind.Audio
 
@@ -160,7 +158,7 @@ data class AppState(
     val canRetake: Boolean get() = session.doubtedReading != null && session.image?.isPhoto == true
 
     /** True when the screen shown is one that the camera can be opened from. */
-    val offersCameraHere: Boolean get() = offersCamera && (screen == Screen.Home && !takesAudio || screen == Screen.Result && canRetake)
+    val offersCameraHere: Boolean get() = offersCamera && screen == Screen.Home && !takesAudio
 
     /** True when images are read by an online service, so they leave the device. */
     val readsOnline: Boolean get() = settings.onlineReader != null
@@ -294,15 +292,16 @@ data class AppState(
 
     val canRedo: Boolean get() = canEdit && session.history.future.isNotEmpty()
 
-    /** True when the Result screen can open, to go back to the text or to write one. */
-    val canOpenResult: Boolean get() = !busy && !asking
-
-    /** True when the system Back key has something to do: cancel a running download or recognition, close a dialog, or go back a screen. */
+    /**
+     * True when the system Back key has something to do: cancel a running download or recognition, close a dialog, go back a
+     * screen, or on Home fold the options or go to the first tab.
+     */
     val handlesBack: Boolean
         get() =
             activity == Activity.Recognizing ||
                 activity == Activity.Translating ||
                 activity == Activity.Installing ||
                 asking ||
-                backStack.size > 1
+                backStack.size > 1 ||
+                canGoBackOnHome
 }

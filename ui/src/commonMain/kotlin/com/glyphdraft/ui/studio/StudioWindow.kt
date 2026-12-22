@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -40,11 +39,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.AppIcons
-import com.glyphdraft.ui.ContentMaxWidth
 import com.glyphdraft.ui.FileDropHost
 import com.glyphdraft.ui.LocalFieldTarget
 import com.glyphdraft.ui.MainButton
-import com.glyphdraft.ui.NoticeBanner
+import com.glyphdraft.ui.PassingNotice
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SettingsScreen
@@ -53,13 +51,8 @@ import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.Tip
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.ui.state.Notice
 import com.glyphdraft.ui.state.Screen
-import kotlinx.coroutines.delay
-import kotlin.time.Duration.Companion.seconds
 
-private val ShortNotice = 4.seconds
-private val UndoNotice = 8.seconds
 private val Edge = 10.dp
 
 /** The least height of what can be clicked: a mouse needs less than a finger. */
@@ -92,7 +85,7 @@ internal fun StudioWindow(
                 ActionBar(state, controller)
                 Box(Modifier.weight(1f)) {
                     Panes(state, controller, view)
-                    state.notice?.let { StudioNotice(it, controller, Modifier.align(Alignment.BottomCenter)) }
+                    state.notice?.let { PassingNotice(it, controller, Modifier.align(Alignment.BottomCenter)) }
                 }
             }
         }
@@ -189,27 +182,10 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
                 view.textShare,
                 "Text and translation",
                 column,
-                first = { TextPane(state, controller, view, it) },
+                first = { TextPane(state, controller, view.lines, it) },
                 second = { TranslationPane(state, controller, it) },
             )
         },
-    )
-}
-
-/** Lies over the panes, so that they do not move. A confirmation goes by itself; an error stays until it is dismissed. */
-@Composable
-private fun StudioNotice(notice: Notice, controller: AppController, modifier: Modifier) {
-    LaunchedEffect(notice) {
-        if (!notice.isError) {
-            delay(if (notice.undoable) UndoNotice else ShortNotice)
-            controller.dismissNotice()
-        }
-    }
-    NoticeBanner(
-        notice,
-        onDismiss = controller::dismissNotice,
-        onUndo = controller.edits::undo,
-        modifier = modifier.padding(24.dp).widthIn(max = ContentMaxWidth),
     )
 }
 

@@ -33,6 +33,7 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -100,7 +101,7 @@ class OnlineServicesClickThroughTest {
     fun onAPhoneAListLeadsToThePagesAndBackToIt() =
         runComposeUiTest {
             setContent { App(controller(AppLayout.Phone), "1.2.3") }
-            click("Settings")
+            clickSettings()
 
             // The list says what is set on each page.
             onNodeWithText("Theme: system, auto-detect → don't translate").assertExists()
@@ -122,14 +123,14 @@ class OnlineServicesClickThroughTest {
             waitForText(onlineLabel("Beta"))
             onNodeWithText("1 of 2 stored").assertExists()
             click("← Back")
-            waitForText("Choose image…")
+            waitForText(CHOOSE_IMAGE_LABEL)
         }
 
     @Test
     fun onAComputerTheTabsStayBesideThePageAndBackLeavesSettings() =
         runComposeUiTest {
             setContent { App(controller(AppLayout.Pc), "1.2.3") }
-            click("Settings")
+            clickSettings()
             waitForText(START_LANGUAGES_TITLE)
 
             choose("Reading")
@@ -149,7 +150,7 @@ class OnlineServicesClickThroughTest {
     fun oneKeyServesEveryStepOfAServiceAndThePageSaysWhich() =
         runComposeUiTest {
             setContent { App(controller(AppLayout.Pc), "test") }
-            click("Settings")
+            clickSettings()
             choose("Reading")
             choose(onlineLabel("Beta"))
             choose("Translation")
@@ -171,7 +172,7 @@ class OnlineServicesClickThroughTest {
     fun theTermsOfAServiceAreFoldedUnlessItHasConditions() =
         runComposeUiTest {
             setContent { App(controller(AppLayout.Pc), "test") }
-            click("Settings")
+            clickSettings()
             choose("Translation")
 
             choose(onlineLabel("Alpha"))
@@ -195,7 +196,7 @@ class OnlineServicesClickThroughTest {
             val stored = Settings(onlineReader = "beta", onlineTranslator = "beta", serviceConsents = setOf("alpha", "beta"))
             runBlocking { settings.save(stored) }
             setContent { App(controller(AppLayout.Pc), "test") }
-            click("Settings")
+            clickSettings()
             for (page in listOf("Reading", "Translation")) {
                 choose(page)
                 waitForText(consentLine("Beta", agreed = true))

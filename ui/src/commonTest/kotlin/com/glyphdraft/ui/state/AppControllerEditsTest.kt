@@ -280,7 +280,7 @@ class AppControllerEditsTest {
                 translator.calls.clear()
                 detector.language = detected
                 val controller = controller()
-                controller.openResult()
+                controller.showTab(WorkTab.Text)
                 controller.selectLanguage(chosen)
 
                 controller.edits.edit("my words")

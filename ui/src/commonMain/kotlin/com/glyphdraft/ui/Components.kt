@@ -27,6 +27,7 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,12 +44,18 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Notice
 import com.glyphdraft.ui.state.targetLabel
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 
 /** Widest the content grows; on a wide window it stays readable and centred. */
 val ContentMaxWidth: Dp = 720.dp
 
-/** Windows at least this wide put side-by-side what a phone stacks. */
+/** In windows at least this wide the tabs of Settings get their full width. */
 val WideLayoutMinWidth: Dp = 600.dp
+
+private val ShortNotice = 4.seconds
+private val UndoNotice = 8.seconds
+private val NoticeMargin = 24.dp
 
 const val AUTO_DETECT_LABEL = "Auto-detect"
 const val NO_TRANSLATION_LABEL = "Don't translate"
@@ -92,7 +99,7 @@ internal fun <T> OptionDropdown(
 
 /**
  * Dropdown over the languages of the model catalog ([AppState.languages]) plus "Auto-detect" (null). The marks of the
- * languages that need a download follow the models of [input]; null is for a text that is typed, which needs none.
+ * languages that need a download follow the models of [input].
  */
 @Composable
 fun LanguageDropdown(
@@ -101,15 +108,9 @@ fun LanguageDropdown(
     enabled: Boolean,
     onSelected: (Language?) -> Unit,
     modifier: Modifier = Modifier,
-    input: InputKind? = InputKind.Image,
+    input: InputKind = InputKind.Image,
 ) {
-    val labelOf = { language: Language? ->
-        when {
-            language == null -> AUTO_DETECT_LABEL
-            input == null -> language.displayName
-            else -> state.labelOf(language, input)
-        }
-    }
+    val labelOf = { language: Language? -> if (language == null) AUTO_DETECT_LABEL else state.labelOf(language, input) }
     OptionDropdown(selected, listOf<Language?>(null) + state.languages, labelOf, enabled, onSelected, modifier)
 }
 
@@ -160,6 +161,25 @@ internal fun ScreenNotice(state: AppState, controller: AppController) {
     state.notice?.let { notice ->
         CenteredColumn { NoticeBanner(notice, onDismiss = controller::dismissNotice, onUndo = controller.edits::undo) }
     }
+}
+
+/**
+ * [notice] over the work, so that nothing moves: a confirmation goes by itself, an error stays until it is dismissed.
+ */
+@Composable
+internal fun PassingNotice(notice: Notice, controller: AppController, modifier: Modifier) {
+    LaunchedEffect(notice) {
+        if (!notice.isError) {
+            delay(if (notice.undoable) UndoNotice else ShortNotice)
+            controller.dismissNotice()
+        }
+    }
+    NoticeBanner(
+        notice,
+        onDismiss = controller::dismissNotice,
+        onUndo = controller.edits::undo,
+        modifier = modifier.padding(NoticeMargin).widthIn(max = ContentMaxWidth),
+    )
 }
 
 /** A bar across the width: filled up to [fraction] (0 to 1), or moving while the fraction is not known (null). */

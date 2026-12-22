@@ -103,7 +103,7 @@ class AppControllerOnlineSpeechTest {
             var state = controller.state.value
             assertEquals(Language.Hebrew, online.lastHint)
             assertEquals(heardOnline, state.session.result)
-            assertEquals(Screen.Result, state.screen)
+            assertEquals(WorkTab.Text, state.tab)
             assertEquals(setOf(serviceInfo.id), settingsStore.saves.last().serviceConsents)
 
             controller.back()

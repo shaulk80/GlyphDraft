@@ -30,11 +30,14 @@ import com.glyphdraft.core.Translator
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
+import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
+import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
+import com.glyphdraft.ui.state.WorkTab
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -118,13 +121,12 @@ class OnlineTranslationClickThroughTest {
             onNodeWithText(keyUseLine(translatorInfo.name, KeyStatus.Missing)).assertExists()
             backHome()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertDoesNotExist()
+            onNodeWithText("Sends the text to ${translatorInfo.name}").assertDoesNotExist()
             // Japanese is not a target of any model; the online translator takes it.
-            click(NO_TRANSLATION_LABEL)
-            click("Japanese")
-            waitForText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name))
+            chooseOption(NO_TRANSLATION_LABEL, "Japanese")
+            waitForText("Sends the text to ${translatorInfo.name}")
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(consentTitle(translatorInfo.name))
@@ -138,23 +140,22 @@ class OnlineTranslationClickThroughTest {
             click("Send")
             waitForText("[online ja] Good morning.")
 
-            onNodeWithText(READ_HERE_LINE).assertExists()
-            onNodeWithText("Translated from English to Japanese").assertExists()
             onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            openTab(WorkTab.Text)
+            onNodeWithText(READ_HERE_LINE).assertExists()
             assertEquals(1, online.calls)
 
             // Agreed once: another translation sends without asking.
-            click("← Back")
+            openTab(WorkTab.Source)
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("[online ja] Good morning.")
             onNodeWithText(consentTitle(translatorInfo.name)).assertDoesNotExist()
             assertEquals(2, online.calls)
 
-            click("← Back")
             openSettings(SettingsPage.Translation)
             click(ON_DEVICE_LABEL)
             backHome()
-            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertDoesNotExist()
+            onNodeWithText(ON_DEVICE_LABEL).assertExists()
         }
 
     @Test
@@ -166,28 +167,27 @@ class OnlineTranslationClickThroughTest {
             click(onlineLabel(translatorInfo.name))
             backHome()
 
-            click("Choose image…")
+            click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
-            click(NO_TRANSLATION_LABEL)
-            click("Japanese")
+            chooseOption(NO_TRANSLATION_LABEL, "Japanese")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(consentTitle(translatorInfo.name))
             onNodeWithText(consentScope(translatorInfo.name, listOf(OnlineStep.Translation))).assertExists()
             click("Send")
             waitForText("[online ja] Good morning.")
-            click("← Back")
+            openTab(WorkTab.Source)
 
             click(AUDIO_CHOICE)
-            click("Choose audio file…")
+            click(CHOOSE_AUDIO_LABEL)
             waitForText("talk.wav", substring = true)
-            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
-            onNodeWithText(leavesDeviceNote(OnlineStep.Translation, translatorInfo.name)).assertExists()
+            onNodeWithText("Sends the text to ${translatorInfo.name}").assertExists()
 
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("[online ja] See you tomorrow.")
             onNodeWithText(consentTitle(translatorInfo.name)).assertDoesNotExist()
-            onNodeWithText(HEARD_HERE_LINE).assertExists()
             onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            openTab(WorkTab.Text)
+            onNodeWithText(HEARD_HERE_LINE, substring = true).assertExists()
             assertEquals(2, online.calls)
         }
 
@@ -199,11 +199,9 @@ class OnlineTranslationClickThroughTest {
             click(onlineLabel(translatorInfo.name))
             backHome()
 
-            click(TYPE_TEXT_LABEL)
-            click(AUTO_DETECT_LABEL)
-            click("English")
-            click(NO_TRANSLATION_LABEL)
-            click("Japanese")
+            openTab(WorkTab.Text)
+            chooseOption(AUTO_DETECT_LABEL, "English")
+            chooseOption(NO_TRANSLATION_LABEL, "Japanese")
             onNode(hasSetTextAction()).performTextInput("My own words.")
             waitForText("My own words.")
             click(TRANSLATE_LABEL)

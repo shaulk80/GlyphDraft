@@ -5,6 +5,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.util.Log
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.LoggingOcrEngine
@@ -31,17 +32,19 @@ import com.glyphdraft.ui.PreviewDecoder
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.SpeechInput
+import com.glyphdraft.ui.state.workToKeep
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
  * Composition root on Android. It outlives the activity, so the screen state survives rotation; the activity
- * only attaches its picker launchers to the two bridges.
+ * only attaches its picker launchers to the two bridges. When the system closes the app in the background, the text and the
+ * translation come back through [savedState] (decision 0061).
  *
  * The data folder is the app-private `filesDir`: models in `models/`, the log file in `logs/`. Messages go to logcat
  * (the smoke test reads it) and to the log file.
  */
-class MainViewModel(application: Application) : AndroidViewModel(application) {
+class MainViewModel(application: Application, savedState: SavedStateHandle) : AndroidViewModel(application) {
     /** The picker of images and of audio; the input is the MIME type to offer. */
     val openBridge = ResultBridge<String, Uri>()
     val saveBridge = ResultBridge<String, Uri>()
@@ -77,6 +80,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             LoggingSpeechRecognizer(hearing, recognizer.id, ::logRecognition)
         }
 
+    private val workKeeper = WorkKeeper(savedState, ::logRecognition)
+
     val controller =
         AppController(
             scope = viewModelScope,
@@ -103,9 +108,12 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     LoggingSpeechRecognizer(engine.speech, log = ::logRecognition),
                     onlineSpeech,
                 ),
+            keptWork = workKeeper.kept(),
         )
 
     init {
+        workKeeper.keep { controller.state.value.workToKeep() }
+
         // Frees the space of models that an earlier version downloaded and this one replaced.
         viewModelScope.launch {
             when (val outcome = engine.removeRetiredModels()) {

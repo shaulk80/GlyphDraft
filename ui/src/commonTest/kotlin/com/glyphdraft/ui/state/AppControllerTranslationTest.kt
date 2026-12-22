@@ -120,7 +120,7 @@ class AppControllerTranslationTest {
             assertEquals(listOf(Triple("hello", Language.English, Language.German)), translator.calls)
             assertEquals("[de] hello", state.session.translation?.text)
             assertEquals(sample, state.session.result)
-            assertEquals(Screen.Result, state.screen)
+            assertEquals(WorkTab.Translation, state.tab)
             assertEquals(Activity.Idle, state.activity)
             assertNull(state.installPrompt)
         }
@@ -257,7 +257,7 @@ class AppControllerTranslationTest {
         }
 
     @Test
-    fun translateOnTheResultScreenUsesTheTargetChosenThere() =
+    fun translateUsesTheTargetThatIsChosenAfterTheReading() =
         runTest {
             val controller = controllerWithImage(target = null)
             controller.recognize()
@@ -299,7 +299,7 @@ class AppControllerTranslationTest {
             assertEquals(Activity.Idle, state.activity)
             assertEquals(sample, state.session.result)
             assertNull(state.session.translation)
-            assertEquals(Screen.Result, state.screen)
+            assertEquals(WorkTab.Translation, state.tab)
         }
 
     @Test
@@ -342,38 +342,6 @@ class AppControllerTranslationTest {
             assertEquals("Choose a language under \"Translate into\", then translate again.", controller.state.value.notice?.text)
             assertEquals(Activity.Idle, controller.state.value.activity)
             assertEquals(0, translator.calls.size)
-        }
-
-    @Test
-    fun theResultOpensAgainFromHomeWithItsTranslation() =
-        runTest {
-            val controller = controllerWithImage(Language.German)
-            controller.recognizeAndTranslate()
-            advanceUntilIdle()
-            val before = controller.state.value.session
-            controller.back()
-            controller.openResult()
-
-            assertEquals(listOf(Screen.Home, Screen.Result), controller.state.value.backStack)
-            assertEquals(before, controller.state.value.session)
-        }
-
-    @Test
-    fun theResultDoesNotOpenWhileAnotherFileIsRead() =
-        runTest {
-            val controller = controllerWithImage(target = null)
-            controller.recognize()
-            advanceUntilIdle()
-            controller.back()
-            engine.gate = CompletableDeferred()
-            controller.recognize()
-            runCurrent()
-
-            controller.openResult()
-
-            assertEquals(Screen.Home, controller.state.value.screen)
-            engine.gate?.complete(Unit)
-            advanceUntilIdle()
         }
 
     @Test

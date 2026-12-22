@@ -194,7 +194,7 @@ class AppControllerTest {
         }
 
     @Test
-    fun recognizeSendsLanguageHintAndOpensResult() =
+    fun recognizeSendsLanguageHintAndOpensTheText() =
         runTest {
             val cases = listOf<Language?>(null, Language.Russian)
 
@@ -207,7 +207,7 @@ class AppControllerTest {
 
                 assertEquals(hint, engine.lastHint)
                 assertEquals(sample, controller.state.value.session.result)
-                assertEquals(Screen.Result, controller.state.value.screen)
+                assertEquals(WorkTab.Text, controller.state.value.tab)
             }
         }
 
@@ -331,7 +331,7 @@ class AppControllerTest {
         }
 
     @Test
-    fun backKeyCancelsRecognitionThenGoesBackAndIsNotHandledOnHome() =
+    fun backKeyCancelsRecognitionThenGoesToTheSourceAndIsNotHandledThere() =
         runTest {
             val controller = controllerWithImage()
             assertEquals(false, controller.state.value.handlesBack)
@@ -343,7 +343,12 @@ class AppControllerTest {
             controller.handleBack()
             advanceUntilIdle()
             assertEquals(Activity.Idle, controller.state.value.activity)
-            assertEquals(Screen.Home, controller.state.value.screen)
+            assertEquals(WorkTab.Text, controller.state.value.tab)
+
+            assertEquals(true, controller.state.value.handlesBack)
+            controller.handleBack()
+            assertEquals(WorkTab.Source, controller.state.value.tab)
+            assertEquals(false, controller.state.value.handlesBack)
 
             controller.openSettings()
             assertEquals(true, controller.state.value.handlesBack)
@@ -510,7 +515,7 @@ class AppControllerTest {
             assertEquals(setOf("eslav"), state.installedPackIds)
             assertNull(state.installPrompt)
             assertEquals(sample, state.session.result)
-            assertEquals(Screen.Result, state.screen)
+            assertEquals(WorkTab.Text, state.tab)
             assertEquals(Activity.Idle, state.activity)
         }
 
