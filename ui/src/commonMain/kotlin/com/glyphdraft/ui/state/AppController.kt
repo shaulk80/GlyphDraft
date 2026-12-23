@@ -546,6 +546,11 @@ class AppController(
         mutableState.update { it.copy(optionsOpen = open) }
     }
 
+    /** Shows the file above the text of a phone, or folds it away. */
+    fun showStrip(open: Boolean) {
+        mutableState.update { it.copy(stripOpen = open) }
+    }
+
     /** Opens Settings at [page]; null for their start, the first tab or the phone's list of pages. */
     fun openSettings(page: SettingsPage? = null) {
         mutableState.update { it.openingSettings(page) }

@@ -44,7 +44,6 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.WorkTab
 import com.glyphdraft.ui.studio.PageLines
-import com.glyphdraft.ui.studio.TextPane
 import com.glyphdraft.ui.studio.TranslationPane
 
 internal const val SETTINGS_LABEL = "Settings"
@@ -163,7 +162,7 @@ private fun SelectedTab(
             val whole = Modifier.fillMaxSize()
             when (state.tab) {
                 WorkTab.Source -> SourceTab(state, controller, preview, sound, low, whole)
-                WorkTab.Text -> TextPane(state, controller, lines, whole, typing)
+                WorkTab.Text -> TextTab(state, controller, preview, sound, lines, low, typing, whole)
                 WorkTab.Translation -> TranslationPane(state, controller, whole)
             }
         }
