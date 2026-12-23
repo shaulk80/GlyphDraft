@@ -65,7 +65,7 @@ fun App(
             } else if (state.screen == Screen.Home) {
                 PhoneWorkspace(state, controller, preview, sound)
             } else {
-                PhonePage(state, controller, version, camera)
+                PhonePage(state, controller, version, camera, previews)
             }
             InstallDialog(state, controller)
             RemoveDialog(state, controller)
@@ -78,7 +78,13 @@ fun App(
 /** What a phone opens over Home, with the way back to it: Settings and the camera. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PhonePage(state: AppState, controller: AppController, version: String, camera: CameraHost?) {
+private fun PhonePage(
+    state: AppState,
+    controller: AppController,
+    version: String,
+    camera: CameraHost?,
+    previews: PreviewDecoder?,
+) {
     Scaffold(
         topBar = {
             TopAppBar(
@@ -93,7 +99,7 @@ private fun PhonePage(state: AppState, controller: AppController, version: Strin
             // The preview fills the screen and does not scroll.
             Box(Modifier.padding(padding).consumeWindowInsets(padding).fillMaxSize()) {
                 if (camera != null) {
-                    CameraStep(state, controller, camera)
+                    CameraStep(state, controller, camera, previews)
                 }
             }
             return@Scaffold

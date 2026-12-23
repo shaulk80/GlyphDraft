@@ -60,7 +60,7 @@ class MainViewModel(application: Application, savedState: SavedStateHandle) : An
     val player: AudioPlayer = AndroidAudioPlayer(application, ::logRecognition)
 
     /** What the camera screen draws. */
-    val camera: CameraHost = AndroidCameraHost(previews)
+    val camera: CameraHost = AndroidCameraHost()
 
     private val audioDecoder = AndroidAudioDecoder()
 
