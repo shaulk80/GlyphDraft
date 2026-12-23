@@ -4,13 +4,13 @@ Updated: 2026-12-23. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen on the computer, correcting the text). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M11 are done; the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`):** part 1 (tasks 1 to 9: the shared base and the PC, decisions 0054 to 0060) is released in 0.9.0. The owner's hand test and the re-test of its fixes passed 2026-12-21 (`docs/manual/m11.md`: Windows, phone, Linux in WSL). Since then one consent for each AI service covers all data (0060). The mock-up for both platforms is `docs/mockups/m11/index.html`.
+**M11 (studio UI for PC and phone, `docs/plan.md`):** part 1 (decisions 0054 to 0060) is released in 0.9.0, part 2, the phone (PRs #174 to #177, decisions 0061 to 0063), in 0.10.0. The owner's hand tests and the re-tests of their fixes passed (`docs/manual/m11.md`). The mock-up for both platforms is `docs/mockups/m11/index.html`.
 
 ## Next
 
-**M11 part 2, the phone (`v0.10.0`):** task 10 is merged (PR #174, decision 0061). Task 11, the image strip or small player above the text, is merged (PR #175, decision 0062). Task 12: the smoke script checks the strip, the README describes the new phone, the checklist is part 2 of `docs/manual/m11.md`. The owner's phone test passed 2026-12-23 with three findings, fixed by decision 0063. Next: re-test section S of `docs/manual/m11.md`, then `/release 0.10.0`.
+Close M11 in `docs/plan.md` and plan M12 (batch).
 
 ## Known limits and accepted findings
 

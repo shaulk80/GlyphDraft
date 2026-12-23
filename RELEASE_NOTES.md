@@ -1,5 +1,62 @@
 # Release notes
 
+## 0.10.0 (the new screen on the phone)
+
+The phone now works like the computer since 0.9.0: the source, the text and the translation are tabs of one screen. How well the app reads, listens and translates did not change, and neither did the screen on Windows and Linux.
+
+- **Three tabs on the phone:** "Source", "Text" and "Translation" take the place of the Home and Result screens. Recognizing or translating opens the tab it fills, which shows a progress circle while it works. The buttons of the open tab stay at the bottom.
+- **The languages are on one line** at the top, which also says what leaves the phone. Tap it for the options.
+- **The file is above the text.** The picture or a small audio player stays in view while you check and correct the text, also with the keyboard open; on a phone on its side it is left of the text. You can listen while you read.
+- **Typing:** while the keyboard is open, "Done" and "Translate" are above the text.
+- **A taken photo can be zoomed and dragged** before "Use photo", to check that small writing is sharp.
+- **Your text is kept when Android closes the app in the background,** with your changes, the translation and the languages. The picture or audio is not: the app names the file to choose again.
+- Windows (x64): zip, unpack and run `GlyphDraft.exe`.
+- Linux (x64): tar.gz, unpack and run `bin/GlyphDraft`. Playing audio needs the ALSA library (`libasound2`), which desktop systems usually have.
+- Android: APK, signed with the project's own key; it installs over 0.9.0.
+
+**Not signed (Windows and Linux).** Windows SmartScreen shows "Windows protected your PC": choose "More info", then "Run anyway". Verify downloads with `SHA256SUMS.txt`. Privacy details: see the README.
+
+Known limitations:
+
+- The text, your changes and the translation are not kept after you close the app: save them.
+- Android, when the system closes the app in the background: the image or audio has to be chosen again, and undo steps and a running step are lost. A very long text (above 256 KB compressed) is not kept. Tried on one phone only.
+- One file at a time. A picture dragged out of a browser may not open: save it first.
+- The places of the dividers are not kept after the app closes.
+- Linux: in WSL the window is sometimes black after the start; maximize it (#168). Not checked on a native Linux desktop.
+- Linux: the window shows a generic icon in its corner (#30).
+- Audio on Windows and Linux: WAV and MP3 only, and no MP3 below 32 kHz.
+- Online reading: for a picture with no text but some texture, Claude can answer with a sentence ("I can't read any text in this image ..."), which is shown as the text and translated (#154). OpenAI and Gemini say "No text was found". A dark photo with more in it than plain noise is still sent, and a model may make up text for it.
+- Online speech: Gemini refused a one-hour file with a free key (cause unknown; OpenAI took 2 minutes). The services were not measured on a conversation, several speakers, music with speech or a poor microphone, and OpenAI read one noisy Hebrew recording wrong.
+- Online speech with Gemini: the service is sometimes too busy to answer, and once left out part of a recording in our test. A free key allows 300 requests a day.
+- Nothing online was measured on a phone. Prices are list prices counted from the tokens used, not from a bill.
+- A page with short lines (such as opening hours) can lose its lines in translation, with every model.
+- Online reading with Haiku: handwritten Hebrew is read badly, and about 4 in 10 of its Hebrew words were not on the page. The note in Settings says so.
+- Online reading with Sonnet: weaker than Opus on handwritten Hebrew and on corrections. Printed pages were not measured with Sonnet or Haiku.
+- Online translation with Sonnet or Opus is slower and costs much more than with Haiku, with little gain; a long text can take half a minute.
+- Online translation needs the network and your own API key. A translation you cancel may still finish on the server and be billed.
+- Online translation: an instruction written in the text is translated, not obeyed. This held in the tests, but it is not a guarantee.
+- Hebrew read on your device: numbers can lose digits (30 read as 0) and parts of lines can be lost (#125). Some single Latin letters are still read wrong. Check against the page.
+- Camera: the photo is turned the way the screen is turned. With the phone held flat over a page and sideways it comes out on its side, and a page on its side is not read well: press "Turn" before you recognize it.
+- Camera: a bright reflection over the text loses some of it, and handwriting needs good light.
+- Camera: there is no live reading of the camera picture.
+- Audio on your device: **sentences can be missing** without any sign in the text, mainly with the smaller model. Use the more accurate one where every sentence matters.
+- Audio on your device: noise or music without speech can give made-up words (#93).
+- Audio on your device: auto-detect often fails for Hebrew; your Hebrew may come out as nonsense in another language. Choose "Hebrew" yourself, or use online speech recognition.
+- Audio: where Japanese or Chinese text has a long stretch without a full stop, its translation can drop parts of it.
+- Audio: files only (no recording from a microphone), no timestamps; the text appears only at the end.
+- Audio: a cut-off WAV or MP3 file gives the text of the part that is there, without a warning.
+- Audio on Android: keep the app open and the screen on. On a real phone the work paused with the screen off, and a phone with little free memory may close the app, above all with the more accurate model.
+- Handwriting read on your device: Russian cursive is read with many mistakes, and handwritten Hebrew is mostly nonsense; mistakes carry into the translation. Use an online reader for these, or compare the text with the picture and correct it. The app does not offer the online reader for every poor reading (not for Russian cursive).
+- The "This text looks wrong" card does not mention handwriting.
+- Translation on your device: a handwritten sentence over two lines can be translated in two halves and lose its sense.
+- Translation on your device can be slow on a phone: a book page from Hebrew into Russian took about 45 seconds (online: about 3 seconds).
+- Translation on your device makes mistakes; check what matters. It is good between English and German, French, Spanish and Russian, and weaker for Chinese as a target and for everything with Hebrew (not for sensitive documents). Translation into Hebrew can lose text, such as a phone number.
+- Translation on your device: a page in two languages is translated as if it were in one; crop the image to one language if that matters.
+- Columns of tables are not restored.
+- A wrong language choice is not corrected: the card warns, but the text stays as read.
+- Android: the sort order of the open-file dialog is not kept.
+- Android is tested on an emulator and one phone (Redmi Note 11, Android 13).
+
 ## 0.9.0 (one screen on the computer, correcting the text)
 
 On Windows and Linux the source, the text and the translation are now on one screen, and on every system you can correct the text, translate it again and write a text of your own. How well the app reads, listens and translates did not change. The phone keeps its two screens for now; its new layout is planned for 0.10.0.
