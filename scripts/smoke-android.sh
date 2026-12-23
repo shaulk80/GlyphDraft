@@ -162,6 +162,7 @@ check_camera_question() {
   echo "Camera question: every answer led to its screen"
 }
 
+has_photo=false
 if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   echo "The emulator has a camera: checking the camera screen"
   check_camera_question
@@ -183,6 +184,7 @@ if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   expect_text "100 %" "The photo was not turned"
 
   echo "Camera screen: a photo was taken, is on Home, and was zoomed and turned"
+  has_photo=true
 else
   echo "The emulator has no camera: checking that Home hides the Take photo button"
   if screen_text | grep -q 'text="Take photo"'; then
@@ -278,6 +280,82 @@ tap_text_field() {
   adb shell input tap $(( ($1 + $3) / 2 )) $(( ($2 + $4) / 2 ))
 }
 
+# Left, top, right and bottom of the first element whose attributes match (a regular expression); empty without one.
+element_bounds() {
+  screen_text | grep -o "$1[^>]*bounds=\"[^\"]*\"" | head -n 1 | grep -o 'bounds=.*' | tr -c '0-9' ' ' || true
+}
+
+field_bounds() {
+  element_bounds 'class="android.widget.EditText"'
+}
+
+# One number of field_bounds: 1 left, 2 top.
+field_edge() {
+  field_bounds | awk -v edge="$1" '{ print $edge }'
+}
+
+keyboard_shown() {
+  adb shell dumpsys input_method | grep -q 'mInputShown=true'
+}
+
+# The file above the text (M11, decision 0062): the Text tab has it under its name, the line with the name folds it away
+# and unfolds it, it stays while the keyboard is open, and a phone on its side has it left of the text.
+check_strip() {
+  open_tab 'Text'
+  expect_text 'photo\.jpg' "The Text tab does not show the photo above the text"
+
+  local open_top folded_top
+  open_top="$(field_edge 2)"
+  tap_text 'photo.jpg'
+  sleep 1
+  folded_top="$(field_edge 2)"
+  if [ -z "$open_top" ] || [ -z "$folded_top" ] || [ "$folded_top" -ge "$open_top" ]; then
+    fail_on_screen "Folding the photo does not give its room to the text ($open_top, then $folded_top)"
+  fi
+
+  tap_text 'photo.jpg'
+  sleep 1
+  if [ "$(field_edge 2)" != "$open_top" ]; then
+    fail_on_screen "The photo does not unfold again"
+  fi
+
+  tap_text_field || fail_on_screen "The text field cannot be tapped below the photo"
+  sleep 2
+  if keyboard_shown; then
+    expect_text 'photo\.jpg' "The photo is not there while the keyboard is open"
+    hide_keyboard
+    echo "Strip: stays with the keyboard open"
+  else
+    echo "Strip: the device shows no keyboard, so that was not checked"
+  fi
+
+  check_strip_sideways
+  open_tab 'Source'
+  echo "Strip: folded and unfolded"
+}
+
+check_strip_sideways() {
+  local auto_rotate
+  auto_rotate="$(adb shell settings get system accelerometer_rotation | tr -d '\r')"
+  adb shell settings put system accelerometer_rotation 0
+  adb shell settings put system user_rotation 1
+  sleep 3
+
+  expect_text 'photo\.jpg' "A phone on its side does not show the photo with the text"
+  local line field
+  line="$(element_bounds 'text="photo\.jpg"' | awk '{ print $3 }')"
+  field="$(field_edge 1)"
+  if [ -z "$line" ] || [ -z "$field" ] || [ "$line" -gt "$field" ]; then
+    fail_on_screen "On a phone on its side the photo is not left of the text ($line, $field)"
+  fi
+
+  adb shell settings put system user_rotation 0
+  adb shell settings put system accelerometer_rotation "$auto_rotate"
+  sleep 3
+  expect_text 'photo\.jpg' "The photo is gone after the phone was turned back"
+  echo "Strip: left of the text on a phone on its side"
+}
+
 # A text of the user's own (M11, decisions 0054 and 0061): the Text tab has an empty text field, what is typed there is the
 # user's own text, stays while another tab shows, and "Clear" empties it. Nothing is translated, so nothing is sent.
 check_own_text() {
@@ -315,6 +393,11 @@ check_kept_text() {
   fi
 
   adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+  # The notice goes by itself, so it is looked for first.
+  if [ "$has_photo" = true ]; then
+    expect_text '[^"]*Choose photo\.jpg again[^"]*' "No notice asks for the file after the system closed the app"
+  fi
+
   expect_text 'Good day' "The text is lost after the system closed the app in the background"
   after="$(adb shell pidof "$APP_ID" | tr -d '\r')"
   if [ "$before" = "$after" ]; then
@@ -323,6 +406,12 @@ check_kept_text() {
 
   echo "Own text: there again after the system closed the app"
 }
+
+if [ "$has_photo" = true ]; then
+  check_strip
+else
+  echo "No photo, so no file for the strip above the text"
+fi
 
 check_own_text
 
