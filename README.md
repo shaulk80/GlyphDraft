@@ -43,9 +43,9 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 ## The screen on a phone
 
 - **Three tabs.** "Source" has the choice between image and audio, "Choose image…" or "Choose audio…", "Take photo" (Android) and the picture or the player. "Text" has the text, "Translation" the translation. Recognizing or translating opens the tab it fills.
-- **The buttons stay at the bottom**: "Recognize" and "Recognize + translate" under "Source", "Translate" or "Copy translation" under the other two, and "Cancel" while a step runs.
+- **The buttons stay at the bottom**: "Recognize" and "Recognize + translate" under "Source", "Translate" or "Copy translation" under the other two, and "Cancel" while a step runs. The tab that is being filled shows a progress circle in place of its old words.
 - **The line with the languages** at the top says from which language into which, and what leaves the phone. Tap it for the options; Back folds them.
-- **The file above the text.** The "Text" tab shows the picture or the player that the text is checked against; tap the line with its name to fold it away. It stays while the keyboard is open, and a phone on its side has it left of the text. A text read from another file than the chosen one has none. The picture starts with the whole page: zoom with two fingers to see small writing.
+- **The file above the text.** The "Text" tab shows the picture or the player that the text is checked against; tap the line with its name to fold it away. It stays while the keyboard is open (there "Done" puts the keyboard away and "Translate" translates, both above the text), and a phone on its side has it left of the text. A text read from another file than the chosen one has none. The picture starts with the whole page: zoom with two fingers to see small writing.
 - **When Android closes the app in the background** to free memory, the text with your changes and the translation are there when you come back. The picture or audio is not: choose it again.
 
 ## Handwriting
@@ -219,7 +219,7 @@ Off by default. It is far better than the models on your device, above all in He
 
 ## Camera
 
-On Android, choose "Take photo" on the Home screen. The phone asks for the camera the first time, not before. Tap to focus, pinch to zoom, and use "Light" in a dim room (on a camera with a flash). After "Capture" you see the photo and choose "Use photo" or "Retake"; a used photo is then read like a chosen picture, with the same languages, translation, online reader, copy and save. If the app doubts what it read from a photo, it offers "Retake photo". There is no live reading of the camera picture, and the Windows and Linux apps do not use a webcam. The app does not save the photo and does not add it to your gallery: it is gone when you close the app.
+On Android, choose "Take photo" on the Home screen. The phone asks for the camera the first time, not before. Tap to focus, pinch to zoom, and use "Light" in a dim room (on a camera with a flash). After "Capture" you see the photo, zoom it with two fingers to check that it is sharp, and choose "Use photo" or "Retake"; a used photo is then read like a chosen picture, with the same languages, translation, online reader, copy and save. If the app doubts what it read from a photo, it offers "Retake photo". There is no live reading of the camera picture, and the Windows and Linux apps do not use a webcam. The app does not save the photo and does not add it to your gallery: it is gone when you close the app.
 
 **What a photo costs in quality.** Measured on photos of test pages taken with one phone's own camera app, not through this app, against a scan (print) or a well-lit photo (handwriting) of the same text:
 

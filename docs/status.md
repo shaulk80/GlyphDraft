@@ -10,7 +10,7 @@ M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen
 
 ## Next
 
-**M11 part 2, the phone (`v0.10.0`):** task 10 is merged (PR #174, decision 0061). Task 11, the image strip or small player above the text, is merged (PR #175, decision 0062). Task 12: the smoke script checks the strip, the README describes the new phone, the checklist is part 2 of `docs/manual/m11.md`. Next is the owner's hand test on the phone, then `/release 0.10.0`.
+**M11 part 2, the phone (`v0.10.0`):** task 10 is merged (PR #174, decision 0061). Task 11, the image strip or small player above the text, is merged (PR #175, decision 0062). Task 12: the smoke script checks the strip, the README describes the new phone, the checklist is part 2 of `docs/manual/m11.md`. The owner's phone test passed 2026-12-23 with three findings, fixed by decision 0063. Next: re-test section S of `docs/manual/m11.md`, then `/release 0.10.0`.
 
 ## Known limits and accepted findings
 
