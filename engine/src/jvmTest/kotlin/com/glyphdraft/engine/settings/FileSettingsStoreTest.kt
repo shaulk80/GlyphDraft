@@ -31,6 +31,7 @@ class FileSettingsStoreTest {
                     Settings(ThemeMode.System, Language.Russian),
                     Settings(ThemeMode.System, null, Language.English),
                     Settings(ThemeMode.Dark, Language.Hebrew, Language.Russian),
+                    Settings(appLanguage = "he"),
                     Settings(onlineReader = "anthropic"),
                     Settings(onlineReader = "anthropic", serviceConsents = setOf("anthropic")),
                     // The consent stays when the user goes back to working on the device.
@@ -62,6 +63,8 @@ class FileSettingsStoreTest {
                     "theme=Dark\ndefaultLanguage=xx\nfutureKey=1\n" to Settings(ThemeMode.Dark, null),
                     "theme=Purple\ndefaultLanguage=he\n" to Settings(ThemeMode.System, Language.Hebrew),
                     "theme=Light\ndefaultLanguage=\\uZZZZ\n" to Settings(),
+                    "appLanguage= ru \n" to Settings(appLanguage = "ru"),
+                    "appLanguage=\n" to Settings(),
                     "defaultTarget=ru\n" to Settings(defaultTarget = Language.Russian),
                     "defaultLanguage=he\ndefaultTarget=xx\n" to Settings(defaultLanguage = Language.Hebrew),
                     "onlineReader=anthropic\n" to Settings(onlineReader = "anthropic"),

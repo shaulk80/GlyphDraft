@@ -656,6 +656,12 @@ class AppController(
         mutableState.update { it.copy(notice = null) }
     }
 
+    /** The language of the app's own texts, by its code. */
+    fun setAppLanguage(code: String) {
+        mutableState.update { it.copy(settings = it.settings.copy(appLanguage = code)) }
+        persistSettings()
+    }
+
     fun setTheme(theme: ThemeMode) {
         mutableState.update { it.copy(settings = it.settings.copy(theme = theme)) }
         persistSettings()

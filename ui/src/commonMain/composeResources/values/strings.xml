@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Every text of the app, in English. Another language is a values-<code>/strings.xml with the same names. -->
+    <string name="language_name">English</string>
+    <string name="app_language_title">App language</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_general">General</string>
+    <string name="settings_reading">Reading</string>
+    <string name="settings_speech">Speech</string>
+    <string name="settings_translation">Translation</string>
+    <string name="settings_api_keys">API keys</string>
+    <string name="settings_about">About</string>
+    <string name="theme_title">Theme</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_summary">Theme: %1$s, %2$s → %3$s</string>
+    <string name="start_languages_title">Start with these languages</string>
+    <string name="start_languages_note">What you choose on the main screen counts until the app is closed.</string>
+    <string name="start_text_language">Language of the text</string>
+    <string name="start_translate_into">Translate into</string>
+</resources>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="language_name">Русский</string>
+    <string name="app_language_title">Язык приложения</string>
+    <string name="settings_title">Настройки</string>
+    <string name="settings_general">Общие</string>
+    <string name="settings_reading">Чтение</string>
+    <string name="settings_speech">Речь</string>
+    <string name="settings_translation">Перевод</string>
+    <string name="settings_api_keys">API-ключи</string>
+    <string name="settings_about">О программе</string>
+    <string name="theme_title">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
+    <string name="theme_summary">Тема: %1$s, %2$s → %3$s</string>
+    <string name="start_languages_title">Начинать с этих языков</string>
+    <string name="start_languages_note">Выбранное на главном экране действует до закрытия приложения.</string>
+    <string name="start_text_language">Язык текста</string>
+    <string name="start_translate_into">Переводить на</string>
+</resources>

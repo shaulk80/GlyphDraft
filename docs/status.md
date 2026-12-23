@@ -10,7 +10,7 @@ M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Next: task 1, the string resources and the language setting. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Next: task 2, the screen texts. Batch is now M13.
 
 ## Known limits and accepted findings
 

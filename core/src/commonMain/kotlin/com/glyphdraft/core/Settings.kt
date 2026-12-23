@@ -31,6 +31,8 @@ data class Settings(
     val speechModel: String? = null,
     /** [OnlineRecognizer.id] of the service that writes down speech; null means it is heard on the device. */
     val onlineRecognizer: String? = null,
+    /** The code of the language the app's own texts are in; one that the app has no texts for means English. */
+    val appLanguage: String = "en",
 )
 
 /**
