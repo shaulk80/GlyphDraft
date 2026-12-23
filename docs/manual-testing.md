@@ -2,7 +2,7 @@
 
 Steps for the owner to click through the app. Automated tests cover the logic and a scripted desktop click-through of the screens with fake pickers (`.\gradlew jvmTest :desktopApp:test testAndroidHostTest`); this file covers what only a person can judge: the real file dialogs, the look and feel, the layout at different sizes.
 
-Status of this file: written during M1; the desktop part was rewritten for the one screen of M11 (2026-12-19), the Android part changes with M11 tasks 10 to 12. The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`, the one for online translation `m7.md`, the one for the choice of the Claude model `m8.md`, the one for online speech recognition `m9.md`, the one for reading and translating with OpenAI and Gemini `m10.md`, the one for the studio screen on the PC `m11.md`. Update the "Known gaps" list as tasks land.
+Status of this file: written during M1; the desktop part was rewritten for the one screen of M11 (2026-12-19), the Android part for the phone with its tabs (2026-12-23). The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`, the one for online translation `m7.md`, the one for the choice of the Claude model `m8.md`, the one for online speech recognition `m9.md`, the one for reading and translating with OpenAI and Gemini `m10.md`, the one for the studio screen on the PC `m11.md`. Update the "Known gaps" list as tasks land.
 
 While reviewing, write down every change you want (wording, layout, flow, missing screen). Each one is then done or filed as a GitHub issue.
 
@@ -110,7 +110,7 @@ $sdk = "C:\Users\Admin\AppData\Local\Android\Sdk"
 |---|---|
 | Start the app | Status bar clock and icons are dark on the light background (this was a bug in v0.0.1) |
 | Switch Settings → General → Dark | Status bar icons turn light |
-| Tap "Choose image…" | The system photo picker opens (on some devices the document picker). Choose a photo and confirm; the card shows its name and size. The name may be the provider's own (for example `35.png`), not the original file name. Cancel (Back key or X) changes nothing and shows no message |
+| On the tab Source tap "Choose image…" | The system photo picker opens (on some devices the document picker). Choose a photo and confirm; it shows with its name and size. The name may be the provider's own (for example `35.png`), not the original file name. Cancel (Back key or X) changes nothing and shows no message |
 | Tap "Recognize" | The tab Text opens with the text and the tag of its language |
 | Tap "Copy" | Banner "Copied to the clipboard."; Android shows its clipboard preview |
 | Tap "Save" | The system "save" screen opens with the suggested name `<image name>.txt`. Save: banner "Saved." and the file contains the text (UTF-8). Cancel with the Back key: no banner |
@@ -118,6 +118,7 @@ $sdk = "C:\Users\Admin\AppData\Local\Android\Sdk"
 | Tap the line with the languages | The options unfold below it and the tabs move down; the buttons at the bottom stay. "Recognize" folds them again |
 | Tap into the text | Above the keyboard only the title, the tabs and the text show |
 | Change the text, press Home, run `& "$sdk\platform-tools\adb.exe" shell am kill com.glyphdraft.app`, open the app again | The text with the change and the translation are there; a notice names the file to choose again |
+| On the tab Text with a file chosen | The picture or the player is above the text; the line with its name folds it away; on its side the phone has it left of the text |
 | Rotate the device in each tab (also while the picker or the save screen is open) | Nothing is lost: same tab, image, language and text. A result chosen in the picker after rotating still arrives |
 | Check the top and bottom edges | Content is not hidden under the status bar or the gesture bar |
 | Try a small and a large phone, and a tablet if you have one | Layout stays readable |
