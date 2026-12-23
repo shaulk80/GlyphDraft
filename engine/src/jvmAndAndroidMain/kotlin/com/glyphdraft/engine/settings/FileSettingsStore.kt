@@ -73,6 +73,7 @@ class FileSettingsStore(
     private fun parse(stored: Properties): Settings {
         val theme = ThemeMode.entries.firstOrNull { it.name == stored.getProperty(THEME) } ?: ThemeMode.System
         return Settings(
+            appLanguage = stored.getProperty(APP_LANGUAGE)?.trim()?.takeIf { it.isNotEmpty() } ?: Settings().appLanguage,
             theme = theme,
             defaultLanguage = language(stored, DEFAULT_LANGUAGE),
             defaultTarget = language(stored, DEFAULT_TARGET),
@@ -125,6 +126,7 @@ class FileSettingsStore(
     private fun serialize(settings: Settings): Properties {
         val stored = Properties()
         stored.setProperty(THEME, settings.theme.name)
+        stored.setProperty(APP_LANGUAGE, settings.appLanguage)
         settings.defaultLanguage?.let { stored.setProperty(DEFAULT_LANGUAGE, it.code) }
         settings.defaultTarget?.let { stored.setProperty(DEFAULT_TARGET, it.code) }
         settings.onlineReader?.let { stored.setProperty(ONLINE_READER, it) }
@@ -153,6 +155,7 @@ class FileSettingsStore(
 
     private companion object {
         const val THEME = "theme"
+        const val APP_LANGUAGE = "appLanguage"
         const val DEFAULT_LANGUAGE = "defaultLanguage"
         const val DEFAULT_TARGET = "defaultTarget"
         const val ONLINE_READER = "onlineReader"

@@ -11,12 +11,20 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ThemeMode
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.app_language_title
+import com.glyphdraft.ui.resources.start_languages_note
+import com.glyphdraft.ui.resources.start_languages_title
+import com.glyphdraft.ui.resources.start_text_language
+import com.glyphdraft.ui.resources.start_translate_into
+import com.glyphdraft.ui.resources.theme_dark
+import com.glyphdraft.ui.resources.theme_light
+import com.glyphdraft.ui.resources.theme_system
+import com.glyphdraft.ui.resources.theme_title
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
-
-internal const val START_LANGUAGES_TITLE = "Start with these languages"
-
-internal const val START_LANGUAGES_NOTE = "What you choose on the main screen counts until the app is closed."
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 internal const val ABOUT_APP = "Reads text from images and speech, and translates it."
 
@@ -42,16 +50,32 @@ internal fun SettingsBlock(title: String, content: @Composable () -> Unit) {
     }
 }
 
-/** The theme, and the languages the app starts with; changing one also chooses it on the Home screen. */
+internal fun nameOf(theme: ThemeMode): StringResource =
+    when (theme) {
+        ThemeMode.System -> Res.string.theme_system
+        ThemeMode.Light -> Res.string.theme_light
+        ThemeMode.Dark -> Res.string.theme_dark
+    }
+
+/**
+ * The app's own language, the theme, and the languages the app starts with; changing one of these also chooses it on the
+ * Home screen.
+ */
 @Composable
 internal fun GeneralSettings(state: AppState, controller: AppController) {
-    SettingsBlock("Theme") {
-        for (mode in ThemeMode.entries) {
-            RadioOption(mode.name, selected = state.settings.theme == mode, onSelect = { controller.setTheme(mode) })
+    SettingsBlock(stringResource(Res.string.app_language_title)) {
+        val chosen = appLanguageOf(state.settings.appLanguage)
+        for (language in APP_LANGUAGES) {
+            RadioOption(language.ownName, selected = language == chosen, onSelect = { controller.setAppLanguage(language.code) })
         }
     }
-    SettingsBlock(START_LANGUAGES_TITLE) {
-        Text("Language of the text", style = MaterialTheme.typography.bodySmall)
+    SettingsBlock(stringResource(Res.string.theme_title)) {
+        for (mode in ThemeMode.entries) {
+            RadioOption(stringResource(nameOf(mode)), selected = state.settings.theme == mode, onSelect = { controller.setTheme(mode) })
+        }
+    }
+    SettingsBlock(stringResource(Res.string.start_languages_title)) {
+        Text(stringResource(Res.string.start_text_language), style = MaterialTheme.typography.bodySmall)
         LanguageDropdown(
             selected = state.settings.defaultLanguage,
             state = state,
@@ -59,7 +83,7 @@ internal fun GeneralSettings(state: AppState, controller: AppController) {
             onSelected = controller::setDefaultLanguage,
         )
         if (state.targets.isNotEmpty()) {
-            Text("Translate into", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(Res.string.start_translate_into), style = MaterialTheme.typography.bodySmall)
             TargetDropdown(
                 selected = state.settings.defaultTarget,
                 source = null,
@@ -68,7 +92,7 @@ internal fun GeneralSettings(state: AppState, controller: AppController) {
                 onSelected = controller::setDefaultTarget,
             )
         }
-        Text(START_LANGUAGES_NOTE, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(Res.string.start_languages_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 

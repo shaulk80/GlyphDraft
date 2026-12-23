@@ -28,6 +28,7 @@ import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.studio.StudioView
 import com.glyphdraft.ui.studio.StudioWindow
 import kotlinx.coroutines.Dispatchers
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * The whole UI, shared by the desktop and Android apps.
@@ -59,18 +60,20 @@ fun App(
     LaunchedEffect(sound) { sound.follow() }
     LaunchedEffect(sound, audible?.input) { sound.show(audible?.input) }
     GlyphDraftTheme(dark) {
-        Surface(modifier = Modifier.fillMaxSize()) {
-            if (state.layout == AppLayout.Pc) {
-                StudioWindow(state, controller, version, remember(preview, sound) { StudioView(preview, sound) }, fileDrop, onExit)
-            } else if (state.screen == Screen.Home) {
-                PhoneWorkspace(state, controller, preview, sound)
-            } else {
-                PhonePage(state, controller, version, camera, previews)
+        AppLocale(state.settings.appLanguage) {
+            Surface(modifier = Modifier.fillMaxSize()) {
+                if (state.layout == AppLayout.Pc) {
+                    StudioWindow(state, controller, version, remember(preview, sound) { StudioView(preview, sound) }, fileDrop, onExit)
+                } else if (state.screen == Screen.Home) {
+                    PhoneWorkspace(state, controller, preview, sound)
+                } else {
+                    PhonePage(state, controller, version, camera, previews)
+                }
+                InstallDialog(state, controller)
+                RemoveDialog(state, controller)
+                ReplaceDialog(state, controller)
+                ConsentDialog(state, controller)
             }
-            InstallDialog(state, controller)
-            RemoveDialog(state, controller)
-            ReplaceDialog(state, controller)
-            ConsentDialog(state, controller)
         }
     }
 }
@@ -88,7 +91,7 @@ private fun PhonePage(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.screen == Screen.Camera) "Take photo" else titleOf(state.settingsPage)) },
+                title = { Text(if (state.screen == Screen.Camera) "Take photo" else stringResource(titleOf(state.settingsPage))) },
                 navigationIcon = {
                     TextButton(onClick = controller::back, enabled = !state.busy) { Text("← Back") }
                 },

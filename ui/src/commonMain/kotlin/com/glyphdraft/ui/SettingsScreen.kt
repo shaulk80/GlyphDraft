@@ -33,6 +33,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.settings_about
+import com.glyphdraft.ui.resources.settings_api_keys
+import com.glyphdraft.ui.resources.settings_general
+import com.glyphdraft.ui.resources.settings_reading
+import com.glyphdraft.ui.resources.settings_speech
+import com.glyphdraft.ui.resources.settings_title
+import com.glyphdraft.ui.resources.settings_translation
+import com.glyphdraft.ui.resources.theme_summary
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -40,6 +49,8 @@ import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.offeredSettingsPages
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val TabsWidth: Dp = 210.dp
 private val NarrowTabsWidth: Dp = 132.dp
@@ -47,11 +58,15 @@ private val OverviewRowMinHeight: Dp = 64.dp
 private val TabShape = RoundedCornerShape(10.dp)
 private val PageShape = RoundedCornerShape(12.dp)
 
-internal fun titleOf(page: SettingsPage): String =
+internal fun titleOf(page: SettingsPage): StringResource =
     when (page) {
-        SettingsPage.Overview -> "Settings"
-        SettingsPage.ApiKeys -> "API keys"
-        SettingsPage.General, SettingsPage.Reading, SettingsPage.Speech, SettingsPage.Translation, SettingsPage.About -> page.name
+        SettingsPage.Overview -> Res.string.settings_title
+        SettingsPage.General -> Res.string.settings_general
+        SettingsPage.Reading -> Res.string.settings_reading
+        SettingsPage.Speech -> Res.string.settings_speech
+        SettingsPage.Translation -> Res.string.settings_translation
+        SettingsPage.ApiKeys -> Res.string.settings_api_keys
+        SettingsPage.About -> Res.string.settings_about
     }
 
 /** The pages of Settings: tabs beside the open page on a computer; on a phone a list, and each page on a screen of its own. */
@@ -84,7 +99,7 @@ private fun TabbedSettings(state: AppState, controller: AppController, version: 
                         verticalArrangement = Arrangement.spacedBy(18.dp),
                     ) {
                         Text(
-                            titleOf(state.settingsPage),
+                            stringResource(titleOf(state.settingsPage)),
                             style = MaterialTheme.typography.titleLarge,
                             modifier = Modifier.semantics { heading() },
                         )
@@ -103,7 +118,7 @@ private fun SettingsTabs(state: AppState, controller: AppController, modifier: M
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         for (page in state.offeredSettingsPages) {
-            SettingsTab(titleOf(page), selected = page == state.settingsPage) { controller.showSettingsPage(page) }
+            SettingsTab(stringResource(titleOf(page)), selected = page == state.settingsPage) { controller.showSettingsPage(page) }
         }
     }
 }
@@ -153,7 +168,7 @@ private fun SettingsOverview(state: AppState, controller: AppController, version
                         .padding(vertical = 8.dp),
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(titleOf(page))
+                    Text(stringResource(titleOf(page)))
                     Text(summaryOf(page, state, version), style = MaterialTheme.typography.bodySmall)
                 }
                 Chevron(Modifier.padding(horizontal = 8.dp))
@@ -163,6 +178,7 @@ private fun SettingsOverview(state: AppState, controller: AppController, version
     }
 }
 
+@Composable
 internal fun summaryOf(page: SettingsPage, state: AppState, version: String): String =
     when (page) {
         SettingsPage.Overview -> ""
@@ -174,11 +190,12 @@ internal fun summaryOf(page: SettingsPage, state: AppState, version: String): St
         SettingsPage.About -> "Version $version, credits"
     }
 
+@Composable
 private fun generalSummary(state: AppState): String {
     val settings = state.settings
     val from = settings.defaultLanguage?.displayName ?: AUTO_DETECT_LABEL.lowercase()
     val to = settings.defaultTarget?.displayName ?: NO_TRANSLATION_LABEL.lowercase()
-    return "Theme: ${settings.theme.name.lowercase()}, $from → $to"
+    return stringResource(Res.string.theme_summary, stringResource(nameOf(settings.theme)).lowercase(), from, to)
 }
 
 private fun placeSummary(step: OnlineStep, state: AppState): String {
