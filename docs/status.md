@@ -4,13 +4,13 @@ Updated: 2026-12-23. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M11 are done; the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 **M11 (studio UI for PC and phone, `docs/plan.md`):** part 1 (decisions 0054 to 0060) is released in 0.9.0, part 2, the phone (PRs #174 to #177, decisions 0061 to 0063), in 0.10.0. The owner's hand tests and the re-tests of their fixes passed (`docs/manual/m11.md`). The mock-up for both platforms is `docs/mockups/m11/index.html`.
 
 ## Next
 
-Close M11 in `docs/plan.md` and plan M12 (batch).
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Next: task 1, the string resources and the language setting. Batch is now M13.
 
 ## Known limits and accepted findings
 
