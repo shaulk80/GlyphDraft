@@ -173,6 +173,7 @@ if adb shell pm list features | grep -q "android.hardware.camera.any"; then
   tap_when_shown "Capture" "The camera screen shows no Capture button"
 
   sleep 4
+  wait_element 'content-desc="Picture of photo\.jpg"' || fail_on_screen "The taken photo does not show to be looked at"
   tap_when_shown "Use photo" "No photo came back to be used or retaken"
   expect_text 'photo.jpg ([^"]*' "The used photo is not on Home"
 
@@ -323,8 +324,13 @@ check_strip() {
   sleep 2
   if keyboard_shown; then
     expect_text 'photo\.jpg' "The photo is not there while the keyboard is open"
-    hide_keyboard
-    echo "Strip: stays with the keyboard open"
+    tap_when_shown 'Done' "There is no way out of typing while the keyboard is open"
+    sleep 2
+    if keyboard_shown; then
+      fail_on_screen "Done does not put the keyboard away"
+    fi
+
+    echo "Strip: stays with the keyboard open, which Done puts away"
   else
     echo "Strip: the device shows no keyboard, so that was not checked"
   fi
