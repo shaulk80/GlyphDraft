@@ -68,6 +68,8 @@ data class AppState(
     val tab: WorkTab = WorkTab.Source,
     /** True while the options are unfolded under the language line of a phone. */
     val optionsOpen: Boolean = false,
+    /** False while the file above the text of a phone is folded away. */
+    val stripOpen: Boolean = true,
     /** Last entry is the visible page of Settings; Back goes to the one before it, and from the first leaves Settings. */
     val settingsPages: List<SettingsPage> = listOf(SettingsPage.Overview),
     /** False when the app was given nothing to take audio with: Home then asks for images only. */

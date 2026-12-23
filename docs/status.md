@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-22. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-23. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,7 +10,7 @@ M0 to M10 and part 1 of M11 are done; the latest release is `v0.9.0` (one screen
 
 ## Next
 
-**M11 part 2, the phone (`v0.10.0`):** task 10 is in its pull request: the tabs Source, Text and Translation in place of Home and Result, the language line that unfolds the options, and the text kept when Android closes the app (decision 0061). Next is task 11, the image strip or small player above the text. The README still describes the phone of 0.9.0; task 12 changes it.
+**M11 part 2, the phone (`v0.10.0`):** task 10 is merged (PR #174, decision 0061). Task 11, the image strip or small player above the text, is written (decision 0062) and tried on the emulator. Next is task 12: smoke script, docs and the hand test on the phone. The README still describes the phone of 0.9.0; task 12 changes it.
 
 ## Known limits and accepted findings
 
