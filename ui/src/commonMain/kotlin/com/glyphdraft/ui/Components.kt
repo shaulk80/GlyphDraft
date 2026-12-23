@@ -15,6 +15,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -189,6 +190,16 @@ internal fun ProgressBar(fraction: Double?) {
         LinearProgressIndicator(Modifier.fillMaxWidth())
     } else {
         LinearProgressIndicator(progress = { fraction.toFloat() }, modifier = Modifier.fillMaxWidth())
+    }
+}
+
+/** A circle: closed up to [fraction] (0 to 1), or turning while the fraction is not known (null). */
+@Composable
+internal fun ProgressCircle(fraction: Double?) {
+    if (fraction == null) {
+        CircularProgressIndicator()
+    } else {
+        CircularProgressIndicator(progress = { fraction.toFloat() })
     }
 }
 

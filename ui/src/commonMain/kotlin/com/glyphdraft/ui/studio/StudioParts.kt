@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.ProgressBar
+import com.glyphdraft.ui.ProgressCircle
 import com.glyphdraft.ui.ScrollingColumn
 import com.glyphdraft.ui.speechProgressLabel
 import com.glyphdraft.ui.state.Activity
@@ -118,6 +119,19 @@ private fun hearingLabel(state: AppState): String {
 private fun readingLabel(state: AppState): String {
     val reader = state.nextReader
     return if (reader == null) "Reading the text…" else "Reading online with ${reader.name}…"
+}
+
+/** Takes the place of what a pane had while a step fills it: on a phone the old words would look like the new ones. */
+@Composable
+internal fun PaneBusy(state: AppState, modifier: Modifier) {
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterVertically),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        ProgressCircle(state.speechProgress?.fraction?.takeIf { state.activity == Activity.Recognizing })
+        SmallText(workLabel(state).orEmpty())
+    }
 }
 
 /** The progress of [activity], in the pane that it fills; nothing while it does not run. */

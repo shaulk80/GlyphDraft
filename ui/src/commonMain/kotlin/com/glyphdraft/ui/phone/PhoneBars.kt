@@ -27,6 +27,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -43,6 +45,7 @@ import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.TRANSLATE_AGAIN_LABEL
 import com.glyphdraft.ui.TRANSLATE_LABEL
+import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
@@ -55,6 +58,7 @@ import com.glyphdraft.ui.studio.leavingData
 import com.glyphdraft.ui.studio.workLabel
 
 internal const val CHOOSE_LANGUAGE_LABEL = "Choose a language"
+internal const val DONE_LABEL = "Done"
 internal const val OPTIONS_OPEN = "Options are shown"
 internal const val OPTIONS_FOLDED = "Options are folded"
 
@@ -146,6 +150,31 @@ private fun OutdatedDot() {
             .border(1.dp, colors.onTertiary, CircleShape)
             .semantics { contentDescription = OUTDATED_TAG },
     )
+}
+
+/**
+ * In the head of the text while the keyboard is open, which hides the buttons at the bottom: the way out of typing, and
+ * the translation without that detour.
+ */
+@Composable
+internal fun TypingActions(state: AppState, controller: AppController) {
+    val focus = LocalFocusManager.current
+    val keyboard = LocalSoftwareKeyboardController.current
+    val stopTyping = {
+        focus.clearFocus()
+        keyboard?.hide()
+    }
+    TextAction(DONE_LABEL, { stopTyping() })
+    if (state.target != null) {
+        MainButton(
+            TRANSLATE_LABEL,
+            {
+                stopTyping()
+                controller.translate()
+            },
+            enabled = state.canTranslate,
+        )
+    }
 }
 
 /** What can be done next in the open tab; while a step runs, how far it is and the way to stop it. */

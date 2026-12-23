@@ -2,6 +2,7 @@ package com.glyphdraft.ui.studio
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +41,7 @@ import com.glyphdraft.ui.TranslatedWords
 import com.glyphdraft.ui.UNDO_EDITS_LABEL
 import com.glyphdraft.ui.changeHint
 import com.glyphdraft.ui.leftUntranslated
+import com.glyphdraft.ui.phone.TypingActions
 import com.glyphdraft.ui.readStepLine
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.rememberTextOwner
@@ -65,6 +67,12 @@ private fun headIcon(icon: ImageVector, state: AppState): ImageVector? = icon.ta
 
 private fun saveLabel(state: AppState): String = if (state.isOnPhone) SHORT_SAVE_LABEL else SAVE_LABEL
 
+/** On a phone the pane that a step fills shows only how far the step is. */
+private val AppState.hidesText: Boolean get() = isOnPhone && activity == Activity.Recognizing
+
+private val AppState.hidesTranslation: Boolean
+    get() = isOnPhone && (activity == Activity.Translating || (activity == Activity.Recognizing && translatesAfter && target != null))
+
 /**
  * The text to read, correct or write. While the user is [typing] on the keyboard of a phone there is little height, so only
  * the text shows.
@@ -73,8 +81,6 @@ private fun saveLabel(state: AppState): String = if (state.isOnPhone) SHORT_SAVE
 internal fun TextPane(state: AppState, controller: AppController, lines: PageLines, modifier: Modifier, typing: Boolean = false) {
     val read = state.session.read
     Pane(modifier) {
-        val copy = rememberCopier(controller)
-        val text = state.session.working
         PaneHead(
             "Text",
             tags = {
@@ -84,30 +90,53 @@ internal fun TextPane(state: AppState, controller: AppController, lines: PageLin
                 }
             },
         ) {
-            TextAction(COPY_LABEL, { copy(text) }, text.isNotEmpty(), headIcon(AppIcons.Copy, state), COPY_TEXT_ITEM)
-            TextAction(saveLabel(state), controller::saveText, state.canSaveText, headIcon(AppIcons.Save, state), SAVE_TEXT_ITEM)
-            TextAction(CLEAR_LABEL, controller.edits::clear, state.canClear, headIcon(AppIcons.Clear, state), CLEAR_ITEM)
-        }
-        PaneProgress(state, Activity.Recognizing)
-        if (!typing) {
-            CorrectionHeader(state, controller)
-        }
-        key(rememberTextOwner(state)) {
-            TextArea(Modifier.weight(1f)) { height ->
-                if (!typing) {
-                    OtherFileHint(state, controller)
-                    read?.let { DoubtedReadingHint(it.result, state, controller) }
-                }
-                if (read != null && lines.showFor(read)) {
-                    ReadOnlyText(read.shown.text)
-                } else {
-                    TextEditor(state, controller, minHeight = height)
-                }
+            if (typing) {
+                TypingActions(state, controller)
+            } else {
+                TextActions(state, controller)
             }
         }
-        if (!typing) {
-            TextFoot(state, controller, lines)
+        if (state.hidesText) {
+            PaneBusy(state, Modifier.weight(1f))
+        } else {
+            TextBody(state, controller, lines, typing)
         }
+    }
+}
+
+@Composable
+private fun TextActions(state: AppState, controller: AppController) {
+    val copy = rememberCopier(controller)
+    val text = state.session.working
+    val shown = !state.hidesText
+    TextAction(COPY_LABEL, { copy(text) }, shown && text.isNotEmpty(), headIcon(AppIcons.Copy, state), COPY_TEXT_ITEM)
+    TextAction(saveLabel(state), controller::saveText, shown && state.canSaveText, headIcon(AppIcons.Save, state), SAVE_TEXT_ITEM)
+    TextAction(CLEAR_LABEL, controller.edits::clear, shown && state.canClear, headIcon(AppIcons.Clear, state), CLEAR_ITEM)
+}
+
+/** The text with what is said about it above and below. */
+@Composable
+private fun ColumnScope.TextBody(state: AppState, controller: AppController, lines: PageLines, typing: Boolean) {
+    val read = state.session.read
+    PaneProgress(state, Activity.Recognizing)
+    if (!typing) {
+        CorrectionHeader(state, controller)
+    }
+    key(rememberTextOwner(state)) {
+        TextArea(Modifier.weight(1f)) { height ->
+            if (!typing) {
+                OtherFileHint(state, controller)
+                read?.let { DoubtedReadingHint(it.result, state, controller) }
+            }
+            if (read != null && lines.showFor(read)) {
+                ReadOnlyText(read.shown.text)
+            } else {
+                TextEditor(state, controller, minHeight = height)
+            }
+        }
+    }
+    if (!typing) {
+        TextFoot(state, controller, lines)
     }
 }
 
@@ -169,6 +198,7 @@ internal fun otherFileNote(textName: String, chosenName: String): String =
 @Composable
 internal fun TranslationPane(state: AppState, controller: AppController, modifier: Modifier) {
     val translation = state.session.translation
+    val shown = !state.hidesTranslation
     Pane(modifier) {
         val copy = rememberCopier(controller)
         PaneHead(
@@ -180,32 +210,48 @@ internal fun TranslationPane(state: AppState, controller: AppController, modifie
                 }
             },
         ) {
-            TextAction(COPY_LABEL, { copy(translation?.text.orEmpty()) }, translation != null, headIcon(AppIcons.Copy, state), COPY_TRANSLATION_ITEM)
+            TextAction(
+                COPY_LABEL,
+                { copy(translation?.text.orEmpty()) },
+                shown && translation != null,
+                headIcon(AppIcons.Copy, state),
+                COPY_TRANSLATION_ITEM,
+            )
             TextAction(
                 saveLabel(state),
                 controller::saveTranslation,
-                state.canSaveTranslation,
+                shown && state.canSaveTranslation,
                 headIcon(AppIcons.Save, state),
                 SAVE_TRANSLATION_ITEM,
             )
         }
-        PaneProgress(state, Activity.Translating)
-        // Keyed, so that a new translation shows from its top.
-        key(translation) {
-            TextArea(Modifier.weight(1f), isOutput = true) { height ->
-                if (state.leftUntranslated) {
-                    HintCard(NOT_TRANSLATED_HINT)
-                }
-                if (translation == null) {
-                    EmptyTranslation(state, height)
-                } else {
-                    TranslationHints(translation, state, controller)
-                    TranslatedWords(translation.text, state.session.isOutdated)
-                }
+        if (shown) {
+            TranslationBody(state, controller)
+        } else {
+            PaneBusy(state, Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.TranslationBody(state: AppState, controller: AppController) {
+    val translation = state.session.translation
+    PaneProgress(state, Activity.Translating)
+    // Keyed, so that a new translation shows from its top.
+    key(translation) {
+        TextArea(Modifier.weight(1f), isOutput = true) { height ->
+            if (state.leftUntranslated) {
+                HintCard(NOT_TRANSLATED_HINT)
+            }
+            if (translation == null) {
+                EmptyTranslation(state, height)
+            } else {
+                TranslationHints(translation, state, controller)
+                TranslatedWords(translation.text, state.session.isOutdated)
             }
         }
-        translation?.let { SmallText(translatedLine(state, it)) }
     }
+    translation?.let { SmallText(translatedLine(state, it)) }
 }
 
 @Composable
