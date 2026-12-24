@@ -3,6 +3,7 @@ package com.glyphdraft.ui
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.PlayerState
+import com.glyphdraft.core.Problem
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 import kotlin.time.Duration
@@ -19,7 +20,7 @@ internal class FakePlayer(private val refusal: String? = null) : AudioPlayer {
         }
 
         loaded += audio.name
-        state.value = PlayerState(audio, isReady = refusal == null, duration = 125.seconds.takeIf { refusal == null }, problem = refusal)
+        state.value = PlayerState(audio, isReady = refusal == null, duration = 125.seconds.takeIf { refusal == null }, problem = refusal?.let(Problem::Other))
     }
 
     override fun play() {

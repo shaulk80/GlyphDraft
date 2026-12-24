@@ -191,7 +191,7 @@ class AppControllerOnlineTranslationTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(Notice("The online service did not answer.", isError = true), state.notice)
+            assertEquals(failed("The online service did not answer."), state.notice)
             assertNull(state.session.translation)
             assertEquals(0, onDevice.calls.size)
         }

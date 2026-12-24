@@ -21,7 +21,7 @@ interface SpeechRecognizer {
      * Writes down what is said in [audio]. [languageHint] null means "detect the language"; the result then has
      * `detected = true`. [onProgress] is told how much of the audio is done (it may be called from any thread).
      * A model that is not installed, a format that cannot be read, a damaged file and similar expected problems come
-     * back as [Outcome.Failure] with a message for the user. Audio without speech succeeds with an empty text.
+     * back as [Outcome.Failure] with its [Problem]. Audio without speech succeeds with an empty text.
      * [model] is the id of the speech pack to hear with ([Settings.speechModel]); null, or one that is not installed,
      * means the most accurate installed one.
      * The call is cancellable and does its heavy work off the calling thread.

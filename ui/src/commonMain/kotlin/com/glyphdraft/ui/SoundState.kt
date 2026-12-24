@@ -8,6 +8,7 @@ import androidx.compose.runtime.setValue
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.PlayerState
+import com.glyphdraft.core.Problem
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
@@ -50,7 +51,7 @@ internal class SoundState(private val player: AudioPlayer?) {
     fun canPlay(audio: AudioInput?): Boolean = audio != null && ready === audio
 
     /** Why [audio] cannot be played, when it cannot be opened. */
-    fun refusalOf(audio: AudioInput): String? = problem.takeIf { now.audio === audio && !now.isReady }
+    fun refusalOf(audio: AudioInput): Problem? = problem.takeIf { now.audio === audio && !now.isReady }
 
     fun playOrPause() {
         if (isPlaying) {

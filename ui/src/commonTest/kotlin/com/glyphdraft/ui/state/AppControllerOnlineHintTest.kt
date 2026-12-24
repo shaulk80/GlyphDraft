@@ -19,7 +19,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -95,10 +94,14 @@ class AppControllerOnlineHintTest {
     @Test
     fun withoutAUsableKeySettingsOpenAndNothingIsSent() =
         runTest {
-            // the key store, expected status
-            val cases = listOf<Pair<ApiKeyStore, KeyStatus>>(InMemoryApiKeyStore() to KeyStatus.Missing, UnreadableKeyStore() to KeyStatus.Unreadable)
+            // the key store, expected status, expected notice
+            val cases: List<Triple<ApiKeyStore, KeyStatus, Message>> =
+                listOf(
+                    Triple(InMemoryApiKeyStore(), KeyStatus.Missing, Message.KeyNeeded(hintReader.name)),
+                    Triple(UnreadableKeyStore(), KeyStatus.Unreadable, Message.KeyToEnterAgain(hintReader.name)),
+                )
 
-            for ((store, status) in cases) {
+            for ((store, status, message) in cases) {
                 online.calls = 0
                 keys = store
                 val controller = controllerAfterReading()
@@ -109,7 +112,7 @@ class AppControllerOnlineHintTest {
                 val state = controller.state.value
                 assertEquals(Screen.Settings, state.screen, "$status")
                 assertEquals(status, state.keys[hintReader.id], "$status")
-                assertNotNull(state.notice, "$status")
+                assertEquals(Notice(message), state.notice, "$status")
                 assertEquals(0, online.calls, "$status")
                 assertEquals(doubted, state.session.result, "$status")
                 assertEquals(Activity.Idle, state.activity, "$status")
@@ -206,7 +209,7 @@ class AppControllerOnlineHintTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(Notice("The key is not accepted.", isError = true), state.notice)
+            assertEquals(failed("The key is not accepted."), state.notice)
             assertEquals(doubted, state.session.result)
             assertNull(state.onceReader)
             assertTrue(state.canReadOnline)

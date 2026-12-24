@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.state
 
+import com.glyphdraft.core.CameraProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
@@ -188,10 +189,10 @@ class AppControllerCameraTest {
             val controller = controller()
             controller.openCamera()
 
-            controller.cameraFailed("The camera did not start.")
+            controller.cameraFailed(CameraProblem.NotStarted)
 
             assertEquals(Screen.Home, controller.state.value.screen)
-            assertEquals(Notice("The camera did not start.", isError = true), controller.state.value.notice)
+            assertEquals(failed(CameraProblem.NotStarted), controller.state.value.notice)
         }
 
     @Test
@@ -201,7 +202,7 @@ class AppControllerCameraTest {
 
             controller.photoTaken(shot)
             controller.usePhoto()
-            controller.cameraFailed("late")
+            controller.cameraFailed(CameraProblem.NoPhoto)
 
             assertNull(controller.state.value.shot)
             assertNull(controller.state.value.session.image?.input)

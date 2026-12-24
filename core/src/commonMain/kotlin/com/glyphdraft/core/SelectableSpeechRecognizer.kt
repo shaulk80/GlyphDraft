@@ -18,7 +18,7 @@ class SelectableSpeechRecognizer(
         onProgress: (SpeechProgress) -> Unit,
     ): Outcome<RecognitionResult> {
         val id = choice() ?: return onDevice.recognize(audio, languageHint, model, onProgress)
-        val recognizer = online[id] ?: return Outcome.Failure("The online speech service \"$id\" is not part of this version.")
+        val recognizer = online[id] ?: return Outcome.Failure(Problem.UnknownService(id))
 
         // [model] is a speech pack of the device, which means nothing to a service.
         return recognizer.recognize(audio, languageHint, null, onProgress)

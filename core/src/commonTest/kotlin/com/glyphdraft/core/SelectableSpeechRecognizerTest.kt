@@ -19,7 +19,7 @@ class SelectableSpeechRecognizerTest {
                     Triple("first", Outcome.Success("first"), listOf("first")),
                     // A failure is reported as it is: the device does not hear it instead.
                     Triple("failing", Outcome.Failure("failing"), listOf("failing")),
-                    Triple("unknown", Outcome.Failure("The online speech service \"unknown\" is not part of this version."), emptyList()),
+                    Triple("unknown", Outcome.Failure(Problem.UnknownService("unknown")), emptyList()),
                 )
 
             for ((chosen, expected, called) in cases) {

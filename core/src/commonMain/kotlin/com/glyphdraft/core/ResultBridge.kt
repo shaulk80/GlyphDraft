@@ -19,7 +19,7 @@ class ResultBridge<I, O : Any> {
     suspend fun request(input: I): Outcome<O?> {
         val start = launcher
         if (start == null) {
-            return Outcome.Failure("The screen is not ready; try again in a moment.")
+            return Outcome.Failure(Problem.ScreenNotReady)
         }
 
         val deferred = CompletableDeferred<O?>()

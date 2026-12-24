@@ -8,6 +8,7 @@ import com.glyphdraft.core.OnlineChoice
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.TranslationRoutes
@@ -43,7 +44,7 @@ data class InstallPrompt(
     val then: AfterInstall,
     val progress: InstallProgress? = null,
     val running: Boolean = false,
-    val error: String? = null,
+    val error: Problem? = null,
     val replacesModels: Boolean = false,
 ) {
     /** Download size of all offered packs. */
@@ -53,11 +54,18 @@ data class InstallPrompt(
 /** The ways to take a text from the chosen file; each of them replaces the text of the session. */
 enum class TextTaking { Recognize, ReadOnline, InstallMissingReaders }
 
-/** A message for the user: an error or a plain confirmation. An [undoable] one tells of the last change of the text and offers to undo it. */
-data class Notice(val text: String, val isError: Boolean, val undoable: Boolean = false)
+/** The [message] that shows now. An [undoable] one tells of the last change of the text and offers to undo it. */
+data class Notice(val message: Message, val undoable: Boolean = false) {
+    /** False for a plain confirmation. */
+    val isError: Boolean get() = message is Message.Failed
+}
 
-internal fun MutableStateFlow<AppState>.showNotice(text: String, isError: Boolean) {
-    update { it.copy(notice = Notice(text, isError)) }
+internal fun MutableStateFlow<AppState>.showNotice(message: Message) {
+    update { it.copy(notice = Notice(message)) }
+}
+
+internal fun MutableStateFlow<AppState>.showProblem(problem: Problem) {
+    showNotice(Message.Failed(problem))
 }
 
 data class AppState(

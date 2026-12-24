@@ -6,6 +6,7 @@ import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.isInstalled
 import com.glyphdraft.core.outdatedPacks
 import com.glyphdraft.core.packFor
@@ -75,7 +76,7 @@ internal class InstallFlow(
     /**
      * Downloads the packs of [prompt] that are not installed yet, one after the other, and returns whether all of them
      * are installed now. Progress counts the bytes of all packs together. A failure stays in the prompt, with its
-     * message, so the dialog can offer a retry (which skips the packs already installed); success and cancellation close it.
+     * problem, so the dialog can offer a retry (which skips the packs already installed); success and cancellation close it.
      */
     suspend fun run(prompt: InstallPrompt): Boolean {
         state.update { it.copy(installPrompt = prompt.copy(running = true, progress = null, error = null)) }
@@ -96,7 +97,7 @@ internal class InstallFlow(
             val before = finishedBytes
             val outcome = installer.install(pack) { showProgress(InstallProgress(before + it.bytesDone, total)) }
             if (outcome is Outcome.Failure) {
-                showError(outcome.message)
+                showError(outcome.problem)
                 return false
             }
 
@@ -110,8 +111,8 @@ internal class InstallFlow(
         state.update { it.copy(installPrompt = it.installPrompt?.copy(progress = progress)) }
     }
 
-    private fun showError(message: String) {
-        state.update { it.copy(installPrompt = it.installPrompt?.copy(running = false, error = message)) }
+    private fun showError(problem: Problem) {
+        state.update { it.copy(installPrompt = it.installPrompt?.copy(running = false, error = problem)) }
     }
 
     private fun finish(installed: Boolean) {

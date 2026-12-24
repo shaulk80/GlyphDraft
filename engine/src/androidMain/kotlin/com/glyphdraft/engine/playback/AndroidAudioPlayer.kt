@@ -151,7 +151,7 @@ class AndroidAudioPlayer(context: Context, private val log: (String, Throwable?)
 
     private fun report(failure: Outcome.Failure, details: String = "") {
         log("cannot play ${state.value.audio?.name}: ${failure.message} $details".trim(), failure.cause)
-        mutableState.update { it.copy(isPlaying = false, problem = failure.message) }
+        mutableState.update { it.copy(isPlaying = false, problem = failure.problem) }
     }
 
     private fun release() {

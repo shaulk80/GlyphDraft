@@ -47,8 +47,10 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.glyphdraft.core.CameraProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.camera_capture
 import com.glyphdraft.ui.resources.camera_hint
@@ -71,7 +73,7 @@ private val SHUTTER_SIZE = 48.dp
  * the photo will hold.
  */
 @Composable
-internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
+internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (Problem) -> Unit) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val previewView =
@@ -94,14 +96,14 @@ internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> 
         when (val outcome = awaitCameraProvider(context)) {
             is Outcome.Failure -> {
                 Log.e(TAG, outcome.message, outcome.cause)
-                onFailed("The camera could not be started.")
+                onFailed(outcome.problem)
             }
             is Outcome.Success -> {
                 camera = bind(outcome.value, lifecycleOwner, preview, capture, previewView)
                 if (camera != null) {
                     provider = outcome.value
                 } else {
-                    onFailed("This device has no camera that can be used.")
+                    onFailed(CameraProblem.NoCamera)
                 }
             }
         }
@@ -160,9 +162,9 @@ internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> 
                     Button(
                         onClick = {
                             capturing = true
-                            takePhoto(context, capture, previewView, onPhoto) { message ->
+                            takePhoto(context, capture, previewView, onPhoto) { problem ->
                                 capturing = false
-                                onFailed(message)
+                                onFailed(problem)
                             }
                         },
                         enabled = provider != null,
@@ -223,7 +225,7 @@ private fun takePhoto(
     capture: ImageCapture,
     view: PreviewView,
     onPhoto: (ImageInput) -> Unit,
-    onError: (String) -> Unit,
+    onError: (Problem) -> Unit,
 ) {
     val display = view.display
     if (display != null) {
@@ -241,7 +243,7 @@ private fun takePhoto(
 
             override fun onError(exception: ImageCaptureException) {
                 Log.e(TAG, "The photo could not be taken (error ${exception.imageCaptureError})", exception)
-                onError("The photo could not be taken. Try again.")
+                onError(CameraProblem.NoPhoto)
             }
         },
     )
@@ -255,7 +257,7 @@ private suspend fun awaitCameraProvider(context: Context): Outcome<ProcessCamera
                 try {
                     continuation.resume(Outcome.Success(future.get()))
                 } catch (e: ExecutionException) {
-                    continuation.resume(Outcome.Failure("The camera service did not start.", e))
+                    continuation.resume(Outcome.Failure(CameraProblem.NotStarted, e))
                 }
             },
             ContextCompat.getMainExecutor(context),

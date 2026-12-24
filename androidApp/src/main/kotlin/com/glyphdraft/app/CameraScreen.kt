@@ -35,6 +35,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.Problem
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.camera_allow
 import com.glyphdraft.ui.resources.camera_app_settings
@@ -55,7 +56,7 @@ private const val TAG = "GlyphDraft"
  * cannot be told which of the two it is (see [accessAfterDenial]), offer both.
  */
 @Composable
-fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
+fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (Problem) -> Unit) {
     val context = LocalContext.current
     var access by rememberSaveable { mutableStateOf(if (hasCameraPermission(context)) CameraAccess.Granted else CameraAccess.Asking) }
     var explainedBefore by rememberSaveable { mutableStateOf(false) }

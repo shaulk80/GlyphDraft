@@ -124,6 +124,8 @@ internal fun english(text: StringResource, vararg values: Any): String {
     }
 }
 
+internal fun english(wording: Wording): String = english(wording.resource, *wording.values)
+
 internal fun pictureOf(fileName: String): String = english(Res.string.picture_of, fileName)
 
 // The steps of the work.

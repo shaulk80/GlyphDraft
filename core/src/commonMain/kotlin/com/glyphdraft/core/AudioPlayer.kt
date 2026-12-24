@@ -32,5 +32,5 @@ data class PlayerState(
     val isPlaying: Boolean = false,
     val position: Duration = Duration.ZERO,
     val duration: Duration? = null,
-    val problem: String? = null,
+    val problem: Problem? = null,
 )

@@ -164,7 +164,7 @@ private fun afterwardsNote(onlineReader: OnlineReader?): String =
 private fun InstallDialogBody(prompt: InstallPrompt, onlineReader: OnlineReader?, onlineRecognizer: OnlineRecognizer?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         when {
-            prompt.error != null -> Text(prompt.error)
+            prompt.error != null -> Text(textOf(prompt.error))
             prompt.running -> DownloadProgress(prompt.progress)
             else -> {
                 if (prompt.replacesModels) {

@@ -13,6 +13,7 @@ import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.core.view.WindowCompat
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.App
 
@@ -31,8 +32,8 @@ class MainActivity : ComponentActivity() {
         // Newer versions do this by themselves. On older ones the app would not be told that the keyboard is open.
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        viewModel.openBridge.launcher = { mimeType -> launchSafely("file picker") { openDocument.launch(arrayOf(mimeType)) } }
-        viewModel.saveBridge.launcher = { name -> launchSafely("file saver") { createDocument.launch(name) } }
+        viewModel.openBridge.launcher = { mimeType -> launchSafely(FileProblem.NoAppToOpen) { openDocument.launch(arrayOf(mimeType)) } }
+        viewModel.saveBridge.launcher = { name -> launchSafely(FileProblem.NoAppToSave) { createDocument.launch(name) } }
         setContent {
             val controller = viewModel.controller
             val state by controller.state.collectAsState()
@@ -63,13 +64,13 @@ class MainActivity : ComponentActivity() {
         super.onDestroy()
     }
 
-    private fun launchSafely(what: String, launch: () -> Unit): Outcome<Unit> {
+    private fun launchSafely(problem: FileProblem, launch: () -> Unit): Outcome<Unit> {
         try {
             launch()
             return Outcome.Success(Unit)
         } catch (e: ActivityNotFoundException) {
-            Log.e(TAG, "No app can open the $what", e)
-            return Outcome.Failure("This device has no app that can open the $what.", e)
+            Log.e(TAG, problem.toString(), e)
+            return Outcome.Failure(problem, e)
         }
     }
 

@@ -22,6 +22,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -43,7 +44,7 @@ private val photo = ImageInput("shot.jpg", byteArrayOf(7, 8))
 /** Stands in for a camera: a shutter, and a light switch that it keeps with `rememberSaveable`. */
 private class FakeCamera : CameraHost {
     @Composable
-    override fun Preview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
+    override fun Preview(onPhoto: (ImageInput) -> Unit, onFailed: (Problem) -> Unit) {
         var light by rememberSaveable { mutableStateOf(false) }
         Column {
             Button(onClick = { light = !light }) { Text(if (light) "Light on" else "Light off") }

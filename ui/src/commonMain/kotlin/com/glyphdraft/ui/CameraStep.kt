@@ -15,6 +15,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.Problem
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.camera_retake
 import com.glyphdraft.ui.resources.camera_review_question
@@ -33,7 +34,7 @@ interface CameraHost {
      * [onFailed]. What it keeps with `rememberSaveable` is still there when the preview comes back after a retake.
      */
     @Composable
-    fun Preview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit)
+    fun Preview(onPhoto: (ImageInput) -> Unit, onFailed: (Problem) -> Unit)
 }
 
 private const val PREVIEW_KEY = "preview"

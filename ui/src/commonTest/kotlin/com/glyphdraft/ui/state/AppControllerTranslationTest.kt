@@ -4,10 +4,12 @@ import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
@@ -149,7 +151,7 @@ class AppControllerTranslationTest {
             val cases =
                 listOf(
                     Triple(RecognitionResult("hello", Language.English, detected = true, lowQuality = true), Language.German, null),
-                    Triple(RecognitionResult("hallo", Language.German, detected = true), Language.German, "The text is already in German."),
+                    Triple(RecognitionResult("hallo", Language.German, detected = true), Language.German, Message.AlreadyIn(Language.German)),
                 )
 
             for ((read, target, notice) in cases) {
@@ -163,7 +165,7 @@ class AppControllerTranslationTest {
                 assertEquals(read, controller.state.value.session.result, "read $read")
                 assertNull(controller.state.value.session.translation, "read $read")
                 assertEquals(0, translator.calls.size, "read $read")
-                assertEquals(notice, controller.state.value.notice?.text, "read $read")
+                assertEquals(notice, controller.state.value.notice?.message, "read $read")
             }
         }
 
@@ -203,7 +205,7 @@ class AppControllerTranslationTest {
             controller.confirmInstall()
             advanceUntilIdle()
 
-            assertEquals("No network.", controller.state.value.installPrompt?.error)
+            assertEquals(Problem.Other("No network."), controller.state.value.installPrompt?.error)
             assertEquals(listOf(englishToRussian.id), installer.installed)
 
             controller.confirmInstall()
@@ -237,11 +239,11 @@ class AppControllerTranslationTest {
         runTest {
             val cases =
                 listOf(
-                    Triple(Language.Japanese, null, "There is no translation from English to Japanese."),
-                    Triple(Language.German, "Out of memory.", "Out of memory."),
+                    Triple(Language.Japanese, null, TranslationProblem.NoRoute(Language.English, Language.Japanese)),
+                    Triple(Language.German, "Out of memory.", Problem.Other("Out of memory.")),
                 )
 
-            for ((target, failure, message) in cases) {
+            for ((target, failure, problem) in cases) {
                 translator.failure = failure
                 val controller = controllerWithImage(target)
 
@@ -249,7 +251,7 @@ class AppControllerTranslationTest {
                 advanceUntilIdle()
 
                 val state = controller.state.value
-                assertEquals(Notice(message, isError = true), state.notice, "target $target")
+                assertEquals(failed(problem), state.notice, "target $target")
                 assertNull(state.session.translation, "target $target")
                 assertEquals(sample, state.session.result, "target $target")
                 assertEquals(Activity.Idle, state.activity, "target $target")
@@ -339,7 +341,7 @@ class AppControllerTranslationTest {
             controller.translate()
             advanceUntilIdle()
 
-            assertEquals("Choose a language under \"Translate into\", then translate again.", controller.state.value.notice?.text)
+            assertEquals(Notice(Message.TargetNeeded), controller.state.value.notice)
             assertEquals(Activity.Idle, controller.state.value.activity)
             assertEquals(0, translator.calls.size)
         }

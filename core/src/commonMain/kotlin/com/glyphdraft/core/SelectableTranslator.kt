@@ -15,7 +15,7 @@ class SelectableTranslator(
     override suspend fun translate(text: String, from: Language, to: Language): Outcome<Translation> {
         val chosen = choice() ?: return onDevice.translate(text, from, to)
         val id = chosen.service
-        val engines = online[id] ?: return Outcome.Failure("The online translator \"$id\" is not part of this version.")
+        val engines = online[id] ?: return Outcome.Failure(Problem.UnknownService(id))
 
         return engines.of(chosen.model).translate(text, from, to).map { if (from == to) it else it.copy(onlineService = id) }
     }

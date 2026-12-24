@@ -238,7 +238,7 @@ private class FieldEdits(
         scope.launch {
             when (val outcome = clipboard.getClipEntry()?.plainText()) {
                 is Outcome.Success -> outcome.value?.let(field::insert)
-                is Outcome.Failure -> controller.showError(outcome.message)
+                is Outcome.Failure -> controller.showProblem(outcome.problem)
                 null -> Unit
             }
         }

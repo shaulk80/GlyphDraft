@@ -49,7 +49,7 @@ internal fun CorrectionSetting(state: AppState, controller: AppController) {
 internal fun CorrectionHeader(state: AppState, controller: AppController) {
     when (val corrected = state.session.result?.corrected) {
         null -> Unit
-        is Outcome.Failure -> HintCard(corrected.message)
+        is Outcome.Failure -> HintCard(textOf(corrected.problem))
         is Outcome.Success -> TextChoice(state, controller)
     }
 }

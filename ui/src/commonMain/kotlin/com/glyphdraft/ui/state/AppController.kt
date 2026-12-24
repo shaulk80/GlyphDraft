@@ -13,6 +13,7 @@ import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.SelectableOcrEngine
 import com.glyphdraft.core.SelectableTranslator
 import com.glyphdraft.core.SettingsStore
@@ -28,10 +29,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-
-private const val NO_TARGET = "Choose a language under \"Translate into\", then translate again."
-
-private const val NOT_SENT = "Nothing was sent, so the text was not translated."
 
 /**
  * Holds the screen state and runs the user's actions; the work on the text itself is in [WorkFlow]. Not tied to any UI
@@ -112,7 +109,7 @@ class AppController(
         launchExclusive(Activity.Picking) {
             when (val outcome = picker.pick()) {
                 is Outcome.Success -> acceptPickedImage(outcome)
-                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+                is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
     }
@@ -160,8 +157,8 @@ class AppController(
     }
 
     /** The camera screen could not go on (no camera, the capture failed): it closes and the user is told. */
-    fun cameraFailed(message: String) {
-        updateOnCameraScreen { it.copy(shot = null, backStack = it.backStack.dropLast(1), notice = Notice(message, isError = true)) }
+    fun cameraFailed(problem: Problem) {
+        updateOnCameraScreen { it.copy(shot = null, backStack = it.backStack.dropLast(1), notice = Notice(Message.Failed(problem))) }
     }
 
     /** Applies [change] while the camera screen shows; a late report of a closed camera changes nothing. */
@@ -186,7 +183,7 @@ class AppController(
         launchExclusive(Activity.Picking) {
             val outcome = flow.pick()
             if (outcome is Outcome.Failure) {
-                showNotice(outcome.message, isError = true)
+                showProblem(outcome.problem)
             }
         }
     }
@@ -200,7 +197,7 @@ class AppController(
         launchExclusive(Activity.Picking) {
             when (val outcome = open()) {
                 is Outcome.Success -> mutableState.update { it.copy(session = it.session.withSource(outcome.value)) }
-                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+                is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
     }
@@ -350,7 +347,7 @@ class AppController(
         val request = state.value.consentPrompt ?: return
         mutableState.update { it.copy(consentPrompt = null, onceReader = null) }
         if (request.step == OnlineStep.Translation) {
-            showNotice(NOT_SENT, isError = false)
+            showNotice(Message.NotSent)
         }
     }
 
@@ -373,7 +370,7 @@ class AppController(
         }
 
         if (target == null) {
-            showNotice(NO_TARGET, isError = false)
+            showNotice(Message.TargetNeeded)
             return
         }
 
@@ -420,10 +417,10 @@ class AppController(
         val outcome = installer.remove(pack)
         mutableState.update { it.copy(installedPackIds = catalog.installedPackIds.value) }
         when (outcome) {
-            is Outcome.Failure -> showNotice(outcome.message, isError = true)
+            is Outcome.Failure -> showProblem(outcome.problem)
             is Outcome.Success -> {
                 forgetSpeechChoice(pack)
-                showNotice("Removed ${pack.displayName}.", isError = false)
+                showNotice(Message.PackRemoved(pack))
             }
         }
     }
@@ -522,18 +519,18 @@ class AppController(
         launchExclusive(Activity.Saving) {
             when (val outcome = saver.save(name, content)) {
                 is Outcome.Success -> confirmSaved(outcome.value)
-                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+                is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
     }
 
     fun showCopied() {
-        showNotice("Copied to the clipboard.", isError = false)
+        showNotice(Message.Copied)
     }
 
-    /** Something that the screen did for the user failed. */
-    fun showError(message: String) {
-        showNotice(message, isError = true)
+    /** Also for something that the screen did for the user and that failed. */
+    fun showProblem(problem: Problem) {
+        showNotice(Message.Failed(problem))
     }
 
     /** Shows another part of the work on a phone, also while a step runs. */
@@ -601,9 +598,9 @@ class AppController(
             when (val outcome = keyFlow.save(readerId, key)) {
                 is Outcome.Success -> {
                     onSaved()
-                    showNotice("API key saved.", isError = false)
+                    showNotice(Message.KeySaved)
                 }
-                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+                is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
     }
@@ -611,8 +608,8 @@ class AppController(
     fun removeApiKey(readerId: String) {
         scope.launch {
             when (val outcome = keyFlow.remove(readerId)) {
-                is Outcome.Success -> showNotice("API key removed.", isError = false)
-                is Outcome.Failure -> showNotice(outcome.message, isError = true)
+                is Outcome.Success -> showNotice(Message.KeyRemoved)
+                is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
     }
@@ -713,7 +710,7 @@ class AppController(
             saveLock.withLock {
                 val outcome = settingsStore.save(state.value.settings)
                 if (outcome is Outcome.Failure) {
-                    showNotice(outcome.message, isError = true)
+                    showProblem(outcome.problem)
                 }
             }
         }
@@ -733,13 +730,8 @@ class AppController(
 
     private fun askForKey(reader: OnlineReader, key: KeyStatus?) {
         openSettings(SettingsPage.ApiKeys)
-        val text =
-            if (key == KeyStatus.Unreadable) {
-                "The stored key of ${reader.name} cannot be read. Enter it again, then go back and read again."
-            } else {
-                "Reading online needs your own key for ${reader.name}. Enter it below, then go back and read again."
-            }
-        showNotice(text, isError = false)
+        val unreadable = key == KeyStatus.Unreadable
+        showNotice(if (unreadable) Message.KeyToEnterAgain(reader.name) else Message.KeyNeeded(reader.name))
     }
 
     private fun lookUpKey(serviceId: String) {
@@ -757,12 +749,12 @@ class AppController(
 
     private fun confirmSaved(saved: Boolean) {
         if (saved) {
-            showNotice("Saved.", isError = false)
+            showNotice(Message.Saved)
         }
     }
 
-    private fun showNotice(text: String, isError: Boolean) {
-        mutableState.showNotice(text, isError)
+    private fun showNotice(message: Message) {
+        mutableState.showNotice(message)
     }
 
     /**

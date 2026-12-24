@@ -103,7 +103,7 @@ class KeptWorkTest {
 
         assertNull(after.session.source)
         assertEquals(WorkTab.Text, after.tab)
-        assertEquals(chooseAgainNotice(photo.name), after.notice?.text)
+        assertEquals(Notice(Message.FileToChooseAgain(photo.name)), after.notice)
     }
 
     @Test

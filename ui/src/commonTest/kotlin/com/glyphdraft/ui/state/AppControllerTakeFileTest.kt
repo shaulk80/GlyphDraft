@@ -59,7 +59,7 @@ class AppControllerTakeFileTest {
             controller.takeFile { Outcome.Failure("Cannot open notes.pdf.") }
             advanceUntilIdle()
 
-            assertEquals(Notice("Cannot open notes.pdf.", isError = true), controller.state.value.notice)
+            assertEquals(failed("Cannot open notes.pdf."), controller.state.value.notice)
             assertNull(controller.state.value.session.source)
         }
 
