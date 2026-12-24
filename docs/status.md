@@ -10,7 +10,7 @@ M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Task 2, part 1: the texts of the main screen on PC and phone are resources, still in English only. Next: task 2, part 2 (Settings, dialogs, camera), then task 3, which also takes the notices made in `ui/state`. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Task 2: every text of the screens on PC and phone, Settings, the dialogs and the camera is a resource, still in English only. Next: task 3, the failures and progress of `core`, `engine` and the apps, with the notices made in `ui/state` and the clipboard error. Names of languages and models and the notes of the services are task 4, the titles of the desktop's file dialogs task 6. Batch is now M13.
 
 ## Known limits and accepted findings
 

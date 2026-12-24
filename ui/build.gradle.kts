@@ -16,6 +16,8 @@ val prepareStrings =
 
 compose.resources {
     packageOfResClass = "com.glyphdraft.ui.resources"
+    // The camera screen of the Android app takes its texts from here, too: a language is one file.
+    publicResClass = true
     customDirectory("commonMain", prepareStrings.flatMap { it.resources })
 }
 

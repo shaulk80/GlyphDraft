@@ -2,9 +2,11 @@ package com.glyphdraft.ui
 
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.about_app
+import com.glyphdraft.ui.resources.about_license
 import com.glyphdraft.ui.resources.all_stays_note
 import com.glyphdraft.ui.resources.as_written
 import com.glyphdraft.ui.resources.auto_detect
+import com.glyphdraft.ui.resources.camera_review_question
 import com.glyphdraft.ui.resources.choose_audio
 import com.glyphdraft.ui.resources.choose_audio_hint
 import com.glyphdraft.ui.resources.choose_image
@@ -13,6 +15,12 @@ import com.glyphdraft.ui.resources.choose_language
 import com.glyphdraft.ui.resources.clear
 import com.glyphdraft.ui.resources.clear_all
 import com.glyphdraft.ui.resources.close
+import com.glyphdraft.ui.resources.consent_given
+import com.glyphdraft.ui.resources.consent_once_note
+import com.glyphdraft.ui.resources.consent_scope
+import com.glyphdraft.ui.resources.consent_title
+import com.glyphdraft.ui.resources.consent_withdraw_for
+import com.glyphdraft.ui.resources.consent_withdrawn_note
 import com.glyphdraft.ui.resources.copy
 import com.glyphdraft.ui.resources.copy_the_translation
 import com.glyphdraft.ui.resources.copy_translation
@@ -21,13 +29,28 @@ import com.glyphdraft.ui.resources.corrected_note
 import com.glyphdraft.ui.resources.correction_note
 import com.glyphdraft.ui.resources.correction_online_only
 import com.glyphdraft.ui.resources.correction_title
+import com.glyphdraft.ui.resources.credits_reading
+import com.glyphdraft.ui.resources.credits_speech
+import com.glyphdraft.ui.resources.credits_translation
 import com.glyphdraft.ui.resources.done
 import com.glyphdraft.ui.resources.doubted_note
+import com.glyphdraft.ui.resources.download_then_audio_stays
+import com.glyphdraft.ui.resources.download_then_images_stay
 import com.glyphdraft.ui.resources.drop_hint
 import com.glyphdraft.ui.resources.fit_image
+import com.glyphdraft.ui.resources.handwriting_note
 import com.glyphdraft.ui.resources.heard_here
 import com.glyphdraft.ui.resources.input_audio
 import com.glyphdraft.ui.resources.input_image
+import com.glyphdraft.ui.resources.key_enter
+import com.glyphdraft.ui.resources.key_field_for
+import com.glyphdraft.ui.resources.key_not_used
+import com.glyphdraft.ui.resources.key_remove
+import com.glyphdraft.ui.resources.key_remove_note
+import com.glyphdraft.ui.resources.key_remove_title
+import com.glyphdraft.ui.resources.key_save
+import com.glyphdraft.ui.resources.key_save_for
+import com.glyphdraft.ui.resources.key_used_for
 import com.glyphdraft.ui.resources.no_translation
 import com.glyphdraft.ui.resources.on_this_device
 import com.glyphdraft.ui.resources.open_audio
@@ -41,14 +64,18 @@ import com.glyphdraft.ui.resources.page_lines_note
 import com.glyphdraft.ui.resources.page_lines_show
 import com.glyphdraft.ui.resources.pause
 import com.glyphdraft.ui.resources.picture_of
+import com.glyphdraft.ui.resources.place_online
 import com.glyphdraft.ui.resources.play
 import com.glyphdraft.ui.resources.play_or_pause
 import com.glyphdraft.ui.resources.player_back
 import com.glyphdraft.ui.resources.player_forward
 import com.glyphdraft.ui.resources.player_position
 import com.glyphdraft.ui.resources.read_here
+import com.glyphdraft.ui.resources.reading_here_note
+import com.glyphdraft.ui.resources.reading_model_title
 import com.glyphdraft.ui.resources.recognize
 import com.glyphdraft.ui.resources.recognize_and_translate
+import com.glyphdraft.ui.resources.remove
 import com.glyphdraft.ui.resources.replace_edited_title
 import com.glyphdraft.ui.resources.replace_typed_title
 import com.glyphdraft.ui.resources.retake_photo
@@ -70,6 +97,7 @@ import com.glyphdraft.ui.resources.translate
 import com.glyphdraft.ui.resources.translate_again
 import com.glyphdraft.ui.resources.translated_here
 import com.glyphdraft.ui.resources.translation_experimental_hint
+import com.glyphdraft.ui.resources.translation_model_title
 import com.glyphdraft.ui.resources.translation_no_target
 import com.glyphdraft.ui.resources.translation_not_made_hint
 import com.glyphdraft.ui.resources.translation_outdated
@@ -78,6 +106,8 @@ import com.glyphdraft.ui.resources.turn_image
 import com.glyphdraft.ui.resources.undo_all_edits
 import com.glyphdraft.ui.resources.zoom_in
 import com.glyphdraft.ui.resources.zoom_out
+import com.glyphdraft.ui.state.KeyStatus
+import com.glyphdraft.ui.state.OnlineStep
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
@@ -184,6 +214,64 @@ internal val ABOUT_ITEM = english(Res.string.about_app)
 internal val SHORTCUTS_ITEM = english(Res.string.shortcuts_title)
 internal val CLOSE_LABEL = english(Res.string.close)
 internal val SETTINGS_LABEL = english(Res.string.settings_title)
+
+// Settings: the steps and their services.
+internal val ON_DEVICE_NOTE = english(Res.string.reading_here_note)
+internal val HANDWRITING_NOTE = english(Res.string.handwriting_note)
+internal val READING_MODEL_TITLE = english(Res.string.reading_model_title)
+internal val TRANSLATION_MODEL_TITLE = english(Res.string.translation_model_title)
+
+internal fun onlineLabel(serviceName: String): String = english(Res.string.place_online, serviceName)
+
+internal fun leavesDeviceNote(step: OnlineStep, serviceName: String): String = english(leavesDeviceNote(step), serviceName)
+
+internal fun termsTitle(step: OnlineStep, serviceName: String): String = english(termsTitle(step), serviceName)
+
+// Settings: the API keys.
+internal val ENTER_KEY_LABEL = english(Res.string.key_enter)
+internal val SAVE_KEY_LABEL = english(Res.string.key_save)
+internal val REMOVE_KEY_LABEL = english(Res.string.key_remove)
+internal val REMOVE_KEY_TITLE = english(Res.string.key_remove_title)
+internal val CONFIRM_REMOVE_LABEL = english(Res.string.remove)
+
+internal fun keyFieldDescription(serviceName: String): String = english(Res.string.key_field_for, serviceName)
+
+internal fun saveKeyDescription(serviceName: String): String = english(Res.string.key_save_for, serviceName)
+
+internal fun removeKeyQuestion(serviceName: String): String = english(Res.string.key_remove_note, serviceName)
+
+internal fun keyUseLine(serviceName: String, status: KeyStatus?): String = english(keyUseLine(status), serviceName)
+
+internal fun keyLine(status: KeyStatus?, steps: List<OnlineStep>): String {
+    val names = steps.joinToString { english(titleOf(it)) }
+    val used = if (steps.isEmpty()) english(Res.string.key_not_used) else english(Res.string.key_used_for, names)
+    return "${english(storedLine(status))} $used"
+}
+
+// The consent.
+internal val ASKED_ONCE_NOTE = english(Res.string.consent_once_note)
+internal val WITHDRAWN_NOTE = english(Res.string.consent_withdrawn_note)
+
+internal fun consentTitle(serviceName: String): String = english(Res.string.consent_title, serviceName)
+
+/** The [sent] things are named in the order of the steps. */
+internal fun consentScope(serviceName: String, vararg sent: StringResource): String =
+    english(Res.string.consent_scope, serviceName, sent.joinToString { english(it) })
+
+internal fun consentLine(serviceName: String, agreed: Boolean): String = english(consentLine(agreed), serviceName)
+
+internal fun agreedLine(serviceName: String): String = english(Res.string.consent_given, serviceName)
+
+internal fun withdrawDescription(serviceName: String): String = english(Res.string.consent_withdraw_for, serviceName)
+
+// Downloads, About and the camera.
+internal val IMAGES_STAY_NOTE = english(Res.string.download_then_images_stay)
+internal val AUDIO_STAYS_NOTE = english(Res.string.download_then_audio_stays)
+internal val LICENSE_LINE = english(Res.string.about_license, SOURCE_ADDRESS)
+internal val TRANSLATION_CREDITS = english(Res.string.credits_translation)
+internal val SPEECH_CREDITS = english(Res.string.credits_speech)
+internal val READING_CREDITS = english(Res.string.credits_reading)
+internal val REVIEW_QUESTION = english(Res.string.camera_review_question)
 
 /** The title of the block of start languages, by which tests know that the General page shows. */
 internal val START_LANGUAGES_TITLE = english(Res.string.start_languages_title)

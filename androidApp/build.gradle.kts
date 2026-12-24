@@ -106,6 +106,7 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+    implementation(libs.compose.resources)
     // Native libraries of the JavaCPP presets, one jar per ABI of the filter above.
     for (platform in listOf("android-arm64", "android-x86_64")) {
         runtimeOnly("${libs.javacpp.get()}:$platform")

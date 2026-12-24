@@ -29,12 +29,6 @@ import com.glyphdraft.ui.state.InputKind
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
-internal const val AUDIO_STAYS_NOTE = "Speech is recognized on this device; the audio never leaves it."
-
-/** Whisper is OpenAI's, under the MIT license; the ONNX conversions are Xenova's (decision 0032). */
-internal const val SPEECH_CREDITS =
-    "Speech recognition uses Whisper models by OpenAI (MIT license), converted to ONNX and quantized to int8 by Xenova."
-
 /** The choice between an image and an audio file; shown when the app takes audio at all. */
 @Composable
 internal fun InputChoice(state: AppState, controller: AppController) {

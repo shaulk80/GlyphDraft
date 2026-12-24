@@ -49,10 +49,15 @@ import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.camera_capture
+import com.glyphdraft.ui.resources.camera_hint
+import com.glyphdraft.ui.resources.camera_light
 import java.io.ByteArrayOutputStream
 import java.util.concurrent.ExecutionException
 import kotlin.coroutines.resume
 import kotlinx.coroutines.suspendCancellableCoroutine
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "GlyphDraft"
 private const val PHOTO_NAME = "photo.jpg"
@@ -137,7 +142,7 @@ internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> 
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                "Hold the phone steady over the text. Tap to focus, pinch to zoom.",
+                stringResource(Res.string.camera_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
@@ -147,7 +152,7 @@ internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> 
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 if (camera?.cameraInfo?.hasFlashUnit() == true) {
-                    FilterChip(selected = light, onClick = { light = !light }, label = { Text("Light") })
+                    FilterChip(selected = light, onClick = { light = !light }, label = { Text(stringResource(Res.string.camera_light)) })
                 }
                 if (capturing) {
                     CircularProgressIndicator(Modifier.size(SHUTTER_SIZE))
@@ -162,7 +167,7 @@ internal fun CameraPreview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> 
                         },
                         enabled = provider != null,
                     ) {
-                        Text("Capture")
+                        Text(stringResource(Res.string.camera_capture))
                     }
                 }
             }

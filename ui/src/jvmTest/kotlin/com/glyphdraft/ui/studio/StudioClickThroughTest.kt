@@ -25,7 +25,6 @@ import androidx.compose.ui.text.TextRange
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.ui.ABOUT_ITEM
-import com.glyphdraft.ui.APP_LICENSE
 import com.glyphdraft.ui.AUDIO_CHOICE
 import com.glyphdraft.ui.AUTO_DETECT_LABEL
 import com.glyphdraft.ui.CLEAR_ITEM
@@ -34,6 +33,7 @@ import com.glyphdraft.ui.EDITED_TAG
 import com.glyphdraft.ui.EMPTY_TEXT_HINT
 import com.glyphdraft.ui.HIDE_LINES_LABEL
 import com.glyphdraft.ui.IMAGE_CHOICE
+import com.glyphdraft.ui.LICENSE_LINE
 import com.glyphdraft.ui.LOW_QUALITY_HINT
 import com.glyphdraft.ui.NOT_TRANSLATED_HINT
 import com.glyphdraft.ui.NO_TARGET_HINT
@@ -234,7 +234,7 @@ internal class StudioClickThroughTest : StudioTest() {
             menuItem(RECOGNIZE_LABEL).assertIsNotEnabled()
             click("Action")
             menu("About", ABOUT_ITEM)
-            waitForText(APP_LICENSE)
+            waitForText(LICENSE_LINE)
 
             menu("File", "Exit")
             assertEquals(1, exits)
@@ -314,7 +314,7 @@ internal class StudioClickThroughTest : StudioTest() {
             press(Key.DirectionDown)
             press(Key.DirectionDown)
             press(Key.Enter)
-            waitForText(APP_LICENSE)
+            waitForText(LICENSE_LINE)
             onNodeWithText(ABOUT_ITEM).assertDoesNotExist()
 
             press(Key.F10)

@@ -11,8 +11,16 @@ import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.audio_leaves_device
+import com.glyphdraft.ui.resources.image_leaves_device
+import com.glyphdraft.ui.resources.service_model
+import com.glyphdraft.ui.resources.service_terms
+import com.glyphdraft.ui.resources.text_leaves_device
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.OnlineStep
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** What the user gets to know about an online service in one step; the same for reading, speech and translating. */
 internal data class ServiceDetails(
@@ -43,19 +51,13 @@ internal fun AppState.detailsOf(serviceId: String): Map<OnlineStep, ServiceDetai
     return offered.mapNotNull { (step, services) -> services.firstOrNull { it.id == serviceId }?.let { step to it } }.toMap()
 }
 
-internal fun onlineLabel(serviceName: String): String = "Online: $serviceName"
-
-/** What a [step] sends, as in "the image is sent to ...". */
-internal fun sentIn(step: OnlineStep): String =
+/** The mark that says that what [step] works on will not stay on the device but goes to a service. */
+internal fun leavesDeviceNote(step: OnlineStep): StringResource =
     when (step) {
-        OnlineStep.Reading -> "the image"
-        OnlineStep.Speech -> "the audio"
-        OnlineStep.Translation -> "the text"
+        OnlineStep.Reading -> Res.string.image_leaves_device
+        OnlineStep.Speech -> Res.string.audio_leaves_device
+        OnlineStep.Translation -> Res.string.text_leaves_device
     }
-
-/** The mark that says that what [step] works on will not stay on the device. */
-internal fun leavesDeviceNote(step: OnlineStep, serviceName: String): String =
-    "Leaves this device: ${sentIn(step)} is sent to $serviceName."
 
 /** What happens to what is sent to [service], which model works on it and, when it [showsAddress], where the terms are. */
 @Composable
@@ -65,10 +67,12 @@ internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null, show
         for (condition in service.conditions) {
             Text(condition)
         }
-        service.models?.let { Text("Model: ${it.chosen(modelId).id}", style = MaterialTheme.typography.bodySmall) }
+        service.models?.let { Text(stringResource(Res.string.service_model, it.chosen(modelId).id), style = MaterialTheme.typography.bodySmall) }
         // Selectable, so the address can be copied into a browser.
         if (showsAddress) {
-            SelectionContainer { Text("Terms: ${service.termsUrl}", style = MaterialTheme.typography.bodySmall) }
+            SelectionContainer {
+                Text(stringResource(Res.string.service_terms, service.termsUrl), style = MaterialTheme.typography.bodySmall)
+            }
         }
     }
 }

@@ -34,9 +34,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.about_summary
 import com.glyphdraft.ui.resources.auto_detect
+import com.glyphdraft.ui.resources.keys_summary
 import com.glyphdraft.ui.resources.no_translation
 import com.glyphdraft.ui.resources.on_this_device
+import com.glyphdraft.ui.resources.place_online
 import com.glyphdraft.ui.resources.settings_about
 import com.glyphdraft.ui.resources.settings_api_keys
 import com.glyphdraft.ui.resources.settings_general
@@ -70,6 +73,14 @@ internal fun titleOf(page: SettingsPage): StringResource =
         SettingsPage.Translation -> Res.string.settings_translation
         SettingsPage.ApiKeys -> Res.string.settings_api_keys
         SettingsPage.About -> Res.string.settings_about
+    }
+
+/** A [step] is called as the page of its settings. */
+internal fun titleOf(step: OnlineStep): StringResource =
+    when (step) {
+        OnlineStep.Reading -> Res.string.settings_reading
+        OnlineStep.Speech -> Res.string.settings_speech
+        OnlineStep.Translation -> Res.string.settings_translation
     }
 
 /** The pages of Settings: tabs beside the open page on a computer; on a phone a list, and each page on a screen of its own. */
@@ -190,7 +201,7 @@ internal fun summaryOf(page: SettingsPage, state: AppState, version: String): St
         SettingsPage.Speech -> placeSummary(OnlineStep.Speech, state)
         SettingsPage.Translation -> placeSummary(OnlineStep.Translation, state)
         SettingsPage.ApiKeys -> keysSummary(state)
-        SettingsPage.About -> "Version $version, credits"
+        SettingsPage.About -> stringResource(Res.string.about_summary, version)
     }
 
 @Composable
@@ -204,10 +215,11 @@ private fun generalSummary(state: AppState): String {
 @Composable
 private fun placeSummary(step: OnlineStep, state: AppState): String {
     val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
-    return if (service == null) stringResource(Res.string.on_this_device) else onlineLabel(service.name)
+    return if (service == null) stringResource(Res.string.on_this_device) else stringResource(Res.string.place_online, service.name)
 }
 
+@Composable
 private fun keysSummary(state: AppState): String {
     val stored = state.onlineServices.count { state.keys[it.id] == KeyStatus.Stored }
-    return "$stored of ${state.onlineServices.size} stored"
+    return stringResource(Res.string.keys_summary, stored, state.onlineServices.size)
 }

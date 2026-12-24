@@ -20,7 +20,6 @@ import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
-import com.glyphdraft.ui.removeNotes
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -451,17 +450,15 @@ class AppControllerAudioTest {
         }
 
     @Test
-    fun theRemovalNotesSayWhatStopsWorkingOnlyForTheLastSpeechModel() =
+    fun audioIsHeardWithoutASpeechModelOnlyWhenAnotherOneIsInstalled() =
         runTest {
-            val cases = mapOf(setOf(baseSpeech.id) to true, setOf(baseSpeech.id, smallSpeech.id) to false)
+            val cases = mapOf(setOf(baseSpeech.id) to false, setOf(baseSpeech.id, smallSpeech.id) to true)
 
-            for ((installed, warns) in cases) {
+            for ((installed, hears) in cases) {
                 catalog = catalogWith(*installed.toTypedArray())
                 val state = controller().state.value
 
-                val notes = removeNotes(baseSpeech, state)
-
-                assertEquals(warns, notes.any { "cannot be read" in it }, "installed=$installed")
+                assertEquals(hears, state.hearsWithout(baseSpeech), "installed=$installed")
             }
         }
 
