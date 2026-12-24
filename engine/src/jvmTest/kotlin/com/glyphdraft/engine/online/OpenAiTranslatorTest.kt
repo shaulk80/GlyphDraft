@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -42,9 +44,9 @@ class OpenAiTranslatorTest : OnlineTranslatorContract() {
         val cut = """"status":"incomplete","incomplete_details":"""
         val cases =
             mapOf(
-                """{"status":"completed",$refusal}""" to "OpenAI declined to translate this text.",
-                """{$cut{"reason":"max_output_tokens"}}""" to "The text is longer than the online translator returns at once.",
-                """{"status":"failed","output":[]}""" to "OpenAI did not finish translating the text (stop reason: failed).",
+                """{"status":"completed",$refusal}""" to OnlineProblem.TextNotTranslated("OpenAI", AnswerEnd.Declined),
+                """{$cut{"reason":"max_output_tokens"}}""" to OnlineProblem.TextNotTranslated(vendor, AnswerEnd.TooLong),
+                """{"status":"failed","output":[]}""" to OnlineProblem.TextNotTranslated("OpenAI", AnswerEnd.Other("failed")),
             )
 
         for ((body, message) in cases) {

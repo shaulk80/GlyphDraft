@@ -1,15 +1,19 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
-import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.AfterTest
@@ -184,7 +188,7 @@ class AnthropicOcrEngineTest {
 
     @Test
     fun withoutACorrectedTextTheTextAsWrittenIsStillRead() {
-        val missing: Outcome<PageText> = Outcome.Failure("Anthropic sent no corrected text. This is the text as written.")
+        val missing: Outcome<PageText> = Outcome.Failure(OnlineProblem.NoCorrection("Anthropic"))
         // answer, text as written
         val cases =
             listOf(
@@ -209,7 +213,7 @@ class AnthropicOcrEngineTest {
         for (answer in listOf("", "=== corrected ===", "=== corrected ===\nI have a dog.")) {
             server.answer(finished(answer))
 
-            assertEquals(OnDeviceOcrEngine.NO_TEXT, failure(read(correct = true)), "answer $answer")
+            assertEquals(ImageProblem.NoText, failure(read(correct = true)), "answer $answer")
         }
     }
 
@@ -247,12 +251,12 @@ class AnthropicOcrEngineTest {
         val text = """"content":[{"type":"text","text":"half a page"}]"""
         val cases =
             mapOf(
-                """{"stop_reason":"refusal","content":[]}""" to "Anthropic declined to read this image.",
-                """{"stop_reason":"max_tokens",$text}""" to "The page holds more text than the online reader returns at once.",
-                """{"stop_reason":"pause_turn",$text}""" to "Anthropic did not finish reading the image (stop reason: pause_turn).",
-                """{$text}""" to "Anthropic did not finish reading the image (stop reason: null).",
-                """{"stop_reason":"end_turn","content":[]}""" to OnDeviceOcrEngine.NO_TEXT,
-                """{"stop_reason":"end_turn","content":[{"type":"text","text":" \n"}]}""" to OnDeviceOcrEngine.NO_TEXT,
+                """{"stop_reason":"refusal","content":[]}""" to OnlineProblem.ImageNotRead("Anthropic", AnswerEnd.Declined),
+                """{"stop_reason":"max_tokens",$text}""" to OnlineProblem.ImageNotRead("Anthropic", AnswerEnd.TooLong),
+                """{"stop_reason":"pause_turn",$text}""" to OnlineProblem.ImageNotRead("Anthropic", AnswerEnd.Other("pause_turn")),
+                """{$text}""" to OnlineProblem.ImageNotRead("Anthropic", AnswerEnd.Other(null)),
+                """{"stop_reason":"end_turn","content":[]}""" to ImageProblem.NoText,
+                """{"stop_reason":"end_turn","content":[{"type":"text","text":" \n"}]}""" to ImageProblem.NoText,
                 """{"stop_reason":"end_turn"}""" to UNREADABLE,
                 "[1]" to UNREADABLE,
                 "<html>" to UNREADABLE,
@@ -271,7 +275,7 @@ class AnthropicOcrEngineTest {
     fun nothingIsSentWithoutAUsableKeyOrImage() {
         val cases =
             listOf(
-                Triple(Outcome.Success(null), page, "Enter your Anthropic API key to read online."),
+                Triple(Outcome.Success(null), page, ApiKeyProblem.Missing("Anthropic", OnlineStep.Reading)),
                 Triple(Outcome.Success(KEY), ImageInput("notes.txt", "hello".toByteArray()), null),
             )
 
@@ -303,7 +307,7 @@ class AnthropicOcrEngineTest {
 
     private fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
 
-    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     private fun finished(text: String, model: String? = null): FakeServer.Answer {
         val content = listOf(mapOf("type" to "text", "text" to text))
@@ -318,6 +322,6 @@ class AnthropicOcrEngineTest {
 
     private companion object {
         const val KEY = "sk-ant-test-key"
-        const val UNREADABLE = "The answer of Anthropic could not be read."
+        val UNREADABLE = OnlineProblem.AnswerUnreadable("Anthropic")
     }
 }

@@ -3,6 +3,7 @@ package com.glyphdraft.core.stub
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import kotlinx.coroutines.delay
 
@@ -11,7 +12,7 @@ class StubTranslator(private val latencyMillis: Long = DEFAULT_LATENCY_MILLIS) :
     override suspend fun translate(text: String, from: Language, to: Language): Outcome<Translation> {
         delay(latencyMillis)
         if (text.isBlank()) {
-            return Outcome.Failure("There is no text to translate.")
+            return Outcome.Failure(TranslationProblem.NothingToTranslate)
         }
 
         if (from == to) {

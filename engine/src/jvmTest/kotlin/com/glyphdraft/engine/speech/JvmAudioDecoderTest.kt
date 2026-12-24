@@ -1,13 +1,14 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioProblem
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.ocr.TestModels
 import java.io.File
 import javax.sound.sampled.AudioFormat
 import kotlin.math.abs
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
@@ -125,24 +126,24 @@ class JvmAudioDecoderTest {
     }
 
     @Test
-    fun whatCannotBeReadIsRefusedWithAMessageThatSaysWhatCan() {
+    fun whatCannotBeReadIsRefusedAndSaysWhatCan() {
         val cases =
             listOf(
-                Triple("tone.m4a", fixture("tone.m4a"), "is an M4A or MP4 file"),
-                Triple("tone.ogg", fixture("tone.ogg"), "is an Ogg file"),
-                Triple("tone.flac", fixture("tone.flac"), "is a FLAC file"),
-                Triple("voice.aac", byteArrayOf(-1, -15, 80, -128, 0, 0), "is an AAC file"),
-                Triple("notes.txt", "Not a sound.".encodeToByteArray(), "is not an audio file"),
-                Triple("empty.wav", ByteArray(0), "is not an audio file"),
+                Triple("tone.m4a", fixture("tone.m4a"), "M4A/MP4"),
+                Triple("tone.ogg", fixture("tone.ogg"), "Ogg"),
+                Triple("tone.flac", fixture("tone.flac"), "FLAC"),
+                Triple("voice.aac", byteArrayOf(-1, -15, 80, -128, 0, 0), "AAC"),
+                Triple("notes.txt", "Not a sound.".encodeToByteArray(), null),
+                Triple("empty.wav", ByteArray(0), null),
             )
-        for ((name, bytes, expected) in cases) {
+        for ((name, bytes, kind) in cases) {
             val content = AudioBytes(bytes)
 
             val outcome = decoder.open(input(name, content, bytes.size))
 
-            val message = assertIs<Outcome.Failure>(outcome, name).message
-            assertContains(message, "\"$name\" $expected")
-            assertContains(message, "WAV and MP3")
+            val readable = listOf("WAV", "MP3")
+            val problem = if (kind == null) AudioProblem.UnknownKind(name, readable) else AudioProblem.OtherKind(name, kind, readable)
+            assertEquals(Outcome.Failure(problem), outcome)
             assertTrue(content.closed, "$name was not closed")
         }
     }
@@ -151,16 +152,16 @@ class JvmAudioDecoderTest {
     fun aBrokenFileIsAFailureThatNamesIt() {
         val cases =
             listOf(
-                "header-only.wav" to "RIFF\u0000\u0000\u0000\u0000WAVE".encodeToByteArray(),
-                "text.mp3" to "Not a sound, whatever the name says.".encodeToByteArray(),
-                "tag-only.mp3" to "ID3".encodeToByteArray() + byteArrayOf(3, 0, 0, 0, 0, 0, 0),
+                Triple("header-only.wav", "RIFF\u0000\u0000\u0000\u0000WAVE".encodeToByteArray(), AudioProblem::WavUnreadable),
+                Triple("text.mp3", "Not a sound, whatever the name says.".encodeToByteArray(), AudioProblem::Damaged),
+                Triple("tag-only.mp3", "ID3".encodeToByteArray() + byteArrayOf(3, 0, 0, 0, 0, 0, 0), AudioProblem::Damaged),
             )
-        for ((name, bytes) in cases) {
+        for ((name, bytes, problemOf) in cases) {
             val content = AudioBytes(bytes)
 
             val outcome = decoder.open(input(name, content, bytes.size))
 
-            assertContains(assertIs<Outcome.Failure>(outcome, name).message, "\"$name\"")
+            assertEquals(problemOf(name), assertIs<Outcome.Failure>(outcome, name).problem)
             assertTrue(content.closed, "$name was not closed")
         }
     }
@@ -169,15 +170,17 @@ class JvmAudioDecoderTest {
     fun anMp3BelowTheRatesOfTheLibraryIsRefused() {
         val outcome = decoder.open(input("low.mp3", fixture("tone-22k-mono.mp3")))
 
-        val message = assertIs<Outcome.Failure>(outcome).message
-        assertContains(message, "22050 Hz")
-        assertContains(message, "convert the file to WAV")
+        assertEquals(Outcome.Failure(AudioProblem.Mp3RateTooLow("low.mp3", sampleRate = 22_050, lowest = 32_000)), outcome)
     }
 
     @Test
     fun aFileThatStopsBeingReadableIsAFailure() {
-        val cases = listOf("gone.wav" to toneWav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), "gone.mp3" to fixture("tone-48k-mono.mp3"))
-        for ((name, bytes) in cases) {
+        val cases =
+            listOf(
+                Triple("gone.wav", toneWav(16_000, 1, AudioFormat.Encoding.PCM_SIGNED, 16), FileProblem.Unreadable("gone.wav", "the disk is gone")),
+                Triple("gone.mp3", fixture("tone-48k-mono.mp3"), AudioProblem.Damaged("gone.mp3")),
+            )
+        for ((name, bytes, problem) in cases) {
             val content = AudioBytes(bytes, failFrom = bytes.size / 2)
 
             val failure =
@@ -186,7 +189,7 @@ class JvmAudioDecoderTest {
                     is Outcome.Success -> opened.value.use { firstFailure(it) }
                 }
 
-            assertContains(assertNotNull(failure, "$name read to the end").message, name)
+            assertEquals(problem, assertNotNull(failure, "$name read to the end").problem)
             assertTrue(content.closed, "$name was not closed")
         }
     }
@@ -207,7 +210,7 @@ class JvmAudioDecoderTest {
 
         val missing = decoder.open(fileAudioInput(File(TestModels.fixtures, "audio/none.wav")))
 
-        assertContains(assertIs<Outcome.Failure>(missing).message, "none.wav")
+        assertEquals(FileProblem.NotOpened("none.wav"), assertIs<Outcome.Failure>(missing).problem)
     }
 
     @Test

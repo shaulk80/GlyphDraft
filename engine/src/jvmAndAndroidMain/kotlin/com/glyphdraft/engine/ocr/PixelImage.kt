@@ -43,7 +43,7 @@ class PixelImage(val width: Int, val height: Int, val pixels: IntArray) {
 
 /** Turns encoded bytes (PNG, JPEG, ...) into a [PixelImage]; the JVM and Android have one implementation each. */
 interface ImageDecoder {
-    /** A [Outcome.Failure] with a message for the user when the bytes are not an image this platform can read. */
+    /** A [Outcome.Failure] when the bytes are not an image this platform can read. */
     fun decode(bytes: ByteArray): Outcome<PixelImage>
 }
 

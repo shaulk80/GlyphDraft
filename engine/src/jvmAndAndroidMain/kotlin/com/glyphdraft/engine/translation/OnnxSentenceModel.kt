@@ -4,7 +4,9 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtSession
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.nio.FloatBuffer
 import java.nio.LongBuffer
 import kotlin.coroutines.CoroutineContext
@@ -32,7 +34,7 @@ internal class OnnxSentenceModel(
                 }
             }
         } catch (e: OrtException) {
-            Outcome.Failure("The translation failed: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Failed(e.detail), e)
         }
     }
 

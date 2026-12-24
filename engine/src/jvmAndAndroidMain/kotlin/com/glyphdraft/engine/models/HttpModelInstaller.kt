@@ -3,6 +3,7 @@ package com.glyphdraft.engine.models
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -29,7 +30,7 @@ class HttpModelInstaller(
     private suspend fun installLocked(pack: ModelPack, onProgress: (InstallProgress) -> Unit): Outcome<Unit> {
         val manifest = catalog.manifestOf(pack.id)
         if (manifest == null) {
-            return Outcome.Failure("Unknown model pack '${pack.id}'.")
+            return Outcome.Failure(ModelProblem.UnknownPack(pack.id))
         }
 
         val missing = manifest.files.filterNot(catalog::hasFile)

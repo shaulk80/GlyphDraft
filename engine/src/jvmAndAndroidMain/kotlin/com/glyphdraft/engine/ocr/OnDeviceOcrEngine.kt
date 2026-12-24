@@ -1,10 +1,12 @@
 package com.glyphdraft.engine.ocr
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
@@ -62,7 +64,7 @@ class OnDeviceOcrEngine(
     private suspend fun readInLanguage(page: PixelImage, language: Language): Outcome<RecognitionResult> {
         val pack = catalog.installedPacks().reading().firstOrNull { language in it.languages }
         if (pack == null) {
-            return Outcome.Failure("The ${language.displayName} models are not installed.")
+            return Outcome.Failure(ModelProblem.NotInstalled(language))
         }
 
         return when (val read = readWithPack(page, pack)) {
@@ -78,7 +80,7 @@ class OnDeviceOcrEngine(
         // Translation and speech models are in the same catalog (decisions 0013 and 0033); they must not take part in the probe.
         val installed = catalog.installedPacks().reading()
         if (installed.isEmpty()) {
-            return Outcome.Failure("No language models are installed. Install one to read text.")
+            return Outcome.Failure(ModelProblem.NoneInstalled)
         }
 
         val paddlePacks = installed.filter { it.id != ModelManifest.HEBREW }
@@ -91,7 +93,7 @@ class OnDeviceOcrEngine(
         }
 
         if (paddlePacks.isEmpty()) {
-            return Outcome.Failure(HEBREW_UNAVAILABLE)
+            return Outcome.Failure(ModelProblem.NoHebrewReader)
         }
 
         return readBestPack(page, paddlePacks)
@@ -134,7 +136,7 @@ class OnDeviceOcrEngine(
             }
 
         if (rows.isEmpty()) {
-            return Outcome.Failure(NO_TEXT)
+            return Outcome.Failure(ImageProblem.NoText)
         }
 
         val best =
@@ -177,7 +179,7 @@ class OnDeviceOcrEngine(
         }
 
     private suspend fun readHebrew(page: PixelImage): Outcome<TextRead> {
-        val reader = hebrew ?: return Outcome.Failure(HEBREW_UNAVAILABLE)
+        val reader = hebrew ?: return Outcome.Failure(ModelProblem.NoHebrewReader)
         val text =
             when (val read = reader.read(page)) {
                 is Outcome.Failure -> return read
@@ -203,7 +205,7 @@ class OnDeviceOcrEngine(
 
     private inline fun <T> nonBlank(text: PageText, onText: (PageText) -> Outcome<T>): Outcome<T> {
         if (text.text.isBlank()) {
-            return Outcome.Failure(NO_TEXT)
+            return Outcome.Failure(ImageProblem.NoText)
         }
 
         return onText(text)
@@ -212,8 +214,5 @@ class OnDeviceOcrEngine(
     companion object {
         /** Mean Tesseract `heb` confidence (0 to 1) from which an image counts as Hebrew; the spike saw 0.93 against 0.18 to 0.51. */
         const val HEBREW_PROBE_THRESHOLD = 0.8f
-
-        const val NO_TEXT = "No text was found in the image."
-        const val HEBREW_UNAVAILABLE = "Reading Hebrew is not available in this version."
     }
 }

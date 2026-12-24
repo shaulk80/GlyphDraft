@@ -1,11 +1,15 @@
 package com.glyphdraft.engine.ocr.handwriting
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import kotlin.test.assertEquals
 import kotlinx.coroutines.runBlocking
+
+/** What a report says of a page in which nothing was found. */
+internal const val NOTHING_FOUND = "No text was found in the image."
 
 /** The error rate of one reading and why it may stand out: [note] is empty, or says nothing was found or the engine doubted. */
 internal data class ScoredReading(val errorRate: Double, val note: String = "")
@@ -27,7 +31,7 @@ internal fun OnDeviceOcrEngine.readAndScore(
             ScoredReading(HandwritingScore.errorRate(expected, outcome.value.text, letterCase), note)
         }
         is Outcome.Failure -> {
-            assertEquals(OnDeviceOcrEngine.NO_TEXT, outcome.message, "$name could not be read")
-            ScoredReading(HandwritingScore.errorRate(expected, "", letterCase), outcome.message)
+            assertEquals(ImageProblem.NoText, outcome.problem, "$name could not be read")
+            ScoredReading(HandwritingScore.errorRate(expected, "", letterCase), NOTHING_FOUND)
         }
     }

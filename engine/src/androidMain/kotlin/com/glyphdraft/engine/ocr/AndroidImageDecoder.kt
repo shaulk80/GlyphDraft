@@ -4,6 +4,7 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Matrix
 import android.media.ExifInterface
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.map
 import java.io.ByteArrayInputStream
@@ -23,7 +24,7 @@ class AndroidImageDecoder : ImageDecoder {
         val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
         BitmapFactory.decodeByteArray(bytes, 0, bytes.size, bounds)
         if (bounds.outWidth <= 0 || bounds.outHeight <= 0) {
-            return Outcome.Failure("The file is not an image this app can read (it reads PNG, JPEG, GIF, BMP and WebP).")
+            return Outcome.Failure(ImageProblem.UnknownKind(FORMATS))
         }
 
         val options = BitmapFactory.Options().apply { inSampleSize = sampleSizeFor(bounds.outWidth, bounds.outHeight, maxSide) }
@@ -31,11 +32,11 @@ class AndroidImageDecoder : ImageDecoder {
             try {
                 BitmapFactory.decodeByteArray(bytes, 0, bytes.size, options)
             } catch (e: OutOfMemoryError) {
-                return Outcome.Failure("The image is too large for this device's memory.", e)
+                return Outcome.Failure(ImageProblem.TooLargeForMemory, e)
             }
 
         if (bitmap == null) {
-            return Outcome.Failure("The image could not be read.")
+            return Outcome.Failure(ImageProblem.Unreadable(detail = null))
         }
 
         return Outcome.Success(upright(bitmap, orientationOf(bytes)))
@@ -93,6 +94,7 @@ class AndroidImageDecoder : ImageDecoder {
     }
 
     private companion object {
+        val FORMATS = listOf("PNG", "JPEG", "GIF", "BMP", "WebP")
         const val MAX_SIDE = 4096
     }
 }

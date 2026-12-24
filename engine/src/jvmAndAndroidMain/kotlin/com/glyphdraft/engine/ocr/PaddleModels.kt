@@ -2,12 +2,15 @@ package com.glyphdraft.engine.ocr
 
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.core.map
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
 import com.glyphdraft.engine.models.ModelManifest
+import com.glyphdraft.engine.models.fromModelFiles
 import java.io.IOException
 import java.nio.file.Files
 
@@ -27,7 +30,7 @@ class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
     override fun openRecognizer(packId: String): Outcome<TextRecognizer> {
         val files = RECOGNIZER_FILES[packId]
         if (files == null) {
-            return Outcome.Failure("The pack '$packId' has no PP-OCR recognizer.")
+            return Outcome.Failure(ModelProblem.UnknownPack(packId))
         }
 
         val (model, config) = files
@@ -47,7 +50,7 @@ class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
         val classes = shape?.lastOrNull() ?: UNKNOWN_CLASSES
         if (classes > 0 && classes != dictionary.classCount.toLong()) {
             session.close()
-            return Outcome.Failure("The model and the dictionary of the pack '$packId' do not match ($classes classes against ${dictionary.classCount}).")
+            return Outcome.Failure(ModelProblem.Unusable("$packId has $classes classes and a dictionary of ${dictionary.classCount}"))
         }
 
         return Outcome.Success(TextRecognizer(session, dictionary))
@@ -59,14 +62,14 @@ class PaddleModels(private val catalog: FileModelCatalog) : PaddleModelSource {
             return null
         }
 
-        return Outcome.Failure("The model file ${missing.path} is not installed.")
+        return Outcome.Failure(ModelProblem.Unusable("${missing.path} is missing"))
     }
 
     private fun readDictionary(config: ModelFile): Outcome<CharacterDictionary> =
         try {
-            CharacterDictionary.parse(String(Files.readAllBytes(catalog.pathOf(config)), Charsets.UTF_8))
+            CharacterDictionary.parse(String(Files.readAllBytes(catalog.pathOf(config)), Charsets.UTF_8)).fromModelFiles()
         } catch (e: IOException) {
-            Outcome.Failure("The file ${config.path} could not be read: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Unusable("${config.path}: ${e.detail}"), e)
         }
 
     private companion object {

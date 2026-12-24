@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.playback
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.ocr.TestModels
 import com.glyphdraft.engine.speech.AudioBytes
@@ -15,7 +16,6 @@ import java.nio.file.Files
 import javax.sound.sampled.AudioFormat
 import kotlin.math.abs
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -111,11 +111,15 @@ class SoundFileTest {
 
     @Test
     fun aFileThatCannotBePlayedSaysWhyAndIsClosed() {
-        val cases = listOf("tone.m4a" to "convert the file", "tone-22k-mono.mp3" to "22050 Hz")
-        for ((name, expected) in cases) {
+        val cases =
+            listOf(
+                "tone.m4a" to AudioProblem.OtherKind("tone.m4a", "M4A/MP4", listOf("WAV", "MP3")),
+                "tone-22k-mono.mp3" to AudioProblem.Mp3RateTooLow("tone-22k-mono.mp3", sampleRate = 22_050, lowest = 32_000),
+            )
+        for ((name, problem) in cases) {
             val bytes = mp3(name)
             val content = AudioBytes(bytes)
-            assertContains(assertIs<Outcome.Failure>(SoundFile.open(input(name, content, bytes.size))).message, expected)
+            assertEquals(Outcome.Failure(problem), SoundFile.open(input(name, content, bytes.size)))
             assertTrue(content.closed, name)
         }
     }

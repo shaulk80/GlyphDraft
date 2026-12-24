@@ -1,8 +1,11 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.Translation
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -24,7 +27,7 @@ internal class OnlineTextTranslator(
             return Outcome.Success(Translation(text, from, to, listOf(from)))
         }
         if (text.isBlank()) {
-            return Outcome.Failure(NO_TEXT)
+            return Outcome.Failure(TranslationProblem.NothingToTranslate)
         }
 
         return withContext(Dispatchers.Default) { translateParts(text, from, to) }
@@ -36,7 +39,7 @@ internal class OnlineTextTranslator(
         val answeredBy = LinkedHashSet<String>()
         for ((index, part) in parts.withIndex()) {
             when (val outcome = translatePart(part.text, from, to)) {
-                is Outcome.Failure -> return Outcome.Failure(whichPart(outcome.message, index, parts.size), outcome.cause)
+                is Outcome.Failure -> return Outcome.Failure(whichPart(outcome.problem, index, parts.size), outcome.cause)
                 is Outcome.Success -> {
                     translated.add(outcome.value.text)
                     answeredBy.add(outcome.value.modelName)
@@ -65,11 +68,11 @@ internal class OnlineTextTranslator(
             }
         }
 
-        return Outcome.Failure("${service.vendor} did not return the text line by line as asked.")
+        return Outcome.Failure(OnlineProblem.LinesNotKept(service.vendor))
     }
 
-    private fun whichPart(message: String, index: Int, count: Int): String =
-        if (count == 1) message else "$message (part ${index + 1} of $count)"
+    private fun whichPart(problem: Problem, index: Int, count: Int): Problem =
+        if (count == 1) problem else OnlineProblem.InPart(problem, index + 1, count)
 
     /** The translated lines of one part, blank lines at its ends included, and the model that wrote them. */
     private class TranslatedPart(
@@ -77,9 +80,7 @@ internal class OnlineTextTranslator(
         val modelName: String,
     )
 
-    companion object {
-        const val NO_TEXT = "There is no text to translate."
-
-        private const val ASKS = 2
+    private companion object {
+        const val ASKS = 2
     }
 }

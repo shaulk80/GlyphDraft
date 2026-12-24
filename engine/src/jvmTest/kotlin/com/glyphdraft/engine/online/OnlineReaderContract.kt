@@ -1,12 +1,15 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.OcrEngine
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
-import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import java.awt.Color
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -60,7 +63,7 @@ abstract class OnlineReaderContract {
 
         val result = success(read(correct = true))
 
-        val missing: Outcome<PageText> = Outcome.Failure("$vendor sent no corrected text. This is the text as written.")
+        val missing: Outcome<PageText> = Outcome.Failure(OnlineProblem.NoCorrection(vendor))
         assertEquals("I has a dog." to missing, result.text to result.corrected)
     }
 
@@ -69,13 +72,13 @@ abstract class OnlineReaderContract {
         for (text in listOf("", " \n")) {
             server.answer(finished(text))
 
-            assertEquals(OnDeviceOcrEngine.NO_TEXT, failure(read()), "text '$text'")
+            assertEquals(ImageProblem.NoText, failure(read()), "text '$text'")
         }
     }
 
     @Test
     fun nothingIsSentWithoutAUsableKeyOrImage() {
-        val missing = "Enter your $keyName API key to read online."
+        val missing = ApiKeyProblem.Missing(keyName, OnlineStep.Reading)
         val cases =
             listOf(
                 Triple(Outcome.Success(null), page, missing),
@@ -99,7 +102,7 @@ abstract class OnlineReaderContract {
 
             val said = failure(runBlocking { engine(FixedKeys(Outcome.Success(KEY))).recognize(picture, null) })
 
-            assertEquals(OnDeviceOcrEngine.NO_TEXT, said, "$colour")
+            assertEquals(ImageProblem.NoText, said, "$colour")
         }
         assertTrue(server.requests.isEmpty())
     }
@@ -119,7 +122,7 @@ abstract class OnlineReaderContract {
 
     internal fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
 
-    internal fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    internal fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     internal companion object {
         const val KEY = "test-key"

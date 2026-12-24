@@ -1,8 +1,14 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.Translation
+import com.glyphdraft.core.TranslationProblem
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -95,7 +101,7 @@ class AnthropicTranslatorTest {
     @Test
     fun aBlankTextIsAFailureAndNothingIsSent() {
         for (text in listOf("", " ", "\n\n \t\n")) {
-            assertEquals(OnlineTextTranslator.NO_TEXT, failure(translate(text)), "text '$text'")
+            assertEquals(TranslationProblem.NothingToTranslate, failure(translate(text)), "text '$text'")
         }
         assertTrue(server.requests.isEmpty())
     }
@@ -114,7 +120,7 @@ class AnthropicTranslatorTest {
     fun anAnswerThatDoesNotKeepTheLinesTwiceIsAFailure() {
         server.answer(finished("Hello\nworld"), finished("[1] Hallo"), finished("[1] never asked"))
 
-        assertEquals("Anthropic did not return the text line by line as asked.", failure(translate("Hello\nworld")))
+        assertEquals(OnlineProblem.LinesNotKept("Anthropic"), failure(translate("Hello\nworld")))
         assertEquals(2, server.requests.size)
     }
 
@@ -123,9 +129,9 @@ class AnthropicTranslatorTest {
         val text = """"content":[{"type":"text","text":"[1] Hall"}]"""
         val cases =
             mapOf(
-                """{"stop_reason":"refusal","content":[]}""" to "Anthropic declined to translate this text.",
-                """{"stop_reason":"max_tokens",$text}""" to "The text is longer than the online translator returns at once.",
-                """{"stop_reason":"pause_turn",$text}""" to "Anthropic did not finish translating the text (stop reason: pause_turn).",
+                """{"stop_reason":"refusal","content":[]}""" to OnlineProblem.TextNotTranslated("Anthropic", AnswerEnd.Declined),
+                """{"stop_reason":"max_tokens",$text}""" to OnlineProblem.TextNotTranslated("Anthropic", AnswerEnd.TooLong),
+                """{"stop_reason":"pause_turn",$text}""" to OnlineProblem.TextNotTranslated("Anthropic", AnswerEnd.Other("pause_turn")),
                 """{"stop_reason":"end_turn"}""" to UNREADABLE,
                 "<html>" to UNREADABLE,
             )
@@ -142,15 +148,15 @@ class AnthropicTranslatorTest {
     fun anErrorOfTheServiceIsAFailureAndIsNotAskedAgainByTheTranslator() {
         server.answer(FakeServer.Answer(401, """{"type":"error","error":{"type":"authentication_error","message":"invalid x-api-key"}}"""))
 
-        assertEquals("Anthropic did not accept the API key. Check the key.", failure(translate("Hello")))
+        assertEquals(OnlineProblem.KeyRefused("Anthropic"), failure(translate("Hello")))
         assertEquals(1, server.requests.size)
     }
 
     @Test
     fun nothingIsSentWithoutAUsableKey() {
         val cases =
-            listOf<Pair<Outcome<String?>, String?>>(
-                Outcome.Success(null) to "Enter your Anthropic API key to translate online.",
+            listOf<Pair<Outcome<String?>, Problem?>>(
+                Outcome.Success(null) to ApiKeyProblem.Missing("Anthropic", OnlineStep.Translation),
                 Outcome.Success("key with a space") to null,
             )
 
@@ -214,7 +220,7 @@ class AnthropicTranslatorTest {
 
         val said = failure(translate("$paragraph\n\nsecond"))
 
-        assertEquals("Anthropic did not accept the API key. Check the key. (part 2 of 2)", said)
+        assertEquals(OnlineProblem.InPart(OnlineProblem.KeyRefused("Anthropic"), part = 2, parts = 2), said)
     }
 
     @Test
@@ -225,7 +231,7 @@ class AnthropicTranslatorTest {
 
         val said = failure(runBlocking { anthropicTranslator(keys, url).translate("Hello", Language.English, Language.German) })
 
-        assertEquals("The online translator did not answer. Check the network connection and try again.", said)
+        assertEquals(OnlineProblem.NoAnswer(OnlineStep.Translation), said)
     }
 
     private fun userMessageOf(request: FakeServer.Request): String {
@@ -238,7 +244,7 @@ class AnthropicTranslatorTest {
 
     private fun success(outcome: Outcome<Translation>) = assertIs<Outcome.Success<Translation>>(outcome, "$outcome").value
 
-    private fun failure(outcome: Outcome<Translation>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    private fun failure(outcome: Outcome<Translation>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     private fun finished(text: String, model: String? = null): FakeServer.Answer {
         val content = listOf(mapOf("type" to "text", "text" to text))
@@ -253,6 +259,6 @@ class AnthropicTranslatorTest {
 
     private companion object {
         const val KEY = "sk-ant-test-key"
-        const val UNREADABLE = "The answer of Anthropic could not be read."
+        val UNREADABLE = OnlineProblem.AnswerUnreadable("Anthropic")
     }
 }

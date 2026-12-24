@@ -4,6 +4,7 @@ import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
@@ -31,7 +32,7 @@ private const val LINES = "read.lines"
 private const val RUNNING = "read.running"
 private const val CORRECTED_LINES = "read.corrected.lines"
 private const val CORRECTED_RUNNING = "read.corrected.running"
-private const val NOT_CORRECTED = "read.corrected.problem"
+private const val NOT_CORRECTED_BY = "read.corrected.missing"
 private const val MODEL = "read.model"
 private const val READER = "read.reader"
 private const val RECOGNIZER = "read.recognizer"
@@ -90,7 +91,7 @@ private fun MutableMap<String, String>.putRead(text: ReadText) {
             put(CORRECTED_LINES, corrected.value.text)
             putUnlessSame(CORRECTED_RUNNING, corrected.value.runningText, corrected.value.text)
         }
-        is Outcome.Failure -> put(NOT_CORRECTED, corrected.message)
+        is Outcome.Failure -> putIfThere(NOT_CORRECTED_BY, (corrected.problem as? OnlineProblem.NoCorrection)?.service)
         null -> Unit
     }
     putIfThere(MODEL, result.onlineModel)
@@ -173,7 +174,7 @@ private fun keptCorrection(kept: Map<String, String>): Outcome<PageText>? {
         return Outcome.Success(PageText(lines, kept[CORRECTED_RUNNING] ?: lines))
     }
 
-    return kept[NOT_CORRECTED]?.let { Outcome.Failure(it) }
+    return kept[NOT_CORRECTED_BY]?.let { Outcome.Failure(OnlineProblem.NoCorrection(it)) }
 }
 
 /** Says only what the text came from. It is never read again: the session has no file until the user chooses one. */

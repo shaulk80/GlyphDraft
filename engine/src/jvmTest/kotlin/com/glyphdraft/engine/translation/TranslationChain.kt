@@ -25,7 +25,7 @@ internal class TranslationChain(private val engine: OnDeviceEngine) {
     /** [hint] is the language the user chose, null for auto-detect; [from] is the language the image is in. */
     suspend fun run(image: ImageInput, hint: Language?, from: Language, to: Language): Outcome<TranslatedInput> =
         when (val read = engine.engine.recognize(image, hint)) {
-            is Outcome.Failure -> Outcome.Failure("reading failed: ${read.message}", read.cause)
+            is Outcome.Failure -> read
             is Outcome.Success -> translate(read.value, from, to)
         }
 

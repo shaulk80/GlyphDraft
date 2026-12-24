@@ -4,7 +4,9 @@ import ai.onnxruntime.OnnxTensor
 import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtSession
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.nio.FloatBuffer
 import kotlin.math.max
 import kotlin.math.min
@@ -32,7 +34,7 @@ class TextRecognizer internal constructor(
                 }
             }
         } catch (e: OrtException) {
-            Outcome.Failure("Text recognition failed: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Failed("text recognition: ${e.detail}"), e)
         }
     }
 

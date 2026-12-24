@@ -5,7 +5,9 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtSession
 import ai.onnxruntime.TensorInfo
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.ocr.OrtSessions
 import com.glyphdraft.engine.onnx.MergedDecoderRun
@@ -41,7 +43,7 @@ internal class OnnxWhisperNetwork private constructor(
         try {
             run()
         } catch (e: OrtException) {
-            Outcome.Failure("The speech recognition failed: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Failed(e.detail), e)
         }
 
     private inner class Encoded(private val output: OrtSession.Result) : EncodedWindow {

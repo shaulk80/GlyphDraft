@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.io.ByteArrayInputStream
 import java.io.IOException
 import javax.imageio.ImageIO
@@ -15,7 +17,7 @@ class AwtImageDecoder : ImageDecoder {
         try {
             decodeOrFailure(bytes)
         } catch (e: IOException) {
-            Outcome.Failure("The image could not be read: ${e.message}", e)
+            Outcome.Failure(ImageProblem.Unreadable(e.detail), e)
         }
 
     private fun decodeOrFailure(bytes: ByteArray): Outcome<PixelImage> {
@@ -23,13 +25,13 @@ class AwtImageDecoder : ImageDecoder {
         MemoryCacheImageInputStream(ByteArrayInputStream(bytes)).use { stream ->
             val reader = ImageIO.getImageReaders(stream).asSequence().firstOrNull()
             if (reader == null) {
-                return Outcome.Failure("The file is not an image this app can read (it reads PNG, JPEG, GIF and BMP).")
+                return Outcome.Failure(ImageProblem.UnknownKind(FORMATS))
             }
 
             try {
                 reader.input = stream
                 if (reader.getWidth(0).toLong() * reader.getHeight(0) > PixelImage.MAX_PIXELS) {
-                    return Outcome.Failure("The image is too large (more than ${PixelImage.MAX_PIXELS / MEGAPIXEL} megapixels).")
+                    return Outcome.Failure(ImageProblem.TooManyPixels(PixelImage.MAX_PIXELS / MEGAPIXEL))
                 }
 
                 val image = reader.read(0)
@@ -42,6 +44,7 @@ class AwtImageDecoder : ImageDecoder {
     }
 
     private companion object {
+        val FORMATS = listOf("PNG", "JPEG", "GIF", "BMP")
         const val MEGAPIXEL = 1024L * 1024L
     }
 }

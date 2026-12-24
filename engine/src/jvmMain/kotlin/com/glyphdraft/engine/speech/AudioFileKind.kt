@@ -1,23 +1,24 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioContent
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
 
-/** What the first bytes of a file say it is. [description] names a format in a message; null when it has no name. */
-internal enum class AudioFileKind(val description: String?) {
-    Wav("a WAV file"),
-    Mp3("an MP3 file"),
-    M4a("an M4A or MP4 file"),
-    Aac("an AAC file"),
-    Ogg("an Ogg file"),
-    Flac("a FLAC file"),
+/** What the first bytes of a file say it is. [format] is what the user is told it is; null when it has no name. */
+internal enum class AudioFileKind(val format: String?) {
+    Wav("WAV"),
+    Mp3("MP3"),
+    M4a("M4A/MP4"),
+    Aac("AAC"),
+    Ogg("Ogg"),
+    Flac("FLAC"),
     Unknown(null),
     ;
 
     companion object {
         private const val HEAD_BYTES = 12
 
-        /** [Wav] or [Mp3], which this app reads on a computer; a failure that says what to do for any other file. */
+        /** [Wav] or [Mp3], which this app reads on a computer; a failure that names the two for any other file. */
         fun readable(name: String, content: AudioContent): Outcome<AudioFileKind> {
             val head =
                 when (val read = headOf(content)) {
@@ -63,14 +64,12 @@ internal enum class AudioFileKind(val description: String?) {
         }
 
         private fun refuse(name: String, kind: AudioFileKind): Outcome.Failure {
-            val what =
-                if (kind.description == null) {
-                    "\"$name\" is not an audio file this app can read."
-                } else {
-                    "\"$name\" is ${kind.description}, which this app cannot read on a computer."
-                }
+            val readable = listOfNotNull(Wav.format, Mp3.format)
+            val format = kind.format
 
-            return Outcome.Failure("$what It reads WAV and MP3: convert the file to one of them first.")
+            return Outcome.Failure(
+                if (format == null) AudioProblem.UnknownKind(name, readable) else AudioProblem.OtherKind(name, format, readable),
+            )
         }
 
         private fun has(head: ByteArray, at: Int, text: String): Boolean =

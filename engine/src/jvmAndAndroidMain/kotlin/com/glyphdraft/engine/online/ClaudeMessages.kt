@@ -1,7 +1,9 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import java.util.Base64
 
 /** The bodies of the calls to the Claude Messages API: what is asked, and what the answer says. */
@@ -47,9 +49,9 @@ internal object ClaudeMessages {
 
     /**
      * The answer in [body] to a request to [model]. Only a finished one is a success: a declined or cut one, or one that
-     * ended in another way, is a failure with the message that [problemOf] has for it.
+     * ended in another way, is a failure with the problem that [problemOf] makes of it.
      */
-    fun answerOf(body: String, model: OnlineModel, problemOf: (AnswerEnd) -> String): Outcome<ModelAnswer> {
+    fun answerOf(body: String, model: OnlineModel, problemOf: (AnswerEnd) -> Problem): Outcome<ModelAnswer> {
         val answer =
             when (val read = answerObjectOf(ClaudeClient.VENDOR, body)) {
                 is Outcome.Failure -> return read

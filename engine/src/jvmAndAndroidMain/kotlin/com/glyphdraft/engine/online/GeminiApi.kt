@@ -1,6 +1,9 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
+import com.glyphdraft.core.Problem
 import java.net.HttpURLConnection
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -18,9 +21,9 @@ internal object GeminiApi {
     private const val PER_DAY = "PerDay"
     private const val KEY_REASON = "API_KEY_"
 
-    /** A client for the calls that read and translate; [subject] is what the user knows the call by. */
-    fun jsonClient(keys: ApiKeyStore, subject: String): KeyedClient =
-        KeyedClient(keys, ID, KEY_NAME, HttpPoster(subject, retries = RetryRules(askedPause = ::askedPause)), ::headers, ::problemOf)
+    /** A client for the calls that read and translate; [step] is what the calls are for. */
+    fun jsonClient(keys: ApiKeyStore, step: OnlineStep): KeyedClient =
+        KeyedClient(keys, ID, KEY_NAME, step, HttpPoster(step, retries = RetryRules(askedPause = ::askedPause)), ::headers, ::problemOf)
 
     fun urlOf(baseUrl: String, model: String): String = "$baseUrl/v1beta/models/$model:generateContent"
 
@@ -31,19 +34,19 @@ internal object GeminiApi {
             "user-agent" to "GlyphDraft",
         )
 
-    fun problemOf(answer: HttpAnswer): String {
+    fun problemOf(answer: RefusedAnswer): Problem {
         if (isKeyRefused(answer.body) || answer.status == HttpURLConnection.HTTP_FORBIDDEN) {
-            return "$VENDOR did not accept the API key. Check the key."
+            return OnlineProblem.KeyRefused(VENDOR)
         }
         if (answer.status != TOO_MANY_REQUESTS) {
-            return statusMessage(VENDOR, answer)
+            return statusProblem(VENDOR, answer)
         }
         if (isDailyLimit(answer.body)) {
-            return "$VENDOR reports that your key has reached its limit for the day. Try again tomorrow, or use a paid key."
+            return OnlineProblem.DailyLimit(VENDOR)
         }
 
         // What Google says here is several lines about quotas and links.
-        return "$VENDOR is limiting the requests of your account. Try again later."
+        return OnlineProblem.TooManyRequests(VENDOR, said = null)
     }
 
     /** How long an answer asks to wait; Google says it in the body (`RetryInfo`), not in a header. */

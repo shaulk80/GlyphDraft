@@ -1,8 +1,10 @@
 package com.glyphdraft.engine.ocr
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.Outcome
@@ -113,7 +115,7 @@ class OnDeviceOcrEngineTest {
 
             // A speech model that hears a language does not read it.
             val onlySpeech = setup(setOf("speech"), latinWins("Hello there"), extraPacks = others)
-            assertEquals(Outcome.Failure("The English models are not installed."), onlySpeech.engine.recognize(input, Language.English))
+            assertEquals(Outcome.Failure(ModelProblem.NotInstalled(Language.English)), onlySpeech.engine.recognize(input, Language.English))
         }
 
     @Test
@@ -138,7 +140,7 @@ class OnDeviceOcrEngineTest {
 
             val outcome = s.engine.recognize(input, Language.Russian)
 
-            assertEquals(Outcome.Failure("The Russian models are not installed."), outcome)
+            assertEquals(Outcome.Failure(ModelProblem.NotInstalled(Language.Russian)), outcome)
         }
 
     @Test
@@ -282,8 +284,8 @@ class OnDeviceOcrEngineTest {
         runTest {
             val s = setup(setOf(ModelManifest.HEBREW), emptyMap())
 
-            assertEquals(Outcome.Failure(OnDeviceOcrEngine.HEBREW_UNAVAILABLE), s.engine.recognize(input, Language.Hebrew))
-            assertEquals(Outcome.Failure(OnDeviceOcrEngine.HEBREW_UNAVAILABLE), s.engine.recognize(input, null))
+            assertEquals(Outcome.Failure(ModelProblem.NoHebrewReader), s.engine.recognize(input, Language.Hebrew))
+            assertEquals(Outcome.Failure(ModelProblem.NoHebrewReader), s.engine.recognize(input, null))
         }
 
     @Test
@@ -292,14 +294,14 @@ class OnDeviceOcrEngineTest {
             val recognizers = mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("Hello", 0.9f))
 
             val nothingInstalled = setup(emptySet(), recognizers).engine.recognize(input, null)
-            assertEquals(Outcome.Failure("No language models are installed. Install one to read text."), nothingInstalled)
+            assertEquals(Outcome.Failure(ModelProblem.NoneInstalled), nothingInstalled)
 
             val noText = setup(setOf(ModelManifest.LATIN_CJK), recognizers, boxes = emptyList())
-            assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), noText.engine.recognize(input, null))
-            assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), noText.engine.recognize(input, Language.English))
+            assertEquals(Outcome.Failure(ImageProblem.NoText), noText.engine.recognize(input, null))
+            assertEquals(Outcome.Failure(ImageProblem.NoText), noText.engine.recognize(input, Language.English))
 
             val blankReading = setup(setOf(ModelManifest.LATIN_CJK), mapOf(ModelManifest.LATIN_CJK to FakeRecognizer("  ", 0.9f)))
-            assertEquals(Outcome.Failure(OnDeviceOcrEngine.NO_TEXT), blankReading.engine.recognize(input, null))
+            assertEquals(Outcome.Failure(ImageProblem.NoText), blankReading.engine.recognize(input, null))
 
             val unreadable = Outcome.Failure("The file is not an image.")
             val badImage = setup(setOf(ModelManifest.LATIN_CJK), recognizers, decoder = FakeDecoder(unreadable))

@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import java.util.Base64
@@ -76,16 +78,15 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
         val half = """"output":[{"type":"message","content":[{"type":"output_text","text":"half a page"}]}]"""
         val refusal = """"output":[{"type":"message","content":[{"type":"refusal","refusal":"No."}]}]"""
         val cut = """"status":"incomplete","incomplete_details":"""
-        val declined = "OpenAI declined to read this image."
-        val unfinished = "OpenAI did not finish reading the image (stop reason:"
+        val declined = OnlineProblem.ImageNotRead("OpenAI", AnswerEnd.Declined)
         val cases =
             mapOf(
                 """{"status":"completed",$refusal}""" to declined,
                 """{$cut{"reason":"content_filter"},$half}""" to declined,
-                """{$cut{"reason":"max_output_tokens"},$half}""" to "The page holds more text than the online reader returns at once.",
-                """{$cut{"reason":"other"},$half}""" to "$unfinished other).",
-                """{"status":"failed","output":[]}""" to "$unfinished failed).",
-                """{$half}""" to "$unfinished null).",
+                """{$cut{"reason":"max_output_tokens"},$half}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.TooLong),
+                """{$cut{"reason":"other"},$half}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.Other("other")),
+                """{"status":"failed","output":[]}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.Other("failed")),
+                """{$half}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.Other(null)),
                 """{"status":"completed"}""" to UNREADABLE,
                 "[1]" to UNREADABLE,
                 "<html>" to UNREADABLE,
@@ -103,12 +104,12 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
     fun anErrorStatusIsAFailureThatSaysWhatToDo() {
         val cases =
             listOf(
-                Triple(401, "", "OpenAI did not accept the API key. Check the key."),
-                Triple(400, """{"error":{"message":"the reason"}}""", "OpenAI rejected the request (HTTP 400): the reason"),
+                Triple(401, "", OnlineProblem.KeyRefused("OpenAI")),
+                Triple(400, """{"error":{"message":"the reason"}}""", OnlineProblem.Rejected("OpenAI", 400, "the reason")),
                 Triple(
                     429,
                     """{"error":{"message":"quota","code":"insufficient_quota"}}""",
-                    "OpenAI reports that your account has no credit left. Check the billing of your account.",
+                    OnlineProblem.NoCredit("OpenAI"),
                 ),
             )
 
@@ -120,6 +121,6 @@ class OpenAiOcrEngineTest : OnlineReaderContract() {
     }
 
     private companion object {
-        const val UNREADABLE = "The answer of OpenAI could not be read."
+        val UNREADABLE = OnlineProblem.AnswerUnreadable("OpenAI")
     }
 }

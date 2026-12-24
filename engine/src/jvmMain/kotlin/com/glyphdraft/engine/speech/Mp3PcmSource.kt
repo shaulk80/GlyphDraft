@@ -2,6 +2,7 @@ package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import fr.delthas.javamp3.Sound
@@ -50,6 +51,9 @@ internal class Mp3PcmSource private constructor(
     companion object {
         /** One frame of stereo sound. */
         private const val BLOCK_BYTES = 4608
+
+        /** The lowest rate of MPEG version 1, the only one the library decodes. */
+        private const val LOWEST_RATE = 32_000
 
         fun open(audio: AudioInput, content: AudioContent): Outcome<PcmSource> =
             layout(audio, content).flatMap { decode(audio.name, content, it) }
@@ -105,12 +109,9 @@ internal class Mp3PcmSource private constructor(
             }
 
         private fun damaged(name: String, cause: Throwable?): Outcome.Failure =
-            Outcome.Failure("\"$name\" could not be read as an MP3 file; it may be damaged.", cause)
+            Outcome.Failure(AudioProblem.Damaged(name), cause)
 
         private fun lowRate(name: String, sampleRate: Int): Outcome.Failure =
-            Outcome.Failure(
-                "\"$name\" is an MP3 file at $sampleRate Hz. On a computer this app reads MP3 files at 32000 Hz and " +
-                    "above only: convert the file to WAV first.",
-            )
+            Outcome.Failure(AudioProblem.Mp3RateTooLow(name, sampleRate, LOWEST_RATE))
     }
 }

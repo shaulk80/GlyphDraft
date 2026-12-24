@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.SpeechManifest
@@ -19,7 +20,7 @@ class OnDeviceSpeechRecognizerTest {
 
         val outcome = runBlocking { recognizer.recognize(audio, null) }
 
-        assertEquals(Outcome.Failure(OnDeviceSpeechRecognizer.NOT_INSTALLED), outcome)
+        assertEquals(Outcome.Failure(ModelProblem.SpeechNotInstalled), outcome)
         Files.delete(models)
     }
 }

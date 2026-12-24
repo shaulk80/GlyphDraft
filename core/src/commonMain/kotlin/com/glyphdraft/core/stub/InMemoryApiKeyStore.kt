@@ -1,5 +1,6 @@
 package com.glyphdraft.core.stub
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Outcome
 
@@ -12,7 +13,7 @@ class InMemoryApiKeyStore : ApiKeyStore {
     override suspend fun save(readerId: String, key: String): Outcome<Unit> {
         val trimmed = key.trim()
         if (trimmed.isEmpty()) {
-            return Outcome.Failure("The API key is empty.")
+            return Outcome.Failure(ApiKeyProblem.Empty)
         }
 
         keys[readerId] = trimmed

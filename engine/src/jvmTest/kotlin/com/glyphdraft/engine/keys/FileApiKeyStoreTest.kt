@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.keys
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.log.FileLog
 import java.nio.file.Files
@@ -77,7 +78,7 @@ class FileApiKeyStoreTest {
             store().save("first", "key-1")
 
             for (blank in listOf("", "   ", "\n")) {
-                assertEquals(Outcome.Failure("The API key is empty."), store().save("first", blank))
+                assertEquals(Outcome.Failure(ApiKeyProblem.Empty), store().save("first", blank))
             }
 
             assertEquals(Outcome.Success("key-1"), store().load("first"))
@@ -89,21 +90,21 @@ class FileApiKeyStoreTest {
             store(ReversingProtection()).save("first", "old-key")
             val cases =
                 listOf(
-                    ReversingProtection(restrictFails = true) to "Cannot save the API key.",
-                    ReversingProtection(sealFails = true) to "Cannot save the API key.",
+                    ReversingProtection(restrictFails = true) to ApiKeyProblem.NotSaved,
+                    ReversingProtection(sealFails = true) to ApiKeyProblem.NotSaved,
                 )
 
-            for ((protection, message) in cases) {
+            for ((protection, problem) in cases) {
                 val outcome = store(protection).save("first", "new-key")
 
-                assertEquals(message, assertIs<Outcome.Failure>(outcome).message)
+                assertEquals(problem, assertIs<Outcome.Failure>(outcome).problem)
                 assertEquals(Outcome.Success("old-key"), store(ReversingProtection()).load("first"))
                 assertTrue(Files.notExists(folder.resolve("keys.properties.tmp")))
             }
 
             val unopened = store(ReversingProtection(openFails = true)).load("first")
 
-            assertEquals("Cannot read the stored API key. Enter it again.", assertIs<Outcome.Failure>(unopened).message)
+            assertEquals(ApiKeyProblem.Unreadable, assertIs<Outcome.Failure>(unopened).problem)
             assertFalse("new-key" in Files.readAllBytes(log).toString(Charsets.UTF_8))
         }
 

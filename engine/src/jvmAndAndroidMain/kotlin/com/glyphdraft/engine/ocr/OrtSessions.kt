@@ -4,7 +4,9 @@ import ai.onnxruntime.OrtEnvironment
 import ai.onnxruntime.OrtException
 import ai.onnxruntime.OrtLoggingLevel
 import ai.onnxruntime.OrtSession
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.nio.file.Path
 import kotlin.math.max
 import kotlin.math.min
@@ -21,8 +23,8 @@ internal object OrtSessions {
             options.setIntraOpNumThreads(max(1, min(MAX_THREADS, Runtime.getRuntime().availableProcessors())))
             Outcome.Success(OrtEnvironment.getEnvironment().createSession(model.toString(), options))
         } catch (e: OrtException) {
-            Outcome.Failure("The model ${model.fileName} could not be loaded: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Unusable("${model.fileName}: ${e.detail}"), e)
         } catch (e: UnsatisfiedLinkError) {
-            Outcome.Failure("ONNX Runtime native library could not be loaded: ${e.message}", e)
+            Outcome.Failure(ModelProblem.LibraryNotLoaded("ONNX Runtime", e.detail), e)
         }
 }

@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.translation
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Script
 
@@ -24,7 +25,7 @@ class SegmentedText internal constructor(private val paragraphs: List<List<List<
      */
     fun join(translated: List<String>, target: Language): Outcome<String> {
         if (translated.size != sentences.size) {
-            return Outcome.Failure("Expected ${sentences.size} translated sentences but got ${translated.size}")
+            return Outcome.Failure(ModelProblem.Failed("expected ${sentences.size} translated sentences but got ${translated.size}"))
         }
 
         val separator = target.sentenceSeparator

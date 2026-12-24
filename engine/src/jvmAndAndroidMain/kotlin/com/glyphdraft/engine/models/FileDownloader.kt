@@ -1,6 +1,9 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.DownloadProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.net.isUnreachable
 import java.io.IOException
 import java.io.InputStream
@@ -70,7 +73,7 @@ class FileDownloader(
         } catch (e: IOException) {
             // A failure after a cancel is not worth reporting; the cancellation wins.
             coroutineContext.ensureActive()
-            return Outcome.Failure(describe(e, file), e)
+            return Outcome.Failure(problemOf(e, file), e)
         } finally {
             Files.deleteIfExists(partial)
         }
@@ -92,7 +95,7 @@ class FileDownloader(
         connection.setRequestProperty("User-Agent", USER_AGENT)
         try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                return Outcome.Failure("The download server answered HTTP ${connection.responseCode} for ${file.path}.")
+                return Outcome.Failure(DownloadProblem.Refused(file.path, connection.responseCode))
             }
 
             val digest = MessageDigest.getInstance("SHA-256")
@@ -127,27 +130,27 @@ class FileDownloader(
 
     private fun verify(file: ModelFile, received: Long, digest: MessageDigest): Outcome<Unit> {
         if (received > file.sizeBytes) {
-            return Outcome.Failure("${file.path} is larger than expected (${file.sizeBytes} bytes); it was discarded.")
+            return Outcome.Failure(DownloadProblem.TooLong(file.path, file.sizeBytes))
         }
 
         if (received < file.sizeBytes) {
-            return Outcome.Failure("${file.path} is incomplete (got $received of ${file.sizeBytes} bytes); it was discarded.")
+            return Outcome.Failure(DownloadProblem.Incomplete(file.path, received, file.sizeBytes))
         }
 
         val actual = digest.digest().joinToString("") { "%02x".format(it) }
         if (actual != file.sha256) {
-            return Outcome.Failure("${file.path} does not match its checksum; it was discarded.")
+            return Outcome.Failure(DownloadProblem.WrongChecksum(file.path))
         }
 
         return Outcome.Success(Unit)
     }
 
-    private fun describe(e: IOException, file: ModelFile): String {
+    private fun problemOf(e: IOException, file: ModelFile): Problem {
         if (e.isUnreachable()) {
-            return "Cannot reach the download server. Check the network connection and try again."
+            return DownloadProblem.Unreachable
         }
 
-        return "Downloading ${file.path} failed: ${e.message}"
+        return DownloadProblem.Failed(file.path, e.detail)
     }
 
     companion object {

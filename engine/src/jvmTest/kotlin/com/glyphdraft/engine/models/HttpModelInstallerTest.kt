@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.DownloadProblem
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
@@ -118,8 +119,7 @@ class HttpModelInstallerTest {
 
         val outcome = installer.install(latin.pack) {}
 
-        val failure = assertIs<Outcome.Failure>(outcome)
-        assertTrue("checksum" in failure.message, failure.message)
+        assertEquals(Outcome.Failure(DownloadProblem.WrongChecksum(good.path)), outcome)
         assertFalse(Files.exists(folder.resolve("latin/model.onnx")))
         assertTrue(catalog.installedPackIds.value.isEmpty())
         assertNoPartialFiles()
@@ -127,18 +127,19 @@ class HttpModelInstallerTest {
 
     @Test
     fun aFileOfTheWrongSizeIsRefused() = blocking {
+        val (path, size) = latinModel.path to latinModel.sizeBytes
         val cases =
-            mapOf(
-                "shorter" to ByteArray(1_000),
-                "longer" to ByteArray(latinModel.sizeBytes.toInt() + 100_000),
+            listOf(
+                Triple("shorter", ByteArray(1_000), DownloadProblem.Incomplete(path, receivedBytes = 1_000, expectedBytes = size)),
+                Triple("longer", ByteArray(size.toInt() + 100_000), DownloadProblem.TooLong(path, expectedBytes = size)),
             )
 
-        for ((name, body) in cases) {
+        for ((name, body, problem) in cases) {
             server.serve("/latin/model.onnx", body)
 
             val outcome = installer.install(latin.pack) {}
 
-            assertIs<Outcome.Failure>(outcome, name)
+            assertEquals(Outcome.Failure(problem), outcome, name)
             assertFalse(Files.exists(folder.resolve("latin/model.onnx")), name)
             assertNoPartialFiles()
         }
@@ -151,14 +152,13 @@ class HttpModelInstallerTest {
 
             val outcome = installer.install(latin.pack) {}
 
-            val failure = assertIs<Outcome.Failure>(outcome, "status $status")
-            assertTrue("$status" in failure.message, failure.message)
+            assertEquals(Outcome.Failure(DownloadProblem.Refused(latinModel.path, status)), outcome)
             assertFalse("latin" in catalog.installedPackIds.value)
         }
     }
 
     @Test
-    fun noNetworkIsAFailureWithAReadableMessage() = blocking {
+    fun noNetworkIsAFailureThatSaysSo() = blocking {
         val closedPort = ServerSocket(0).use { it.localPort }
         val unreachable = ModelFile("x/model.onnx", "http://127.0.0.1:$closedPort/model.onnx", latinModel.sha256, latinModel.sizeBytes)
         val offline = manifest("offline", unreachable)
@@ -166,8 +166,7 @@ class HttpModelInstallerTest {
 
         val outcome = HttpModelInstaller(offlineCatalog, FileDownloader(connectTimeoutMillis = 1_000)).install(offline.pack) {}
 
-        val failure = assertIs<Outcome.Failure>(outcome)
-        assertTrue("Cannot reach" in failure.message, failure.message)
+        assertEquals(DownloadProblem.Unreachable, assertIs<Outcome.Failure>(outcome).problem)
         assertTrue(offlineCatalog.installedPackIds.value.isEmpty())
     }
 

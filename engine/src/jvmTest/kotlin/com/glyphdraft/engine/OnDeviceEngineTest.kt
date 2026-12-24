@@ -3,6 +3,7 @@ package com.glyphdraft.engine
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Translation
@@ -13,7 +14,6 @@ import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import com.glyphdraft.engine.ocr.TestModels
 import com.glyphdraft.engine.speech.JvmAudioDecoder
-import com.glyphdraft.engine.speech.OnDeviceSpeechRecognizer
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
@@ -45,15 +45,14 @@ class OnDeviceEngineTest {
     }
 
     @Test
-    fun recognizingWithoutModelsIsAFailureWithAMessage() {
+    fun recognizingWithoutModelsIsAFailureThatSaysWhichAreMissing() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
             OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
-                for (hint in listOf(null, Language.English)) {
+                for ((hint, problem) in listOf(null to ModelProblem.NoneInstalled, Language.English to ModelProblem.NotInstalled(Language.English))) {
                     val outcome = runBlocking { engine.engine.recognize(page, hint) }
 
-                    val failure = assertIs<Outcome.Failure>(outcome)
-                    assertFalse(failure.message.isBlank())
+                    assertEquals(Outcome.Failure(problem), outcome)
                 }
             }
         } finally {
@@ -62,7 +61,7 @@ class OnDeviceEngineTest {
     }
 
     @Test
-    fun hearingWithoutASpeechModelIsAFailureWithAMessage() {
+    fun hearingWithoutASpeechModelIsAFailure() {
         val folder = Files.createTempDirectory("glyphdraft-engine")
         try {
             OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
@@ -70,7 +69,7 @@ class OnDeviceEngineTest {
 
                 val outcome = runBlocking { engine.speech.recognize(audio, null) }
 
-                assertEquals(Outcome.Failure(OnDeviceSpeechRecognizer.NOT_INSTALLED), outcome)
+                assertEquals(Outcome.Failure(ModelProblem.SpeechNotInstalled), outcome)
             }
         } finally {
             folder.toFile().deleteRecursively()
@@ -84,8 +83,7 @@ class OnDeviceEngineTest {
             OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder()).use { engine ->
                 val outcome = runBlocking { engine.translator.translate("Hello", Language.English, Language.German) }
 
-                val failure = assertIs<Outcome.Failure>(outcome)
-                assertTrue("English to German" in failure.message, failure.message)
+                assertEquals(Outcome.Failure(ModelProblem.DirectionNotInstalled(Language.English, Language.German)), outcome)
             }
         } finally {
             folder.toFile().deleteRecursively()

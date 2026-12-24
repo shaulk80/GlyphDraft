@@ -2,11 +2,11 @@ package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
-import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.TestModels
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPage
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPages
@@ -70,7 +70,7 @@ internal class RealReadRun(
             }
         val outcome = runBlocking { engineOf(EnvironmentKey(key)).recognize(ImageInput("ruled.png", ruled), null) }
 
-        assertEquals(OnDeviceOcrEngine.NO_TEXT, assertIs<Outcome.Failure>(outcome, "$outcome").message)
+        assertEquals(ImageProblem.NoText, assertIs<Outcome.Failure>(outcome, "$outcome").problem)
     }
 
     private fun asked(): Boolean {

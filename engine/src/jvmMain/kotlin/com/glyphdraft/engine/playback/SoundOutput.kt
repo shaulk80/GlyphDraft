@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.playback
 
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PlaybackProblem
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.LineUnavailableException
@@ -34,10 +35,10 @@ internal class JavaSoundOutput : SoundOutput {
             line.start()
             Outcome.Success(JavaSoundLine(line))
         } catch (e: LineUnavailableException) {
-            Outcome.Failure("The sound output of this computer is not free. Close the app that uses it and try again.", e)
+            Outcome.Failure(PlaybackProblem.OutputTaken, e)
         } catch (e: IllegalArgumentException) {
             // What javax.sound answers when there is no device at all, or none for this format.
-            Outcome.Failure("This computer has no sound output that can play this file.", e)
+            Outcome.Failure(PlaybackProblem.NoOutput, e)
         }
     }
 

@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
@@ -47,7 +48,7 @@ internal class TesseractModel(
             }
 
         if (tesseractApi.Recognize(null) != 0) {
-            return Outcome.Failure("Tesseract could not read the image.")
+            return Outcome.Failure(ModelProblem.Failed("Tesseract gave no result"))
         }
 
         val lines = readLines(tesseractApi)
@@ -115,14 +116,14 @@ internal class TesseractModel(
         }
 
         if (!catalog.hasFile(data)) {
-            return Outcome.Failure("The model file ${data.path} is not installed.")
+            return Outcome.Failure(ModelProblem.Unusable("${data.path} is missing"))
         }
 
         val dataFolder = catalog.pathOf(data).parent.toAbsolutePath().toString()
         val created = TessBaseAPI()
         if (created.Init(dataFolder, language) != 0) {
             created.close()
-            return Outcome.Failure("Tesseract could not load ${data.path} from $dataFolder.")
+            return Outcome.Failure(ModelProblem.Unusable("Tesseract did not load ${data.path} from $dataFolder"))
         }
 
         created.SetPageSegMode(pageSegMode)

@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import java.io.IOException
 import java.nio.file.Files
@@ -38,7 +39,7 @@ class RetiredModelFiles(
 
         val first = problems.firstOrNull() ?: return Outcome.Success(removed)
 
-        return Outcome.Failure("Model files could not be removed: ${problems.joinToString { it.toString() }}", first)
+        return Outcome.Failure(ModelProblem.NotRemoved(problems.joinToString { it.toString() }), first)
     }
 
     private fun deleteIfEmpty(folder: Path) {

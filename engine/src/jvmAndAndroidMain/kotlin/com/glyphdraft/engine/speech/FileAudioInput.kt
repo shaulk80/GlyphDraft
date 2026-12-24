@@ -2,7 +2,9 @@ package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.io.Closeable
 import java.io.File
 import java.io.IOException
@@ -20,9 +22,9 @@ private fun openFile(file: File): Outcome<AudioContent> =
         val channel = FileChannel.open(file.toPath(), StandardOpenOption.READ)
         Outcome.Success(channelAudioContent(file.name, channel, channel))
     } catch (e: IOException) {
-        Outcome.Failure("\"${file.name}\" cannot be opened.", e)
+        Outcome.Failure(FileProblem.NotOpened(file.name), e)
     } catch (e: SecurityException) {
-        Outcome.Failure("This app is not allowed to open \"${file.name}\".", e)
+        Outcome.Failure(FileProblem.NotAllowed(file.name), e)
     }
 
 /**
@@ -43,7 +45,7 @@ private class ChannelAudioContent(
             // The channel answers -1 at and past the end, which is AudioContent.END.
             Outcome.Success(channel.read(ByteBuffer.wrap(buffer, offset, length), position))
         } catch (e: IOException) {
-            Outcome.Failure("\"$name\" could not be read.", e)
+            Outcome.Failure(FileProblem.Unreadable(name, e.detail), e)
         }
 
     override fun close() {

@@ -124,7 +124,11 @@ internal fun english(text: StringResource, vararg values: Any): String {
     }
 }
 
-internal fun english(wording: Wording): String = english(wording.resource, *wording.values)
+internal fun english(wording: Wording): String {
+    val values = wording.values.map { if (it is Wording) english(it) else it }
+
+    return english(wording.resource, *values.toTypedArray())
+}
 
 internal fun pictureOf(fileName: String): String = english(Res.string.picture_of, fileName)
 

@@ -7,6 +7,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.core.map
@@ -119,7 +120,7 @@ internal class MediaPcmSource private constructor(
         }
 
         if (!outputDone) {
-            return Outcome.Failure("\"$name\" could not be decoded: the decoder of the device stopped answering.")
+            return Outcome.Failure(AudioProblem.DecoderStopped(name))
         }
 
         return Outcome.Success(null)
@@ -174,7 +175,7 @@ internal class MediaPcmSource private constructor(
             when (val encoding = pcmEncoding()) {
                 AudioFormat.ENCODING_PCM_16BIT -> pcm16ToFloats(bytes)
                 AudioFormat.ENCODING_PCM_FLOAT -> pcmFloatToFloats(bytes)
-                else -> return Outcome.Failure("\"$name\" decodes to a kind of sound this app cannot read ($encoding).")
+                else -> return Outcome.Failure(AudioProblem.SampleEncoding(name, encoding))
             }
 
         return Outcome.Success(
@@ -194,6 +195,8 @@ internal class MediaPcmSource private constructor(
         }
 
     companion object {
+        private val FORMATS = listOf("WAV", "MP3", "M4A", "Ogg", "FLAC")
+
         private const val TIMEOUT_MICROSECONDS = 10_000L
 
         /** Waits of [TIMEOUT_MICROSECONDS] without output before giving up: about ten seconds. */
@@ -246,13 +249,9 @@ internal class MediaPcmSource private constructor(
         }
 
         private fun unknownFormat(name: String, cause: Throwable?): Outcome.Failure =
-            Outcome.Failure(
-                "\"$name\" is damaged or is not an audio file this device can read. " +
-                    "This app reads WAV, MP3, M4A, Ogg and FLAC.",
-                cause,
-            )
+            Outcome.Failure(AudioProblem.UnknownKind(name, FORMATS), cause)
 
         private fun damaged(name: String, cause: Throwable): Outcome.Failure =
-            Outcome.Failure("\"$name\" could not be decoded; the file may be damaged.", cause)
+            Outcome.Failure(AudioProblem.Damaged(name), cause)
     }
 }

@@ -1,8 +1,13 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.engine.speech.AudioSamples
@@ -100,21 +105,21 @@ class OpenAiSpeechRecognizerTest {
         val noCredit = """{"error":{"message":"You exceeded your current quota","code":"insufficient_quota"}}"""
         val cases =
             listOf(
-                ErrorCase(401, said, "OpenAI did not accept the API key. Check the key."),
-                ErrorCase(400, said, "OpenAI rejected the request (HTTP 400): the reason"),
-                ErrorCase(400, """{"error":{"message":"bad $KEY"}}""", "OpenAI rejected the request (HTTP 400): bad (key)"),
-                ErrorCase(429, said, "OpenAI is limiting the requests of your account. Try again later: the reason"),
-                ErrorCase(429, noCredit, "OpenAI reports that your account has no credit left. Check the billing of your account."),
-                ErrorCase(503, "", "OpenAI is busy or has a problem (HTTP 503). Try again later."),
-                ErrorCase(200, "not JSON", "The answer of OpenAI could not be read."),
-                ErrorCase(200, """{"usage":{}}""", "The answer of OpenAI could not be read."),
+                ErrorCase(401, said, OnlineProblem.KeyRefused("OpenAI")),
+                ErrorCase(400, said, OnlineProblem.Rejected("OpenAI", 400, "the reason")),
+                ErrorCase(400, """{"error":{"message":"bad $KEY"}}""", OnlineProblem.Rejected("OpenAI", 400, "bad (key)")),
+                ErrorCase(429, said, OnlineProblem.TooManyRequests("OpenAI", "the reason")),
+                ErrorCase(429, noCredit, OnlineProblem.NoCredit("OpenAI")),
+                ErrorCase(503, "", OnlineProblem.Busy("OpenAI", 503)),
+                ErrorCase(200, "not JSON", OnlineProblem.AnswerUnreadable("OpenAI")),
+                ErrorCase(200, """{"usage":{}}""", OnlineProblem.AnswerUnreadable("OpenAI")),
             )
 
         for (case in cases) {
             server.requests.clear()
             server.answer(FakeServer.Answer(case.status, case.body, mapOf("x-should-retry" to "false")))
 
-            assertEquals(case.message, failure(recognize(tone(seconds = 2))), "status ${case.status}")
+            assertEquals(case.problem, failure(recognize(tone(seconds = 2))), "status ${case.status}")
             assertEquals(1, server.requests.size, "status ${case.status}")
         }
     }
@@ -123,10 +128,10 @@ class OpenAiSpeechRecognizerTest {
     fun aFailureMidwayEndsTheWorkAndSaysHowFarItGot() {
         server.answer(heard("The first part."), FakeServer.Answer(400, ""))
 
-        val message = failure(recognize(tone(seconds = 150)))
+        val stopped = assertIs<OnlineProblem.StoppedAfter>(failure(recognize(tone(seconds = 150))))
 
-        assertTrue(message.startsWith("OpenAI rejected the request (HTTP 400) (stopped after 0:"), message)
-        assertTrue(message.endsWith(" of the audio)"), message)
+        assertEquals(OnlineProblem.Rejected("OpenAI", 400, said = null), stopped.problem)
+        assertTrue(stopped.done > Duration.ZERO && stopped.done <= 60.seconds, "${stopped.done}")
         assertEquals(2, server.requests.size)
     }
 
@@ -143,17 +148,17 @@ class OpenAiSpeechRecognizerTest {
                 baseUrl = server.url,
             )
 
-        val message = failure(runBlocking { recognizer.recognize(INPUT, null) })
+        val problem = failure(runBlocking { recognizer.recognize(INPUT, null) })
 
-        assertEquals("Enter your OpenAI API key to write down speech online.", message)
+        assertEquals(ApiKeyProblem.Missing("OpenAI", OnlineStep.Speech), problem)
         assertTrue(!opened && server.requests.isEmpty())
     }
 
     @Test
     fun aFileThatCannotBeDecodedIsReportedAsItIs() {
-        val recognizer = openAiSpeechRecognizer(EnvironmentKey(KEY), { Outcome.Failure("Not an audio file.") }, server.url)
+        val recognizer = openAiSpeechRecognizer(EnvironmentKey(KEY), { Outcome.Failure(AudioProblem.Damaged("talk.wav")) }, server.url)
 
-        assertEquals("Not an audio file.", failure(runBlocking { recognizer.recognize(INPUT, null) }))
+        assertEquals(AudioProblem.Damaged("talk.wav"), failure(runBlocking { recognizer.recognize(INPUT, null) }))
     }
 
     @Test
@@ -189,11 +194,11 @@ class OpenAiSpeechRecognizerTest {
 
     private fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
 
-    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     private data class LanguageCase(val hint: Language?, val answers: List<FakeServer.Answer>, val language: Language)
 
-    private class ErrorCase(val status: Int, val body: String, val message: String)
+    private class ErrorCase(val status: Int, val body: String, val problem: Problem)
 
     private companion object {
         const val KEY = "sk-openai-test-key"

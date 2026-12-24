@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -41,13 +43,13 @@ class GeminiTranslatorTest : OnlineTranslatorContract() {
     fun anAnswerThatIsNotAFinishedTranslationIsAFailureWithoutAnotherRequest() {
         val cases =
             mapOf(
-                """{"candidates":[{"finishReason":"SAFETY"}]}""" to "Google declined to translate this text.",
+                """{"candidates":[{"finishReason":"SAFETY"}]}""" to OnlineProblem.TextNotTranslated("Google", AnswerEnd.Declined),
                 """{"candidates":[{"finishReason":"MAX_TOKENS"}]}""" to
-                    "The text is longer than the online translator returns at once.",
+                    OnlineProblem.TextNotTranslated(vendor, AnswerEnd.TooLong),
                 """{"candidates":[{"finishReason":"RECITATION"}]}""" to
-                    "Google stopped translating this text because it is close to a published work.",
+                    OnlineProblem.TextNotTranslated("Google", AnswerEnd.Recited),
                 """{"candidates":[{"finishReason":"OTHER"}]}""" to
-                    "Google did not finish translating the text (stop reason: OTHER).",
+                    OnlineProblem.TextNotTranslated("Google", AnswerEnd.Other("OTHER")),
             )
 
         for ((body, message) in cases) {

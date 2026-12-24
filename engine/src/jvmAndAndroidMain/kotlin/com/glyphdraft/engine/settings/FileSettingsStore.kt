@@ -6,9 +6,11 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.ThemeMode
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.online.OnlineReaderList
 import com.glyphdraft.engine.online.OnlineRecognizerList
@@ -54,7 +56,7 @@ class FileSettingsStore(
             when (val written = properties.write(serialize(settings))) {
                 is Outcome.Failure -> {
                     report(written, "the settings are not saved")
-                    Outcome.Failure("Cannot save the settings: ${written.cause?.message}", written.cause)
+                    Outcome.Failure(Problem.SettingsNotSaved(written.cause?.detail ?: written.message), written.cause)
                 }
                 is Outcome.Success -> written
             }

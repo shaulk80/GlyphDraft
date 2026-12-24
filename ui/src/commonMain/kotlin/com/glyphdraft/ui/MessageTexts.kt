@@ -1,9 +1,16 @@
 package com.glyphdraft.ui
 
 import androidx.compose.runtime.Composable
+import com.glyphdraft.core.ApiKeyProblem
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.CameraProblem
+import com.glyphdraft.core.DownloadProblem
 import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
+import com.glyphdraft.core.ModelProblem
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.core.Problem
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.ui.resources.Res
@@ -45,7 +52,9 @@ import com.glyphdraft.ui.resources.problem_file_unknown_kind
 import com.glyphdraft.ui.resources.problem_file_unreadable
 import com.glyphdraft.ui.resources.problem_language_unclear
 import com.glyphdraft.ui.resources.problem_no_route
+import com.glyphdraft.ui.resources.problem_nothing_to_translate
 import com.glyphdraft.ui.resources.problem_screen_not_ready
+import com.glyphdraft.ui.resources.problem_settings_not_saved
 import com.glyphdraft.ui.resources.problem_unknown_service
 import com.glyphdraft.ui.state.Message
 import org.jetbrains.compose.resources.StringResource
@@ -53,7 +62,7 @@ import org.jetbrains.compose.resources.stringResource
 
 private const val BYTES_PER_MB = 1024L * 1024L
 
-/** The text [resource] with the [values] that belong in it. */
+/** The text [resource] with the [values] that belong in it; a value may be a text of its own. */
 internal class Wording(val resource: StringResource, vararg val values: Any)
 
 @Composable
@@ -63,7 +72,11 @@ internal fun textOf(message: Message): String = textOf(wordingOf(message))
 internal fun textOf(problem: Problem): String = textOf(wordingOf(problem))
 
 @Composable
-private fun textOf(wording: Wording): String = stringResource(wording.resource, *wording.values)
+private fun textOf(wording: Wording): String {
+    val values = wording.values.map { if (it is Wording) textOf(it) else it }
+
+    return stringResource(wording.resource, *values.toTypedArray())
+}
 
 internal fun wordingOf(message: Message): Wording =
     when (message) {
@@ -89,10 +102,18 @@ internal fun wordingOf(problem: Problem): Wording =
         is Problem.Other -> Wording(Res.string.problem_as_told, problem.message)
         Problem.ScreenNotReady -> Wording(Res.string.problem_screen_not_ready)
         is Problem.UnknownService -> Wording(Res.string.problem_unknown_service, problem.id)
+        is Problem.SettingsNotSaved -> Wording(Res.string.problem_settings_not_saved, problem.detail)
         Problem.ClipboardUnreadable -> Wording(Res.string.problem_clipboard)
         is FileProblem -> wordingOf(problem)
         is CameraProblem -> wordingOf(problem)
         is TranslationProblem -> wordingOf(problem)
+        is ImageProblem -> wordingOf(problem)
+        is AudioProblem -> wordingOf(problem)
+        is PlaybackProblem -> wordingOf(problem)
+        is ModelProblem -> wordingOf(problem)
+        is DownloadProblem -> wordingOf(problem)
+        is ApiKeyProblem -> wordingOf(problem)
+        is OnlineProblem -> wordingOf(problem)
     }
 
 private fun wordingOf(problem: FileProblem): Wording =
@@ -138,4 +159,5 @@ private fun wordingOf(problem: TranslationProblem): Wording =
     when (problem) {
         is TranslationProblem.NoRoute -> Wording(Res.string.problem_no_route, problem.from.displayName, problem.to.displayName)
         TranslationProblem.LanguageUnclear -> Wording(Res.string.problem_language_unclear)
+        TranslationProblem.NothingToTranslate -> Wording(Res.string.problem_nothing_to_translate)
     }

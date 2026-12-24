@@ -1,8 +1,11 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import java.util.Base64
 
 /** The bodies of the calls to `generateContent` of Gemini: what is asked, and what the answer says. */
@@ -57,9 +60,9 @@ internal object GeminiMessages {
 
     /**
      * The answer in [body] to a request to [model]. Only a finished one is a success: a declined or cut one, or one that
-     * ended in another way, is a failure with the message that [problemOf] has for it.
+     * ended in another way, is a failure with the problem that [problemOf] makes of it.
      */
-    fun answerOf(body: String, model: OnlineModel, problemOf: (AnswerEnd) -> String): Outcome<ModelAnswer> {
+    fun answerOf(body: String, model: OnlineModel, problemOf: (AnswerEnd) -> Problem): Outcome<ModelAnswer> {
         val answer =
             when (val read = answerObjectOf(GeminiApi.VENDOR, body)) {
                 is Outcome.Failure -> return read
@@ -106,9 +109,7 @@ internal object GeminiMessages {
         val candidate = objectsOf(answer["candidates"]).firstOrNull() ?: return refusalOf(answer)
         val finished = candidate["finishReason"] as? String
         if (finished != FINISHED) {
-            val reason = finished ?: "no reason given"
-
-            return Outcome.Failure("Google did not finish writing down a piece of the audio ($reason).")
+            return Outcome.Failure(OnlineProblem.PieceNotFinished(GeminiApi.VENDOR, finished))
         }
 
         val parts = partsOf(candidate)
@@ -124,7 +125,7 @@ internal object GeminiMessages {
     private fun refusalOf(answer: Map<*, *>): Outcome.Failure {
         val reason = blockReasonOf(answer) ?: return unreadableAnswer(GeminiApi.VENDOR)
 
-        return Outcome.Failure("Google refused to write down a piece of the audio ($reason).")
+        return Outcome.Failure(OnlineProblem.PieceRefused(GeminiApi.VENDOR, reason))
     }
 
     private fun blockReasonOf(answer: Map<*, *>): String? = (answer["promptFeedback"] as? Map<*, *>)?.get("blockReason") as? String

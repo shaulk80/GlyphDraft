@@ -12,6 +12,7 @@ import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.core.PlayerState
 import com.glyphdraft.engine.speech.ContentDataSource
 import kotlinx.coroutines.CoroutineScope
@@ -66,7 +67,7 @@ class AndroidAudioPlayer(context: Context, private val log: (String, Throwable?)
     override fun play() {
         val player = readyPlayer() ?: return
         if (!focus.take()) {
-            report(Outcome.Failure("Another app is using the sound. Try again when it is done."))
+            report(Outcome.Failure(PlaybackProblem.SoundTaken))
             return
         }
 
@@ -146,7 +147,7 @@ class AndroidAudioPlayer(context: Context, private val log: (String, Throwable?)
     private fun unplayable(audio: AudioInput, cause: Throwable?, details: String = "") {
         release()
         mutableState.update { it.copy(isReady = false) }
-        report(Outcome.Failure("\"${audio.name}\" cannot be played on this device.", cause), details)
+        report(Outcome.Failure(PlaybackProblem.NotPlayable(audio.name), cause), details)
     }
 
     private fun report(failure: Outcome.Failure, details: String = "") {
