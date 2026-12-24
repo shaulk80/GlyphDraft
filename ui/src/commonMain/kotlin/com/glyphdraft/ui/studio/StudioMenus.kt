@@ -7,23 +7,46 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import com.glyphdraft.core.Outcome
-import com.glyphdraft.ui.CLEAR_LABEL
-import com.glyphdraft.ui.FIT_LABEL
 import com.glyphdraft.ui.FieldState
-import com.glyphdraft.ui.PLAY_ITEM
 import com.glyphdraft.ui.PreviewState
-import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
-import com.glyphdraft.ui.SHOW_LINES_LABEL
 import com.glyphdraft.ui.SoundState
-import com.glyphdraft.ui.TRANSLATE_LABEL
-import com.glyphdraft.ui.TURN_ITEM
-import com.glyphdraft.ui.UNDO_EDITS_LABEL
-import com.glyphdraft.ui.ZOOM_IN_LABEL
-import com.glyphdraft.ui.ZOOM_OUT_LABEL
 import com.glyphdraft.ui.ZOOM_STEP
 import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry
 import com.glyphdraft.ui.rememberCopier
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.about_app
+import com.glyphdraft.ui.resources.cancel
+import com.glyphdraft.ui.resources.clear_all
+import com.glyphdraft.ui.resources.copy
+import com.glyphdraft.ui.resources.copy_the_translation
+import com.glyphdraft.ui.resources.copy_whole_text
+import com.glyphdraft.ui.resources.cut
+import com.glyphdraft.ui.resources.exit
+import com.glyphdraft.ui.resources.fit_image
+import com.glyphdraft.ui.resources.menu_about
+import com.glyphdraft.ui.resources.menu_action
+import com.glyphdraft.ui.resources.menu_edit
+import com.glyphdraft.ui.resources.menu_file
+import com.glyphdraft.ui.resources.open_audio
+import com.glyphdraft.ui.resources.open_image
+import com.glyphdraft.ui.resources.page_lines_show
+import com.glyphdraft.ui.resources.paste
+import com.glyphdraft.ui.resources.play_or_pause
+import com.glyphdraft.ui.resources.recognize
+import com.glyphdraft.ui.resources.recognize_and_translate
+import com.glyphdraft.ui.resources.redo
+import com.glyphdraft.ui.resources.save_text_as
+import com.glyphdraft.ui.resources.save_translation_as
+import com.glyphdraft.ui.resources.select_all
+import com.glyphdraft.ui.resources.settings_title
+import com.glyphdraft.ui.resources.shortcuts_title
+import com.glyphdraft.ui.resources.translate
+import com.glyphdraft.ui.resources.turn_image
+import com.glyphdraft.ui.resources.undo
+import com.glyphdraft.ui.resources.undo_all_edits
+import com.glyphdraft.ui.resources.zoom_in
+import com.glyphdraft.ui.resources.zoom_out
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
@@ -32,16 +55,6 @@ import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.Source
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
-
-internal const val RECOGNIZE_LABEL = "Recognize"
-internal const val OPEN_IMAGE_LABEL = "Open image…"
-internal const val OPEN_AUDIO_LABEL = "Open audio…"
-internal const val SAVE_TEXT_ITEM = "Save text as…"
-internal const val SAVE_TRANSLATION_ITEM = "Save translation as…"
-internal const val COPY_TEXT_ITEM = "Copy the whole text"
-internal const val COPY_TRANSLATION_ITEM = "Copy the translation"
-internal const val CLEAR_ITEM = "$CLEAR_LABEL text and translation"
-internal const val ABOUT_ITEM = "About GlyphDraft"
 
 private val OpenImageKeys = Shortcut(Key.O, "O", ctrl = true)
 private val OpenAudioKeys = Shortcut(Key.O, "O", ctrl = true, shift = true)
@@ -87,18 +100,23 @@ internal fun studioMenus(state: AppState, controller: AppController, view: Studi
 private fun fileMenu(state: AppState, controller: AppController, onStudio: Boolean, onExit: () -> Unit): Menu {
     val mayOpen = state.canOpenFile
     return Menu(
-        "File",
+        Res.string.menu_file,
         listOf(
             listOfNotNull(
-                MenuItem(OPEN_IMAGE_LABEL, mayOpen, OpenImageKeys) { controller.openFile(InputKind.Image) },
-                MenuItem(OPEN_AUDIO_LABEL, mayOpen, OpenAudioKeys) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
+                MenuItem(Res.string.open_image, mayOpen, OpenImageKeys) { controller.openFile(InputKind.Image) },
+                MenuItem(Res.string.open_audio, mayOpen, OpenAudioKeys) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
             ),
             listOf(
-                MenuItem(SAVE_TEXT_ITEM, onStudio && state.canSaveText, SaveTextKeys, onClick = controller::saveText),
-                MenuItem(SAVE_TRANSLATION_ITEM, onStudio && state.canSaveTranslation, SaveTranslationKeys, onClick = controller::saveTranslation),
+                MenuItem(Res.string.save_text_as, onStudio && state.canSaveText, SaveTextKeys, onClick = controller::saveText),
+                MenuItem(
+                    Res.string.save_translation_as,
+                    onStudio && state.canSaveTranslation,
+                    SaveTranslationKeys,
+                    onClick = controller::saveTranslation,
+                ),
             ),
-            listOf(MenuItem("Settings", !state.busy, SettingsKeys) { controller.openSettings() }),
-            listOf(MenuItem("Exit", enabled = true, shortcut = ExitKeys, onClick = onExit)),
+            listOf(MenuItem(Res.string.settings_title, !state.busy, SettingsKeys) { controller.openSettings() }),
+            listOf(MenuItem(Res.string.exit, enabled = true, shortcut = ExitKeys, onClick = onExit)),
         ),
     )
 }
@@ -116,30 +134,32 @@ private fun editMenu(
     val hasSelection = onStudio && field?.selected.orEmpty().isNotEmpty()
     val read = state.session.read
     return Menu(
-        "Edit",
+        Res.string.menu_edit,
         listOf(
             listOf(
-                MenuItem("Undo", onStudio && state.canUndo, UndoKeys, onClick = controller.edits::undo),
-                MenuItem("Redo", onStudio && state.canRedo, RedoKeys, onClick = controller.edits::redo),
+                MenuItem(Res.string.undo, onStudio && state.canUndo, UndoKeys, onClick = controller.edits::undo),
+                MenuItem(Res.string.redo, onStudio && state.canRedo, RedoKeys, onClick = controller.edits::redo),
             ),
             listOf(
-                MenuItem("Cut", changeable && hasSelection, CutKeys) { field?.let(fieldEdits::cut) },
-                MenuItem("Copy", hasSelection, CopyKeys) { field?.let(fieldEdits::copy) },
-                MenuItem("Paste", changeable, PasteKeys) { field?.let(fieldEdits::paste) },
-                MenuItem("Select all", onStudio && field != null && field.value.text.isNotEmpty(), SelectAllKeys) { field?.selectAll() },
+                MenuItem(Res.string.cut, changeable && hasSelection, CutKeys) { field?.let(fieldEdits::cut) },
+                MenuItem(Res.string.copy, hasSelection, CopyKeys) { field?.let(fieldEdits::copy) },
+                MenuItem(Res.string.paste, changeable, PasteKeys) { field?.let(fieldEdits::paste) },
+                MenuItem(Res.string.select_all, onStudio && field != null && field.value.text.isNotEmpty(), SelectAllKeys) {
+                    field?.selectAll()
+                },
             ),
             listOf(
-                MenuItem(COPY_TEXT_ITEM, onStudio && state.session.working.isNotEmpty()) { copy(state.session.working) },
-                MenuItem(COPY_TRANSLATION_ITEM, onStudio && state.session.translation != null, CopyTranslationKeys) {
+                MenuItem(Res.string.copy_whole_text, onStudio && state.session.working.isNotEmpty()) { copy(state.session.working) },
+                MenuItem(Res.string.copy_the_translation, onStudio && state.session.translation != null, CopyTranslationKeys) {
                     copy(state.session.translation?.text.orEmpty())
                 },
             ),
             listOf(
-                MenuItem(SHOW_LINES_LABEL, onStudio && read?.hasPageLines == true, checked = view.lines.showFor(read)) {
+                MenuItem(Res.string.page_lines_show, onStudio && read?.hasPageLines == true, checked = view.lines.showFor(read)) {
                     read?.let(view.lines::switch)
                 },
-                MenuItem(UNDO_EDITS_LABEL, onStudio && state.canUndoAll, onClick = controller.edits::undoAll),
-                MenuItem(CLEAR_ITEM, onStudio && state.canClear, onClick = controller.edits::clear),
+                MenuItem(Res.string.undo_all_edits, onStudio && state.canUndoAll, onClick = controller.edits::undoAll),
+                MenuItem(Res.string.clear_all, onStudio && state.canClear, onClick = controller.edits::clear),
             ),
         ),
     )
@@ -147,18 +167,18 @@ private fun editMenu(
 
 private fun actionMenu(state: AppState, controller: AppController, view: StudioView, onStudio: Boolean): Menu =
     Menu(
-        "Action",
+        Res.string.menu_action,
         listOf(
             listOf(
-                MenuItem(RECOGNIZE_LABEL, onStudio && state.canRecognize, RecognizeKeys, onClick = controller::recognize),
-                MenuItem(TRANSLATE_LABEL, onStudio && state.canTranslate, TranslateKeys, onClick = controller::translate),
+                MenuItem(Res.string.recognize, onStudio && state.canRecognize, RecognizeKeys, onClick = controller::recognize),
+                MenuItem(Res.string.translate, onStudio && state.canTranslate, TranslateKeys, onClick = controller::translate),
                 MenuItem(
-                    RECOGNIZE_AND_TRANSLATE_LABEL,
+                    Res.string.recognize_and_translate,
                     onStudio && state.canRecognizeAndTranslate,
                     RecognizeAndTranslateKeys,
                     onClick = controller::recognizeAndTranslate,
                 ),
-                MenuItem("Cancel", onStudio && state.canCancel, CancelKeys, onClick = controller::cancelRecognition),
+                MenuItem(Res.string.cancel, onStudio && state.canCancel, CancelKeys, onClick = controller::cancelRecognition),
             ),
             imageItems(state, controller, view.preview, onStudio),
             listOfNotNull(playItem(state, view.sound, onStudio).takeIf { state.offersAudio }),
@@ -167,27 +187,27 @@ private fun actionMenu(state: AppState, controller: AppController, view: StudioV
 
 private fun playItem(state: AppState, sound: SoundState, onStudio: Boolean): MenuItem {
     val audio = (state.session.source as? Source.Audio)?.input
-    return MenuItem(PLAY_ITEM, onStudio && sound.canPlay(audio), PlayKeys, onClick = sound::playOrPause)
+    return MenuItem(Res.string.play_or_pause, onStudio && sound.canPlay(audio), PlayKeys, onClick = sound::playOrPause)
 }
 
 private fun imageItems(state: AppState, controller: AppController, preview: PreviewState, onStudio: Boolean): List<MenuItem> {
     val image = (state.session.source as? Source.Image)?.input
     val shown = onStudio && preview.shows(image)
     return listOf(
-        MenuItem(ZOOM_IN_LABEL, shown, ZoomInKeys) { image?.let { preview.zoomBy(it, ZOOM_STEP) } },
-        MenuItem(ZOOM_OUT_LABEL, shown, ZoomOutKeys) { image?.let { preview.zoomBy(it, 1 / ZOOM_STEP) } },
-        MenuItem(FIT_LABEL, shown, FitKeys, onClick = preview::fit),
-        MenuItem(TURN_ITEM, onStudio && state.canTurnImage, onClick = controller::turnImage),
+        MenuItem(Res.string.zoom_in, shown, ZoomInKeys) { image?.let { preview.zoomBy(it, ZOOM_STEP) } },
+        MenuItem(Res.string.zoom_out, shown, ZoomOutKeys) { image?.let { preview.zoomBy(it, 1 / ZOOM_STEP) } },
+        MenuItem(Res.string.fit_image, shown, FitKeys, onClick = preview::fit),
+        MenuItem(Res.string.turn_image, onStudio && state.canTurnImage, onClick = controller::turnImage),
     )
 }
 
 private fun aboutMenu(state: AppState, controller: AppController, view: StudioView): Menu =
     Menu(
-        "About",
+        Res.string.menu_about,
         listOf(
             listOf(
-                MenuItem(SHORTCUTS_ITEM, enabled = true, ShortcutsKeys) { view.showsShortcuts = true },
-                MenuItem(ABOUT_ITEM, enabled = !state.busy) { controller.openSettings(SettingsPage.About) },
+                MenuItem(Res.string.shortcuts_title, enabled = true, ShortcutsKeys) { view.showsShortcuts = true },
+                MenuItem(Res.string.about_app, enabled = !state.busy) { controller.openSettings(SettingsPage.About) },
             ),
         ),
     )

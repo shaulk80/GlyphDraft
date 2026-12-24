@@ -24,25 +24,43 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.text.TextRange
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.ui.ABOUT_ITEM
 import com.glyphdraft.ui.APP_LICENSE
 import com.glyphdraft.ui.AUDIO_CHOICE
 import com.glyphdraft.ui.AUTO_DETECT_LABEL
+import com.glyphdraft.ui.CLEAR_ITEM
+import com.glyphdraft.ui.COPY_TRANSLATION_ITEM
+import com.glyphdraft.ui.EDITED_TAG
 import com.glyphdraft.ui.EMPTY_TEXT_HINT
 import com.glyphdraft.ui.HIDE_LINES_LABEL
 import com.glyphdraft.ui.IMAGE_CHOICE
 import com.glyphdraft.ui.LOW_QUALITY_HINT
 import com.glyphdraft.ui.NOT_TRANSLATED_HINT
+import com.glyphdraft.ui.NO_TARGET_HINT
+import com.glyphdraft.ui.ONLINE_ONLY_NOTE
 import com.glyphdraft.ui.ON_DEVICE_LABEL
+import com.glyphdraft.ui.OPEN_AUDIO_HINT
+import com.glyphdraft.ui.OPEN_AUDIO_LABEL
+import com.glyphdraft.ui.OPEN_IMAGE_HINT
+import com.glyphdraft.ui.OPEN_IMAGE_LABEL
 import com.glyphdraft.ui.OUTDATED_HINT
+import com.glyphdraft.ui.OUTDATED_TAG
 import com.glyphdraft.ui.OWN_TEXT_LINE
 import com.glyphdraft.ui.READ_HERE_LINE
 import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
+import com.glyphdraft.ui.RECOGNIZE_LABEL
+import com.glyphdraft.ui.SAVE_TEXT_ITEM
+import com.glyphdraft.ui.SAVE_TRANSLATION_ITEM
 import com.glyphdraft.ui.SHOW_LINES_LABEL
 import com.glyphdraft.ui.START_LANGUAGES_TITLE
+import com.glyphdraft.ui.STAYS_NOTE
 import com.glyphdraft.ui.TRANSLATE_AGAIN_LABEL
 import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.WAIT_MILLIS
 import com.glyphdraft.ui.click
+import com.glyphdraft.ui.english
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.translation_awaited
 import com.glyphdraft.ui.waitForText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -64,7 +82,7 @@ internal class StudioClickThroughTest : StudioTest() {
             }
 
             chooseGerman()
-            onNodeWithText(awaitedTranslation("German")).assertExists()
+            onNodeWithText(english(Res.string.translation_awaited, "German")).assertExists()
             click(OPEN_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)

@@ -16,10 +16,6 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
-import com.glyphdraft.ui.phone.STRIP_FOLDED
-import com.glyphdraft.ui.phone.STRIP_OPEN
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakeSaver

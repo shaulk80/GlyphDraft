@@ -35,32 +35,39 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.glyphdraft.ui.AUTO_DETECT_LABEL
 import com.glyphdraft.ui.AppIcons
-import com.glyphdraft.ui.COPY_TRANSLATION_LABEL
 import com.glyphdraft.ui.MainButton
-import com.glyphdraft.ui.NO_TRANSLATION_LABEL
-import com.glyphdraft.ui.ON_DEVICE_LABEL
 import com.glyphdraft.ui.OutlinedAction
-import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
-import com.glyphdraft.ui.TRANSLATE_AGAIN_LABEL
-import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.rememberCopier
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.auto_detect
+import com.glyphdraft.ui.resources.cancel
+import com.glyphdraft.ui.resources.choose_language
+import com.glyphdraft.ui.resources.copy_translation
+import com.glyphdraft.ui.resources.done
+import com.glyphdraft.ui.resources.no_translation
+import com.glyphdraft.ui.resources.on_this_device
+import com.glyphdraft.ui.resources.options_folded
+import com.glyphdraft.ui.resources.options_open
+import com.glyphdraft.ui.resources.recognize
+import com.glyphdraft.ui.resources.recognize_and_translate
+import com.glyphdraft.ui.resources.sends_note
+import com.glyphdraft.ui.resources.source_title
+import com.glyphdraft.ui.resources.text_title
+import com.glyphdraft.ui.resources.translate
+import com.glyphdraft.ui.resources.translate_again
+import com.glyphdraft.ui.resources.translation_outdated
+import com.glyphdraft.ui.resources.translation_title
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.WorkTab
-import com.glyphdraft.ui.studio.OUTDATED_TAG
 import com.glyphdraft.ui.studio.Options
-import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
 import com.glyphdraft.ui.studio.SmallText
 import com.glyphdraft.ui.studio.leavingData
 import com.glyphdraft.ui.studio.workLabel
-
-internal const val CHOOSE_LANGUAGE_LABEL = "Choose a language"
-internal const val DONE_LABEL = "Done"
-internal const val OPTIONS_OPEN = "Options are shown"
-internal const val OPTIONS_FOLDED = "Options are folded"
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val LineShape = RoundedCornerShape(12.dp)
 private val OpenLineShape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp)
@@ -74,12 +81,13 @@ private val BarMinHeight = 64.dp
 internal fun LanguageLine(state: AppState, controller: AppController, modifier: Modifier = Modifier, isLow: Boolean = false) {
     val colors = MaterialTheme.colorScheme
     val open = state.optionsOpen
+    val shownOrFolded = stringResource(if (open) Res.string.options_open else Res.string.options_folded)
     Surface(
         onClick = { controller.showOptions(!open) },
         shape = if (open && !isLow) OpenLineShape else LineShape,
         color = colors.secondaryContainer,
         contentColor = colors.onSecondaryContainer,
-        modifier = modifier.fillMaxWidth().semantics { stateDescription = if (open) OPTIONS_OPEN else OPTIONS_FOLDED },
+        modifier = modifier.fillMaxWidth().semantics { stateDescription = shownOrFolded },
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
@@ -97,16 +105,21 @@ internal fun LanguageLine(state: AppState, controller: AppController, modifier: 
     }
 }
 
-internal fun languagesLabel(state: AppState): String {
-    val from = state.language?.displayName ?: AUTO_DETECT_LABEL
+@Composable
+private fun languagesLabel(state: AppState): String {
+    val from = state.language?.displayName ?: stringResource(Res.string.auto_detect)
     if (state.targets.isEmpty()) {
         return from
     }
 
-    return "$from → ${state.target?.displayName ?: NO_TRANSLATION_LABEL}"
+    return "$from → ${state.target?.displayName ?: stringResource(Res.string.no_translation)}"
 }
 
-internal fun placeLabel(state: AppState): String = leavingData(state)?.let { "Sends $it" } ?: ON_DEVICE_LABEL
+@Composable
+private fun placeLabel(state: AppState): String {
+    val leaving = leavingData(state)
+    return if (leaving == null) stringResource(Res.string.on_this_device) else stringResource(Res.string.sends_note, leaving)
+}
 
 @Composable
 internal fun UnfoldedOptions(state: AppState, controller: AppController) {
@@ -119,6 +132,13 @@ internal fun UnfoldedOptions(state: AppState, controller: AppController) {
     }
 }
 
+private fun titleOf(tab: WorkTab): StringResource =
+    when (tab) {
+        WorkTab.Source -> Res.string.source_title
+        WorkTab.Text -> Res.string.text_title
+        WorkTab.Translation -> Res.string.translation_title
+    }
+
 @Composable
 internal fun WorkTabs(state: AppState, controller: AppController, modifier: Modifier) {
     PrimaryTabRow(selectedTabIndex = state.tab.ordinal, modifier = modifier) {
@@ -130,7 +150,7 @@ internal fun WorkTabs(state: AppState, controller: AppController, modifier: Modi
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(tab.name, fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(titleOf(tab)), fontWeight = FontWeight.SemiBold)
                     if (tab == WorkTab.Translation && state.session.isOutdated) {
                         OutdatedDot()
                     }
@@ -143,12 +163,13 @@ internal fun WorkTabs(state: AppState, controller: AppController, modifier: Modi
 @Composable
 private fun OutdatedDot() {
     val colors = MaterialTheme.colorScheme
+    val description = stringResource(Res.string.translation_outdated)
     Box(
         Modifier
             .size(DotSize)
             .background(colors.tertiary, CircleShape)
             .border(1.dp, colors.onTertiary, CircleShape)
-            .semantics { contentDescription = OUTDATED_TAG },
+            .semantics { contentDescription = description },
     )
 }
 
@@ -164,10 +185,10 @@ internal fun TypingActions(state: AppState, controller: AppController) {
         focus.clearFocus()
         keyboard?.hide()
     }
-    TextAction(DONE_LABEL, { stopTyping() })
+    TextAction(stringResource(Res.string.done), { stopTyping() })
     if (state.target != null) {
         MainButton(
-            TRANSLATE_LABEL,
+            stringResource(Res.string.translate),
             {
                 stopTyping()
                 controller.translate()
@@ -188,8 +209,8 @@ internal fun BottomBar(state: AppState, controller: AppController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (state.canCancel) {
-                SmallText(workLabel(state).orEmpty(), Modifier.weight(1f))
-                OutlinedAction("Cancel", controller::cancelRecognition, icon = AppIcons.Stop)
+                SmallText(workLabel(state), Modifier.weight(1f))
+                OutlinedAction(stringResource(Res.string.cancel), controller::cancelRecognition, icon = AppIcons.Stop)
             } else if (state.tab == WorkTab.Source) {
                 RecognizeButtons(state, controller)
             } else {
@@ -204,7 +225,7 @@ private fun RowScope.RecognizeButtons(state: AppState, controller: AppController
     // Beside the longer button it is as wide as its word, which a narrow phone would else break in two, and as high as
     // that button, whose words may take two lines.
     MainButton(
-        RECOGNIZE_LABEL,
+        stringResource(Res.string.recognize),
         controller::recognize,
         if (state.target == null) Modifier.weight(1f) else Modifier.fillMaxHeight(),
         enabled = state.canRecognize,
@@ -212,7 +233,7 @@ private fun RowScope.RecognizeButtons(state: AppState, controller: AppController
     )
     if (state.target != null) {
         MainButton(
-            RECOGNIZE_AND_TRANSLATE_LABEL,
+            stringResource(Res.string.recognize_and_translate),
             controller::recognizeAndTranslate,
             Modifier.weight(1f),
             enabled = state.canRecognizeAndTranslate,
@@ -227,13 +248,13 @@ private fun RowScope.TranslateButton(state: AppState, controller: AppController)
     val wide = Modifier.weight(1f)
     val translation = state.session.translation
     if (state.target == null && state.targets.isNotEmpty()) {
-        MainButton(CHOOSE_LANGUAGE_LABEL, { controller.showOptions(true) }, wide)
+        MainButton(stringResource(Res.string.choose_language), { controller.showOptions(true) }, wide)
     } else if (state.tab == WorkTab.Translation && translation != null && state.isTranslated) {
         val copy = rememberCopier(controller)
-        MainButton(COPY_TRANSLATION_LABEL, { copy(translation.text) }, wide, icons = listOf(AppIcons.Copy))
+        MainButton(stringResource(Res.string.copy_translation), { copy(translation.text) }, wide, icons = listOf(AppIcons.Copy))
     } else {
-        val label = if (state.session.isOutdated) TRANSLATE_AGAIN_LABEL else TRANSLATE_LABEL
-        MainButton(label, controller::translate, wide, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
+        val label = if (state.session.isOutdated) Res.string.translate_again else Res.string.translate
+        MainButton(stringResource(label), controller::translate, wide, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
     }
 }
 

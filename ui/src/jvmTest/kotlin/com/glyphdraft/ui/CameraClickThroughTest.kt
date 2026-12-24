@@ -27,12 +27,10 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.TAKE_PHOTO_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakePicker
 import com.glyphdraft.ui.state.FakeSaver
-import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
 import com.glyphdraft.ui.studio.TwoColours
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +69,7 @@ class CameraClickThroughTest {
             offersCamera = true,
         )
 
-    private val photoPicture = hasContentDescription(previewDescription(photo))
+    private val photoPicture = hasContentDescription(pictureOf(photo.name))
 
     private fun ComposeUiTest.waitForPhoto() {
         waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(photoPicture).fetchSemanticsNodes().isNotEmpty() }
@@ -84,7 +82,7 @@ class CameraClickThroughTest {
             click(TAKE_PHOTO_LABEL)
             click("Capture")
             waitForPhoto()
-            val picture = onNodeWithContentDescription(previewDescription(photo))
+            val picture = onNodeWithContentDescription(pictureOf(photo.name))
 
             // The picture is twice as wide as high, so the top of its place is empty until it is zoomed.
             fun colourAtTheTop(): Color {

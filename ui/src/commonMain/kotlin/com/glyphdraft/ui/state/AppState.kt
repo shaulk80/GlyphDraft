@@ -240,22 +240,12 @@ data class AppState(
     /** True when two or more speech packs are installed, so that the user has something to choose between. */
     val choosesSpeechModel: Boolean get() = packs.speech().count { isInstalled(it) } > 1
 
-    /**
-     * The name in the pickers; a language that needs a download before it can be read, or heard when [input] is audio,
-     * says so.
-     */
-    fun labelOf(language: Language, input: InputKind = InputKind.Image): String {
-        val usable =
-            when (input) {
-                InputKind.Image -> readsOnline || packs.reading().any { isInstalled(it) && language in it.languages }
-                InputKind.Audio -> hearsOnline || packs.speech().any { isInstalled(it) && language in it.languages }
-            }
-        if (usable) {
-            return language.displayName
+    /** True when [language] needs a download before it can be read, or heard when [input] is audio. */
+    fun needsDownload(language: Language, input: InputKind = InputKind.Image): Boolean =
+        when (input) {
+            InputKind.Image -> !readsOnline && packs.reading().none { isInstalled(it) && language in it.languages }
+            InputKind.Audio -> !hearsOnline && packs.speech().none { isInstalled(it) && language in it.languages }
         }
-
-        return "${language.displayName} (download needed)"
-    }
 
     val busy: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
 

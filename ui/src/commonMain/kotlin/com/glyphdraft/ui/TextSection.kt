@@ -28,28 +28,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.cancel
+import com.glyphdraft.ui.resources.replace
+import com.glyphdraft.ui.resources.replace_edited_title
+import com.glyphdraft.ui.resources.replace_note
+import com.glyphdraft.ui.resources.replace_typed_title
+import com.glyphdraft.ui.resources.text_empty_hint
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ReadText
 import kotlinx.coroutines.launch
-
-internal const val EMPTY_TEXT_HINT = "Recognize a file, or type or paste text here."
-
-internal const val OWN_TEXT_LINE = "Your own text."
-
-internal const val SHOW_LINES_LABEL = "Show page lines"
-
-internal const val HIDE_LINES_LABEL = "Back to editing"
-
-internal const val PAGE_LINES_NOTE = "The lines as on the page, read only and without your edits."
-
-internal const val UNDO_EDITS_LABEL = "Undo all edits"
-
-internal const val COPY_LABEL = "Copy"
-
-internal const val SAVE_LABEL = "Save as…"
-
-internal const val CLEAR_LABEL = "Clear"
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the place of the text on the screen is keyed with: each text that is read gets a field of its own, which starts at
@@ -77,10 +67,11 @@ private fun ownerOf(read: ReadText) = read.result to read.variant
 internal fun TextEditor(state: AppState, controller: AppController, minHeight: Dp = 0.dp) {
     // The field covers the hint, so a screen reader hears it from the field itself.
     val empty = state.session.working.isEmpty()
-    val described = if (empty) Modifier.semantics { contentDescription = EMPTY_TEXT_HINT } else Modifier
+    val hint = stringResource(Res.string.text_empty_hint)
+    val described = if (empty) Modifier.semantics { contentDescription = hint } else Modifier
     Box {
         if (empty) {
-            Text(EMPTY_TEXT_HINT, color = LocalContentColor.current.copy(alpha = HINT_ALPHA))
+            Text(hint, color = LocalContentColor.current.copy(alpha = HINT_ALPHA))
         }
         PlainTextField(
             text = state.session.working,
@@ -126,13 +117,12 @@ internal fun ReplaceDialog(state: AppState, controller: AppController) {
         return
     }
 
+    val title = if (state.session.read == null) Res.string.replace_typed_title else Res.string.replace_edited_title
     AlertDialog(
         onDismissRequest = controller::dismissReplace,
-        title = { Text(replaceTitle(typed = state.session.read == null)) },
-        text = { Text("Recognizing ${state.inputName.orEmpty()} puts its text in place of yours. Your changes are lost.") },
-        confirmButton = { TextButton(onClick = controller::confirmReplace) { Text("Replace") } },
-        dismissButton = { TextButton(onClick = controller::dismissReplace) { Text("Cancel") } },
+        title = { Text(stringResource(title)) },
+        text = { Text(stringResource(Res.string.replace_note, state.inputName.orEmpty())) },
+        confirmButton = { TextButton(onClick = controller::confirmReplace) { Text(stringResource(Res.string.replace)) } },
+        dismissButton = { TextButton(onClick = controller::dismissReplace) { Text(stringResource(Res.string.cancel)) } },
     )
 }
-
-internal fun replaceTitle(typed: Boolean): String = if (typed) "Replace the text you typed?" else "Replace your edited text?"

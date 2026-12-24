@@ -14,22 +14,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.as_written
+import com.glyphdraft.ui.resources.corrected
+import com.glyphdraft.ui.resources.corrected_note
+import com.glyphdraft.ui.resources.correction_note
+import com.glyphdraft.ui.resources.correction_title
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.TextVariant
-
-internal const val CORRECTION_LABEL = "Correct the writer's mistakes"
-
-internal const val CORRECTION_SETTING_NOTE =
-    "The reader then also sends the text with spelling and grammar mistakes corrected, which takes longer and costs more. " +
-        "A correction can be wrong, and the text as written may already have some mistakes fixed."
-
-internal const val AS_WRITTEN_LABEL = "As written"
-
-internal const val CORRECTED_LABEL = "Corrected"
-
-internal const val CORRECTION_RESULT_NOTE =
-    "A correction can be wrong: compare the two. Editing, translating, copying and saving use the text you see."
+import org.jetbrains.compose.resources.stringResource
 
 /** The setting that asks an online reader for a corrected text, too. */
 @Composable
@@ -41,9 +35,9 @@ internal fun CorrectionSetting(state: AppState, controller: AppController) {
             modifier = Modifier.toggleable(value = on, role = Role.Switch, onValueChange = controller::setCorrection),
         ) {
             Switch(checked = on, onCheckedChange = null)
-            Text(CORRECTION_LABEL, modifier = Modifier.padding(start = 12.dp))
+            Text(stringResource(Res.string.correction_title), modifier = Modifier.padding(start = 12.dp))
         }
-        Text(CORRECTION_SETTING_NOTE, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(Res.string.correction_note), style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -65,9 +59,19 @@ private fun TextChoice(state: AppState, controller: AppController) {
     val asWritten = state.session.read?.variant == TextVariant.AsWritten
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            ChoiceChip(AS_WRITTEN_LABEL, selected = asWritten, enabled = !state.busy, onClick = { controller.showAsWritten(true) })
-            ChoiceChip(CORRECTED_LABEL, selected = !asWritten, enabled = !state.busy, onClick = { controller.showAsWritten(false) })
+            ChoiceChip(
+                stringResource(Res.string.as_written),
+                selected = asWritten,
+                enabled = !state.busy,
+                onClick = { controller.showAsWritten(true) },
+            )
+            ChoiceChip(
+                stringResource(Res.string.corrected),
+                selected = !asWritten,
+                enabled = !state.busy,
+                onClick = { controller.showAsWritten(false) },
+            )
         }
-        Text(CORRECTION_RESULT_NOTE, style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(Res.string.corrected_note), style = MaterialTheme.typography.bodySmall)
     }
 }

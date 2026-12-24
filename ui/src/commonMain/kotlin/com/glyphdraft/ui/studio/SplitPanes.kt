@@ -67,7 +67,7 @@ internal class SplitShare(start: Float, private val least: Float) {
 internal fun SplitPanes(
     orientation: Orientation,
     share: SplitShare,
-    dividerName: String,
+    dividerDescription: String,
     modifier: Modifier = Modifier,
     first: @Composable (Modifier) -> Unit,
     second: @Composable (Modifier) -> Unit,
@@ -76,13 +76,13 @@ internal fun SplitPanes(
     if (orientation == Orientation.Horizontal) {
         Row(modifier.onSizeChanged { length = it.width }) {
             first(Modifier.weight(share.value).fillMaxHeight())
-            Divider(orientation, share, dividerName, Modifier.width(DividerWidth).fillMaxHeight()) { length }
+            Divider(orientation, share, dividerDescription, Modifier.width(DividerWidth).fillMaxHeight()) { length }
             second(Modifier.weight(1f - share.value).fillMaxHeight())
         }
     } else {
         Column(modifier.onSizeChanged { length = it.height }) {
             first(Modifier.weight(share.value).fillMaxWidth())
-            Divider(orientation, share, dividerName, Modifier.height(DividerWidth).fillMaxWidth()) { length }
+            Divider(orientation, share, dividerDescription, Modifier.height(DividerWidth).fillMaxWidth()) { length }
             second(Modifier.weight(1f - share.value).fillMaxWidth())
         }
     }
@@ -90,7 +90,7 @@ internal fun SplitPanes(
 
 /** Follows the mouse, and the arrow keys while it has the focus. */
 @Composable
-private fun Divider(orientation: Orientation, share: SplitShare, name: String, modifier: Modifier, length: () -> Int) {
+private fun Divider(orientation: Orientation, share: SplitShare, description: String, modifier: Modifier, length: () -> Int) {
     val interactions = remember { MutableInteractionSource() }
     val hovered by interactions.collectIsHoveredAsState()
     val focused by interactions.collectIsFocusedAsState()
@@ -106,7 +106,7 @@ private fun Divider(orientation: Orientation, share: SplitShare, name: String, m
         modifier =
             modifier
                 .semantics {
-                    contentDescription = "$name: drag to resize"
+                    contentDescription = description
                     progressBarRangeInfo = ProgressBarRangeInfo(share.value, share.range)
                     setProgress { target ->
                         share.moveTo(target)

@@ -15,12 +15,10 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.FakeEngine
 import com.glyphdraft.ui.state.FakeSaver
 import com.glyphdraft.ui.studio.PicksScan
-import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
 import com.glyphdraft.ui.studio.TwoColours
 import com.glyphdraft.ui.studio.scanDescription
 import com.glyphdraft.ui.studio.waitForPicture

@@ -16,6 +16,6 @@
     <string name="theme_summary">ערכת נושא: %1$s, %2$s → %3$s</string>
     <string name="start_languages_title">להתחיל עם השפות האלה</string>
     <string name="start_languages_note">מה שנבחר במסך הראשי תקף עד לסגירת היישום.</string>
-    <string name="start_text_language">שפת הטקסט</string>
-    <string name="start_translate_into">תרגום לשפה</string>
+    <string name="language_of_text">שפת הטקסט</string>
+    <string name="translate_into">תרגום לשפה</string>
 </resources>

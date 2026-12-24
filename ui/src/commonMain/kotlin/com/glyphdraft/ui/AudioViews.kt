@@ -1,34 +1,35 @@
 package com.glyphdraft.ui
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Accuracy
-import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.speech
 import com.glyphdraft.core.speechPack
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.input_audio
+import com.glyphdraft.ui.resources.input_image
+import com.glyphdraft.ui.resources.part_of_whole
+import com.glyphdraft.ui.resources.speech_better_model_note
+import com.glyphdraft.ui.resources.speech_detection_note
+import com.glyphdraft.ui.resources.speech_experimental_note
+import com.glyphdraft.ui.resources.speech_loading_model
+import com.glyphdraft.ui.resources.speech_poor_note
+import com.glyphdraft.ui.resources.speech_preparing
+import com.glyphdraft.ui.resources.speech_time_done
+import com.glyphdraft.ui.resources.speech_writing_down
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
-internal const val IMAGE_CHOICE = "Image"
-internal const val AUDIO_CHOICE = "Audio"
-
 internal const val AUDIO_STAYS_NOTE = "Speech is recognized on this device; the audio never leaves it."
-
-internal const val DETECTION_NOTE =
-    "The language is detected from the speech, which often fails for Hebrew. Choosing it is safer."
-
-internal const val LOADING_SPEECH_MODEL = "Loading the speech model…"
-
-internal const val PREPARING_AUDIO = "Preparing the audio…"
 
 /** Whisper is OpenAI's, under the MIT license; the ONNX conversions are Xenova's (decision 0032). */
 internal const val SPEECH_CREDITS =
@@ -44,7 +45,7 @@ internal fun InputChoice(state: AppState, controller: AppController) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         for (kind in InputKind.entries) {
             ChoiceChip(
-                if (kind == InputKind.Audio) AUDIO_CHOICE else IMAGE_CHOICE,
+                stringResource(if (kind == InputKind.Audio) Res.string.input_audio else Res.string.input_image),
                 selected = state.session.inputKind == kind,
                 enabled = !state.busy,
                 onClick = { controller.chooseInput(kind) },
@@ -62,38 +63,23 @@ internal fun SpeechLanguageNote(state: AppState) {
     }
 
     val language = state.language
-    val note = if (language == null) DETECTION_NOTE else speechAccuracyNote(state, language)
+    val note = if (language == null) stringResource(Res.string.speech_detection_note) else speechAccuracyNote(state, language)
     note?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
 }
 
-/** "talk.wav (3.2 MB)"; the size is left out where the platform does not tell it. */
-internal fun describeAudio(audio: AudioInput?): String {
-    if (audio == null) {
-        return "No audio chosen yet."
-    }
-
-    val size = audio.sizeBytes ?: return audio.name
-    return "${audio.name} (${megabytes(size)})"
-}
-
-/** How much of the audio is written down, and the way to stop. */
+/**
+ * How much of the audio is written down. Nothing is reported before the model is loaded, or the file opened to be sent;
+ * the length of some files is not known.
+ */
 @Composable
-internal fun SpeechProgressRow(progress: SpeechProgress?, online: Boolean, onCancel: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        ProgressBar(progress?.fraction)
-        Text(speechProgressLabel(progress, online), style = MaterialTheme.typography.bodySmall)
-        OutlinedAction("Cancel", onCancel, icon = AppIcons.Stop)
-    }
-}
-
-/** Nothing is reported before the model is loaded, or the file opened to be sent; the length of some files is not known. */
-internal fun speechProgressLabel(progress: SpeechProgress?, online: Boolean = false): String {
+internal fun speechProgressLabel(progress: SpeechProgress?, online: Boolean): String {
     if (progress == null) {
-        return if (online) PREPARING_AUDIO else LOADING_SPEECH_MODEL
+        return stringResource(if (online) Res.string.speech_preparing else Res.string.speech_loading_model)
     }
 
-    val total = progress.total ?: return "${timeLabel(progress.done)} written down"
-    return "${timeLabel(progress.done)} of ${timeLabel(total)}"
+    val done = timeLabel(progress.done)
+    val total = progress.total ?: return stringResource(Res.string.speech_time_done, done)
+    return stringResource(Res.string.speech_writing_down, stringResource(Res.string.part_of_whole, done, timeLabel(total)))
 }
 
 /** "0:07", "12:30" or "1:02:03". */
@@ -111,12 +97,13 @@ internal fun timeLabel(duration: Duration): String =
  * What to expect of the speech model in [language] (decision 0032), with the way to a better one while it is not
  * installed; null when there is nothing to warn about.
  */
+@Composable
 internal fun speechAccuracyNote(state: AppState, language: Language): String? {
     val pack = state.packs.speechPack(state.installedPackIds, language) ?: return null
     val warning =
         when (pack.accuracy[language]) {
-            Accuracy.Poor -> "${language.displayName} speech is often written down wrongly. Check every line."
-            Accuracy.Experimental -> "${language.displayName} speech is experimental: expect mistakes."
+            Accuracy.Poor -> stringResource(Res.string.speech_poor_note, language.displayName)
+            Accuracy.Experimental -> stringResource(Res.string.speech_experimental_note, language.displayName)
             Accuracy.Good, null -> return null
         }
 
@@ -125,5 +112,5 @@ internal fun speechAccuracyNote(state: AppState, language: Language): String? {
         return warning
     }
 
-    return "$warning The model \"${better.displayName}\" in Settings makes fewer."
+    return "$warning ${stringResource(Res.string.speech_better_model_note, better.displayName)}"
 }

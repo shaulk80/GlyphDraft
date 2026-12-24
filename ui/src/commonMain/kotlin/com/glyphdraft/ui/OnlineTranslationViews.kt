@@ -1,52 +1,63 @@
 package com.glyphdraft.ui
 
-import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.heard_here
+import com.glyphdraft.ui.resources.heard_online
+import com.glyphdraft.ui.resources.read_here
+import com.glyphdraft.ui.resources.read_online
+import com.glyphdraft.ui.resources.read_online_with_model
+import com.glyphdraft.ui.resources.translated_here
+import com.glyphdraft.ui.resources.translated_here_via
+import com.glyphdraft.ui.resources.translated_online
+import com.glyphdraft.ui.resources.translated_online_with_model
+import com.glyphdraft.ui.resources.translating
+import com.glyphdraft.ui.resources.translating_online
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ReadText
+import com.glyphdraft.ui.state.routeInfo
+import org.jetbrains.compose.resources.stringResource
 
 internal const val TRANSLATE_ON_DEVICE_NOTE = "Text is translated on this device; only the language models are downloaded, once."
 
 internal const val TRANSLATION_MODEL_TITLE = "Model that translates"
 
-internal const val TRANSLATED_HERE_LINE = "Translated on this device."
-
-internal const val READ_HERE_LINE = "Read on this device."
-
-internal const val HEARD_HERE_LINE = "Heard on this device; the audio was not sent."
-
+@Composable
 internal fun translatingLine(translator: OnlineTranslator?): String =
-    if (translator == null) "Translating…" else "Translating online with ${translator.name}…"
-
-/** [models] are the names of those that answered; none leaves the model out. */
-internal fun translatedOnlineLine(translator: OnlineTranslator, models: List<String> = emptyList()): String =
-    "Translated online by ${translator.name}${withModels(models)}: the text was sent there."
-
-internal fun readOnlineLine(readerName: String, model: String? = null): String =
-    "Read online by $readerName${withModels(listOfNotNull(model))}: the image was sent there."
-
-private fun withModels(models: List<String>): String {
-    if (models.isEmpty()) {
-        return ""
+    if (translator == null) {
+        stringResource(Res.string.translating)
+    } else {
+        stringResource(Res.string.translating_online, translator.name)
     }
 
-    return ", model ${models.joinToString(" and ")}"
+/** What the app says about the step that read or heard the text, in plain words. */
+@Composable
+internal fun readStepLine(text: ReadText): String {
+    val model = text.result.onlineModel
+    return when {
+        text.heardBy != null -> stringResource(Res.string.heard_online, text.heardBy.name)
+        text.isSpoken -> stringResource(Res.string.heard_here)
+        text.readBy == null -> stringResource(Res.string.read_here)
+        model == null -> stringResource(Res.string.read_online, text.readBy.name)
+        else -> stringResource(Res.string.read_online_with_model, text.readBy.name, model)
+    }
 }
 
-/** What the app says about the step that read the text, in plain words. */
-internal fun readStepLine(text: ReadText): String =
-    when {
-        text.isSpoken -> text.heardBy?.let { heardOnlineLine(it.name) } ?: HEARD_HERE_LINE
-        text.readBy != null -> readOnlineLine(text.readBy.name, text.result.onlineModel)
-        else -> READ_HERE_LINE
-    }
-
-/** What the app says about the step that translated the text, in plain words. */
+/** What the app says about the step that translated the text: who did it and, on the device, through which languages. */
+@Composable
 internal fun translationStepLine(state: AppState): String {
+    val translation = state.session.translation
     val translator = state.translatedBy
-    if (translator == null) {
-        return TRANSLATED_HERE_LINE
+    if (translator != null) {
+        val models = translation?.onlineModels.orEmpty()
+        return if (models.isEmpty()) {
+            stringResource(Res.string.translated_online, translator.name)
+        } else {
+            stringResource(Res.string.translated_online_with_model, translator.name, joinedNames(models))
+        }
     }
 
-    return translatedOnlineLine(translator, state.session.translation?.onlineModels.orEmpty())
+    val via = translation?.let { state.routeInfo(it.from, it.to) }?.via.orEmpty()
+    return if (via.isEmpty()) stringResource(Res.string.translated_here) else stringResource(Res.string.translated_here_via, namesOf(via))
 }

@@ -40,13 +40,14 @@ import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.PassingNotice
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.SoundState
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.settings_title
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.WorkTab
 import com.glyphdraft.ui.studio.PageLines
 import com.glyphdraft.ui.studio.TranslationPane
-
-internal const val SETTINGS_LABEL = "Settings"
+import org.jetbrains.compose.resources.stringResource
 
 /** A phone on its side is lower than this; tabs and language line then share the row on top. */
 private val LowHeight = 480.dp
@@ -113,7 +114,7 @@ private fun LowTopRow(state: AppState, controller: AppController) {
 @Composable
 private fun SettingsButton(state: AppState, controller: AppController) {
     IconButton(onClick = { controller.openSettings() }, enabled = !state.busy) {
-        Icon(AppIcons.Gear, contentDescription = SETTINGS_LABEL)
+        Icon(AppIcons.Gear, contentDescription = stringResource(Res.string.settings_title))
     }
 }
 

@@ -20,6 +20,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.ui.phone.PhoneWorkspace
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.back_arrow
+import com.glyphdraft.ui.resources.take_photo
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -91,9 +94,9 @@ private fun PhonePage(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { Text(if (state.screen == Screen.Camera) "Take photo" else stringResource(titleOf(state.settingsPage))) },
+                title = { Text(stringResource(if (state.screen == Screen.Camera) Res.string.take_photo else titleOf(state.settingsPage))) },
                 navigationIcon = {
-                    TextButton(onClick = controller::back, enabled = !state.busy) { Text("← Back") }
+                    TextButton(onClick = controller::back, enabled = !state.busy) { Text(stringResource(Res.string.back_arrow)) }
                 },
             )
         },

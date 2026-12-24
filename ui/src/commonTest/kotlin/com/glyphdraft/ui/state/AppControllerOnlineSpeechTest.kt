@@ -147,16 +147,12 @@ class AppControllerOnlineSpeechTest {
     @Test
     fun aServiceNeedsNoSpeechModelAndNoLanguageIsMarkedForDownload() =
         runTest {
-            // stored settings, whether the download of the model is offered, the label of German
-            val cases =
-                listOf(
-                    Triple(Settings(), true, "German (download needed)"),
-                    Triple(chosenAndAgreed, false, "German"),
-                )
+            // stored settings, whether the model is needed, and so offered
+            val cases = listOf(Settings() to true, chosenAndAgreed to false)
 
-            for ((stored, offered, label) in cases) {
+            for ((stored, offered) in cases) {
                 val controller = controller(stored)
-                assertEquals(label, controller.state.value.labelOf(Language.German, InputKind.Audio), "$stored")
+                assertEquals(offered, controller.state.value.needsDownload(Language.German, InputKind.Audio), "$stored")
 
                 controller.recognize()
                 advanceUntilIdle()

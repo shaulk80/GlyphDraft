@@ -25,6 +25,7 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.AUDIO_CHOICE
 import com.glyphdraft.ui.FIT_LABEL
+import com.glyphdraft.ui.OPEN_IMAGE_LABEL
 import com.glyphdraft.ui.PreviewDecoder
 import com.glyphdraft.ui.START_LANGUAGES_TITLE
 import com.glyphdraft.ui.TURN_ITEM
@@ -32,14 +33,14 @@ import com.glyphdraft.ui.WAIT_MILLIS
 import com.glyphdraft.ui.ZOOM_IN_LABEL
 import com.glyphdraft.ui.ZOOM_OUT_LABEL
 import com.glyphdraft.ui.click
-import com.glyphdraft.ui.previewDescription
+import com.glyphdraft.ui.pictureOf
 import com.glyphdraft.ui.waitForText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
-internal val scanDescription = previewDescription(ImageInput("scan.png", ByteArray(0)))
+internal val scanDescription = pictureOf("scan.png")
 
 /** A picture twice as wide as high: red on the left, blue on the right. */
 internal class TwoColours : PreviewDecoder {

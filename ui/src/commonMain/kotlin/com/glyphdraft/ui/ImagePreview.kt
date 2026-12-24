@@ -35,21 +35,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.toSize
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.fit_image
+import com.glyphdraft.ui.resources.picture_of
+import com.glyphdraft.ui.resources.turn
+import com.glyphdraft.ui.resources.turn_image
+import com.glyphdraft.ui.resources.turn_image_tip
+import com.glyphdraft.ui.resources.zoom_in
+import com.glyphdraft.ui.resources.zoom_out
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.pow
 import kotlin.math.roundToInt
-
-internal const val ZOOM_IN_LABEL = "Zoom in"
-internal const val ZOOM_OUT_LABEL = "Zoom out"
-internal const val FIT_LABEL = "Fit the image"
-internal const val TURN_LABEL = "Turn"
-internal const val TURN_ITEM = "Turn the image"
 
 private val PreviewMargin = 12.dp
 
 private const val QUARTER_DEGREES = 90f
 private const val PERCENT = 100
-
-internal fun previewDescription(image: ImageInput): String = "Picture of ${image.name}"
 
 /**
  * The picture of [image], to check the text against it: drag it, or zoom it with two fingers. With [wheelZooms] the
@@ -70,6 +71,7 @@ internal fun ImagePane(image: ImageInput, preview: PreviewState, modifier: Modif
 @Composable
 private fun PlacedPicture(image: ImageInput, picture: PictureSizes, preview: PreviewState, wheelZooms: Boolean) {
     val margin = with(LocalDensity.current) { PreviewMargin.toPx() }
+    val description = stringResource(Res.string.picture_of, image.name)
     val gestures =
         rememberTransformableState { centroid, zoom, distance, _ ->
             preview.moveBy(image, distance)
@@ -80,7 +82,7 @@ private fun PlacedPicture(image: ImageInput, picture: PictureSizes, preview: Pre
             .fillMaxSize()
             .onSizeChanged { preview.resize(it.toSize(), margin) }
             .semantics {
-                contentDescription = previewDescription(image)
+                contentDescription = description
                 role = Role.Image
             }.pointerHoverIcon(PointerIcon.Hand)
             .transformable(gestures, canPan = { preview.canMoveBy(image, it) })
@@ -124,11 +126,17 @@ internal fun ImageTools(image: ImageInput, preview: PreviewState, canTurn: Boole
     val shown = preview.shows(image)
     val percent = (preview.placementOf(image).zoom * PERCENT).roundToInt()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ImageTool("−", ZOOM_OUT_LABEL, shown) { preview.zoomBy(image, 1 / ZOOM_STEP) }
-        ImageTool("$percent %", FIT_LABEL, shown, preview::fit)
-        ImageTool("+", ZOOM_IN_LABEL, shown) { preview.zoomBy(image, ZOOM_STEP) }
-        Tip("$TURN_ITEM by 90 degrees") {
-            TextAction(TURN_LABEL, onTurn, enabled = canTurn, icon = AppIcons.Turn, description = TURN_ITEM)
+        ImageTool("−", stringResource(Res.string.zoom_out), shown) { preview.zoomBy(image, 1 / ZOOM_STEP) }
+        ImageTool("$percent %", stringResource(Res.string.fit_image), shown, preview::fit)
+        ImageTool("+", stringResource(Res.string.zoom_in), shown) { preview.zoomBy(image, ZOOM_STEP) }
+        Tip(stringResource(Res.string.turn_image_tip)) {
+            TextAction(
+                stringResource(Res.string.turn),
+                onTurn,
+                enabled = canTurn,
+                icon = AppIcons.Turn,
+                description = stringResource(Res.string.turn_image),
+            )
         }
     }
 }

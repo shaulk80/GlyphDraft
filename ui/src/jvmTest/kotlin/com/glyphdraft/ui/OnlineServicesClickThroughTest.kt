@@ -33,7 +33,6 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -41,7 +40,6 @@ import com.glyphdraft.ui.state.ConsentRequest
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineService
 import com.glyphdraft.ui.state.OnlineStep
-import com.glyphdraft.ui.studio.OPEN_IMAGE_LABEL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

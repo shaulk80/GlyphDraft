@@ -48,7 +48,9 @@ import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.NO_TRANSLATION_LABEL
+import com.glyphdraft.ui.OPEN_IMAGE_LABEL
 import com.glyphdraft.ui.PreviewDecoder
+import com.glyphdraft.ui.RECOGNIZE_LABEL
 import com.glyphdraft.ui.click
 import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry

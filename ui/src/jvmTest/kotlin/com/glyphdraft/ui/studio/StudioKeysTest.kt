@@ -9,11 +9,16 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.ui.AUDIO_CHOICE
+import com.glyphdraft.ui.CLEAR_ITEM
+import com.glyphdraft.ui.CLOSE_LABEL
 import com.glyphdraft.ui.EMPTY_TEXT_HINT
+import com.glyphdraft.ui.OPEN_IMAGE_HINT
+import com.glyphdraft.ui.RECOGNIZE_LABEL
+import com.glyphdraft.ui.REPLACE_TYPED_TITLE
+import com.glyphdraft.ui.SHORTCUTS_ITEM
 import com.glyphdraft.ui.START_LANGUAGES_TITLE
 import com.glyphdraft.ui.WAIT_MILLIS
 import com.glyphdraft.ui.click
-import com.glyphdraft.ui.replaceTitle
 import com.glyphdraft.ui.waitForText
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -106,12 +111,12 @@ internal class StudioKeysTest : StudioTest() {
             editor().performTextInput("My own words.")
             pressWithCtrl(Key.O)
             press(Key.F5)
-            waitForText(replaceTitle(typed = true))
+            waitForText(REPLACE_TYPED_TITLE)
 
             pressWithCtrl(Key.Comma)
             pressWithCtrl(Key.S)
             press(Key.F1)
-            onNodeWithText(replaceTitle(typed = true)).assertExists()
+            onNodeWithText(REPLACE_TYPED_TITLE).assertExists()
             onNodeWithText(START_LANGUAGES_TITLE).assertDoesNotExist()
             onNodeWithText(CLOSE_LABEL).assertDoesNotExist()
             assertEquals(emptyList(), saver.names)

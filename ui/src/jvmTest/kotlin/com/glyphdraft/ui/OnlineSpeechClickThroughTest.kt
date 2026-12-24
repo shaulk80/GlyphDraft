@@ -24,14 +24,13 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.heard_online
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
-import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
-import com.glyphdraft.ui.studio.leavingNote
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -117,7 +116,7 @@ class OnlineSpeechClickThroughTest {
             waitForText("talk.wav", substring = true)
             onNodeWithText("Sends the audio to ${serviceInfo.name}").assertExists()
             openOptions()
-            waitForText(leavingNote("the audio to ${serviceInfo.name}"))
+            waitForText("Leaves this device: the audio to ${serviceInfo.name}.")
             onNodeWithText(DETECTION_NOTE).assertDoesNotExist()
 
             click(RECOGNIZE_LABEL)
@@ -132,7 +131,7 @@ class OnlineSpeechClickThroughTest {
             waitForText(consentTitle(serviceInfo.name))
             click("Send")
             waitForText("Heard there.")
-            onNodeWithText(heardOnlineLine(serviceInfo.name)).assertExists()
+            onNodeWithText(english(Res.string.heard_online, serviceInfo.name)).assertExists()
             assertEquals(1, online.calls)
 
             // Back on the device: the language line says so again, and the service gets nothing more.

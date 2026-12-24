@@ -28,14 +28,17 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.pause
+import com.glyphdraft.ui.resources.play
+import com.glyphdraft.ui.resources.player_back
+import com.glyphdraft.ui.resources.player_back_short
+import com.glyphdraft.ui.resources.player_forward
+import com.glyphdraft.ui.resources.player_forward_short
+import com.glyphdraft.ui.resources.player_position
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
-
-internal const val PLAY_LABEL = "Play"
-internal const val PAUSE_LABEL = "Pause"
-internal const val PLAY_ITEM = "Play or pause the audio"
-internal const val BACK_LABEL = "Back 10 seconds"
-internal const val FORWARD_LABEL = "Forward 10 seconds"
-internal const val POSITION_LABEL = "Position in the audio"
 
 private val PlayButtonSize = 56.dp
 private val PlayIconSize = 26.dp
@@ -65,9 +68,9 @@ internal fun PlayerPane(audio: AudioInput, sound: SoundState, modifier: Modifier
 @Composable
 private fun PlayButtons(sound: SoundState) {
     val colors = MaterialTheme.colorScheme
-    val label = if (sound.isPlaying) PAUSE_LABEL else PLAY_LABEL
+    val label = stringResource(if (sound.isPlaying) Res.string.pause else Res.string.play)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Tip(BACK_LABEL) { TextAction("−10 s", { sound.moveBy(-SoundStep) }, description = BACK_LABEL) }
+        MoveButton(Res.string.player_back_short, Res.string.player_back) { sound.moveBy(-SoundStep) }
         Tip(label) {
             OutlinedIconButton(
                 onClick = sound::playOrPause,
@@ -80,8 +83,14 @@ private fun PlayButtons(sound: SoundState) {
                 Icon(icon, contentDescription = label, modifier = Modifier.size(PlayIconSize))
             }
         }
-        Tip(FORWARD_LABEL) { TextAction("+10 s", { sound.moveBy(SoundStep) }, description = FORWARD_LABEL) }
+        MoveButton(Res.string.player_forward_short, Res.string.player_forward) { sound.moveBy(SoundStep) }
     }
+}
+
+@Composable
+private fun MoveButton(label: StringResource, description: StringResource, onClick: () -> Unit) {
+    val described = stringResource(description)
+    Tip(described) { TextAction(stringResource(label), onClick, description = described) }
 }
 
 /** The place in the file, to see and to change. While the slider is dragged the sound stays where it is. */
@@ -91,6 +100,7 @@ private fun PositionRow(sound: SoundState) {
     val length = sound.duration
     val shown = dragged?.let { (length ?: Duration.ZERO) * it.toDouble() } ?: sound.position
     val part = if (length == null || length == Duration.ZERO) 0f else (shown / length).toFloat()
+    val description = stringResource(Res.string.player_position)
     Row(
         modifier = Modifier.widthIn(max = SliderMaxWidth),
         verticalAlignment = Alignment.CenterVertically,
@@ -102,7 +112,7 @@ private fun PositionRow(sound: SoundState) {
             onValueChange = { dragged = it },
             modifier =
                 Modifier.weight(1f).semantics {
-                    contentDescription = POSITION_LABEL
+                    contentDescription = description
                     stateDescription = timeLabel(shown)
                 },
             enabled = length != null,

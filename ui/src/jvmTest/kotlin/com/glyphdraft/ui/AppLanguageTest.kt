@@ -27,11 +27,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.runBlocking
 
-private data class Spoken(val code: String, val ownName: String, val general: String, val theme: String)
+private data class Spoken(val code: String, val ownName: String, val general: String, val theme: String, val textLanguage: String)
 
-private val english = Spoken("en", "English", "General", "Theme")
+private val english = Spoken("en", "English", "General", "Theme", "Language of the text")
 
-private val others = listOf(Spoken("ru", "Русский", "Общие", "Тема"), Spoken("he", "עברית", "כללי", "ערכת נושא"))
+private val others =
+    listOf(
+        Spoken("ru", "Русский", "Общие", "Тема", "Язык текста"),
+        Spoken("he", "עברית", "כללי", "ערכת נושא", "שפת הטקסט"),
+    )
 
 /** The app's own language: chosen in Settings, applied at once, and English until then. */
 @OptIn(ExperimentalTestApi::class)
@@ -103,6 +107,21 @@ class AppLanguageTest {
 
                 waitForText(shown.theme)
                 assertShows(shown.general)
+            }
+        }
+    }
+
+    @Test
+    fun theMainScreenShowsInTheStoredLanguage() {
+        for (layout in AppLayout.entries) {
+            for (language in others + english) {
+                runComposeUiTest {
+                    val app = controller(InMemorySettingsStore(Settings(appLanguage = language.code)), layout)
+                    show(app)
+                    app.showOptions(true)
+
+                    waitForText(language.textLanguage)
+                }
             }
         }
     }

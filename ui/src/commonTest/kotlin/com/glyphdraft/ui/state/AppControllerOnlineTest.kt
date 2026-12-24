@@ -266,12 +266,12 @@ class AppControllerOnlineTest {
     @Test
     fun thePickersAskForNoDownloadWhenReadingOnline() =
         runTest {
-            val cases = listOf(chosenOnly to "Russian", Settings() to "Russian (download needed)")
+            val cases = listOf(chosenOnly to false, Settings() to true)
 
-            for ((settings, label) in cases) {
+            for ((settings, needed) in cases) {
                 val controller = controller(settings)
 
-                assertEquals(label, controller.state.value.labelOf(Language.Russian))
+                assertEquals(needed, controller.state.value.needsDownload(Language.Russian))
             }
         }
 }

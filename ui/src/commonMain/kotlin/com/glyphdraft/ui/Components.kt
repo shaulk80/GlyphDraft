@@ -40,12 +40,17 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Language
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.auto_detect
+import com.glyphdraft.ui.resources.dismiss
+import com.glyphdraft.ui.resources.no_translation
+import com.glyphdraft.ui.resources.undo
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Notice
-import com.glyphdraft.ui.state.targetLabel
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
 /** Widest the content grows; on a wide window it stays readable and centred. */
@@ -58,15 +63,12 @@ private val ShortNotice = 4.seconds
 private val UndoNotice = 8.seconds
 private val NoticeMargin = 24.dp
 
-const val AUTO_DETECT_LABEL = "Auto-detect"
-const val NO_TRANSLATION_LABEL = "Don't translate"
-
 /** A button that opens a menu of [options]; [labelOf] names an option, also the selected one on the button. */
 @Composable
 internal fun <T> OptionDropdown(
     selected: T,
     options: List<T>,
-    labelOf: (T) -> String,
+    labelOf: @Composable (T) -> String,
     enabled: Boolean,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
@@ -111,8 +113,14 @@ fun LanguageDropdown(
     modifier: Modifier = Modifier,
     input: InputKind = InputKind.Image,
 ) {
-    val labelOf = { language: Language? -> if (language == null) AUTO_DETECT_LABEL else state.labelOf(language, input) }
-    OptionDropdown(selected, listOf<Language?>(null) + state.languages, labelOf, enabled, onSelected, modifier)
+    OptionDropdown(
+        selected = selected,
+        options = listOf<Language?>(null) + state.languages,
+        labelOf = { if (it == null) stringResource(Res.string.auto_detect) else languageLabel(state, it, input) },
+        enabled = enabled,
+        onSelected = onSelected,
+        modifier = modifier,
+    )
 }
 
 /**
@@ -128,8 +136,14 @@ fun TargetDropdown(
     onSelected: (Language?) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val labelOf = { target: Language? -> if (target == null) NO_TRANSLATION_LABEL else state.targetLabel(target, source) }
-    OptionDropdown(selected, listOf<Language?>(null) + state.targets, labelOf, enabled, onSelected, modifier)
+    OptionDropdown(
+        selected = selected,
+        options = listOf<Language?>(null) + state.targets,
+        labelOf = { if (it == null) stringResource(Res.string.no_translation) else targetLabel(state, it, source) },
+        enabled = enabled,
+        onSelected = onSelected,
+        modifier = modifier,
+    )
 }
 
 /** An error or confirmation shown above the screen content until dismissed or the user navigates; "Undo" where it can be undone. */
@@ -149,9 +163,9 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, onUndo: () -> Unit, modi
         ) {
             Text(notice.text, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             if (notice.undoable) {
-                TextButton(onClick = onUndo) { Text("Undo") }
+                TextButton(onClick = onUndo) { Text(stringResource(Res.string.undo)) }
             }
-            TextButton(onClick = onDismiss) { Text("Dismiss") }
+            TextButton(onClick = onDismiss) { Text(stringResource(Res.string.dismiss)) }
         }
     }
 }

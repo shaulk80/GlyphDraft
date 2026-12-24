@@ -34,6 +34,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.auto_detect
+import com.glyphdraft.ui.resources.no_translation
+import com.glyphdraft.ui.resources.on_this_device
 import com.glyphdraft.ui.resources.settings_about
 import com.glyphdraft.ui.resources.settings_api_keys
 import com.glyphdraft.ui.resources.settings_general
@@ -193,14 +196,15 @@ internal fun summaryOf(page: SettingsPage, state: AppState, version: String): St
 @Composable
 private fun generalSummary(state: AppState): String {
     val settings = state.settings
-    val from = settings.defaultLanguage?.displayName ?: AUTO_DETECT_LABEL.lowercase()
-    val to = settings.defaultTarget?.displayName ?: NO_TRANSLATION_LABEL.lowercase()
+    val from = settings.defaultLanguage?.displayName ?: stringResource(Res.string.auto_detect).lowercase()
+    val to = settings.defaultTarget?.displayName ?: stringResource(Res.string.no_translation).lowercase()
     return stringResource(Res.string.theme_summary, stringResource(nameOf(settings.theme)).lowercase(), from, to)
 }
 
+@Composable
 private fun placeSummary(step: OnlineStep, state: AppState): String {
     val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
-    return if (service == null) ON_DEVICE_LABEL else onlineLabel(service.name)
+    return if (service == null) stringResource(Res.string.on_this_device) else onlineLabel(service.name)
 }
 
 private fun keysSummary(state: AppState): String {
