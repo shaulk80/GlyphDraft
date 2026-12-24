@@ -7,6 +7,8 @@ import com.glyphdraft.core.OnlineRecognitionProvider
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlin.test.Test
@@ -17,7 +19,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 
-private val serviceInfo = OnlineRecognizer("fake-speech", "Fake hearing", "Costs nothing.", "https://example.test/terms", "The audio goes to a fake.")
+private val serviceInfo = OnlineRecognizer("fake-speech", "Fake hearing", ServiceFact.GoogleSpeechPrice, "https://example.test/terms", ServiceFact.GoogleGetsAudio)
 
 private val heardOnline = heard.copy(text = "good evening")
 
@@ -25,7 +27,7 @@ private val chosen = Settings(onlineRecognizer = serviceInfo.id)
 
 private val chosenAndAgreed = chosen.copy(serviceConsents = setOf(serviceInfo.id))
 
-private val speechPack = ModelPack("speech-base", "Speech", Language.Supported.toSet(), 78, kind = PackKind.Speech)
+private val speechPack = ModelPack("speech-base", PackName.SmallerSpeech, Language.Supported.toSet(), 78, kind = PackKind.Speech)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerOnlineSpeechTest {

@@ -2,6 +2,7 @@ package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.PackName
 
 /**
  * One file of a model pack. [path] is relative to the models folder and uses '/'; files that several packs need (the
@@ -72,7 +73,7 @@ object ModelManifest {
         listOf(
             packOf(
                 LATIN_CJK,
-                "Latin scripts, Chinese and Japanese",
+                PackName.LatinChineseJapanese,
                 setOf(Language.English, Language.German, Language.French, Language.Spanish, Language.Chinese, Language.Japanese),
                 listOf(detectorModel, detectorConfig, latinCjkModel, latinCjkConfig),
                 // The recognizers of the packs `latin` and `cjk` of 0.1 and 0.2.
@@ -80,7 +81,7 @@ object ModelManifest {
             ),
             packOf(
                 ESLAV,
-                "Russian",
+                PackName.OneLanguage(Language.Russian),
                 setOf(Language.Russian),
                 listOf(detectorModel, detectorConfig, eslavModel, eslavConfig),
                 // Its recognizer is the same as before M4, the detector it needs is not.
@@ -88,7 +89,7 @@ object ModelManifest {
             ),
             packOf(
                 HEBREW,
-                "Hebrew",
+                PackName.OneLanguage(Language.Hebrew),
                 setOf(Language.Hebrew),
                 listOf(hebrewData, englishData),
                 // Up to 0.5 the pack was the Hebrew data alone.
@@ -98,11 +99,11 @@ object ModelManifest {
 
     private fun packOf(
         id: String,
-        displayName: String,
+        name: PackName,
         languages: Set<Language>,
         files: List<ModelFile>,
         earlierPaths: List<String> = emptyList(),
-    ): PackManifest = PackManifest(ModelPack(id, displayName, languages, files.sumOf { it.sizeBytes }), files, earlierPaths)
+    ): PackManifest = PackManifest(ModelPack(id, name, languages, files.sumOf { it.sizeBytes }), files, earlierPaths)
 
     private fun tesseractFile(language: String, sha256: String, sizeBytes: Long): ModelFile =
         ModelFile("tessdata/$language.traineddata", "$TESSERACT_BASE/$TESSDATA_FAST_REVISION/$language.traineddata", sha256, sizeBytes)

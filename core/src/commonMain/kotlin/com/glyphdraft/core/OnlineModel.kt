@@ -5,8 +5,8 @@ data class OnlineModel(
     /** As the provider calls it; kept in the settings, so it never changes. */
     val id: String,
     val name: String,
-    /** What the user should know when choosing it for this step; empty for none. */
-    val note: String = "",
+    /** What the user should know when choosing it for this step; null for nothing. */
+    val note: ServiceFact? = null,
 )
 
 /** The models an online service offers for one step: the [default] and the [others]. */

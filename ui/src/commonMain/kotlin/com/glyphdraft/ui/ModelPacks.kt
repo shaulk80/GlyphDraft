@@ -86,7 +86,8 @@ private fun memoryNote(pack: ModelPack): String? {
 @Composable
 private fun inTenths(text: StringResource, tenths: Long): String = stringResource(text, tenths / TENTHS, tenths % TENTHS)
 
-private fun languagesOf(pack: ModelPack): String = pack.languages.joinToString { it.displayName }
+@Composable
+private fun languagesOf(pack: ModelPack): String = pack.languages.map { nameOf(it) }.joinToString()
 
 /** A speech download is offered on its own (from the model list), never together with other packs. */
 private fun isSpeech(prompt: InstallPrompt): Boolean = prompt.packs.all { it.kind == PackKind.Speech }
@@ -127,7 +128,8 @@ private fun titleOf(prompt: InstallPrompt): String =
         else -> stringResource(Res.string.download_models_title)
     }
 
-private fun namesOf(prompt: InstallPrompt): String = prompt.packs.joinToString { it.displayName }
+@Composable
+private fun namesOf(prompt: InstallPrompt): String = prompt.packs.map { nameOf(it) }.joinToString()
 
 @Composable
 private fun offerOf(prompt: InstallPrompt): String {
@@ -140,11 +142,11 @@ private fun offerOf(prompt: InstallPrompt): String {
         return stringResource(Res.string.download_for_speech, namesOf(prompt), size)
     }
 
-    val languages = prompt.packs.joinToString { languagesOf(it) }
+    val languages = prompt.packs.map { languagesOf(it) }.joinToString()
     // The names of several packs run into each other ("Latin scripts, Chinese and Japanese, Russian"), so they are counted.
     val only = prompt.packs.singleOrNull()
     if (only != null) {
-        return stringResource(Res.string.download_for_reading, languages, only.displayName, size)
+        return stringResource(Res.string.download_for_reading, languages, nameOf(only), size)
     }
 
     val count = prompt.packs.size
@@ -213,7 +215,7 @@ private fun DownloadProgress(progress: InstallProgress?) {
 @Composable
 private fun PackDetail(pack: ModelPack) {
     val languages = languagesOf(pack)
-    if (languages.isNotEmpty() && languages != pack.displayName) {
+    if (languages.isNotEmpty() && languages != nameOf(pack)) {
         Text(languages, style = MaterialTheme.typography.bodySmall)
     }
 
@@ -238,7 +240,7 @@ internal fun ModelPackSection(packs: List<ModelPack>, state: AppState, controlle
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(pack.displayName)
+                    Text(nameOf(pack))
                     PackDetail(pack)
                 }
                 if (state.isInstalled(pack)) {
@@ -287,7 +289,7 @@ fun RemoveDialog(state: AppState, controller: AppController) {
 
     AlertDialog(
         onDismissRequest = controller::dismissRemove,
-        title = { Text(stringResource(Res.string.model_remove_title, pack.displayName)) },
+        title = { Text(stringResource(Res.string.model_remove_title, nameOf(pack))) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.model_remove_note, megabytes(pack.sizeBytes)))

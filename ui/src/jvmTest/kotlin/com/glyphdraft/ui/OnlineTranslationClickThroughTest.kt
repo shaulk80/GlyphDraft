@@ -22,7 +22,9 @@ import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
@@ -45,7 +47,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The text goes to a fake.")
+private val translatorInfo = OnlineTranslator("fake", "Fake translator", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsText)
 
 private class PickedImage : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(ImageInput("scan.png", byteArrayOf(1, 2, 3)))
@@ -76,7 +78,7 @@ private class HearsEnglish : SpeechRecognizer {
 
 private val speechPack =
     ModelPack(
-        "speech-base", "Speech", Language.Supported.toSet(), 1, kind = PackKind.Speech,
+        "speech-base", PackName.SmallerSpeech, Language.Supported.toSet(), 1, kind = PackKind.Speech,
         accuracy = Language.Supported.associateWith { Accuracy.Experimental },
     )
 

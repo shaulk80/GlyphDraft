@@ -6,7 +6,10 @@ package com.glyphdraft.core
  */
 enum class Script { LATIN, CYRILLIC, HEBREW, HAN, JAPANESE }
 
-/** A language the user can pick or that an engine detects. [code] is an ISO 639-1 tag, e.g. "en". */
+/**
+ * A language the user can pick or that an engine detects. [code] is an ISO 639-1 tag, e.g. "en". [displayName] is English,
+ * for prompts and logs; the screens have names of their own (decision 0066).
+ */
 data class Language(val code: String, val displayName: String, val script: Script) {
     companion object {
         val English = Language("en", "English", Script.LATIN)

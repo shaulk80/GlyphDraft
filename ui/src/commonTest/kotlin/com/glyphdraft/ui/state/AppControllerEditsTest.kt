@@ -4,14 +4,12 @@ import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.LanguageGuess
-import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
@@ -29,7 +27,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 private val englishToGerman =
-    ModelPack("mt-en-de", "English to German", emptySet(), 1L, TranslationDirection(Language.English, Language.German))
+    StubModelCatalog.translationPack(Language.English, Language.German)
 
 /** Finds [language] in every text; null is a text whose language is not clear. */
 private class FakeDetector(var language: Language? = Language.English) : LanguageDetector {

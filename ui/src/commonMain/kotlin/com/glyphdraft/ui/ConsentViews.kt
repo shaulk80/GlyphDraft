@@ -87,9 +87,7 @@ private fun ConsentQuestion(request: ConsentRequest, state: AppState) {
             // Most conditions are the same in every step, and so are the terms: they are said once.
             val said = steps.take(index).map { details.getValue(it) }
             Text(stringResource(sectionTitle(step)), style = MaterialTheme.typography.titleSmall)
-            if (service.note.isNotEmpty()) {
-                Text(service.note)
-            }
+            service.note?.let { Text(stringResource(textOf(it))) }
             ServiceTerms(
                 service.copy(conditions = service.conditions - said.flatMap { it.conditions }.toSet()),
                 state.modelIdOf(step),

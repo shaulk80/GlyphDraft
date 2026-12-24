@@ -10,12 +10,12 @@ data class OnlineRecognizer(
     val id: String,
     val name: String,
     /** What the user should know when choosing it, the price first. */
-    val note: String,
+    val note: ServiceFact,
     val termsUrl: String,
     /** What happens to the audio that is sent there, for the user to read before the first upload. */
-    val dataUse: String,
+    val dataUse: ServiceFact,
     /** The conditions and limits of the service; shown with [note] in Settings and before the first upload. */
-    val conditions: List<String> = emptyList(),
+    val conditions: List<ServiceFact> = emptyList(),
 )
 
 /** An [OnlineRecognizer] together with the [SpeechRecognizer] that hears with it. */

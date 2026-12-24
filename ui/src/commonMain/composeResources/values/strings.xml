@@ -346,6 +346,53 @@
     <string name="camera_allow">Allow camera</string>
     <string name="camera_app_settings">Open app settings</string>
 
+    <!-- The languages of texts. In a list, or as a value in another text: "German speech is experimental". -->
+    <string name="lang_english">English</string>
+    <string name="lang_russian">Russian</string>
+    <string name="lang_hebrew">Hebrew</string>
+    <string name="lang_german">German</string>
+    <string name="lang_french">French</string>
+    <string name="lang_spanish">Spanish</string>
+    <string name="lang_chinese">Chinese</string>
+    <string name="lang_japanese">Japanese</string>
+    <!-- The names of the models on the device. A model that reads one language has the name of that language. -->
+    <string name="pack_latin_chinese_japanese">Latin scripts, Chinese and Japanese</string>
+    <string name="pack_speech_smaller">Speech (smaller)</string>
+    <string name="pack_speech_more_accurate">Speech (more accurate)</string>
+    <!-- A model that translates from the language %1$s to the language %2$s. -->
+    <string name="pack_translation">%1$s to %2$s</string>
+    <!-- What an online service does with what it gets. The figures and terms are those of the decisions 0024, 0045, 0050 and 0052. -->
+    <string name="service_anthropic_gets_image">The image is sent to Anthropic and read with your own API key, which is billed for it. Anthropic does not keep the image or the text by default and does not train its models on them without your permission. What its safety systems flag may be kept for up to 2 years. If a request is declined, another Claude model may read the image.</string>
+    <string name="service_anthropic_gets_text">The text is sent to Anthropic and translated with your own API key, which is billed for it. Anthropic does not keep the text by default and does not train its models on it without your permission. What its safety systems flag may be kept for up to 2 years. If a request is declined, another Claude model may translate the text.</string>
+    <string name="service_openai_gets_image">The image is sent to OpenAI and read with your own API key, which is billed for it. OpenAI does not train its models on it unless you opt in. The app asks OpenAI not to store the request; what it logs to detect abuse may be kept for up to 30 days. An image flagged as child abuse material is kept for review.</string>
+    <string name="service_openai_gets_audio">The audio is sent to OpenAI in pieces and written down with your own API key, which is billed for it. OpenAI does not train its models on it unless you opt in, and may keep it for up to 30 days.</string>
+    <string name="service_openai_gets_text">The text is sent to OpenAI and translated with your own API key, which is billed for it. OpenAI does not train its models on it unless you opt in. The app asks OpenAI not to store the request; what it logs to detect abuse may be kept for up to 30 days.</string>
+    <string name="service_google_gets_image">The image is sent to Google and read with your own API key. With a paid key Google does not train its models on it and keeps it for a limited time to detect abuse (55 days).</string>
+    <string name="service_google_gets_audio">The audio is sent to Google in pieces and written down with your own API key. With a paid key Google does not train its models on it and keeps it for a limited time to detect abuse (55 days).</string>
+    <string name="service_google_gets_text">The text is sent to Google and translated with your own API key. With a paid key Google does not train its models on it and keeps it for a limited time to detect abuse (55 days).</string>
+    <!-- What it costs. Measured or quoted (decisions 0050 and 0052); the README repeats the figures. -->
+    <string name="price_openai_reading">About 0.5 US cents a page, paid with your OpenAI key.</string>
+    <string name="price_openai_speech">About 0.27 US dollars per hour of audio, paid with your OpenAI key.</string>
+    <string name="price_openai_translation">About 1.7 US cents for 9,000 characters into Hebrew in our test, paid with your OpenAI key.</string>
+    <string name="price_google_reading">About 0.5 US cents a page with a paid key.</string>
+    <string name="price_google_speech">About 0.19 US dollars per hour of audio, or free with limits.</string>
+    <string name="price_google_translation">About 4 US cents for 9,000 characters into Hebrew in our test, with a paid key.</string>
+    <!-- How the models of Claude compare (decision 0049); the README repeats it. -->
+    <string name="model_opus_reading">Reads handwriting best. Costs the most.</string>
+    <string name="model_sonnet_reading">Weaker than Opus on handwritten Hebrew and on corrections. Costs less.</string>
+    <string name="model_haiku_reading">Costs the least. Poor on handwritten Hebrew.</string>
+    <string name="model_haiku_translation">Good for everyday text. Costs the least.</string>
+    <string name="model_sonnet_translation">A little better than Haiku in some languages. Costs much more.</string>
+    <string name="model_opus_translation">About as good as Sonnet. Costs the most.</string>
+    <!-- The conditions of the Gemini API (decisions 0050 and 0052). -->
+    <string name="google_audience">Google offers this service for professional or business use, not consumer use, and only to people 18 or older.</string>
+    <string name="google_free_key_images">With a free key, Google may use your image and its text to improve its products, and people may review them. With a paid key it does not. In the EEA, Switzerland and the UK, use a paid key.</string>
+    <string name="google_free_key_audio">With a free key, Google may use your audio and its text to improve its products, and people may review them. With a paid key it does not. In the EEA, Switzerland and the UK, use a paid key.</string>
+    <string name="google_free_key_text">With a free key, Google may use your text and its translation to improve its products, and people may review them. With a paid key it does not. In the EEA, Switzerland and the UK, use a paid key.</string>
+    <string name="google_key_kind">The app cannot tell which kind of key you have.</string>
+    <string name="google_own_log">By default Google also logs requests in your own Google project (projects created from 26 October 2026); you can switch that off in AI Studio.</string>
+    <string name="google_speech_daily_limit">A free key allows 300 requests a day (December 2026), at most about 5 hours of audio.</string>
+    <string name="google_speech_gaps">The service is sometimes too busy to answer, and in our test it once left out part of a recording.</string>
     <!-- What the app tells after a step. %1$s is a file, a language, a model or a service, as the sentence says. -->
     <string name="notice_copied">Copied to the clipboard.</string>
     <string name="notice_saved">Saved.</string>

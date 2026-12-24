@@ -4,6 +4,7 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -60,7 +61,7 @@ class AppControllerMissingReadersTest {
     @Test
     fun aSpeechPackIsNeitherAReaderNorAMissingOne() =
         runTest {
-            val speech = ModelPack("speech", "Speech", Language.Supported.toSet(), 1L, kind = PackKind.Speech)
+            val speech = ModelPack("speech", PackName.SmallerSpeech, Language.Supported.toSet(), 1L, kind = PackKind.Speech)
             val reading = StubModelCatalog.defaultPacks()
             val cases =
                 listOf(

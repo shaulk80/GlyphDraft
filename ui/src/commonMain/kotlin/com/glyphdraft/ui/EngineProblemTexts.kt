@@ -133,11 +133,11 @@ internal fun wordingOf(problem: PlaybackProblem): Wording =
 
 internal fun wordingOf(problem: ModelProblem): Wording =
     when (problem) {
-        is ModelProblem.NotInstalled -> Wording(Res.string.problem_model_not_installed, problem.language.displayName)
+        is ModelProblem.NotInstalled -> Wording(Res.string.problem_model_not_installed, wordingOf(problem.language))
         ModelProblem.NoneInstalled -> Wording(Res.string.problem_model_none)
         ModelProblem.SpeechNotInstalled -> Wording(Res.string.problem_model_no_speech)
         is ModelProblem.DirectionNotInstalled ->
-            Wording(Res.string.problem_model_no_direction, problem.from.displayName, problem.to.displayName)
+            Wording(Res.string.problem_model_no_direction, wordingOf(problem.from), wordingOf(problem.to))
 
         ModelProblem.NoHebrewReader -> Wording(Res.string.problem_model_no_hebrew)
         is ModelProblem.Unusable -> Wording(Res.string.problem_model_unusable, problem.detail)

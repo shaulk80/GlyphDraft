@@ -13,11 +13,12 @@ import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlin.test.Test
@@ -39,11 +40,11 @@ internal val talk = AudioInput("talk.m4a", 1_000) { Outcome.Failure("the fake re
 internal val heard = RecognitionResult("good morning", Language.English, detected = true)
 
 private val baseSpeech =
-    ModelPack("speech-base", "Speech", Language.Supported.toSet(), 78, kind = PackKind.Speech)
+    ModelPack("speech-base", PackName.SmallerSpeech, Language.Supported.toSet(), 78, kind = PackKind.Speech)
 private val smallSpeech =
-    ModelPack("speech-small", "Speech (more accurate)", Language.Supported.toSet(), 250, kind = PackKind.Speech)
+    ModelPack("speech-small", PackName.MoreAccurateSpeech, Language.Supported.toSet(), 250, kind = PackKind.Speech)
 private val germanModel =
-    ModelPack("mt-en-de", "English to German", emptySet(), 100, TranslationDirection(Language.English, Language.German))
+    StubModelCatalog.translationPack(Language.English, Language.German, 100)
 
 internal class FakeAudioPicker(var outcome: Outcome<AudioInput?> = Outcome.Success(talk)) : AudioPicker {
     override suspend fun pick(): Outcome<AudioInput?> = outcome
@@ -202,7 +203,7 @@ class AppControllerAudioTest {
     @Test
     fun recognizingAudioSendsTheHintOpensTheTextAndNeverAsksTheImageEngines() =
         runTest {
-            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "Goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
             val online = OnlineReading(listOf(OnlineProvider(reader) { engine }), InMemoryApiKeyStore())
             // With an online reader chosen and not yet agreed to, audio is still heard on the device without a question.
             val cases = listOf<Language?>(null, Language.Russian)

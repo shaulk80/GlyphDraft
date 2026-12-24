@@ -2,6 +2,7 @@ package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.ServiceFact
 
 /** The provider list (decision 0022): every online reader the app offers, each with an engine for each model. */
 object OnlineReaderList {
@@ -12,18 +13,14 @@ object OnlineReaderList {
             name = "Claude (Anthropic)",
             models =
                 OnlineModels(
-                    ClaudeModels.Opus.copy(note = "Reads handwriting best. Costs the most."),
+                    ClaudeModels.Opus.copy(note = ServiceFact.OpusForReading),
                     listOf(
-                        ClaudeModels.Sonnet.copy(note = "Weaker than Opus on handwritten Hebrew and on corrections. Costs less."),
-                        ClaudeModels.Haiku.copy(note = "Costs the least. Poor on handwritten Hebrew."),
+                        ClaudeModels.Sonnet.copy(note = ServiceFact.SonnetForReading),
+                        ClaudeModels.Haiku.copy(note = ServiceFact.HaikuForReading),
                     ),
                 ),
             termsUrl = "https://www.anthropic.com/legal/commercial-terms",
-            dataUse =
-                "The image is sent to Anthropic and read with your own API key, which is billed for it. Anthropic does " +
-                    "not keep the image or the text by default and does not train its models on them without your " +
-                    "permission. What its safety systems flag may be kept for up to 2 years. If a request is declined, " +
-                    "another Claude model may read the image.",
+            dataUse = ServiceFact.AnthropicGetsImage,
         )
 
     /** Read by [openAiOcrEngine]. The note and the data terms are those of decision 0052 (2026-12-13). */
@@ -33,12 +30,8 @@ object OnlineReaderList {
             name = "OpenAI",
             models = OnlineModels(OpenAiModels.Sol),
             termsUrl = "https://openai.com/policies/services-agreement/",
-            dataUse =
-                "The image is sent to OpenAI and read with your own API key, which is billed for it. OpenAI does not " +
-                    "train its models on it unless you opt in. The app asks OpenAI not to store the request; what it " +
-                    "logs to detect abuse may be kept for up to 30 days. An image flagged as child abuse material is " +
-                    "kept for review.",
-            note = "About 0.5 US cents a page, paid with your OpenAI key.",
+            dataUse = ServiceFact.OpenAiGetsImage,
+            note = ServiceFact.OpenAiReadingPrice,
         )
 
     /** Read by [geminiOcrEngine]. The note and the data terms are those of decision 0052 (2026-12-13). */
@@ -48,11 +41,9 @@ object OnlineReaderList {
             name = "Gemini (Google)",
             models = OnlineModels(GeminiModels.Hydrogen),
             termsUrl = "https://ai.google.dev/gemini-api/terms",
-            dataUse =
-                "The image is sent to Google and read with your own API key. With a paid key Google does not train its " +
-                    "models on it and keeps it for a limited time to detect abuse (55 days).",
-            note = "About 0.5 US cents a page with a paid key.",
-            conditions = GeminiTerms.conditions("your image and its text") + GeminiTerms.OWN_LOG,
+            dataUse = ServiceFact.GoogleGetsImage,
+            note = ServiceFact.GoogleReadingPrice,
+            conditions = GeminiTerms.conditions(ServiceFact.GoogleFreeKeyAndImages) + ServiceFact.GoogleOwnLog,
         )
 
     /** Claude comes first: it is the reader that the hint of a doubted reading offers when no other has a key. */

@@ -30,7 +30,7 @@ internal fun DoubtedReadingHint(result: RecognitionResult, state: AppState, cont
         }
         if (state.canInstallMissingReaders) {
             val packs = state.missingReadingPacks
-            val names = packs.joinToString { it.displayName }
+            val names = packs.map { nameOf(it) }.joinToString()
             val label = stringResource(Res.string.install_and_read_again, names, megabytes(packs.sumOf { it.sizeBytes }))
             OutlinedAction(label, controller::installMissingReaders, enabled = free)
         }

@@ -26,7 +26,6 @@ import com.glyphdraft.core.AudioPlayer
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineModels
@@ -35,10 +34,10 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubLanguageDetector
@@ -67,10 +66,10 @@ import kotlin.time.Duration.Companion.seconds
 internal const val STUB_TEXT = "Sample text from scan.png."
 
 private val englishToGerman =
-    ModelPack("mt-en-de", "English to German", emptySet(), 1L, TranslationDirection(Language.English, Language.German))
+    StubModelCatalog.translationPack(Language.English, Language.German)
 
 private val reader =
-    OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("one", "One")), "https://example.test/terms", "The image goes to a fake.")
+    OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("one", "One")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
 
 internal class PicksScan : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(ImageInput("scan.png", byteArrayOf(1, 2, 3)))

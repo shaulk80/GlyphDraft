@@ -6,8 +6,8 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.PackKind
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.engine.language.TextLanguageDetector
@@ -100,8 +100,8 @@ class OnDeviceOcrEngineTest {
         runTest {
             val others =
                 listOf(
-                    ModelPack("mt-en-de", "English to German", emptySet(), 1, TranslationDirection(Language.English, Language.German)),
-                    ModelPack("speech", "Speech", setOf(Language.English), 1, kind = PackKind.Speech),
+                    StubModelCatalog.translationPack(Language.English, Language.German),
+                    ModelPack("speech", PackName.SmallerSpeech, setOf(Language.English), 1, kind = PackKind.Speech),
                 )
 
             for (other in others) {

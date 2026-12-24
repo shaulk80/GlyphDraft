@@ -23,7 +23,7 @@ enum class Accuracy { Good, Experimental, Poor }
  */
 data class ModelPack(
     val id: String,
-    val displayName: String,
+    val name: PackName,
     val languages: Set<Language>,
     val sizeBytes: Long,
     val direction: TranslationDirection? = null,

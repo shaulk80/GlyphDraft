@@ -8,6 +8,7 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -24,7 +25,7 @@ import kotlin.test.assertNull
 @OptIn(ExperimentalCoroutinesApi::class)
 class KeptWorkTest {
     private val reader =
-        OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "Goes to a fake.")
+        OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
     private val started = AppState(onlineReaders = listOf(reader))
 
     private val doubted =

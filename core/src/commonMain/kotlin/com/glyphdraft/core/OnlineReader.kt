@@ -12,9 +12,9 @@ data class OnlineReader(
     val models: OnlineModels,
     val termsUrl: String,
     /** What happens to an image that is sent there, for the user to read before the first upload. */
-    val dataUse: String,
-    /** What the user should know when choosing it, the price first; empty when its models say it. */
-    val note: String = "",
+    val dataUse: ServiceFact,
+    /** What the user should know when choosing it, the price first; null when its models say it. */
+    val note: ServiceFact? = null,
     /** The conditions of the service; shown in Settings and before the first upload. */
-    val conditions: List<String> = emptyList(),
+    val conditions: List<ServiceFact> = emptyList(),
 )

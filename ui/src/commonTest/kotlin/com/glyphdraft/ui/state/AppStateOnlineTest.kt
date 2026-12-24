@@ -6,19 +6,20 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private val models = OnlineModels(OnlineModel("model", "Model"))
-private val alpha = OnlineReader("alpha", "Alpha", models, "https://example.test/terms", "data use")
-private val beta = OnlineReader("beta", "Beta", models, "https://example.test/terms", "data use")
+private val alpha = OnlineReader("alpha", "Alpha", models, "https://example.test/terms", ServiceFact.OpenAiGetsImage)
+private val beta = OnlineReader("beta", "Beta", models, "https://example.test/terms", ServiceFact.OpenAiGetsImage)
 
 private val state =
     AppState(
         onlineReaders = listOf(alpha, beta),
-        onlineTranslators = listOf("alpha", "beta").map { OnlineTranslator(it, it, models, "https://example.test/terms", "data use") },
-        onlineRecognizers = listOf("beta", "gamma").map { OnlineRecognizer(it, it, "note", "https://example.test/terms", "data use") },
+        onlineTranslators = listOf("alpha", "beta").map { OnlineTranslator(it, it, models, "https://example.test/terms", ServiceFact.OpenAiGetsText) },
+        onlineRecognizers = listOf("beta", "gamma").map { OnlineRecognizer(it, it, ServiceFact.OpenAiSpeechPrice, "https://example.test/terms", ServiceFact.OpenAiGetsAudio) },
     )
 
 class AppStateOnlineTest {

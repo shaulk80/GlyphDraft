@@ -16,7 +16,9 @@ import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
@@ -39,8 +41,8 @@ import kotlin.test.assertEquals
 
 private val serviceInfo =
     OnlineRecognizer(
-        "fake-speech", "Fake hearing", "Costs nothing.", "https://example.test/terms", "The audio goes to a fake.",
-        conditions = listOf("Only for people who test."),
+        "fake-speech", "Fake hearing", ServiceFact.GoogleSpeechPrice, "https://example.test/terms", ServiceFact.GoogleGetsAudio,
+        conditions = listOf(ServiceFact.GoogleAudience),
     )
 
 private class NoImage : ImagePicker {
@@ -78,7 +80,7 @@ class OnlineSpeechClickThroughTest {
     private val online = HeardText("Heard there.")
 
     /** No speech model is installed: online speech must not ask for one. */
-    private val speechPack = ModelPack("speech-base", "Speech", Language.Supported.toSet(), 1, kind = PackKind.Speech)
+    private val speechPack = ModelPack("speech-base", PackName.SmallerSpeech, Language.Supported.toSet(), 1, kind = PackKind.Speech)
     private val catalog =
         StubModelCatalog(StubModelCatalog.defaultPacks() + speechPack, StubModelCatalog.defaultPacks().map { it.id }.toSet())
     private val controller =
@@ -100,12 +102,12 @@ class OnlineSpeechClickThroughTest {
             setContent { App(controller, "test") }
 
             openSettings(SettingsPage.Speech)
-            onNodeWithText(serviceInfo.dataUse).assertDoesNotExist()
+            onNodeWithText(english(serviceInfo.dataUse)).assertDoesNotExist()
             click(onlineLabel(serviceInfo.name))
             waitForText(leavesDeviceNote(OnlineStep.Speech, serviceInfo.name))
             // The service has conditions, so they show without unfolding anything (decision 0050).
-            onNodeWithText(serviceInfo.dataUse).assertExists()
-            onNodeWithText(serviceInfo.conditions.single()).assertExists()
+            onNodeWithText(english(serviceInfo.dataUse)).assertExists()
+            onNodeWithText(english(serviceInfo.conditions.single())).assertExists()
             click(ENTER_KEY_LABEL)
             enterKey(serviceInfo.name)
             waitForText(keyLine(KeyStatus.Stored, listOf(OnlineStep.Speech)))
@@ -121,8 +123,8 @@ class OnlineSpeechClickThroughTest {
 
             click(RECOGNIZE_LABEL)
             waitForText(consentTitle(serviceInfo.name))
-            onNodeWithText(serviceInfo.note).assertExists()
-            onNodeWithText(serviceInfo.conditions.single()).assertExists()
+            onNodeWithText(english(serviceInfo.note)).assertExists()
+            onNodeWithText(english(serviceInfo.conditions.single())).assertExists()
             click("Cancel")
             waitUntil(timeoutMillis = WAIT_MILLIS) { onAllNodes(hasText(consentTitle(serviceInfo.name))).fetchSemanticsNodes().isEmpty() }
             assertEquals(0, online.calls)

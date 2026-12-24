@@ -21,6 +21,7 @@ import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.Translation
@@ -42,11 +43,11 @@ import kotlin.test.Test
 
 private val models =
     OnlineModels(
-        OnlineModel("small", "Small model", "Costs the least."),
-        listOf(OnlineModel("big", "Big model", "Costs the most.")),
+        OnlineModel("small", "Small model", ServiceFact.HaikuForReading),
+        listOf(OnlineModel("big", "Big model", ServiceFact.OpusForReading)),
     )
-private val reader = OnlineReader("fake", "Fake reader", models, "https://example.test/terms", "The image goes to a fake.")
-private val translator = OnlineTranslator("fake", "Fake translator", models, "https://example.test/terms", "The text goes to a fake.")
+private val reader = OnlineReader("fake", "Fake reader", models, "https://example.test/terms", ServiceFact.OpenAiGetsImage)
+private val translator = OnlineTranslator("fake", "Fake translator", models, "https://example.test/terms", ServiceFact.OpenAiGetsText)
 
 private class OnePickedImage : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(ImageInput("scan.png", byteArrayOf(1, 2, 3)))

@@ -49,12 +49,13 @@ import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.TextSaver
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubLanguageDetector
@@ -162,7 +163,7 @@ private class SteppingRecognizer : SpeechRecognizer {
 private const val MB = 1024L * 1024L
 
 private fun modelOf(from: Language, to: Language, megabytes: Long, experimental: Boolean = false): ModelPack =
-    ModelPack("mt-${from.code}-${to.code}", "${from.displayName} to ${to.displayName}", emptySet(), megabytes * MB, TranslationDirection(from, to), experimental)
+    StubModelCatalog.translationPack(from, to, megabytes * MB, experimental)
 
 private val englishToGerman = modelOf(Language.English, Language.German, 100)
 private val englishToRussian = modelOf(Language.English, Language.Russian, 110)
@@ -319,7 +320,7 @@ class ClickThroughTest {
         runComposeUiTest {
             val speech =
                 ModelPack(
-                    "speech-base", "Speech", Language.Supported.toSet(), 78 * MB, kind = PackKind.Speech,
+                    "speech-base", PackName.SmallerSpeech, Language.Supported.toSet(), 78 * MB, kind = PackKind.Speech,
                     accuracy = Language.Supported.associateWith { Accuracy.Experimental },
                 )
             val withSpeech = StubModelCatalog(StubModelCatalog.defaultPacks() + speech, StubModelCatalog.defaultPacks().map { it.id }.toSet())
@@ -379,7 +380,7 @@ class ClickThroughTest {
     fun settingsListsASpeechModelWithItsMemoryNeedAndDownloadsIt() =
         runComposeUiTest {
             val speech =
-                ModelPack("speech-small", "Speech (more accurate)", setOf(Language.English, Language.Hebrew), 250 * MB, experimental = true, kind = PackKind.Speech, memoryBytes = 2662 * MB)
+                ModelPack("speech-small", PackName.MoreAccurateSpeech, setOf(Language.English, Language.Hebrew), 250 * MB, experimental = true, kind = PackKind.Speech, memoryBytes = 2662 * MB)
             val withSpeech = StubModelCatalog(listOf(speech), installed = emptySet())
             val app =
                 AppController(scope, StubOcrEngine(latencyMillis = 0), StubTranslator(latencyMillis = 0), picker, saver, withSpeech, StubModelInstaller(withSpeech, steps = 2, stepMillis = 0), InMemorySettingsStore())
@@ -406,8 +407,8 @@ class ClickThroughTest {
     @Test
     fun settingsSwitchesBetweenTwoSpeechModelsAndRemovesOneAfterTheConfirmation() =
         runComposeUiTest {
-            val smaller = ModelPack("speech-base", "Speech (smaller)", setOf(Language.English), 74 * MB, kind = PackKind.Speech)
-            val better = ModelPack("speech-small", "Speech (more accurate)", setOf(Language.English), 238 * MB, kind = PackKind.Speech)
+            val smaller = ModelPack("speech-base", PackName.SmallerSpeech, setOf(Language.English), 74 * MB, kind = PackKind.Speech)
+            val better = ModelPack("speech-small", PackName.MoreAccurateSpeech, setOf(Language.English), 238 * MB, kind = PackKind.Speech)
             val both = StubModelCatalog(listOf(smaller, better))
             val settings = InMemorySettingsStore()
             val app =
@@ -491,7 +492,7 @@ class ClickThroughTest {
             click(RECOGNIZE_LABEL)
             waitForText("English, detected")
             val missing = partial.packs.filter { it.id != "latin-cjk" }
-            val names = missing.joinToString { it.displayName }
+            val names = missing.joinToString { english(it) }
             val label = english(Res.string.install_and_read_again, names, "19.0 MB")
             onNodeWithText(label).assertExists()
 
@@ -506,7 +507,7 @@ class ClickThroughTest {
     @Test
     fun theHintOffersOneOnlineReadingAskingForTheKeyAndTheConsentAndLeavingTheSettingAlone() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
             val online = FixedEngine(RecognitionResult("Read by the fake.", Language.Hebrew, detected = false))
             val keys = InMemoryApiKeyStore()
             val engine = FixedEngine(RecognitionResult("junk", Language.Hebrew, detected = false, lowQuality = true))
@@ -709,7 +710,7 @@ class ClickThroughTest {
 
             waitForText("Hebrew")
             assertEquals(ThemeMode.Dark, controller.state.value.settings.theme)
-            assertEquals("Hebrew", controller.state.value.language?.displayName)
+            assertEquals(Language.Hebrew, controller.state.value.language)
         }
 
     private fun translatingController(translatingCatalog: StubModelCatalog = translatingCatalog()) =
@@ -956,7 +957,7 @@ class ClickThroughTest {
     @Test
     fun chooseTheOnlineReaderSaveAKeyAgreeOnceAndReadWithoutAnyModel() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
             val online = FixedEngine(RecognitionResult("Read by the fake.", Language.English, detected = true))
             val keys = InMemoryApiKeyStore()
             val empty = StubModelCatalog(installed = emptySet())
@@ -970,9 +971,9 @@ class ClickThroughTest {
             click(onlineLabel(reader.name))
             waitForText(keyUseLine(reader.name, KeyStatus.Missing))
             onNodeWithText(leavesDeviceNote(OnlineStep.Reading, reader.name)).assertExists()
-            onNodeWithText(reader.dataUse).assertDoesNotExist()
+            onNodeWithText(english(reader.dataUse)).assertDoesNotExist()
             click(termsTitle(OnlineStep.Reading, reader.name))
-            onNodeWithText(reader.dataUse).assertExists()
+            onNodeWithText(english(reader.dataUse)).assertExists()
             onNodeWithText("Terms: ${reader.termsUrl}").assertExists()
             click(ENTER_KEY_LABEL)
             onNodeWithText(SAVE_KEY_LABEL).assertIsNotEnabled()
@@ -1016,7 +1017,7 @@ class ClickThroughTest {
     @Test
     fun removeKeyAsksFirstAndCancelKeepsTheKey() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
             val keys = InMemoryApiKeyStore()
             runBlocking { keys.save(reader.id, "secret-key") }
             val online = OnlineReading(listOf(OnlineProvider(reader) { FixedEngine(RecognitionResult("never read", Language.English, detected = true)) }), keys)
@@ -1044,7 +1045,7 @@ class ClickThroughTest {
     @Test
     fun switchCorrectionOnThenChooseBetweenTheTextAsWrittenAndTheCorrectedOne() =
         runComposeUiTest {
-            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
+            val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
             val online = CorrectingEngine(Outcome.Success(PageText("I have a dog.", "I have a dog.")))
             val catalog = translatingCatalog()
             val app =

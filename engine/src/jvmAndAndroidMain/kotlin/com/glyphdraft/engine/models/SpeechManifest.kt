@@ -4,6 +4,7 @@ import com.glyphdraft.core.Accuracy
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
 
 /**
  * The files of one Whisper model: the int8 ONNX graphs ([encoder], and the [decoder] with its key/value cache), the
@@ -77,8 +78,8 @@ object SpeechManifest {
      */
     val packs: List<PackManifest> =
         listOf(
-            packOf(BASE, "Speech (smaller)", BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
-            packOf(SMALL, "Speech (more accurate)", SMALL_MEMORY_BYTES, experimental = false, smallAccuracy),
+            packOf(BASE, PackName.SmallerSpeech, BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
+            packOf(SMALL, PackName.MoreAccurateSpeech, SMALL_MEMORY_BYTES, experimental = false, smallAccuracy),
         )
 
     /** [packs], with [preferredId] marked as the one to offer when no speech model is installed. */
@@ -90,7 +91,7 @@ object SpeechManifest {
 
     private fun packOf(
         id: String,
-        displayName: String,
+        name: PackName,
         memoryBytes: Long,
         experimental: Boolean,
         accuracy: Map<Language, Accuracy>,
@@ -99,7 +100,7 @@ object SpeechManifest {
         val pack =
             ModelPack(
                 id = id,
-                displayName = displayName,
+                name = name,
                 languages = Language.Supported.toSet(),
                 sizeBytes = files.sumOf { it.sizeBytes },
                 experimental = experimental,

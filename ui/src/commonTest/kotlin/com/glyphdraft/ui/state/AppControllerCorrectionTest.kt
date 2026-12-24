@@ -1,11 +1,9 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
 import com.glyphdraft.core.RecognitionResult
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -25,7 +23,7 @@ private fun reading(corrected: Outcome<PageText>?) =
     RecognitionResult(written.text, Language.English, detected = true, runningText = written.runningText, corrected = corrected)
 
 private val englishToGerman =
-    ModelPack("mt-en-de", "English to German", emptySet(), 1L, TranslationDirection(Language.English, Language.German))
+    StubModelCatalog.translationPack(Language.English, Language.German)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class AppControllerCorrectionTest {

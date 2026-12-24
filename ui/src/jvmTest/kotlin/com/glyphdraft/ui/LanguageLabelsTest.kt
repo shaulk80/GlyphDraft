@@ -7,7 +7,8 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
-import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.PackName
+import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.Source
@@ -18,7 +19,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 private fun modelOf(from: Language, to: Language, experimental: Boolean = false): ModelPack =
-    ModelPack("mt-${from.code}-${to.code}", "${from.displayName} to ${to.displayName}", emptySet(), 1L, TranslationDirection(from, to), experimental)
+    StubModelCatalog.translationPack(from, to, experimental = experimental)
 
 private val englishToGerman = modelOf(Language.English, Language.German)
 private val germanToEnglish = modelOf(Language.German, Language.English)
@@ -74,7 +75,7 @@ class LanguageLabelsTest {
     @Test
     fun aLanguageThatNeedsADownloadSaysSo() =
         runComposeUiTest {
-            val reader = ModelPack("latin", "Latin", setOf(Language.German), 1L)
+            val reader = ModelPack("latin", PackName.LatinChineseJapanese, setOf(Language.German), 1L)
             val withReader = AppState(packs = listOf(reader), installedPackIds = setOf(reader.id))
             val cases = listOf(Language.German to "German", Language.Hebrew to "Hebrew (download needed)")
 

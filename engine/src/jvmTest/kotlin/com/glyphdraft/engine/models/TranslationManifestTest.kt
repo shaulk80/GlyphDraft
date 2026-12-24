@@ -1,11 +1,11 @@
 package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.isInstalled
 import com.glyphdraft.core.packsForRoute
+import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.translationRoutes
 import com.glyphdraft.core.usableDirections
 import java.nio.file.Files
@@ -150,7 +150,7 @@ class TranslationManifestTest {
         val served =
             listOf("config.json", "vocab.json", "tokenizer.json", "encoder_model_quantized.onnx", "decoder_model_merged_quantized.onnx")
                 .mapIndexed { index, name -> server.fileFor("/de-en/$name", ByteArray(1_000 + index) { (it % 199).toByte() }, "mt/de-en/$name") }
-        val pack = ModelPack("mt-de-en", "German to English", emptySet(), served.sumOf { it.sizeBytes }, direction)
+        val pack = StubModelCatalog.translationPack(direction.from, direction.to, served.sumOf { it.sizeBytes })
         val catalog = FileModelCatalog(listOf(PackManifest(pack, served)), folder)
         val installer = HttpModelInstaller(catalog, FileDownloader(connectTimeoutMillis = 2_000, readTimeoutMillis = 5_000))
         assertEquals(emptySet(), catalog.usableDirections())
