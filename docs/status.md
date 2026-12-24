@@ -10,7 +10,7 @@ M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Task 2: every text of the screens on PC and phone, Settings, the dialogs and the camera is a resource, still in English only. Task 3 (decision 0065): failures are `Problem`s and notices `Message`s, which the screens word, those of `engine` too; technical details of a model stay in English. Next: task 4, the names of languages and models and the notes of the services. The titles of the desktop's file dialogs are task 6. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Task 2: every text of the screens on PC and phone, Settings, the dialogs and the camera is a resource, still in English only. Task 3 (decision 0065): failures are `Problem`s and notices `Message`s, which the screens word, those of `engine` too; technical details of a model stay in English. Task 4 (decision 0066): so are the names of languages and models and the notes and terms of the services. Next: task 5, the Russian and Hebrew files and the completeness test. The titles of the desktop's file dialogs are task 6. Batch is now M13.
 
 ## Known limits and accepted findings
 
