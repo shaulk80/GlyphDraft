@@ -11,7 +11,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.v2.runComposeUiTest
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.ui.DROP_HINT
 import com.glyphdraft.ui.FileDropHost
+import com.glyphdraft.ui.OPEN_IMAGE_HINT
 import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.waitForText
 import kotlin.test.Test

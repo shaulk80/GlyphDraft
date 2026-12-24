@@ -35,14 +35,15 @@ import com.glyphdraft.ui.ImagePane
 import com.glyphdraft.ui.PlayerPane
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.SoundState
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.strip_folded
+import com.glyphdraft.ui.resources.strip_open
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.studio.PageLines
 import com.glyphdraft.ui.studio.TextPane
-
-internal const val STRIP_OPEN = "The file is shown"
-internal const val STRIP_FOLDED = "The file is folded"
+import org.jetbrains.compose.resources.stringResource
 
 private val StripShape = RoundedCornerShape(8.dp)
 private val ImageHeight = 130.dp
@@ -177,9 +178,10 @@ private fun Shown(source: Source, preview: PreviewState, sound: SoundState, modi
 
 @Composable
 private fun FoldLine(name: String, open: Boolean, controller: AppController) {
+    val shownOrFolded = stringResource(if (open) Res.string.strip_open else Res.string.strip_folded)
     Surface(
         onClick = { controller.showStrip(!open) },
-        modifier = Modifier.fillMaxWidth().semantics { stateDescription = if (open) STRIP_OPEN else STRIP_FOLDED },
+        modifier = Modifier.fillMaxWidth().semantics { stateDescription = shownOrFolded },
     ) {
         Row(
             modifier = Modifier.heightIn(min = FoldHeight).padding(horizontal = 12.dp),

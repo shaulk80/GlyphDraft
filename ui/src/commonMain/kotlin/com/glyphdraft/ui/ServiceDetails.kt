@@ -14,8 +14,6 @@ import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.OnlineStep
 
-internal const val ON_DEVICE_LABEL = "On this device"
-
 /** What the user gets to know about an online service in one step; the same for reading, speech and translating. */
 internal data class ServiceDetails(
     val id: String,

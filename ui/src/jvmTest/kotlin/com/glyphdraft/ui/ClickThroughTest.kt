@@ -60,17 +60,13 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
-import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
-import com.glyphdraft.ui.phone.NO_AUDIO_HINT
-import com.glyphdraft.ui.phone.NO_IMAGE_HINT
-import com.glyphdraft.ui.phone.CHOOSE_LANGUAGE_LABEL
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.install_and_read_again
+import com.glyphdraft.ui.resources.read_with_service
+import com.glyphdraft.ui.resources.read_with_service_note
+import com.glyphdraft.ui.resources.text_of_other_file
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.WorkTab
-import com.glyphdraft.ui.studio.OUTDATED_TAG
-import com.glyphdraft.ui.studio.RECOGNIZE_LABEL
-import com.glyphdraft.ui.studio.SHORT_SAVE_LABEL
-import com.glyphdraft.ui.studio.otherFileNote
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
@@ -267,7 +263,7 @@ class ClickThroughTest {
             waitForText("[de] Sample text from scan.png.", substring = true)
             openTab(WorkTab.Text)
             waitForText("Sample text from scan.png.", substring = true)
-            onNodeWithText(otherFileNote("scan.png", "other.png")).assertExists()
+            onNodeWithText(english(Res.string.text_of_other_file, "scan.png", "other.png")).assertExists()
             openTab(WorkTab.Source)
             waitForText("other.png (2 bytes)")
         }
@@ -493,7 +489,9 @@ class ClickThroughTest {
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_LABEL)
             waitForText("English, detected")
-            val label = installMissingLabel(partial.packs.filter { it.id != "latin-cjk" })
+            val missing = partial.packs.filter { it.id != "latin-cjk" }
+            val names = missing.joinToString { it.displayName }
+            val label = english(Res.string.install_and_read_again, names, megabytes(missing.sumOf { it.sizeBytes }))
             onNodeWithText(label).assertExists()
 
             engine.result = RecognitionResult("Привет", Language.Russian, detected = true)
@@ -519,22 +517,23 @@ class ClickThroughTest {
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_LABEL)
             waitForText("Hebrew, chosen")
-            onNodeWithText(readOnlineNote(reader)).assertExists()
+            onNodeWithText(english(Res.string.read_with_service_note, reader.name)).assertExists()
+            val readOnline = english(Res.string.read_with_service, reader.name)
 
             // No key yet: the page of the API keys opens, while images are still read on the device; Back leads to the text.
-            click(readOnlineLabel(reader))
+            click(readOnline)
             waitForText(keyLine(KeyStatus.Missing, emptyList()))
             enterKey(reader.name)
             assertEquals(Outcome.Success("secret-key"), runBlocking { keys.load(reader.id) })
 
             // The key is there, the consent is not: the usual question, then the one reading.
             click("← Back")
-            click(readOnlineLabel(reader))
+            click(readOnline)
             waitForText(consentTitle(reader.name))
             click("Send")
             waitForText("Read by the fake.")
             onNodeWithText(LOW_QUALITY_HINT).assertDoesNotExist()
-            onNodeWithText(readOnlineLabel(reader)).assertDoesNotExist()
+            onNodeWithText(readOnline).assertDoesNotExist()
             assertEquals(null, app.state.value.settings.onlineReader)
 
             onNodeWithText(ON_DEVICE_LABEL).assertExists()
@@ -768,7 +767,7 @@ class ClickThroughTest {
 
             openTab(WorkTab.Source)
             click(RECOGNIZE_LABEL)
-            waitForText(replaceTitle(typed = false))
+            waitForText(REPLACE_EDITED_TITLE)
             click("Cancel")
             openTab(WorkTab.Text)
             waitForText("My own words.")
@@ -781,7 +780,7 @@ class ClickThroughTest {
 
             openTab(WorkTab.Source)
             click(RECOGNIZE_LABEL)
-            waitForText(replaceTitle(typed = false))
+            waitForText(REPLACE_EDITED_TITLE)
             click("Replace")
             waitForText("Sample text from scan.png.", substring = true)
             onNodeWithText("My own words.").assertDoesNotExist()
@@ -827,7 +826,7 @@ class ClickThroughTest {
             click(CHOOSE_IMAGE_LABEL)
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_LABEL)
-            waitForText(replaceTitle(typed = true))
+            waitForText(REPLACE_TYPED_TITLE)
             click("Replace")
             waitForText("English, detected")
 

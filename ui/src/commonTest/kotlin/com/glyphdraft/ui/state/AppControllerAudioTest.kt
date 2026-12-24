@@ -347,8 +347,8 @@ class AppControllerAudioTest {
             catalog = catalogWith()
             val state = controller().state.value
 
-            assertEquals("German", state.labelOf(Language.German, InputKind.Image))
-            assertEquals("German (download needed)", state.labelOf(Language.German, InputKind.Audio))
+            assertEquals(false, state.needsDownload(Language.German, InputKind.Image))
+            assertEquals(true, state.needsDownload(Language.German, InputKind.Audio))
         }
 
     @Test

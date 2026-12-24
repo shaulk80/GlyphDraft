@@ -13,14 +13,14 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.app_language_title
+import com.glyphdraft.ui.resources.language_of_text
 import com.glyphdraft.ui.resources.start_languages_note
 import com.glyphdraft.ui.resources.start_languages_title
-import com.glyphdraft.ui.resources.start_text_language
-import com.glyphdraft.ui.resources.start_translate_into
 import com.glyphdraft.ui.resources.theme_dark
 import com.glyphdraft.ui.resources.theme_light
 import com.glyphdraft.ui.resources.theme_system
 import com.glyphdraft.ui.resources.theme_title
+import com.glyphdraft.ui.resources.translate_into
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import org.jetbrains.compose.resources.StringResource
@@ -75,7 +75,7 @@ internal fun GeneralSettings(state: AppState, controller: AppController) {
         }
     }
     SettingsBlock(stringResource(Res.string.start_languages_title)) {
-        Text(stringResource(Res.string.start_text_language), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(Res.string.language_of_text), style = MaterialTheme.typography.bodySmall)
         LanguageDropdown(
             selected = state.settings.defaultLanguage,
             state = state,
@@ -83,7 +83,7 @@ internal fun GeneralSettings(state: AppState, controller: AppController) {
             onSelected = controller::setDefaultLanguage,
         )
         if (state.targets.isNotEmpty()) {
-            Text(stringResource(Res.string.start_translate_into), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(Res.string.translate_into), style = MaterialTheme.typography.bodySmall)
             TargetDropdown(
                 selected = state.settings.defaultTarget,
                 source = null,

@@ -593,7 +593,7 @@ class AppControllerTest {
             val state = controller().state.value
 
             assertEquals(Language.Supported.toSet(), state.languages.toSet())
-            assertEquals("German", state.labelOf(Language.German))
-            assertEquals("Hebrew (download needed)", state.labelOf(Language.Hebrew))
+            assertEquals(false, state.needsDownload(Language.German))
+            assertEquals(true, state.needsDownload(Language.Hebrew))
         }
 }

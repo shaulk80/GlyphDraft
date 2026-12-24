@@ -26,10 +26,14 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.ProgressBar
 import com.glyphdraft.ui.ProgressCircle
 import com.glyphdraft.ui.ScrollingColumn
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.reading_online
+import com.glyphdraft.ui.resources.reading_text
 import com.glyphdraft.ui.speechProgressLabel
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.translatingLine
+import org.jetbrains.compose.resources.stringResource
 
 internal val PaneShape = RoundedCornerShape(12.dp)
 private val AreaShape = RoundedCornerShape(8.dp)
@@ -103,22 +107,20 @@ internal fun SmallText(text: String, modifier: Modifier = Modifier) {
     Text(text, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = modifier)
 }
 
-/** What the app is working on, in words; null while it does nothing that fills a pane. */
-internal fun workLabel(state: AppState): String? =
+/** What the app is working on, in words; empty while it does nothing that fills a pane. */
+@Composable
+internal fun workLabel(state: AppState): String =
     when (state.activity) {
-        Activity.Recognizing -> if (state.takesAudio) hearingLabel(state) else readingLabel(state)
+        Activity.Recognizing ->
+            if (state.takesAudio) speechProgressLabel(state.speechProgress, state.hearsOnline) else readingLabel(state)
         Activity.Translating -> translatingLine(state.chosenTranslator)
-        else -> null
+        else -> ""
     }
 
-private fun hearingLabel(state: AppState): String {
-    val label = speechProgressLabel(state.speechProgress, state.hearsOnline)
-    return if (state.speechProgress?.total == null) label else "Writing down the speech: $label"
-}
-
+@Composable
 private fun readingLabel(state: AppState): String {
     val reader = state.nextReader
-    return if (reader == null) "Reading the text…" else "Reading online with ${reader.name}…"
+    return if (reader == null) stringResource(Res.string.reading_text) else stringResource(Res.string.reading_online, reader.name)
 }
 
 /** Takes the place of what a pane had while a step fills it: on a phone the old words would look like the new ones. */
@@ -130,7 +132,7 @@ internal fun PaneBusy(state: AppState, modifier: Modifier) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         ProgressCircle(state.speechProgress?.fraction?.takeIf { state.activity == Activity.Recognizing })
-        SmallText(workLabel(state).orEmpty())
+        SmallText(workLabel(state))
     }
 }
 
@@ -142,7 +144,7 @@ internal fun PaneProgress(state: AppState, activity: Activity) {
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        SmallText(workLabel(state).orEmpty())
+        SmallText(workLabel(state))
         ProgressBar(state.speechProgress?.fraction?.takeIf { activity == Activity.Recognizing })
     }
 }

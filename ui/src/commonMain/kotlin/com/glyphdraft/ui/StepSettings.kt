@@ -30,11 +30,14 @@ import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.reading
 import com.glyphdraft.core.speech
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.on_this_device
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
+import org.jetbrains.compose.resources.stringResource
 
 internal const val PLACE_TITLE = "Where it is done"
 
@@ -114,7 +117,7 @@ internal fun StepSettings(step: OnlineStep, state: AppState, controller: AppCont
 private fun PlaceBlock(step: OnlineStep, choice: StepChoice, chosen: ServiceDetails?) {
     SettingsBlock(PLACE_TITLE) {
         RadioOption(
-            ON_DEVICE_LABEL,
+            stringResource(Res.string.on_this_device),
             selected = chosen == null,
             onSelect = { choice.onChoose(null) },
             note = choice.onDeviceNote,

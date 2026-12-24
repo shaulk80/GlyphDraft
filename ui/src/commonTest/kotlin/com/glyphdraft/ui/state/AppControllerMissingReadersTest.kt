@@ -85,7 +85,7 @@ class AppControllerMissingReadersTest {
                 assertEquals(offered, state.installPrompt?.packs?.map { it.id }, case)
                 assertTrue(speech !in state.missingReadingPacks, case)
                 assertEquals(Language.Supported.toSet(), state.languages.toSet(), case)
-                assertEquals("Russian (download needed)", state.labelOf(Language.Russian), case)
+                assertTrue(state.needsDownload(Language.Russian), case)
             }
         }
 

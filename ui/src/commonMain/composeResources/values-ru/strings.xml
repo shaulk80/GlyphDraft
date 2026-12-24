@@ -16,6 +16,6 @@
     <string name="theme_summary">Тема: %1$s, %2$s → %3$s</string>
     <string name="start_languages_title">Начинать с этих языков</string>
     <string name="start_languages_note">Выбранное на главном экране действует до закрытия приложения.</string>
-    <string name="start_text_language">Язык текста</string>
-    <string name="start_translate_into">Переводить на</string>
+    <string name="language_of_text">Язык текста</string>
+    <string name="translate_into">Переводить на</string>
 </resources>

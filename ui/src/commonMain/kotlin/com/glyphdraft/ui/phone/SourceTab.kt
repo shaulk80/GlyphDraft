@@ -13,18 +13,18 @@ import com.glyphdraft.ui.InputChoice
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.SoundState
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.choose_audio
+import com.glyphdraft.ui.resources.choose_audio_hint
+import com.glyphdraft.ui.resources.choose_image
+import com.glyphdraft.ui.resources.choose_image_hint
+import com.glyphdraft.ui.resources.take_photo
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.studio.ChosenFile
 import com.glyphdraft.ui.studio.FileLine
 import com.glyphdraft.ui.studio.Pane
-
-internal const val CHOOSE_IMAGE_LABEL = "Choose image…"
-internal const val CHOOSE_AUDIO_LABEL = "Choose audio…"
-internal const val TAKE_PHOTO_LABEL = "Take photo"
-
-internal const val NO_IMAGE_HINT = "Choose an image to start."
-internal const val NO_AUDIO_HINT = "Choose an audio file to start."
+import org.jetbrains.compose.resources.stringResource
 
 private val ButtonSpacing = 8.dp
 
@@ -48,7 +48,8 @@ internal fun SourceTab(
             InputChoice(state, controller)
             OpeningButtons(state, controller)
         }
-        ChosenFile(state, preview, sound, if (state.takesAudio) NO_AUDIO_HINT else NO_IMAGE_HINT, Modifier.weight(1f))
+        val hint = stringResource(if (state.takesAudio) Res.string.choose_audio_hint else Res.string.choose_image_hint)
+        ChosenFile(state, preview, sound, hint, Modifier.weight(1f))
         FileLine(state, controller, preview)
     }
 }
@@ -58,12 +59,17 @@ internal fun SourceTab(
 private fun OpeningButtons(state: AppState, controller: AppController) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(ButtonSpacing)) {
         if (state.takesAudio) {
-            OutlinedAction(CHOOSE_AUDIO_LABEL, controller::pickAudio, enabled = !state.busy, icon = AppIcons.Open)
+            OutlinedAction(stringResource(Res.string.choose_audio), controller::pickAudio, enabled = !state.busy, icon = AppIcons.Open)
         } else {
-            OutlinedAction(CHOOSE_IMAGE_LABEL, controller::pickImage, enabled = !state.busy, icon = AppIcons.Open)
+            OutlinedAction(stringResource(Res.string.choose_image), controller::pickImage, enabled = !state.busy, icon = AppIcons.Open)
         }
         if (state.offersCameraHere) {
-            OutlinedAction(TAKE_PHOTO_LABEL, controller::openCamera, enabled = !state.busy && !state.asking, icon = AppIcons.Camera)
+            OutlinedAction(
+                stringResource(Res.string.take_photo),
+                controller::openCamera,
+                enabled = !state.busy && !state.asking,
+                icon = AppIcons.Camera,
+            )
         }
     }
 }

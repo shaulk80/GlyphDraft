@@ -18,33 +18,49 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.Translation
 import com.glyphdraft.ui.AppIcons
-import com.glyphdraft.ui.CLEAR_LABEL
-import com.glyphdraft.ui.COPY_LABEL
 import com.glyphdraft.ui.CorrectionHeader
 import com.glyphdraft.ui.DoubtedReadingHint
-import com.glyphdraft.ui.EXPERIMENTAL_HINT
-import com.glyphdraft.ui.HIDE_LINES_LABEL
 import com.glyphdraft.ui.HintCard
 import com.glyphdraft.ui.HintLine
-import com.glyphdraft.ui.NOT_TRANSLATED_HINT
-import com.glyphdraft.ui.OWN_TEXT_LINE
 import com.glyphdraft.ui.OutlinedAction
-import com.glyphdraft.ui.PAGE_LINES_NOTE
 import com.glyphdraft.ui.ReadOnlyText
-import com.glyphdraft.ui.SAVE_LABEL
-import com.glyphdraft.ui.SHOW_LINES_LABEL
-import com.glyphdraft.ui.TRANSLATED_HERE_LINE
-import com.glyphdraft.ui.TRANSLATE_AGAIN_LABEL
 import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.TextEditor
 import com.glyphdraft.ui.TranslatedWords
-import com.glyphdraft.ui.UNDO_EDITS_LABEL
 import com.glyphdraft.ui.changeHint
 import com.glyphdraft.ui.leftUntranslated
 import com.glyphdraft.ui.phone.TypingActions
 import com.glyphdraft.ui.readStepLine
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.rememberTextOwner
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.clear
+import com.glyphdraft.ui.resources.clear_all
+import com.glyphdraft.ui.resources.copy
+import com.glyphdraft.ui.resources.copy_the_translation
+import com.glyphdraft.ui.resources.copy_whole_text
+import com.glyphdraft.ui.resources.language_chosen
+import com.glyphdraft.ui.resources.language_detected
+import com.glyphdraft.ui.resources.page_lines_hide
+import com.glyphdraft.ui.resources.page_lines_note
+import com.glyphdraft.ui.resources.page_lines_show
+import com.glyphdraft.ui.resources.recognize_now
+import com.glyphdraft.ui.resources.save
+import com.glyphdraft.ui.resources.save_as
+import com.glyphdraft.ui.resources.save_text_as
+import com.glyphdraft.ui.resources.save_translation_as
+import com.glyphdraft.ui.resources.text_edited
+import com.glyphdraft.ui.resources.text_of_other_file
+import com.glyphdraft.ui.resources.text_own
+import com.glyphdraft.ui.resources.text_title
+import com.glyphdraft.ui.resources.translate_again
+import com.glyphdraft.ui.resources.translation_awaited
+import com.glyphdraft.ui.resources.translation_experimental_hint
+import com.glyphdraft.ui.resources.translation_no_target
+import com.glyphdraft.ui.resources.translation_not_made_hint
+import com.glyphdraft.ui.resources.translation_outdated
+import com.glyphdraft.ui.resources.translation_title
+import com.glyphdraft.ui.resources.undo_all_edits
 import com.glyphdraft.ui.speechAccuracyNote
 import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
@@ -53,19 +69,15 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ReadText
 import com.glyphdraft.ui.state.routeInfo
 import com.glyphdraft.ui.translationStepLine
-
-internal const val EDITED_TAG = "Edited"
-internal const val SHORT_SAVE_LABEL = "Save"
-internal const val OUTDATED_TAG = "Outdated"
-internal const val RECOGNIZE_NOW_LABEL = "Recognize now"
-internal const val NO_TARGET_HINT = "No language to translate into is chosen."
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 /** A phone has room for the words only, and marks an outdated translation on its tab. */
 private val AppState.isOnPhone: Boolean get() = layout == AppLayout.Phone
 
 private fun headIcon(icon: ImageVector, state: AppState): ImageVector? = icon.takeUnless { state.isOnPhone }
 
-private fun saveLabel(state: AppState): String = if (state.isOnPhone) SHORT_SAVE_LABEL else SAVE_LABEL
+private fun saveLabel(state: AppState): StringResource = if (state.isOnPhone) Res.string.save else Res.string.save_as
 
 /** On a phone the pane that a step fills shows only how far the step is. */
 private val AppState.hidesText: Boolean get() = isOnPhone && activity == Activity.Recognizing
@@ -82,11 +94,11 @@ internal fun TextPane(state: AppState, controller: AppController, lines: PageLin
     val read = state.session.read
     Pane(modifier) {
         PaneHead(
-            "Text",
+            stringResource(Res.string.text_title),
             tags = {
                 read?.let { Tag(languageTag(it)) }
                 if (read?.isEdited == true && !state.isOnPhone) {
-                    Tag(EDITED_TAG)
+                    Tag(stringResource(Res.string.text_edited))
                 }
             },
         ) {
@@ -109,9 +121,27 @@ private fun TextActions(state: AppState, controller: AppController) {
     val copy = rememberCopier(controller)
     val text = state.session.working
     val shown = !state.hidesText
-    TextAction(COPY_LABEL, { copy(text) }, shown && text.isNotEmpty(), headIcon(AppIcons.Copy, state), COPY_TEXT_ITEM)
-    TextAction(saveLabel(state), controller::saveText, shown && state.canSaveText, headIcon(AppIcons.Save, state), SAVE_TEXT_ITEM)
-    TextAction(CLEAR_LABEL, controller.edits::clear, shown && state.canClear, headIcon(AppIcons.Clear, state), CLEAR_ITEM)
+    HeadAction(Res.string.copy, Res.string.copy_whole_text, shown && text.isNotEmpty(), headIcon(AppIcons.Copy, state)) { copy(text) }
+    HeadAction(
+        saveLabel(state),
+        Res.string.save_text_as,
+        shown && state.canSaveText,
+        headIcon(AppIcons.Save, state),
+        controller::saveText,
+    )
+    HeadAction(
+        Res.string.clear,
+        Res.string.clear_all,
+        shown && state.canClear,
+        headIcon(AppIcons.Clear, state),
+        controller.edits::clear,
+    )
+}
+
+/** The two panes have the same short words in their heads, so the [description] says which text is meant. */
+@Composable
+private fun HeadAction(label: StringResource, description: StringResource, enabled: Boolean, icon: ImageVector?, onClick: () -> Unit) {
+    TextAction(stringResource(label), onClick, enabled, icon, stringResource(description))
 }
 
 /** The text with what is said about it above and below. */
@@ -140,9 +170,10 @@ private fun ColumnScope.TextBody(state: AppState, controller: AppController, lin
     }
 }
 
+@Composable
 private fun languageTag(read: ReadText): String {
-    val how = if (read.result.detected) "detected" else "chosen"
-    return "${read.result.language.displayName}, $how"
+    val tag = if (read.result.detected) Res.string.language_detected else Res.string.language_chosen
+    return stringResource(tag, read.result.language.displayName)
 }
 
 /** Where the text came from, what to expect of it, and the other ways to look at it. */
@@ -152,7 +183,7 @@ private fun TextFoot(state: AppState, controller: AppController, lines: PageLine
     val read = state.session.read
     if (read == null) {
         if (state.session.text != null) {
-            SmallText(OWN_TEXT_LINE)
+            SmallText(stringResource(Res.string.text_own))
         }
         return
     }
@@ -162,16 +193,18 @@ private fun TextFoot(state: AppState, controller: AppController, lines: PageLine
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        SmallText(if (showsLines) PAGE_LINES_NOTE else footLine(state, read))
+        SmallText(if (showsLines) stringResource(Res.string.page_lines_note) else footLine(state, read))
         if (read.hasPageLines) {
-            TextAction(if (showsLines) HIDE_LINES_LABEL else SHOW_LINES_LABEL, { lines.switch(read) })
+            val label = if (showsLines) Res.string.page_lines_hide else Res.string.page_lines_show
+            TextAction(stringResource(label), { lines.switch(read) })
         }
         if (read.isEdited) {
-            TextAction(UNDO_EDITS_LABEL, controller.edits::undoAll, enabled = state.canUndoAll)
+            TextAction(stringResource(Res.string.undo_all_edits), controller.edits::undoAll, enabled = state.canUndoAll)
         }
     }
 }
 
+@Composable
 private fun footLine(state: AppState, read: ReadText): String {
     val accuracy = if (read.isSpoken && read.heardBy == null) speechAccuracyNote(state, read.result.language) else null
     return listOfNotNull(readStepLine(read), accuracy).joinToString(" ")
@@ -186,13 +219,15 @@ private fun OtherFileHint(state: AppState, controller: AppController) {
         return
     }
 
-    HintLine(otherFileNote(read.name, chosen)) {
-        OutlinedAction(RECOGNIZE_NOW_LABEL, controller::recognize, enabled = state.canRecognize, icon = AppIcons.Recognize)
+    HintLine(stringResource(Res.string.text_of_other_file, read.name, chosen)) {
+        OutlinedAction(
+            stringResource(Res.string.recognize_now),
+            controller::recognize,
+            enabled = state.canRecognize,
+            icon = AppIcons.Recognize,
+        )
     }
 }
-
-internal fun otherFileNote(textName: String, chosenName: String): String =
-    "This text is from $textName; $chosenName is not recognized yet."
 
 /** The translation of the text, which stays, marked as outdated, until a new one is made. */
 @Composable
@@ -202,27 +237,26 @@ internal fun TranslationPane(state: AppState, controller: AppController, modifie
     Pane(modifier) {
         val copy = rememberCopier(controller)
         PaneHead(
-            "Translation",
+            stringResource(Res.string.translation_title),
             tags = {
                 translation?.let { Tag(it.to.displayName) }
                 if (state.session.isOutdated && !state.isOnPhone) {
-                    Tag(OUTDATED_TAG, warns = true)
+                    Tag(stringResource(Res.string.translation_outdated), warns = true)
                 }
             },
         ) {
-            TextAction(
-                COPY_LABEL,
-                { copy(translation?.text.orEmpty()) },
+            HeadAction(
+                Res.string.copy,
+                Res.string.copy_the_translation,
                 shown && translation != null,
                 headIcon(AppIcons.Copy, state),
-                COPY_TRANSLATION_ITEM,
-            )
-            TextAction(
+            ) { copy(translation?.text.orEmpty()) }
+            HeadAction(
                 saveLabel(state),
-                controller::saveTranslation,
+                Res.string.save_translation_as,
                 shown && state.canSaveTranslation,
                 headIcon(AppIcons.Save, state),
-                SAVE_TRANSLATION_ITEM,
+                controller::saveTranslation,
             )
         }
         if (shown) {
@@ -241,7 +275,7 @@ private fun ColumnScope.TranslationBody(state: AppState, controller: AppControll
     key(translation) {
         TextArea(Modifier.weight(1f), isOutput = true) { height ->
             if (state.leftUntranslated) {
-                HintCard(NOT_TRANSLATED_HINT)
+                HintCard(stringResource(Res.string.translation_not_made_hint))
             }
             if (translation == null) {
                 EmptyTranslation(state, height)
@@ -251,7 +285,9 @@ private fun ColumnScope.TranslationBody(state: AppState, controller: AppControll
             }
         }
     }
-    translation?.let { SmallText(translatedLine(state, it)) }
+    if (translation != null) {
+        SmallText(translationStepLine(state))
+    }
 }
 
 @Composable
@@ -261,13 +297,16 @@ private fun EmptyTranslation(state: AppState, height: Dp) {
     }
 
     val target = state.target
-    val text = if (target == null) NO_TARGET_HINT else awaitedTranslation(target.displayName)
+    val text =
+        if (target == null) {
+            stringResource(Res.string.translation_no_target)
+        } else {
+            stringResource(Res.string.translation_awaited, target.displayName)
+        }
     Box(Modifier.fillMaxWidth().heightIn(min = height), contentAlignment = Alignment.Center) {
         Text(text, textAlign = TextAlign.Center)
     }
 }
-
-internal fun awaitedTranslation(language: String): String = "The translation into $language appears here."
 
 /**
  * What to know before relying on the translation, with the way to a new one when the text or the language has changed; a
@@ -281,22 +320,17 @@ private fun TranslationHints(translation: Translation, state: AppState, controll
                 HintCard(hint)
             } else {
                 HintLine(hint) {
-                    OutlinedAction(TRANSLATE_AGAIN_LABEL, controller::translate, enabled = state.canTranslate, icon = AppIcons.Translate)
+                    OutlinedAction(
+                        stringResource(Res.string.translate_again),
+                        controller::translate,
+                        enabled = state.canTranslate,
+                        icon = AppIcons.Translate,
+                    )
                 }
             }
         }
     }
     if (state.routeInfo(translation.from, translation.to)?.experimental == true) {
-        HintCard(EXPERIMENTAL_HINT)
+        HintCard(stringResource(Res.string.translation_experimental_hint))
     }
-}
-
-/** Who translated it, and through which languages. */
-private fun translatedLine(state: AppState, translation: Translation): String {
-    val via = state.routeInfo(translation.from, translation.to)?.viaPhrase
-    if (state.translatedBy != null || via == null) {
-        return translationStepLine(state)
-    }
-
-    return "${TRANSLATED_HERE_LINE.removeSuffix(".")}, $via."
 }

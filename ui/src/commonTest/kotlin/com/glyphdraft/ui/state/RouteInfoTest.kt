@@ -23,29 +23,6 @@ class RouteInfoTest {
         )
 
     @Test
-    fun theLabelOfATargetTellsHowThePairIsTranslated() {
-        val cases =
-            listOf(
-                Triple(Language.English, Language.German, "German"),
-                Triple(Language.English, Language.Russian, "Russian (download needed)"),
-                Triple(Language.English, Language.Hebrew, "Hebrew (via Russian, download needed, experimental)"),
-                Triple(Language.German, Language.Russian, "Russian (via English, download needed)"),
-                Triple(Language.German, Language.Hebrew, "Hebrew (via English and Russian, download needed, experimental)"),
-                Triple(Language.Hebrew, Language.German, "German (not available)"),
-                Triple(Language.German, Language.German, "German"),
-            )
-
-        for ((source, target, label) in cases) {
-            assertEquals(label, state.targetLabel(target, source), "${source.code} to ${target.code}")
-        }
-    }
-
-    @Test
-    fun withoutAKnownSourceOnlyTheNameShows() {
-        assertEquals("Hebrew", state.targetLabel(Language.Hebrew, source = null))
-    }
-
-    @Test
     fun theRouteInfoListsTheMissingModelsInOrderOfUse() {
         val info = state.routeInfo(Language.German, Language.Hebrew)
 

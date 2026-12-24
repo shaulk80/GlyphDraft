@@ -29,7 +29,9 @@ import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.read_online_with_model
+import com.glyphdraft.ui.resources.translated_online_with_model
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.WorkTab
@@ -108,8 +110,8 @@ class ModelChoiceClickThroughTest {
             waitForText("scan.png (3 bytes)")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("Guten Morgen.")
-            onNodeWithText(translatedOnlineLine(translator, listOf("Small model"))).assertExists()
+            onNodeWithText(english(Res.string.translated_online_with_model, translator.name, "Small model")).assertExists()
             openTab(WorkTab.Text)
-            onNodeWithText(readOnlineLine(reader.name, "Big model")).assertExists()
+            onNodeWithText(english(Res.string.read_online_with_model, reader.name, "Big model")).assertExists()
         }
 }

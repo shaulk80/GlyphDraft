@@ -44,14 +44,23 @@ import com.glyphdraft.ui.LocalFieldTarget
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.PassingNotice
 import com.glyphdraft.ui.OutlinedAction
-import com.glyphdraft.ui.RECOGNIZE_AND_TRANSLATE_LABEL
 import com.glyphdraft.ui.SettingsScreen
-import com.glyphdraft.ui.TRANSLATE_LABEL
 import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.Tip
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.back
+import com.glyphdraft.ui.resources.cancel
+import com.glyphdraft.ui.resources.divider_source_options
+import com.glyphdraft.ui.resources.divider_source_text
+import com.glyphdraft.ui.resources.divider_text_translation
+import com.glyphdraft.ui.resources.recognize
+import com.glyphdraft.ui.resources.recognize_and_translate
+import com.glyphdraft.ui.resources.settings_title
+import com.glyphdraft.ui.resources.translate
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.Screen
+import org.jetbrains.compose.resources.stringResource
 
 private val Edge = 10.dp
 
@@ -131,25 +140,40 @@ private fun ActionBar(state: AppState, controller: AppController) {
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             KeyTip(RecognizeKeys) {
-                MainButton(RECOGNIZE_LABEL, controller::recognize, enabled = state.canRecognize, icons = listOf(AppIcons.Recognize))
+                MainButton(
+                    stringResource(Res.string.recognize),
+                    controller::recognize,
+                    enabled = state.canRecognize,
+                    icons = listOf(AppIcons.Recognize),
+                )
             }
             KeyTip(TranslateKeys) {
-                MainButton(TRANSLATE_LABEL, controller::translate, enabled = state.canTranslate, icons = listOf(AppIcons.Translate))
+                MainButton(
+                    stringResource(Res.string.translate),
+                    controller::translate,
+                    enabled = state.canTranslate,
+                    icons = listOf(AppIcons.Translate),
+                )
             }
             KeyTip(RecognizeAndTranslateKeys) {
                 MainButton(
-                    RECOGNIZE_AND_TRANSLATE_LABEL,
+                    stringResource(Res.string.recognize_and_translate),
                     controller::recognizeAndTranslate,
                     enabled = state.canRecognizeAndTranslate,
                     icons = listOf(AppIcons.Recognize, AppIcons.Translate),
                 )
             }
             if (state.canCancel) {
-                OutlinedAction("Cancel", controller::cancelRecognition, Modifier.padding(start = 12.dp), icon = AppIcons.Stop)
-                SmallText(workLabel(state).orEmpty())
+                OutlinedAction(
+                    stringResource(Res.string.cancel),
+                    controller::cancelRecognition,
+                    Modifier.padding(start = 12.dp),
+                    icon = AppIcons.Stop,
+                )
+                SmallText(workLabel(state))
             }
         }
-        TextAction("Settings", { controller.openSettings() }, enabled = !state.busy, icon = AppIcons.Gear)
+        TextAction(stringResource(Res.string.settings_title), { controller.openSettings() }, enabled = !state.busy, icon = AppIcons.Gear)
     }
 }
 
@@ -164,13 +188,13 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
     SplitPanes(
         Orientation.Horizontal,
         view.leftShare,
-        "Source and text",
+        stringResource(Res.string.divider_source_text),
         Modifier.fillMaxSize().padding(start = Edge, end = Edge, bottom = Edge),
         first = { column ->
             SplitPanes(
                 Orientation.Vertical,
                 view.sourceShare,
-                "Source and options",
+                stringResource(Res.string.divider_source_options),
                 column,
                 first = { SourcePane(state, controller, view, it) },
                 second = { OptionsPane(state, controller, it) },
@@ -180,7 +204,7 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
             SplitPanes(
                 Orientation.Vertical,
                 view.textShare,
-                "Text and translation",
+                stringResource(Res.string.divider_text_translation),
                 column,
                 first = { TextPane(state, controller, view.lines, it) },
                 second = { TranslationPane(state, controller, it) },
@@ -196,8 +220,12 @@ private fun SettingsHead(state: AppState, controller: AppController) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        MainButton("Back", controller::back, enabled = !state.busy, icons = listOf(AppIcons.Back))
-        Text("Settings", style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        MainButton(stringResource(Res.string.back), controller::back, enabled = !state.busy, icons = listOf(AppIcons.Back))
+        Text(
+            stringResource(Res.string.settings_title),
+            style = MaterialTheme.typography.titleLarge,
+            modifier = Modifier.semantics { heading() },
+        )
     }
 }
 

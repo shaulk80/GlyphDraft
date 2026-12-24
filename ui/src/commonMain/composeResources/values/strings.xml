@@ -2,6 +2,201 @@
 <resources>
     <!-- Every text of the app, in English. Another language is a values-<code>/strings.xml with the same names. -->
     <string name="language_name">English</string>
+
+    <!-- What several screens say. -->
+    <string name="back">Back</string>
+    <string name="back_arrow">← Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="close">Close</string>
+    <string name="dismiss">Dismiss</string>
+    <string name="on_this_device">On this device</string>
+    <string name="take_photo">Take photo</string>
+    <string name="undo">Undo</string>
+    <!-- Two names, as in "English and Russian". -->
+    <string name="two_names">%1$s and %2$s</string>
+    <!-- A time out of the whole, as in "0:12 of 1:05". -->
+    <string name="part_of_whole">%1$s of %2$s</string>
+
+    <!-- The steps of the work. -->
+    <string name="recognize">Recognize</string>
+    <string name="recognize_now">Recognize now</string>
+    <string name="recognize_and_translate">Recognize + translate</string>
+    <string name="translate">Translate</string>
+    <string name="translate_again">Translate again</string>
+    <string name="reading_text">Reading the text…</string>
+    <string name="reading_online">Reading online with %1$s…</string>
+    <string name="translating">Translating…</string>
+    <string name="translating_online">Translating online with %1$s…</string>
+    <string name="speech_preparing">Preparing the audio…</string>
+    <string name="speech_loading_model">Loading the speech model…</string>
+    <!-- %1$s is a time, for a file whose length is not known. -->
+    <string name="speech_time_done">%1$s written down</string>
+    <!-- %1$s is part_of_whole. -->
+    <string name="speech_writing_down">Writing down the speech: %1$s</string>
+
+    <!-- The file that the text is taken from. -->
+    <string name="source_title">Source</string>
+    <string name="input_image">Image</string>
+    <string name="input_audio">Audio</string>
+    <string name="open_image">Open image…</string>
+    <string name="open_audio">Open audio…</string>
+    <string name="choose_image">Choose image…</string>
+    <string name="choose_audio">Choose audio…</string>
+    <string name="open_image_hint">Drop an image here, or open one.</string>
+    <string name="open_audio_hint">Drop an audio file here, or open one.</string>
+    <string name="choose_image_hint">Choose an image to start.</string>
+    <string name="choose_audio_hint">Choose an audio file to start.</string>
+    <string name="drop_hint">Drop the file to open it.</string>
+    <string name="type_instead_hint">You can also type or paste text and translate it.</string>
+    <!-- The name of the file and its size. -->
+    <plurals name="image_file">
+        <item quantity="one">%1$s (%2$d byte)</item>
+        <item quantity="other">%1$s (%2$d bytes)</item>
+    </plurals>
+    <string name="strip_open">The file is shown</string>
+    <string name="strip_folded">The file is folded</string>
+
+    <!-- The tools of the picture. -->
+    <string name="picture_of">Picture of %1$s</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="fit_image">Fit the image</string>
+    <string name="turn">Turn</string>
+    <string name="turn_image">Turn the image</string>
+    <string name="turn_image_tip">Turn the image by 90 degrees</string>
+
+    <!-- The audio player. -->
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="play_or_pause">Play or pause the audio</string>
+    <string name="player_back">Back 10 seconds</string>
+    <string name="player_back_short">−10 s</string>
+    <string name="player_forward">Forward 10 seconds</string>
+    <string name="player_forward_short">+10 s</string>
+    <string name="player_position">Position in the audio</string>
+
+    <!-- The options of the next step. -->
+    <string name="options_open">Options are shown</string>
+    <string name="options_folded">Options are folded</string>
+    <string name="language_of_text">Language of the text</string>
+    <string name="language_spoken">Language spoken</string>
+    <string name="translate_into">Translate into</string>
+    <string name="read_with">Read with</string>
+    <string name="write_down_with">Write down with</string>
+    <string name="translate_with">Translate with</string>
+    <string name="auto_detect">Auto-detect</string>
+    <string name="no_translation">Don't translate</string>
+    <string name="choose_language">Choose a language</string>
+    <!-- Remarks on a language in a list, in brackets after its name. -->
+    <string name="language_download_needed">download needed</string>
+    <string name="language_experimental">experimental</string>
+    <string name="language_not_available">not available</string>
+    <!-- %1$s is a language that the translation goes through, or two_names. -->
+    <string name="language_via">via %1$s</string>
+    <string name="speech_detection_note">The language is detected from the speech, which often fails for Hebrew. Choosing it is safer.</string>
+    <string name="speech_poor_note">%1$s speech is often written down wrongly. Check every line.</string>
+    <string name="speech_experimental_note">%1$s speech is experimental: expect mistakes.</string>
+    <!-- Follows one of the two notes above. %1$s is the name of a model. -->
+    <string name="speech_better_model_note">The model "%1$s" in Settings makes fewer.</string>
+    <string name="correction_title">Correct the writer's mistakes</string>
+    <string name="correction_note">The reader then also sends the text with spelling and grammar mistakes corrected, which takes longer and costs more. A correction can be wrong, and the text as written may already have some mistakes fixed.</string>
+    <string name="correction_online_only">Only with an online reader</string>
+    <string name="all_stays_note">Everything stays on this device.</string>
+    <!-- What goes to the service %1$s; one or two of them stand in the next two texts. -->
+    <string name="image_goes_to">the image to %1$s</string>
+    <string name="audio_goes_to">the audio to %1$s</string>
+    <string name="text_goes_to">the text to %1$s</string>
+    <string name="leaves_device_note">Leaves this device: %1$s.</string>
+    <string name="sends_note">Sends %1$s</string>
+
+    <!-- The text. -->
+    <string name="text_title">Text</string>
+    <string name="text_empty_hint">Recognize a file, or type or paste text here.</string>
+    <string name="text_own">Your own text.</string>
+    <string name="text_edited">Edited</string>
+    <string name="text_of_other_file">This text is from %1$s; %2$s is not recognized yet.</string>
+    <!-- How the language %1$s of the text is known. -->
+    <string name="language_detected">%1$s, detected</string>
+    <string name="language_chosen">%1$s, chosen</string>
+    <string name="copy">Copy</string>
+    <string name="save">Save</string>
+    <string name="save_as">Save as…</string>
+    <string name="clear">Clear</string>
+    <string name="done">Done</string>
+    <string name="undo_all_edits">Undo all edits</string>
+    <string name="page_lines_show">Show page lines</string>
+    <string name="page_lines_hide">Back to editing</string>
+    <string name="page_lines_note">The lines as on the page, read only and without your edits.</string>
+    <string name="as_written">As written</string>
+    <string name="corrected">Corrected</string>
+    <string name="corrected_note">A correction can be wrong: compare the two. Editing, translating, copying and saving use the text you see.</string>
+    <!-- Where the text came from. %1$s is a service, %2$s its model. -->
+    <string name="read_here">Read on this device.</string>
+    <string name="read_online">Read online by %1$s: the image was sent there.</string>
+    <string name="read_online_with_model">Read online by %1$s, model %2$s: the image was sent there.</string>
+    <string name="heard_here">Heard on this device; the audio was not sent.</string>
+    <string name="heard_online">Written down online by %1$s: the audio was sent there.</string>
+
+    <!-- The hint above a text that looks wrong, and its ways out. -->
+    <string name="doubted_note">This text looks wrong. The language models for this image may not be installed, or another language was chosen. Install the models in Settings or choose the language of the image, then read it again.</string>
+    <string name="retake_photo">Retake photo</string>
+    <string name="retake_photo_note">A dark or blurred photo reads badly: take it again in more light and hold the phone steady.</string>
+    <!-- The names of the models, and the size of the download. -->
+    <string name="install_and_read_again">Install %1$s (%2$s) and read again</string>
+    <string name="read_with_service">Read with %1$s</string>
+    <string name="read_with_service_note">Once, for this image: it is sent to %1$s. Reading stays on this device afterwards.</string>
+
+    <!-- The question before a recognized text takes the place of the user's words. -->
+    <string name="replace_typed_title">Replace the text you typed?</string>
+    <string name="replace_edited_title">Replace your edited text?</string>
+    <string name="replace_note">Recognizing %1$s puts its text in place of yours. Your changes are lost.</string>
+    <string name="replace">Replace</string>
+
+    <!-- The translation. -->
+    <string name="translation_title">Translation</string>
+    <string name="translation_no_target">No language to translate into is chosen.</string>
+    <string name="translation_awaited">The translation into %1$s appears here.</string>
+    <string name="translation_outdated">Outdated</string>
+    <string name="translation_outdated_hint">Outdated: the text has changed since this translation was made.</string>
+    <string name="translation_other_target_hint">%1$s is chosen now; this translation is in %2$s.</string>
+    <string name="translation_experimental_hint">Experimental: this translation is of lower quality or has not been checked well. Read it before you rely on it.</string>
+    <string name="translation_not_made_hint">The text was not translated because it looks wrong. Check it, or press Translate to translate it anyway.</string>
+    <string name="copy_translation">Copy translation</string>
+    <!-- Who translated it. %1$s is a language or two_names in the second, a service in the others; %2$s its model or models. -->
+    <string name="translated_here">Translated on this device.</string>
+    <string name="translated_here_via">Translated on this device, via %1$s.</string>
+    <string name="translated_online">Translated online by %1$s: the text was sent there.</string>
+    <string name="translated_online_with_model">Translated online by %1$s, model %2$s: the text was sent there.</string>
+
+    <!-- The window of a computer: its menus, keys and the lines between its panes. -->
+    <string name="menu_file">File</string>
+    <string name="menu_edit">Edit</string>
+    <string name="menu_action">Action</string>
+    <string name="menu_about">About</string>
+    <string name="menu_state_open">Open</string>
+    <string name="menu_state_closed">Closed</string>
+    <string name="menu_state_checked">Checked</string>
+    <string name="save_text_as">Save text as…</string>
+    <string name="save_translation_as">Save translation as…</string>
+    <string name="exit">Exit</string>
+    <string name="redo">Redo</string>
+    <string name="cut">Cut</string>
+    <string name="paste">Paste</string>
+    <string name="select_all">Select all</string>
+    <string name="copy_whole_text">Copy the whole text</string>
+    <string name="copy_the_translation">Copy the translation</string>
+    <string name="clear_all">Clear text and translation</string>
+    <string name="about_app">About GlyphDraft</string>
+    <string name="shortcuts_title">Key shortcuts</string>
+    <string name="shortcuts_player_title">While the audio player has the focus</string>
+    <string name="key_space">Space</string>
+    <string name="key_left">Left</string>
+    <string name="key_right">Right</string>
+    <string name="divider_source_text">Source and text: drag to resize</string>
+    <string name="divider_source_options">Source and options: drag to resize</string>
+    <string name="divider_text_translation">Text and translation: drag to resize</string>
+
+    <!-- Settings. -->
     <string name="app_language_title">App language</string>
     <string name="settings_title">Settings</string>
     <string name="settings_general">General</string>
@@ -17,6 +212,4 @@
     <string name="theme_summary">Theme: %1$s, %2$s → %3$s</string>
     <string name="start_languages_title">Start with these languages</string>
     <string name="start_languages_note">What you choose on the main screen counts until the app is closed.</string>
-    <string name="start_text_language">Language of the text</string>
-    <string name="start_translate_into">Translate into</string>
 </resources>

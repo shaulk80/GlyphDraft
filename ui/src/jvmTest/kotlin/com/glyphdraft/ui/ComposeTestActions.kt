@@ -1,7 +1,5 @@
 package com.glyphdraft.ui
 
-import kotlinx.coroutines.runBlocking
-import org.jetbrains.compose.resources.getString
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -15,9 +13,6 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import com.glyphdraft.ui.phone.OPTIONS_FOLDED
-import com.glyphdraft.ui.phone.OPTIONS_OPEN
-import com.glyphdraft.ui.phone.SETTINGS_LABEL
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.WorkTab
 
@@ -71,7 +66,7 @@ internal fun ComposeUiTest.clickSettings() {
 @OptIn(ExperimentalTestApi::class)
 internal fun ComposeUiTest.openSettings(page: SettingsPage) {
     clickSettings()
-    click(runBlocking { getString(titleOf(page)) })
+    click(english(titleOf(page)))
 }
 
 /** Goes back to Home from wherever the screen is; a phone has a page of Settings and their list to leave. */
@@ -89,6 +84,3 @@ internal fun ComposeUiTest.enterKey(serviceName: String) {
     onNodeWithContentDescription(saveKeyDescription(serviceName)).performScrollTo().performClick()
     waitForText("API key saved.")
 }
-
-/** The English title of the block of start languages, by which tests know that the General page shows. */
-internal const val START_LANGUAGES_TITLE = "Start with these languages"

@@ -30,8 +30,8 @@ import com.glyphdraft.core.Translator
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
-import com.glyphdraft.ui.phone.CHOOSE_AUDIO_LABEL
-import com.glyphdraft.ui.phone.CHOOSE_IMAGE_LABEL
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.translated_online
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineStep
@@ -140,7 +140,7 @@ class OnlineTranslationClickThroughTest {
             click("Send")
             waitForText("[online ja] Good morning.")
 
-            onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            onNodeWithText(english(Res.string.translated_online, translatorInfo.name)).assertExists()
             openTab(WorkTab.Text)
             onNodeWithText(READ_HERE_LINE).assertExists()
             assertEquals(1, online.calls)
@@ -185,7 +185,7 @@ class OnlineTranslationClickThroughTest {
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText("[online ja] See you tomorrow.")
             onNodeWithText(consentTitle(translatorInfo.name)).assertDoesNotExist()
-            onNodeWithText(translatedOnlineLine(translatorInfo)).assertExists()
+            onNodeWithText(english(Res.string.translated_online, translatorInfo.name)).assertExists()
             openTab(WorkTab.Text)
             onNodeWithText(HEARD_HERE_LINE, substring = true).assertExists()
             assertEquals(2, online.calls)

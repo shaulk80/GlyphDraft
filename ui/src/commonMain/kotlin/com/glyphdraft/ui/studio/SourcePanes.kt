@@ -28,13 +28,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.ui.AppIcons
-import com.glyphdraft.ui.CORRECTION_LABEL
 import com.glyphdraft.ui.HintCard
 import com.glyphdraft.ui.ImagePane
 import com.glyphdraft.ui.ImageTools
 import com.glyphdraft.ui.InputChoice
 import com.glyphdraft.ui.LanguageDropdown
-import com.glyphdraft.ui.ON_DEVICE_LABEL
 import com.glyphdraft.ui.OptionDropdown
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.PlayerPane
@@ -43,21 +41,36 @@ import com.glyphdraft.ui.ScrollingColumn
 import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.SpeechLanguageNote
 import com.glyphdraft.ui.TargetDropdown
-import com.glyphdraft.ui.describeInput
-import com.glyphdraft.ui.sentIn
+import com.glyphdraft.ui.describe
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.all_stays_note
+import com.glyphdraft.ui.resources.audio_goes_to
+import com.glyphdraft.ui.resources.correction_online_only
+import com.glyphdraft.ui.resources.correction_title
+import com.glyphdraft.ui.resources.drop_hint
+import com.glyphdraft.ui.resources.image_goes_to
+import com.glyphdraft.ui.resources.language_of_text
+import com.glyphdraft.ui.resources.language_spoken
+import com.glyphdraft.ui.resources.leaves_device_note
+import com.glyphdraft.ui.resources.on_this_device
+import com.glyphdraft.ui.resources.open_audio
+import com.glyphdraft.ui.resources.open_audio_hint
+import com.glyphdraft.ui.resources.open_image
+import com.glyphdraft.ui.resources.open_image_hint
+import com.glyphdraft.ui.resources.read_with
+import com.glyphdraft.ui.resources.text_goes_to
+import com.glyphdraft.ui.resources.translate_into
+import com.glyphdraft.ui.resources.translate_with
+import com.glyphdraft.ui.resources.type_instead_hint
+import com.glyphdraft.ui.resources.write_down_with
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
 import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.Source
-
-internal const val OPEN_IMAGE_HINT = "Drop an image here, or open one."
-internal const val OPEN_AUDIO_HINT = "Drop an audio file here, or open one."
-internal const val DROP_HINT = "Drop the file to open it."
-internal const val TYPE_INSTEAD_HINT = "You can also type or paste text and translate it."
-internal const val STAYS_NOTE = "Everything stays on this device."
-internal const val ONLINE_ONLY_NOTE = "Only with an online reader"
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val PreviewShape = RoundedCornerShape(8.dp)
 private val PreviewIconSize = 40.dp
@@ -78,10 +91,10 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             InputChoice(state, controller)
-            val label = if (kind == InputKind.Audio) OPEN_AUDIO_LABEL else OPEN_IMAGE_LABEL
-            OutlinedAction(label, { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
+            val label = if (kind == InputKind.Audio) Res.string.open_audio else Res.string.open_image
+            OutlinedAction(stringResource(label), { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
         }
-        val hint = if (state.takesAudio) OPEN_AUDIO_HINT else OPEN_IMAGE_HINT
+        val hint = stringResource(if (state.takesAudio) Res.string.open_audio_hint else Res.string.open_image_hint)
         ChosenFile(state, view.preview, view.sound, hint, Modifier.weight(1f), view.fileIsOver)
         FileLine(state, controller, view.preview)
     }
@@ -130,10 +143,10 @@ internal fun ChosenFile(
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
             if (fileIsOver) {
-                Text(DROP_HINT, textAlign = TextAlign.Center)
+                Text(stringResource(Res.string.drop_hint), textAlign = TextAlign.Center)
             } else if (source == null) {
                 Text(emptyHint, textAlign = TextAlign.Center)
-                SmallText(TYPE_INSTEAD_HINT)
+                SmallText(stringResource(Res.string.type_instead_hint))
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
                 Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(PreviewIconSize))
@@ -152,7 +165,7 @@ internal fun FileLine(state: AppState, controller: AppController, preview: Previ
         horizontalArrangement = Arrangement.SpaceBetween,
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
-        SmallText(describeInput(state))
+        SmallText(describe(source))
         if (source is Source.Image) {
             ImageTools(source.input, preview, state.canTurnImage, controller::turnImage)
         }
@@ -180,10 +193,10 @@ internal fun Options(state: AppState, controller: AppController) {
     }
 }
 
-private class OptionField(val label: String, val choice: @Composable () -> Unit)
+private class OptionField(val label: StringResource, val choice: @Composable () -> Unit)
 
 private fun languageField(state: AppState, controller: AppController) =
-    OptionField(if (state.takesAudio) "Language spoken" else "Language of the text") {
+    OptionField(if (state.takesAudio) Res.string.language_spoken else Res.string.language_of_text) {
         LanguageDropdown(state.language, state, enabled = !state.busy, controller::selectLanguage, input = state.session.inputKind)
     }
 
@@ -192,7 +205,7 @@ private fun targetField(state: AppState, controller: AppController): OptionField
         return null
     }
 
-    return OptionField("Translate into") {
+    return OptionField(Res.string.translate_into) {
         TargetDropdown(state.target, source = state.textLanguage ?: state.language, state, enabled = !state.busy, controller::selectTarget)
     }
 }
@@ -201,20 +214,20 @@ private fun targetField(state: AppState, controller: AppController): OptionField
 private fun takingField(state: AppState, controller: AppController): OptionField? =
     if (state.takesAudio) {
         val services = state.onlineRecognizers.associate { it.id to it.name }
-        serviceField("Write down with", OnlineStep.Speech, services, state, controller::chooseRecognizer)
+        serviceField(Res.string.write_down_with, OnlineStep.Speech, services, state, controller::chooseRecognizer)
     } else {
         val services = state.onlineReaders.associate { it.id to it.name }
-        serviceField("Read with", OnlineStep.Reading, services, state, controller::chooseReader)
+        serviceField(Res.string.read_with, OnlineStep.Reading, services, state, controller::chooseReader)
     }
 
 private fun translatingField(state: AppState, controller: AppController): OptionField? {
     val services = state.onlineTranslators.associate { it.id to it.name }
-    return serviceField("Translate with", OnlineStep.Translation, services, state, controller::chooseTranslator)
+    return serviceField(Res.string.translate_with, OnlineStep.Translation, services, state, controller::chooseTranslator)
 }
 
 /** [services] are the names by their ids. */
 private fun serviceField(
-    label: String,
+    label: StringResource,
     step: OnlineStep,
     services: Map<String, String>,
     state: AppState,
@@ -228,7 +241,7 @@ private fun serviceField(
         OptionDropdown(
             selected = state.chosenServiceId(step),
             options = listOf<String?>(null) + services.keys,
-            labelOf = { services[it] ?: ON_DEVICE_LABEL },
+            labelOf = { services[it] ?: stringResource(Res.string.on_this_device) },
             enabled = !state.busy,
             onSelected = onChoose,
         )
@@ -245,7 +258,7 @@ private fun OptionFields(fields: List<OptionField>) {
                 Row(horizontalArrangement = Arrangement.spacedBy(OptionSpacing)) {
                     for (field in row) {
                         Column(Modifier.weight(1f)) {
-                            SmallText(field.label)
+                            SmallText(stringResource(field.label))
                             field.choice()
                         }
                     }
@@ -267,34 +280,43 @@ private fun CorrectionOption(state: AppState, controller: AppController) {
         Switch(checked = on, onCheckedChange = null, enabled = usable)
         Column(Modifier.padding(start = 12.dp)) {
             val ink = MaterialTheme.colorScheme.onSurface
-            Text(CORRECTION_LABEL, color = if (state.readsOnline) ink else ink.copy(alpha = DISABLED_ALPHA))
+            Text(
+                stringResource(Res.string.correction_title),
+                color = if (state.readsOnline) ink else ink.copy(alpha = DISABLED_ALPHA),
+            )
             if (!state.readsOnline) {
-                SmallText(ONLINE_ONLY_NOTE)
+                SmallText(stringResource(Res.string.correction_online_only))
             }
         }
     }
 }
 
 /** What leaves the device with the options chosen now, as in "the image to ..."; null when nothing does. */
+@Composable
 internal fun leavingData(state: AppState): String? {
     val taking = if (state.takesAudio) OnlineStep.Speech else OnlineStep.Reading
     val steps = listOfNotNull(taking, OnlineStep.Translation.takeIf { state.target != null })
     val sent =
         steps.mapNotNull { step ->
             val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
-            service?.let { "${sentIn(step)} to ${it.name}" }
+            service?.let { stringResource(goesTo(step), it.name) }
         }
     return sent.joinToString().ifEmpty { null }
 }
 
-internal fun leavingNote(leavingData: String): String = "Leaves this device: $leavingData."
+private fun goesTo(step: OnlineStep): StringResource =
+    when (step) {
+        OnlineStep.Reading -> Res.string.image_goes_to
+        OnlineStep.Speech -> Res.string.audio_goes_to
+        OnlineStep.Translation -> Res.string.text_goes_to
+    }
 
 @Composable
 private fun PlaceNote(state: AppState) {
     val leaving = leavingData(state)
     if (leaving == null) {
-        SmallText(STAYS_NOTE)
+        SmallText(stringResource(Res.string.all_stays_note))
     } else {
-        HintCard(leavingNote(leaving))
+        HintCard(stringResource(Res.string.leaves_device_note, leaving))
     }
 }

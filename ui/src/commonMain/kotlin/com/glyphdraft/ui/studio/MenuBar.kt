@@ -44,6 +44,12 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.menu_state_checked
+import com.glyphdraft.ui.resources.menu_state_closed
+import com.glyphdraft.ui.resources.menu_state_open
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
 private val MenuMinWidth = 280.dp
 private val RowMinHeight = 32.dp
@@ -55,7 +61,7 @@ private const val DISABLED_ALPHA = 0.42f
 
 /** One line of a menu. The [shortcut] does the same. */
 internal class MenuItem(
-    val label: String,
+    val label: StringResource,
     val enabled: Boolean,
     val shortcut: Shortcut? = null,
     val checked: Boolean = false,
@@ -63,7 +69,7 @@ internal class MenuItem(
 )
 
 /** A menu of the bar; a line is drawn between its [groups]. */
-internal class Menu(val name: String, val groups: List<List<MenuItem>>) {
+internal class Menu(val name: StringResource, val groups: List<List<MenuItem>>) {
     val items: List<MenuItem> get() = groups.flatten()
 }
 
@@ -158,9 +164,10 @@ private fun MenuHead(menu: Menu, index: Int, state: MenuBarState) {
     }
 
     var height by remember { mutableIntStateOf(0) }
+    val openOrClosed = stringResource(if (open) Res.string.menu_state_open else Res.string.menu_state_closed)
     Box(Modifier.onSizeChanged { height = it.height }) {
         Text(
-            menu.name,
+            stringResource(menu.name),
             style = MaterialTheme.typography.bodyMedium,
             color = if (open || hovered) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
             modifier =
@@ -170,7 +177,7 @@ private fun MenuHead(menu: Menu, index: Int, state: MenuBarState) {
                     .focusProperties { canFocus = false }
                     .hoverable(interactions)
                     .clickable(role = Role.DropdownList) { if (open) state.close() else state.show(index) }
-                    .semantics { stateDescription = if (open) "Open" else "Closed" }
+                    .semantics { stateDescription = openOrClosed }
                     .padding(horizontal = 10.dp, vertical = 5.dp),
         )
         if (open) {
@@ -222,6 +229,7 @@ private fun MenuRow(item: MenuItem, index: Int, state: MenuBarState) {
     val marked = state.marked == index && item.enabled
     val colors = MaterialTheme.colorScheme
     val ink = if (marked) colors.onSecondaryContainer else colors.onSurface
+    val checked = stringResource(Res.string.menu_state_checked)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier =
@@ -233,14 +241,14 @@ private fun MenuRow(item: MenuItem, index: Int, state: MenuBarState) {
                 .clickable(enabled = item.enabled, role = Role.Button) { state.run(item) }
                 .semantics {
                     if (item.checked) {
-                        stateDescription = "Checked"
+                        stateDescription = checked
                     }
                 }.heightIn(min = RowMinHeight)
                 .padding(horizontal = 8.dp)
                 .alpha(if (item.enabled) 1f else DISABLED_ALPHA),
     ) {
         Text(if (item.checked) "✓" else "", color = ink, modifier = Modifier.width(CheckWidth))
-        Text(item.label, color = ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        Text(stringResource(item.label), color = ink, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         Text(
             item.shortcut?.label.orEmpty(),
             color = if (marked) ink else colors.onSurfaceVariant,

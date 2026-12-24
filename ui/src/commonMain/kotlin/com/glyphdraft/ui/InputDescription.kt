@@ -1,14 +1,22 @@
 package com.glyphdraft.ui
 
-import com.glyphdraft.core.ImageInput
-import com.glyphdraft.ui.state.AppState
+import androidx.compose.runtime.Composable
+import com.glyphdraft.core.AudioInput
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.image_file
+import com.glyphdraft.ui.state.Source
+import org.jetbrains.compose.resources.pluralStringResource
 
-/** The name and the size of the file that is read next. */
-internal fun describeInput(state: AppState): String = if (state.takesAudio) describeAudio(state.session.audio?.input) else describe(state.session.image?.input)
-
-private fun describe(image: ImageInput?): String =
-    if (image == null) {
-        "No image chosen yet."
-    } else {
-        "${image.name} (${image.bytes.size} bytes)"
+/** The name and the size of a file. */
+@Composable
+internal fun describe(source: Source): String =
+    when (source) {
+        is Source.Image -> source.input.bytes.size.let { pluralStringResource(Res.plurals.image_file, it, source.name, it) }
+        is Source.Audio -> describe(source.input)
     }
+
+/** "talk.wav (3.2 MB)"; the size is left out where the platform does not tell it. */
+private fun describe(audio: AudioInput): String {
+    val size = audio.sizeBytes ?: return audio.name
+    return "${audio.name} (${megabytes(size)})"
+}

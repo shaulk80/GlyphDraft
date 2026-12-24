@@ -25,14 +25,30 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import com.glyphdraft.ui.BACK_LABEL
-import com.glyphdraft.ui.FORWARD_LABEL
-import com.glyphdraft.ui.PLAY_ITEM
 import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.SoundStep
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.key_left
+import com.glyphdraft.ui.resources.key_right
+import com.glyphdraft.ui.resources.key_space
+import com.glyphdraft.ui.resources.play_or_pause
+import com.glyphdraft.ui.resources.player_back
+import com.glyphdraft.ui.resources.player_forward
+import org.jetbrains.compose.resources.StringResource
 
-/** A key that works while the audio player, or a part of it, has the focus. It [repeats] while it is held, or runs once. */
-internal class PlayerKey(val label: String, val shortcut: Shortcut, private val repeats: Boolean, private val action: (SoundState) -> Unit) {
+/**
+ * A [key] that works while the audio player, or a part of it, has the focus. It [repeats] while it is held, or runs once.
+ * [label] says what it does. These keys have words for their names ([keyName]), so they are in the app's language.
+ */
+internal class PlayerKey(
+    val label: StringResource,
+    val keyName: StringResource,
+    key: Key,
+    private val repeats: Boolean,
+    private val action: (SoundState) -> Unit,
+) {
+    private val shortcut = Shortcut(key)
+
     /** True when the [event] is of this key, so that no button or slider may use it as well. */
     fun run(event: KeyEvent, sound: SoundState): Boolean {
         if (!shortcut.isPressed(event)) {
@@ -50,9 +66,9 @@ internal class PlayerKey(val label: String, val shortcut: Shortcut, private val 
 
 internal val PlayerKeys =
     listOf(
-        PlayerKey(PLAY_ITEM, Shortcut(Key.Spacebar, "Space"), repeats = false) { it.playOrPause() },
-        PlayerKey(BACK_LABEL, Shortcut(Key.DirectionLeft, "Left"), repeats = true) { it.moveBy(-SoundStep) },
-        PlayerKey(FORWARD_LABEL, Shortcut(Key.DirectionRight, "Right"), repeats = true) { it.moveBy(SoundStep) },
+        PlayerKey(Res.string.play_or_pause, Res.string.key_space, Key.Spacebar, repeats = false) { it.playOrPause() },
+        PlayerKey(Res.string.player_back, Res.string.key_left, Key.DirectionLeft, repeats = true) { it.moveBy(-SoundStep) },
+        PlayerKey(Res.string.player_forward, Res.string.key_right, Key.DirectionRight, repeats = true) { it.moveBy(SoundStep) },
     )
 
 /**

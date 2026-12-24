@@ -21,10 +21,11 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
-
-internal const val SHORTCUTS_ITEM = "Key shortcuts"
-internal const val CLOSE_LABEL = "Close"
-internal const val PLAYER_KEYS_TITLE = "While the audio player has the focus"
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.close
+import com.glyphdraft.ui.resources.shortcuts_player_title
+import com.glyphdraft.ui.resources.shortcuts_title
+import org.jetbrains.compose.resources.stringResource
 
 /** Who takes the keys of a menu item. */
 internal enum class KeyOwner {
@@ -39,12 +40,13 @@ internal enum class KeyOwner {
 }
 
 /**
- * The keys that do the same as a menu item. [keyName] is the [key] as the user reads it; [otherKeys] do the same without
- * being shown. [shift] is null when it does not matter whether it is held.
+ * The keys that do the same as a menu item. [keyName] is what stands on the [key], the same in every language of the app;
+ * it is empty where the [label] is not shown. [otherKeys] do the same without being shown. [shift] is null when it does
+ * not matter whether it is held.
  */
 internal class Shortcut(
     private val key: Key,
-    keyName: String,
+    keyName: String = "",
     private val ctrl: Boolean = false,
     private val shift: Boolean? = false,
     alt: Boolean = false,
@@ -84,19 +86,19 @@ internal fun MenuBarState.runShortcut(event: KeyEvent, menus: List<Menu>): Boole
 internal fun ShortcutsDialog(menus: List<Menu>, onClose: () -> Unit) {
     AlertDialog(
         onDismissRequest = onClose,
-        title = { Text(SHORTCUTS_ITEM) },
+        title = { Text(stringResource(Res.string.shortcuts_title)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (item in menus.flatMap { it.items }) {
-                    item.shortcut?.let { ShortcutRow(item.label, it.label) }
+                    item.shortcut?.let { ShortcutRow(stringResource(item.label), it.label) }
                 }
-                Text(PLAYER_KEYS_TITLE, style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(Res.string.shortcuts_player_title), style = MaterialTheme.typography.titleSmall)
                 for (key in PlayerKeys) {
-                    ShortcutRow(key.label, key.shortcut.label)
+                    ShortcutRow(stringResource(key.label), stringResource(key.keyName))
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onClose) { Text(CLOSE_LABEL) } },
+        confirmButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.close)) } },
     )
 }
 
