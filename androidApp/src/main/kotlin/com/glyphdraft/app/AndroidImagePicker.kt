@@ -3,10 +3,12 @@ package com.glyphdraft.app
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.ResultBridge
+import com.glyphdraft.core.detail
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -40,17 +42,17 @@ class AndroidImagePicker(
             val name = details.name
             val size = details.size
             if (size != null && size > ImageInput.MAX_BYTES) {
-                return Outcome.Failure(ImageInput.tooLargeMessage(name, size))
+                return Outcome.Failure(FileProblem.TooLarge(name, size))
             }
 
             val stream = contentResolver.openInputStream(uri)
             if (stream == null) {
-                return Outcome.Failure("Cannot open $name.")
+                return Outcome.Failure(FileProblem.NotOpened(name))
             }
 
             val bytes = stream.use { readLimited(it) }
             if (bytes == null) {
-                return Outcome.Failure(ImageInput.tooLargeMessage(name, ImageInput.MAX_BYTES + 1))
+                return Outcome.Failure(FileProblem.TooLarge(name, ImageInput.MAX_BYTES + 1))
             }
 
             return Outcome.Success(ImageInput(name, bytes))
@@ -63,7 +65,7 @@ class AndroidImagePicker(
 
     private fun failed(uri: Uri, cause: Exception): Outcome.Failure {
         Log.e(TAG, "Cannot read image $uri", cause)
-        return Outcome.Failure("Cannot read the image: ${cause.message}", cause)
+        return Outcome.Failure(FileProblem.Unreadable(name = null, cause.detail), cause)
     }
 
     /** Reads the whole stream, or returns null as soon as it is larger than the limit (the size may be unknown up front). */

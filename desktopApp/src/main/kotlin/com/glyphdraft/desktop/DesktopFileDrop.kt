@@ -3,7 +3,9 @@ package com.glyphdraft.desktop
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.draganddrop.DragAndDropEvent
 import androidx.compose.ui.draganddrop.awtTransferable
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.core.map
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.ui.FileDropHost
@@ -16,8 +18,6 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Path
 import kotlin.io.path.extension
-
-internal const val ONE_FILE_MESSAGE = "Drop one file at a time."
 
 /** Opens a file that was dragged from the file manager, with the same checks as a chosen one. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -53,22 +53,23 @@ class DesktopFileDrop(
 
     private fun failed(cause: Exception): Outcome.Failure {
         log.error("Cannot take the dropped file", cause)
-        return Outcome.Failure("Cannot take the dropped file: ${cause.message}", cause)
+        return Outcome.Failure(FileProblem.DropFailed(cause.detail), cause)
     }
 
     /** The kind of input follows from the name of the file, as in the file dialogs. */
     internal suspend fun open(files: List<Path>): Outcome<Source> {
-        val file = files.singleOrNull() ?: return Outcome.Failure(ONE_FILE_MESSAGE)
+        val file = files.singleOrNull() ?: return Outcome.Failure(FileProblem.NotOneDropped)
         return when (file.extension.lowercase()) {
             in DesktopImagePicker.IMAGE_EXTENSIONS -> images.open(file).map { Source.Image(it) }
             in DesktopAudioPicker.AUDIO_EXTENSIONS -> audio.open(file).map { Source.Audio(it) }
-            else -> Outcome.Failure(unknownKindMessage(file))
+            else -> Outcome.Failure(unknownKind(file))
         }
     }
 }
 
-internal fun unknownKindMessage(file: Path): String {
-    val images = DesktopImagePicker.IMAGE_EXTENSIONS.joinToString()
-    val audio = DesktopAudioPicker.AUDIO_EXTENSIONS.joinToString()
-    return "Cannot open ${file.fileName}. GlyphDraft takes images ($images) and audio ($audio)."
-}
+private fun unknownKind(file: Path): FileProblem =
+    FileProblem.UnknownKind(
+        file.fileName.toString(),
+        images = DesktopImagePicker.IMAGE_EXTENSIONS.toList(),
+        audio = DesktopAudioPicker.AUDIO_EXTENSIONS.toList(),
+    )

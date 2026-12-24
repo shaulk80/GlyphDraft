@@ -1,6 +1,8 @@
 package com.glyphdraft.desktop
 
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
@@ -39,7 +41,7 @@ class FileKitFileChooser(
     private val log: FileLog,
 ) : FileChooser {
     override suspend fun chooseToOpen(title: String, extensions: Set<String>): Outcome<Path?> =
-        show("Cannot open the file dialog") {
+        show {
             FileKit.openFilePicker(
                 type = FileKitType.File(extensions),
                 directory = startFolder(),
@@ -48,7 +50,7 @@ class FileKitFileChooser(
         }
 
     override suspend fun chooseToSave(title: String, suggestedName: String): Outcome<Path?> =
-        show("Cannot open the save dialog") {
+        show {
             FileKit.openFileSaver(
                 suggestedName = suggestedName.substringBeforeLast('.'),
                 defaultExtension = suggestedName.substringAfterLast('.', "txt"),
@@ -57,7 +59,7 @@ class FileKitFileChooser(
             )
         }
 
-    internal suspend fun show(failureMessage: String, dialog: suspend () -> PlatformFile?): Outcome<Path?> {
+    internal suspend fun show(dialog: suspend () -> PlatformFile?): Outcome<Path?> {
         try {
             val chosen = dialog()
             val path = chosen?.file?.toPath()
@@ -69,13 +71,9 @@ class FileKitFileChooser(
                 return Outcome.Success(null)
             }
 
-            return failed(failureMessage, e)
+            log.error("Cannot open the file dialog", e)
+            return Outcome.Failure(FileProblem.DialogFailed(e.detail), e)
         }
-    }
-
-    private fun failed(message: String, cause: Exception): Outcome.Failure {
-        log.error(message, cause)
-        return Outcome.Failure("$message: ${cause.message}", cause)
     }
 
     private fun rememberFolderOf(path: Path?) {

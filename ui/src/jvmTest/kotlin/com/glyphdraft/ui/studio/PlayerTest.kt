@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import com.glyphdraft.core.Problem
 import com.glyphdraft.ui.AUDIO_CHOICE
 import com.glyphdraft.ui.BACK_LABEL
 import com.glyphdraft.ui.FORWARD_LABEL
@@ -205,7 +206,7 @@ internal class PlayerTest : StudioTest() {
         runComposeUiTest {
             openTalk()
             waitForText("2:05")
-            player.state.update { it.copy(problem = "No sound output.") }
+            player.state.update { it.copy(problem = Problem.Other("No sound output.")) }
             waitForText("No sound output.")
             onNodeWithContentDescription(PLAY_LABEL).performClick()
             waitForButton(PAUSE_LABEL)

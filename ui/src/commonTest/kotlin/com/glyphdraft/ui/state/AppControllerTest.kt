@@ -8,6 +8,7 @@ import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
@@ -32,6 +33,12 @@ import kotlin.test.assertNull
 
 internal val photo = ImageInput("photo.png", byteArrayOf(1))
 internal val sample = RecognitionResult("hello", Language.English, detected = true)
+
+/** The notice of a failure that has a [problem]. */
+internal fun failed(problem: Problem): Notice = Notice(Message.Failed(problem))
+
+/** The notice of a failure that has no words of its own, as the fakes give it. */
+internal fun failed(message: String): Notice = failed(Problem.Other(message))
 
 internal class FakePicker(var outcome: Outcome<ImageInput?> = Outcome.Success(photo)) : ImagePicker {
     var calls = 0
@@ -162,7 +169,7 @@ class AppControllerTest {
             controller.pickImage()
             advanceUntilIdle()
 
-            assertEquals(Notice("cannot read", isError = true), controller.state.value.notice)
+            assertEquals(failed("cannot read"), controller.state.value.notice)
             assertNull(controller.state.value.session.image?.input)
             assertEquals(Activity.Idle, controller.state.value.activity)
         }
@@ -176,7 +183,7 @@ class AppControllerTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(Notice("no engine", isError = true), controller.state.value.notice)
+            assertEquals(failed("no engine"), controller.state.value.notice)
             assertEquals(Screen.Home, controller.state.value.screen)
             assertEquals(Activity.Idle, controller.state.value.activity)
         }
@@ -239,9 +246,9 @@ class AppControllerTest {
         runTest {
             val cases: List<Pair<Outcome<Boolean>, Notice?>> =
                 listOf(
-                    Outcome.Success(true) to Notice("Saved.", isError = false),
+                    Outcome.Success(true) to Notice(Message.Saved),
                     Outcome.Success(false) to null,
-                    Outcome.Failure("disk full") to Notice("disk full", isError = true),
+                    Outcome.Failure("disk full") to failed("disk full"),
                 )
 
             for ((saveOutcome, expectedNotice) in cases) {
@@ -411,7 +418,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             assertEquals(ThemeMode.Dark, controller.state.value.settings.theme)
-            assertEquals(Notice("disk full", isError = true), controller.state.value.notice)
+            assertEquals(failed("disk full"), controller.state.value.notice)
         }
 
     @Test
@@ -548,7 +555,7 @@ class AppControllerTest {
             advanceUntilIdle()
 
             val failed = controller.state.value
-            assertEquals("No network.", failed.installPrompt?.error)
+            assertEquals(Problem.Other("No network."), failed.installPrompt?.error)
             assertEquals(false, failed.installPrompt?.running)
             assertEquals(Activity.Idle, failed.activity)
             assertEquals(emptySet(), failed.installedPackIds)

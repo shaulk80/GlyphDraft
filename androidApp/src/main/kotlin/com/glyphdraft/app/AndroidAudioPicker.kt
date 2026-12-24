@@ -7,6 +7,7 @@ import android.util.Log
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.ResultBridge
 import com.glyphdraft.engine.speech.channelAudioContent
@@ -43,28 +44,28 @@ class AndroidAudioPicker(
             val details = contentResolver.detailsOf(uri, DEFAULT_NAME)
             Outcome.Success(AudioInput(details.name, details.size) { open(uri, details.name) })
         } catch (e: SecurityException) {
-            failed("This app is not allowed to read the chosen file.", e)
+            failed(FileProblem.NotAllowed(name = null), e)
         }
 
     private fun open(uri: Uri, name: String): Outcome<AudioContent> =
         try {
             val descriptor = contentResolver.openFileDescriptor(uri, "r")
             if (descriptor == null) {
-                Outcome.Failure("Cannot open $name.")
+                Outcome.Failure(FileProblem.NotOpened(name))
             } else {
                 // A provider that hands out a pipe instead of a file cannot be read by position: the first read says so.
                 val stream = ParcelFileDescriptor.AutoCloseInputStream(descriptor)
                 Outcome.Success(channelAudioContent(name, stream.channel, stream))
             }
         } catch (e: IOException) {
-            failed("Cannot open $name.", e)
+            failed(FileProblem.NotOpened(name), e)
         } catch (e: SecurityException) {
-            failed("This app is not allowed to open $name.", e)
+            failed(FileProblem.NotAllowed(name), e)
         }
 
-    private fun failed(message: String, cause: Exception): Outcome.Failure {
-        Log.e(TAG, message, cause)
-        return Outcome.Failure(message, cause)
+    private fun failed(problem: FileProblem, cause: Exception): Outcome.Failure {
+        Log.e(TAG, problem.toString(), cause)
+        return Outcome.Failure(problem, cause)
     }
 
     private companion object {

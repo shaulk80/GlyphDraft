@@ -161,7 +161,7 @@ fun NoticeBanner(notice: Notice, onDismiss: () -> Unit, onUndo: () -> Unit, modi
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween,
         ) {
-            Text(notice.text, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+            Text(textOf(notice.message), modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             if (notice.undoable) {
                 TextButton(onClick = onUndo) { Text(stringResource(Res.string.undo)) }
             }

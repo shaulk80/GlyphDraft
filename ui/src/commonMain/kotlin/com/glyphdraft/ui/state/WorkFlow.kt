@@ -5,6 +5,7 @@ import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -55,12 +56,12 @@ internal class WorkFlow(
     suspend fun translate(text: SessionText, target: Language) {
         val from = languageOf(text)
         if (from == null) {
-            state.showNotice(UNKNOWN_LANGUAGE, isError = true)
+            state.showProblem(TranslationProblem.LanguageUnclear)
             return
         }
 
         if (from == target) {
-            state.showNotice("The text is already in ${target.displayName}.", isError = false)
+            state.showNotice(Message.AlreadyIn(target))
             return
         }
 
@@ -71,9 +72,7 @@ internal class WorkFlow(
 
         val missing = installFlow.packsNeededForTranslation(from, target)
         when {
-            missing == null ->
-                state.showNotice("There is no translation from ${from.displayName} to ${target.displayName}.", isError = true)
-
+            missing == null -> state.showProblem(TranslationProblem.NoRoute(from, target))
             missing.isNotEmpty() -> installFlow.offer(missing, AfterInstall.Translate)
             else -> runTranslation(text, from, target)
         }
@@ -104,7 +103,7 @@ internal class WorkFlow(
         state.update { it.working(Activity.Translating) }
         when (val outcome = translator.translate(text.working, from, target)) {
             is Outcome.Success -> state.update { it.copy(session = it.session.withTranslation(outcome.value, text)) }
-            is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
+            is Outcome.Failure -> state.showProblem(outcome.problem)
         }
     }
 
@@ -126,7 +125,7 @@ internal class WorkFlow(
         val reader = current.nextReader
         when (val outcome = engine.recognize(image.input, current.language, current.settings.correctMistakes)) {
             is Outcome.Success -> accept(ReadText(image, outcome.value, readBy = reader))
-            is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
+            is Outcome.Failure -> state.showProblem(outcome.problem)
         }
     }
 
@@ -141,14 +140,14 @@ internal class WorkFlow(
         val recognizer = state.value.chosenRecognizer
         when (val outcome = flow.recognize(audio.input)) {
             is Outcome.Success -> heard(ReadText(audio, outcome.value, heardBy = recognizer))
-            is Outcome.Failure -> state.showNotice(outcome.message, isError = true)
+            is Outcome.Failure -> state.showProblem(outcome.problem)
         }
     }
 
     /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
     private suspend fun heard(text: ReadText) {
         if (text.result.text.isBlank()) {
-            state.showNotice("No speech was heard in ${text.source.name}.", isError = false)
+            state.showNotice(Message.NoSpeechIn(text.source.name))
             return
         }
 
@@ -170,9 +169,5 @@ internal class WorkFlow(
         if (state.value.translatesAfter && target != null && !doubted) {
             translate(text, target)
         }
-    }
-
-    private companion object {
-        const val UNKNOWN_LANGUAGE = "The language of the text is not clear. Choose it, then translate again."
     }
 }

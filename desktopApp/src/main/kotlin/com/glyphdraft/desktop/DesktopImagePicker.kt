@@ -1,8 +1,10 @@
 package com.glyphdraft.desktop
 
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -40,13 +42,13 @@ class DesktopImagePicker(
         try {
             val size = Files.size(path)
             if (size > ImageInput.MAX_BYTES) {
-                return Outcome.Failure(ImageInput.tooLargeMessage(path.fileName.toString(), size))
+                return Outcome.Failure(FileProblem.TooLarge(path.fileName.toString(), size))
             }
 
             return Outcome.Success(ImageInput(path.fileName.toString(), Files.readAllBytes(path)))
         } catch (e: IOException) {
             log.error("Cannot read image $path", e)
-            return Outcome.Failure("Cannot read ${path.fileName}: ${e.message}", e)
+            return Outcome.Failure(FileProblem.Unreadable(path.fileName.toString(), e.detail), e)
         }
     }
 

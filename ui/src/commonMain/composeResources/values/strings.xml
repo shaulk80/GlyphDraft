@@ -345,4 +345,56 @@
     <string name="camera_no_access">GlyphDraft has no access to the camera. Allow it below; if Android does not ask, turn the camera on under Permissions in the app settings.</string>
     <string name="camera_allow">Allow camera</string>
     <string name="camera_app_settings">Open app settings</string>
+
+    <!-- What the app tells after a step. %1$s is a file, a language, a model or a service, as the sentence says. -->
+    <string name="notice_copied">Copied to the clipboard.</string>
+    <string name="notice_saved">Saved.</string>
+    <string name="notice_edits_undone">Your changes are undone.</string>
+    <string name="notice_cleared">Text and translation are cleared.</string>
+    <string name="notice_no_speech">No speech was heard in %1$s.</string>
+    <!-- "Translate into" is translate_into. -->
+    <string name="notice_target_needed">Choose a language under "Translate into", then translate again.</string>
+    <string name="notice_already_in">The text is already in %1$s.</string>
+    <string name="notice_not_sent">Nothing was sent, so the text was not translated.</string>
+    <string name="notice_model_removed">Removed %1$s.</string>
+    <string name="notice_key_saved">API key saved.</string>
+    <string name="notice_key_removed">API key removed.</string>
+    <string name="notice_key_needed">Reading online needs your own key for %1$s. Enter it below, then go back and read again.</string>
+    <string name="notice_key_enter_again">The stored key of %1$s cannot be read. Enter it again, then go back and read again.</string>
+    <string name="notice_choose_file_again">The system closed the app in the background. Choose %1$s again to work on with it.</string>
+
+    <!-- What went wrong. A text that ends without a full stop ends with what the system said, in its own words. -->
+    <!-- A text that is not the app's own, or that it has in English only. -->
+    <string name="problem_as_told">%1$s</string>
+    <string name="problem_screen_not_ready">The screen is not ready; try again in a moment.</string>
+    <!-- %1$s is a short name such as "openai". -->
+    <string name="problem_unknown_service">The online service "%1$s" is not part of this version.</string>
+    <string name="problem_clipboard">The clipboard could not be read. Try again.</string>
+    <string name="problem_no_route">There is no translation from %1$s to %2$s.</string>
+    <string name="problem_language_unclear">The language of the text is not clear. Choose it, then translate again.</string>
+
+    <!-- Files. %1$s is the name of the file, and in the texts with "chosen" in their name, which do not know it, what the system said. -->
+    <string name="problem_file_too_large">The file %1$s is too large (%2$d MB; the limit is %3$d MB).</string>
+    <string name="problem_file_missing">Cannot read %1$s: there is no such file.</string>
+    <string name="problem_file_unreadable">Cannot read %1$s: %2$s</string>
+    <string name="problem_file_chosen_unreadable">Cannot read the chosen file: %1$s</string>
+    <string name="problem_file_not_opened">Cannot open %1$s.</string>
+    <string name="problem_file_not_allowed">This app is not allowed to open %1$s.</string>
+    <string name="problem_file_chosen_not_allowed">This app is not allowed to read the chosen file.</string>
+    <string name="problem_file_not_saved">Cannot save %1$s: %2$s</string>
+    <string name="problem_file_chosen_not_saved">Cannot save the file: %1$s</string>
+    <string name="problem_file_not_writable">Cannot open the file for writing.</string>
+    <!-- %2$s and %3$s are lists such as "png, jpg". -->
+    <string name="problem_file_unknown_kind">Cannot open %1$s. GlyphDraft takes images (%2$s) and audio (%3$s).</string>
+    <string name="problem_file_drop_one">Drop one file at a time.</string>
+    <string name="problem_file_drop">Cannot take the dropped file: %1$s</string>
+    <string name="problem_file_dialog">Cannot open the file dialog: %1$s</string>
+    <string name="problem_file_no_app_to_open">This device has no app that can open the file picker.</string>
+    <string name="problem_file_no_app_to_save">This device has no app that can open the file saver.</string>
+    <string name="problem_file_choose_again">The file has to be chosen again.</string>
+
+    <!-- The camera. -->
+    <string name="problem_camera_not_started">The camera could not be started.</string>
+    <string name="problem_camera_none">This device has no camera that can be used.</string>
+    <string name="problem_camera_no_photo">The photo could not be taken. Try again.</string>
 </resources>

@@ -189,7 +189,7 @@ class JvmAudioPlayer internal constructor(
 
     private fun report(failure: Outcome.Failure) {
         log("cannot play ${state.value.audio?.name}: ${failure.message}", failure.cause)
-        mutableState.update { it.copy(isPlaying = false, problem = failure.message) }
+        mutableState.update { it.copy(isPlaying = false, problem = failure.problem) }
     }
 
     private companion object {

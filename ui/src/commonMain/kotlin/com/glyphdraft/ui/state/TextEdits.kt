@@ -43,7 +43,7 @@ class TextEdits internal constructor(
             if (current.session.read?.isEdited != true) {
                 current
             } else {
-                current.replacedBy(current.session.remembering().withoutEdits(), "Your changes are undone.")
+                current.replacedBy(current.session.remembering().withoutEdits(), Message.EditsUndone)
             }
         }
     }
@@ -54,7 +54,7 @@ class TextEdits internal constructor(
             if (current.session.text == null && current.session.translated == null) {
                 current
             } else {
-                current.replacedBy(current.session.remembering().cleared(), "Text and translation are cleared.")
+                current.replacedBy(current.session.remembering().cleared(), Message.Cleared)
             }
         }
     }
@@ -69,8 +69,8 @@ class TextEdits internal constructor(
         step { if (it.canRedo) it.copy(session = it.session.redone(), notice = null) else it }
     }
 
-    private fun AppState.replacedBy(after: WorkSession, message: String): AppState =
-        copy(session = after, notice = Notice(message, isError = false, undoable = true))
+    private fun AppState.replacedBy(after: WorkSession, message: Message): AppState =
+        copy(session = after, notice = Notice(message, undoable = true))
 
     private fun step(edit: (AppState) -> AppState) {
         typedAt = null

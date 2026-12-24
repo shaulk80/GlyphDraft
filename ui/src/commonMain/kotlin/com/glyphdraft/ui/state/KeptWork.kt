@@ -1,6 +1,7 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
@@ -46,10 +47,6 @@ private const val TRANSLATOR = "translation.service"
 private const val TRANSLATION_MODELS = "translation.models"
 
 private const val SEPARATOR = "\n"
-
-private const val GONE = "The file has to be chosen again."
-
-internal fun chooseAgainNotice(fileName: String): String = "The system closed the app in the background. Choose $fileName again to work on with it."
 
 /** The work of this moment, to be given to the next [AppController] as its kept work. */
 fun AppState.workToKeep(): Map<String, String> =
@@ -130,7 +127,7 @@ internal fun AppState.withKeptWork(kept: Map<String, String>): AppState {
         target = languageOf(kept[TARGET]),
         // The file is gone from the first tab, which would look as if all was lost.
         tab = if (tab == WorkTab.Source && text != null) WorkTab.Text else tab,
-        notice = kept[FILE]?.let { Notice(chooseAgainNotice(it), isError = false) },
+        notice = kept[FILE]?.let { Notice(Message.FileToChooseAgain(it)) },
     )
 }
 
@@ -182,7 +179,7 @@ private fun keptCorrection(kept: Map<String, String>): Outcome<PageText>? {
 /** Says only what the text came from. It is never read again: the session has no file until the user chooses one. */
 private fun goneSource(name: String, spoken: Boolean): Source =
     if (spoken) {
-        Source.Audio(AudioInput(name, sizeBytes = null) { Outcome.Failure(GONE) })
+        Source.Audio(AudioInput(name, sizeBytes = null) { Outcome.Failure(FileProblem.ToChooseAgain) })
     } else {
         Source.Image(ImageInput(name, ByteArray(0)))
     }

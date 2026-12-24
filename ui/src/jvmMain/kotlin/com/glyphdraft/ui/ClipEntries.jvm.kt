@@ -4,6 +4,7 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.asAwtTransferable
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.StringSelection
 import java.awt.datatransfer.UnsupportedFlavorException
@@ -23,8 +24,8 @@ internal actual fun ClipEntry.plainText(): Outcome<String?> {
         val text = content.getTransferData(DataFlavor.stringFlavor) as? String
         Outcome.Success(text?.replace("\r\n", "\n"))
     } catch (e: UnsupportedFlavorException) {
-        Outcome.Failure(CLIPBOARD_FAILED, e)
+        Outcome.Failure(Problem.ClipboardUnreadable, e)
     } catch (e: IOException) {
-        Outcome.Failure(CLIPBOARD_FAILED, e)
+        Outcome.Failure(Problem.ClipboardUnreadable, e)
     }
 }

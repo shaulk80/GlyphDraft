@@ -3,6 +3,7 @@ package com.glyphdraft.engine.playback
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PlayerState
+import com.glyphdraft.core.Problem
 import com.glyphdraft.engine.speech.AudioBytes
 import com.glyphdraft.engine.speech.wavOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -183,7 +184,7 @@ class JvmAudioPlayerTest {
             runCurrent()
 
             val state = player.state.value
-            assertContains(assertNotNull(state.problem), "\"notes.wav\" is not an audio file")
+            assertContains(assertNotNull(state.problem).toString(), "\"notes.wav\" is not an audio file")
             assertFalse(state.isReady || state.isPlaying)
             assertEquals(1, logged.size)
             player.close()
@@ -199,7 +200,7 @@ class JvmAudioPlayerTest {
             player.play()
             runCurrent()
             val refused = player.state.value
-            assertEquals("No sound here.", refused.problem)
+            assertEquals(Problem.Other("No sound here."), refused.problem)
             assertTrue(refused.isReady && !refused.isPlaying)
             assertEquals(4.seconds, refused.position)
 

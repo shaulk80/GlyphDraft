@@ -30,7 +30,7 @@ class FileKitFileChooserTest {
                 )
 
             for ((failure, check) in cases) {
-                check(chooser.show("Cannot open the file dialog") { throw failure })
+                check(chooser.show { throw failure })
             }
         }
 }

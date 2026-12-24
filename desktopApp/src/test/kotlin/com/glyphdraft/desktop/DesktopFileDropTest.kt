@@ -1,8 +1,11 @@
 package com.glyphdraft.desktop
 
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.ui.state.Source
+import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.awt.datatransfer.DataFlavor
@@ -57,20 +60,20 @@ class DesktopFileDropTest {
     fun whatCannotBeOpenedIsToldToTheUser() {
         val notes = fileNamed("notes.pdf")
         val folder = Files.createDirectory(dir.resolve("folder.png"))
-        // the dropped files, the start of the message
+        // the dropped files, whether the problem is the right one
         val cases =
-            listOf(
-                listOf(notes) to unknownKindMessage(notes),
-                listOf(fileNamed("a.png"), fileNamed("b.png")) to ONE_FILE_MESSAGE,
-                emptyList<Path>() to ONE_FILE_MESSAGE,
-                listOf(folder) to "Cannot read folder.png",
-                listOf(dir.resolve("gone.wav")) to "Cannot read gone.wav",
+            listOf<Pair<List<Path>, (Problem) -> Boolean>>(
+                listOf(notes) to { it is FileProblem.UnknownKind && it.name == "notes.pdf" && "png" in it.images && "mp3" in it.audio },
+                listOf(fileNamed("a.png"), fileNamed("b.png")) to { it == FileProblem.NotOneDropped },
+                emptyList<Path>() to { it == FileProblem.NotOneDropped },
+                listOf(folder) to { it is FileProblem.Unreadable && it.name == "folder.png" },
+                listOf(dir.resolve("gone.wav")) to { it == FileProblem.Missing("gone.wav") },
             )
 
-        for ((files, message) in cases) {
+        for ((files, isExpected) in cases) {
             val failure = assertIs<Outcome.Failure>(dropped(*files.toTypedArray()), "$files")
 
-            assertEquals(message, failure.message.take(message.length), "$files")
+            assertTrue(isExpected(failure.problem), "$files: ${failure.problem}")
         }
     }
 

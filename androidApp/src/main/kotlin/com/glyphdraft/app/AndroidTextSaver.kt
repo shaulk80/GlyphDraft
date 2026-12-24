@@ -3,9 +3,11 @@ package com.glyphdraft.app
 import android.content.ContentResolver
 import android.net.Uri
 import android.util.Log
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.ResultBridge
 import com.glyphdraft.core.TextSaver
+import com.glyphdraft.core.detail
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -35,7 +37,7 @@ class AndroidTextSaver(
         try {
             val stream = contentResolver.openOutputStream(uri, "wt")
             if (stream == null) {
-                return Outcome.Failure("Cannot open the file for writing.")
+                return Outcome.Failure(FileProblem.NotWritable)
             }
 
             stream.use { it.write(text.toByteArray(Charsets.UTF_8)) }
@@ -49,7 +51,7 @@ class AndroidTextSaver(
 
     private fun failed(uri: Uri, cause: Exception): Outcome.Failure {
         Log.e(TAG, "Cannot write $uri", cause)
-        return Outcome.Failure("Cannot save the file: ${cause.message}", cause)
+        return Outcome.Failure(FileProblem.NotSaved(name = null, cause.detail), cause)
     }
 
     private companion object {

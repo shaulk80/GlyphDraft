@@ -132,7 +132,7 @@ class AppControllerAudioTest {
             val cases: List<Pair<Outcome<AudioInput?>, Notice?>> =
                 listOf(
                     Outcome.Success(null) to null,
-                    Outcome.Failure("cannot read") to Notice("cannot read", isError = true),
+                    Outcome.Failure("cannot read") to failed("cannot read"),
                 )
 
             for ((outcome, notice) in cases) {
@@ -301,8 +301,8 @@ class AppControllerAudioTest {
         runTest {
             val cases: List<Pair<Outcome<RecognitionResult>, Notice>> =
                 listOf(
-                    Outcome.Success(heard.copy(text = "")) to Notice("No speech was heard in talk.m4a.", isError = false),
-                    Outcome.Failure("damaged file") to Notice("damaged file", isError = true),
+                    Outcome.Success(heard.copy(text = "")) to Notice(Message.NoSpeechIn("talk.m4a")),
+                    Outcome.Failure("damaged file") to failed("damaged file"),
                 )
 
             for ((outcome, notice) in cases) {
@@ -405,7 +405,7 @@ class AppControllerAudioTest {
             assertEquals(false, state.isInstalled(smallSpeech))
             assertEquals(true, state.isInstalled(baseSpeech))
             assertNull(state.settings.speechModel)
-            assertEquals(Notice("Removed Speech (more accurate).", isError = false), state.notice)
+            assertEquals(Notice(Message.PackRemoved(smallSpeech)), state.notice)
         }
 
     @Test
@@ -421,7 +421,7 @@ class AppControllerAudioTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(Notice("Model files could not be removed: locked", isError = true), state.notice)
+            assertEquals(failed("Model files could not be removed: locked"), state.notice)
             assertEquals(smallSpeech.id, state.settings.speechModel)
             assertEquals(Activity.Idle, state.activity)
         }

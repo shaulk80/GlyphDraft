@@ -2,6 +2,7 @@ package com.glyphdraft.desktop
 
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.log.FileLog
@@ -37,7 +38,7 @@ class DesktopAudioPicker(
     private fun inputAt(path: Path): Outcome<AudioInput> {
         if (!Files.isRegularFile(path)) {
             log.info("Not a file: $path")
-            return Outcome.Failure("Cannot read ${path.fileName}: there is no such file.")
+            return Outcome.Failure(FileProblem.Missing(path.fileName.toString()))
         }
 
         return Outcome.Success(fileAudioInput(path.toFile()))

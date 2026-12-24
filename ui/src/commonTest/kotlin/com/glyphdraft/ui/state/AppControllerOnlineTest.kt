@@ -176,7 +176,7 @@ class AppControllerOnlineTest {
             controller.recognize()
             advanceUntilIdle()
 
-            assertEquals(Notice("The key is not accepted.", isError = true), controller.state.value.notice)
+            assertEquals(failed("The key is not accepted."), controller.state.value.notice)
             assertEquals(0, onDevice.calls)
         }
 
@@ -229,7 +229,7 @@ class AppControllerOnlineTest {
 
             assertEquals(Outcome.Success("secret-key"), keys.load(reader.id))
             assertEquals(KeyStatus.Stored, controller.state.value.keys[reader.id])
-            assertEquals(Notice("API key saved.", isError = false), controller.state.value.notice)
+            assertEquals(Notice(Message.KeySaved), controller.state.value.notice)
             assertEquals(false, controller.state.value.toString().contains("secret-key"))
             assertEquals(1, cleared)
 
@@ -253,13 +253,13 @@ class AppControllerOnlineTest {
             controller.saveApiKey(reader.id, "secret-key") { cleared++ }
             advanceUntilIdle()
 
-            assertEquals(Notice("Cannot save the API key.", isError = true), controller.state.value.notice)
+            assertEquals(failed("Cannot save the API key."), controller.state.value.notice)
             assertEquals(0, cleared)
 
             controller.removeApiKey(reader.id)
             advanceUntilIdle()
 
-            assertEquals(Notice("Cannot remove the API key.", isError = true), controller.state.value.notice)
+            assertEquals(failed("Cannot remove the API key."), controller.state.value.notice)
             assertEquals(KeyStatus.Unreadable, controller.state.value.keys[reader.id])
         }
 

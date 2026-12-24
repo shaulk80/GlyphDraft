@@ -12,6 +12,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -301,8 +302,8 @@ class AppControllerEditsTest {
             // detected language, the text, the notice
             val cases =
                 listOf(
-                    Triple(null, "ok", Notice("The language of the text is not clear. Choose it, then translate again.", isError = true)),
-                    Triple(Language.German, "hallo", Notice("The text is already in German.", isError = false)),
+                    Triple(null, "ok", failed(TranslationProblem.LanguageUnclear)),
+                    Triple(Language.German, "hallo", Notice(Message.AlreadyIn(Language.German))),
                     Triple(Language.English, "  ", null),
                 )
 

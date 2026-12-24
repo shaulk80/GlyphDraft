@@ -172,7 +172,7 @@ class AppControllerOnlineSpeechTest {
             advanceUntilIdle()
 
             val state = controller.state.value
-            assertEquals(Notice("Enter your key.", isError = true), state.notice)
+            assertEquals(failed("Enter your key."), state.notice)
             assertNull(state.session.result)
             assertEquals(0, onDevice.calls)
         }

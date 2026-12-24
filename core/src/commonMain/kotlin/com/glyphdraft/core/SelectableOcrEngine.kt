@@ -13,7 +13,7 @@ class SelectableOcrEngine(
 ) : OcrEngine {
     override suspend fun recognize(image: ImageInput, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         val chosen = choice() ?: return onDevice.recognize(image, languageHint, correct)
-        val engines = online[chosen.service] ?: return Outcome.Failure("The online reader \"${chosen.service}\" is not part of this version.")
+        val engines = online[chosen.service] ?: return Outcome.Failure(Problem.UnknownService(chosen.service))
 
         return engines.of(chosen.model).recognize(image, languageHint, correct)
     }

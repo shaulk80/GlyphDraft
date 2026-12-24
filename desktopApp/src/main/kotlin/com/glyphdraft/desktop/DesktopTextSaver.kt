@@ -1,7 +1,9 @@
 package com.glyphdraft.desktop
 
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TextSaver
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -41,7 +43,7 @@ class DesktopTextSaver(
             return Outcome.Success(true)
         } catch (e: IOException) {
             log.error("Cannot write $path", e)
-            return Outcome.Failure("Cannot save ${path.fileName}: ${e.message}", e)
+            return Outcome.Failure(FileProblem.NotSaved(path.fileName.toString(), e.detail), e)
         }
     }
 }

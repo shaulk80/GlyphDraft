@@ -54,13 +54,13 @@ internal fun PlayerPane(audio: AudioInput, sound: SoundState, modifier: Modifier
         verticalArrangement = Arrangement.Center,
     ) {
         if (refusal != null) {
-            Text(refusal, textAlign = TextAlign.Center)
+            Text(textOf(refusal), textAlign = TextAlign.Center)
         } else if (!sound.canPlay(audio)) {
             CircularProgressIndicator()
         } else {
             PlayButtons(sound)
             PositionRow(sound)
-            sound.problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
+            sound.problem?.let { Text(textOf(it), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
         }
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.ui.text.style.ResolvedTextDirection
 import com.glyphdraft.core.Accuracy
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.AudioPicker
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Language
@@ -684,7 +685,7 @@ class ClickThroughTest {
     @Test
     fun pickerErrorIsShownAndCanBeDismissed() =
         runComposeUiTest {
-            picker.outcome = Outcome.Failure("Cannot read scan.png: access denied")
+            picker.outcome = Outcome.Failure(FileProblem.Unreadable("scan.png", "access denied"))
             showApp()
 
             click(CHOOSE_IMAGE_LABEL)

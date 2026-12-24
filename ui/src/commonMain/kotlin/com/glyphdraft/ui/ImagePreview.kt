@@ -62,7 +62,7 @@ internal fun ImagePane(image: ImageInput, preview: PreviewState, modifier: Modif
     Box(modifier.clipToBounds(), contentAlignment = Alignment.Center) {
         when (val picture = preview.pictureOf(image)) {
             null -> CircularProgressIndicator()
-            is Outcome.Failure -> Text(picture.message, textAlign = TextAlign.Center, modifier = Modifier.padding(PreviewMargin))
+            is Outcome.Failure -> Text(textOf(picture.problem), textAlign = TextAlign.Center, modifier = Modifier.padding(PreviewMargin))
             is Outcome.Success -> PlacedPicture(image, picture.value, preview, wheelZooms)
         }
     }
