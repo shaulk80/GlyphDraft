@@ -23,7 +23,6 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -36,6 +35,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.camera_allow
+import com.glyphdraft.ui.resources.camera_app_settings
+import com.glyphdraft.ui.resources.camera_no_access
+import com.glyphdraft.ui.resources.camera_turned_off
+import com.glyphdraft.ui.resources.camera_why
+import org.jetbrains.compose.resources.stringResource
 
 private const val TAG = "GlyphDraft"
 
@@ -85,18 +91,15 @@ fun CameraScreen(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit) {
         CameraAccess.Granted -> CameraPreview(onPhoto, onFailed)
         CameraAccess.Asking -> Unit
         CameraAccess.Rationale ->
-            PermissionPrompt("GlyphDraft needs the camera to photograph the text you want to read. The photo stays on this device and is not saved.") {
+            PermissionPrompt(stringResource(Res.string.camera_why)) {
                 AllowCameraButton(ask)
             }
         CameraAccess.Blocked ->
-            PermissionPrompt("The camera is turned off for GlyphDraft. Turn it on under Permissions in the app settings, then come back.") {
+            PermissionPrompt(stringResource(Res.string.camera_turned_off)) {
                 AppSettingsButton(context)
             }
         CameraAccess.Unclear ->
-            PermissionPrompt(
-                "GlyphDraft has no access to the camera. Allow it below; if Android does not ask, turn the camera on under " +
-                    "Permissions in the app settings.",
-            ) {
+            PermissionPrompt(stringResource(Res.string.camera_no_access)) {
                 AllowCameraButton(ask)
                 AppSettingsButton(context)
             }
@@ -118,14 +121,14 @@ private fun PermissionPrompt(text: String, buttons: @Composable () -> Unit) {
 @Composable
 private fun AllowCameraButton(onClick: () -> Unit) {
     Button(onClick = onClick) {
-        Text("Allow camera")
+        Text(stringResource(Res.string.camera_allow))
     }
 }
 
 @Composable
 private fun AppSettingsButton(context: Context) {
     Button(onClick = { openAppSettings(context) }) {
-        Text("Open app settings")
+        Text(stringResource(Res.string.camera_app_settings))
     }
 }
 

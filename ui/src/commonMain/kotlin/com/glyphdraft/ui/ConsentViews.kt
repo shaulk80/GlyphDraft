@@ -13,54 +13,48 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.cancel
+import com.glyphdraft.ui.resources.consent_audio_title
+import com.glyphdraft.ui.resources.consent_given
+import com.glyphdraft.ui.resources.consent_given_where
+import com.glyphdraft.ui.resources.consent_images_title
+import com.glyphdraft.ui.resources.consent_not_given
+import com.glyphdraft.ui.resources.consent_once_note
+import com.glyphdraft.ui.resources.consent_scope
+import com.glyphdraft.ui.resources.consent_send
+import com.glyphdraft.ui.resources.consent_text_title
+import com.glyphdraft.ui.resources.consent_title
+import com.glyphdraft.ui.resources.consent_withdraw
+import com.glyphdraft.ui.resources.consent_withdraw_for
+import com.glyphdraft.ui.resources.consent_your_audio
+import com.glyphdraft.ui.resources.consent_your_images
+import com.glyphdraft.ui.resources.consent_your_text
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ConsentRequest
 import com.glyphdraft.ui.state.OnlineService
 import com.glyphdraft.ui.state.OnlineStep
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.stringResource
 
-/** The last line of the question before the first upload. */
-internal const val ASKED_ONCE_NOTE = "You are asked once for each service. You can withdraw this in Settings, \"API keys\"."
-
-internal const val WITHDRAWN_NOTE =
-    "After you withdraw, you are asked again before the next time. What was already sent is not called back."
-
-internal const val WITHDRAW_LABEL = "Withdraw"
-
-internal fun consentTitle(serviceName: String): String = "Send data to $serviceName?"
-
-/** What an answer covers: everything that the service can get in the [steps] it offers. */
-internal fun consentScope(serviceName: String, steps: Collection<OnlineStep>): String {
-    val sent = steps.sorted().joinToString { sentOverallIn(it) }
-    return "Your answer covers every step that you give to $serviceName. What it gets there: $sent."
-}
-
-private fun sentOverallIn(step: OnlineStep): String =
+private fun sentOverallIn(step: OnlineStep): StringResource =
     when (step) {
-        OnlineStep.Reading -> "your images"
-        OnlineStep.Speech -> "your audio"
-        OnlineStep.Translation -> "your text (from images, from audio, typed or pasted)"
+        OnlineStep.Reading -> Res.string.consent_your_images
+        OnlineStep.Speech -> Res.string.consent_your_audio
+        OnlineStep.Translation -> Res.string.consent_your_text
     }
 
-private fun sectionTitle(step: OnlineStep): String =
+private fun sectionTitle(step: OnlineStep): StringResource =
     when (step) {
-        OnlineStep.Reading -> "Images"
-        OnlineStep.Speech -> "Audio"
-        OnlineStep.Translation -> "Text"
+        OnlineStep.Reading -> Res.string.consent_images_title
+        OnlineStep.Speech -> Res.string.consent_audio_title
+        OnlineStep.Translation -> Res.string.consent_text_title
     }
 
-/** Whether the user agreed to send data to the service, and where that is changed. */
-internal fun consentLine(serviceName: String, agreed: Boolean): String =
-    if (agreed) {
-        "You agreed to send data to $serviceName. You can withdraw this under \"API keys\"."
-    } else {
-        "You are asked before anything is sent to $serviceName for the first time."
-    }
-
-internal fun agreedLine(serviceName: String): String = "You agreed to send data to $serviceName."
-
-/** What a screen reader says for the button, which looks the same for each service. */
-internal fun withdrawDescription(serviceName: String): String = "$WITHDRAW_LABEL for $serviceName"
+/** Whether the user agreed to send data to a service, and where that is changed. */
+internal fun consentLine(agreed: Boolean): StringResource =
+    if (agreed) Res.string.consent_given_where else Res.string.consent_not_given
 
 /** Asks before the first data goes to a service. Shows nothing without a question. */
 @Composable
@@ -72,10 +66,10 @@ internal fun ConsentDialog(state: AppState, controller: AppController) {
 
     AlertDialog(
         onDismissRequest = controller::dismissConsent,
-        title = { Text(consentTitle(request.service.name)) },
+        title = { Text(stringResource(Res.string.consent_title, request.service.name)) },
         text = { ConsentQuestion(request, state) },
-        confirmButton = { TextButton(onClick = controller::confirmConsent) { Text("Send") } },
-        dismissButton = { TextButton(onClick = controller::dismissConsent) { Text("Cancel") } },
+        confirmButton = { TextButton(onClick = controller::confirmConsent) { Text(stringResource(Res.string.consent_send)) } },
+        dismissButton = { TextButton(onClick = controller::dismissConsent) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 
@@ -84,21 +78,25 @@ internal fun ConsentDialog(state: AppState, controller: AppController) {
 private fun ConsentQuestion(request: ConsentRequest, state: AppState) {
     val details = state.detailsOf(request.service.id)
     val steps = details.keys.sortedByDescending { it == request.step }
+    // What an answer covers: everything that the service can get in the steps it offers.
+    val sent = steps.sorted().map { stringResource(sentOverallIn(it)) }.joinToString()
     Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(consentScope(request.service.name, steps))
+        Text(stringResource(Res.string.consent_scope, request.service.name, sent))
         for ((index, step) in steps.withIndex()) {
             val service = details.getValue(step)
             // Most conditions are the same in every step, and so are the terms: they are said once.
             val said = steps.take(index).map { details.getValue(it) }
-            Text(sectionTitle(step), style = MaterialTheme.typography.titleSmall)
-            ServiceNote(service.note)
+            Text(stringResource(sectionTitle(step)), style = MaterialTheme.typography.titleSmall)
+            if (service.note.isNotEmpty()) {
+                Text(service.note)
+            }
             ServiceTerms(
                 service.copy(conditions = service.conditions - said.flatMap { it.conditions }.toSet()),
                 state.modelIdOf(step),
                 showsAddress = said.none { it.termsUrl == service.termsUrl },
             )
         }
-        Text(ASKED_ONCE_NOTE)
+        Text(stringResource(Res.string.consent_once_note))
     }
 }
 
@@ -114,15 +112,17 @@ private fun AppState.modelIdOf(step: OnlineStep): String? =
 @Composable
 internal fun ConsentRow(service: OnlineService, agreed: Boolean, controller: AppController) {
     if (!agreed) {
-        Text(consentLine(service.name, agreed = false), style = MaterialTheme.typography.bodySmall)
+        Text(stringResource(consentLine(agreed = false), service.name), style = MaterialTheme.typography.bodySmall)
         return
     }
 
-    SettingsRow(agreedLine(service.name)) {
+    // The button looks the same for each service, so a screen reader names the service with it.
+    val description = stringResource(Res.string.consent_withdraw_for, service.name)
+    SettingsRow(stringResource(Res.string.consent_given, service.name)) {
         OutlinedAction(
-            WITHDRAW_LABEL,
+            stringResource(Res.string.consent_withdraw),
             onClick = { controller.withdrawConsent(service.id) },
-            modifier = Modifier.semantics { contentDescription = withdrawDescription(service.name) },
+            modifier = Modifier.semantics { contentDescription = description },
         )
     }
 }

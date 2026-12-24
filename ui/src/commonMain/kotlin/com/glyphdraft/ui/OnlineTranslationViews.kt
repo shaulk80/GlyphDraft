@@ -19,10 +19,6 @@ import com.glyphdraft.ui.state.ReadText
 import com.glyphdraft.ui.state.routeInfo
 import org.jetbrains.compose.resources.stringResource
 
-internal const val TRANSLATE_ON_DEVICE_NOTE = "Text is translated on this device; only the language models are downloaded, once."
-
-internal const val TRANSLATION_MODEL_TITLE = "Model that translates"
-
 @Composable
 internal fun translatingLine(translator: OnlineTranslator?): String =
     if (translator == null) {

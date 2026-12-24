@@ -33,6 +33,9 @@ import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.core.stub.StubOcrEngine
 import com.glyphdraft.core.stub.StubTranslator
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.consent_your_images
+import com.glyphdraft.ui.resources.consent_your_text
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -226,7 +229,7 @@ class OnlineServicesClickThroughTest {
             setContent { ConsentDialog(state, controller(AppLayout.Pc)) }
 
             onNodeWithText(consentTitle("Beta")).assertExists()
-            onNodeWithText(consentScope("Beta", listOf(OnlineStep.Reading, OnlineStep.Translation))).assertExists()
+            onNodeWithText(consentScope("Beta", Res.string.consent_your_images, Res.string.consent_your_text)).assertExists()
             val once =
                 listOf(
                     betaTranslator.note,

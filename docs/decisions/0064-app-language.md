@@ -11,6 +11,7 @@ Date: 2026-12-23. Status: proposed (accepted by merging its pull request). M12 t
 5. **The Hebrew file is packaged as `values-he` and `values-iw`.** Android reports `iw` for Hebrew on older versions and the library matches the code exactly. The build copies it (`PrepareStrings` in `ui/build.gradle.kts`).
 
 6. **A text is a whole sentence with its values** (`%1$s`), never glued from pieces, so that Russian and Hebrew can order and inflect it. `ui/state` gives facts (`needsDownload`, `RouteInfo`), the screens word them. Tests find the English words through the same resources (`EnglishTexts.kt`). (Added with task 2.)
+7. **The resources of `ui` are public** (`publicResClass`), because the camera screen in `androidApp` takes its texts from them, too. Android string resources of its own would make a second file for each language. (Added with task 2.)
 
 ## Consequences
 

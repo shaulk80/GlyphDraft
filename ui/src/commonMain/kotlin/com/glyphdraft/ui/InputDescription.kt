@@ -16,6 +16,7 @@ internal fun describe(source: Source): String =
     }
 
 /** "talk.wav (3.2 MB)"; the size is left out where the platform does not tell it. */
+@Composable
 private fun describe(audio: AudioInput): String {
     val size = audio.sizeBytes ?: return audio.name
     return "${audio.name} (${megabytes(size)})"

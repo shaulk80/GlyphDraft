@@ -240,6 +240,9 @@ data class AppState(
     /** True when two or more speech packs are installed, so that the user has something to choose between. */
     val choosesSpeechModel: Boolean get() = packs.speech().count { isInstalled(it) } > 1
 
+    /** True when another speech pack than [pack] is installed, so that audio can be heard on this device also without it. */
+    fun hearsWithout(pack: ModelPack): Boolean = packs.speech().any { it != pack && isInstalled(it) }
+
     /** True when [language] needs a download before it can be read, or heard when [input] is audio. */
     fun needsDownload(language: Language, input: InputKind = InputKind.Image): Boolean =
         when (input) {

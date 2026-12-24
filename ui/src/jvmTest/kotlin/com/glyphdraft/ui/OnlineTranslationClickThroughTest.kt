@@ -31,6 +31,7 @@ import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
 import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.consent_your_text
 import com.glyphdraft.ui.resources.translated_online
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
@@ -172,7 +173,7 @@ class OnlineTranslationClickThroughTest {
             chooseOption(NO_TRANSLATION_LABEL, "Japanese")
             click(RECOGNIZE_AND_TRANSLATE_LABEL)
             waitForText(consentTitle(translatorInfo.name))
-            onNodeWithText(consentScope(translatorInfo.name, listOf(OnlineStep.Translation))).assertExists()
+            onNodeWithText(consentScope(translatorInfo.name, Res.string.consent_your_text)).assertExists()
             click("Send")
             waitForText("[online ja] Good morning.")
             openTab(WorkTab.Source)

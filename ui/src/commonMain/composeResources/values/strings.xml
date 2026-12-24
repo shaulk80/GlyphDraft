@@ -9,13 +9,17 @@
     <string name="cancel">Cancel</string>
     <string name="close">Close</string>
     <string name="dismiss">Dismiss</string>
+    <string name="download">Download</string>
     <string name="on_this_device">On this device</string>
+    <string name="remove">Remove</string>
     <string name="take_photo">Take photo</string>
     <string name="undo">Undo</string>
     <!-- Two names, as in "English and Russian". -->
     <string name="two_names">%1$s and %2$s</string>
-    <!-- A time out of the whole, as in "0:12 of 1:05". -->
+    <!-- A time or a size out of the whole, as in "0:12 of 1:05". -->
     <string name="part_of_whole">%1$s of %2$s</string>
+    <!-- A size as in "13.4 MB": the whole part, then the tenths. -->
+    <string name="size_megabytes">%1$d.%2$d MB</string>
 
     <!-- The steps of the work. -->
     <string name="recognize">Recognize</string>
@@ -212,4 +216,133 @@
     <string name="theme_summary">Theme: %1$s, %2$s → %3$s</string>
     <string name="start_languages_title">Start with these languages</string>
     <string name="start_languages_note">What you choose on the main screen counts until the app is closed.</string>
+    <!-- Under "API keys" and "About" in the list of pages. -->
+    <string name="keys_summary">%1$d of %2$d stored</string>
+    <string name="about_summary">Version %1$s, credits</string>
+
+    <!-- Settings, the pages of the three steps. %1$s is a service wherever nothing else is said. -->
+    <string name="place_title">Where it is done</string>
+    <string name="place_online">Online: %1$s</string>
+    <string name="reading_here_note">Images are never uploaded; only the language models are downloaded, once.</string>
+    <string name="speech_here_note">Speech is recognized on this device; the audio never leaves it.</string>
+    <string name="translation_here_note">Text is translated on this device; only the language models are downloaded, once.</string>
+    <string name="handwriting_note">Handwriting read on this device is experimental in Russian, German, French, Spanish, Chinese and Japanese, and poor in Hebrew.</string>
+    <string name="image_leaves_device">Leaves this device: the image is sent to %1$s.</string>
+    <string name="audio_leaves_device">Leaves this device: the audio is sent to %1$s.</string>
+    <string name="text_leaves_device">Leaves this device: the text is sent to %1$s.</string>
+    <string name="reading_model_title">Model that reads</string>
+    <string name="translation_model_title">Model that translates</string>
+    <string name="image_terms_title">What %1$s does with the image</string>
+    <string name="audio_terms_title">What %1$s does with the audio</string>
+    <string name="text_terms_title">What %1$s does with the text</string>
+    <string name="terms_open">Unfolded</string>
+    <string name="terms_folded">Folded</string>
+    <!-- %1$s is the name of a model, then an address. -->
+    <string name="service_model">Model: %1$s</string>
+    <string name="service_terms">Terms: %1$s</string>
+
+    <!-- Settings, the API keys. %1$s is a service. -->
+    <string name="keys_note">One key for each service, used by every step that you give to it. A key is stored on this device and not shown again. On Windows and Linux the file is readable by your user account and not encrypted.</string>
+    <string name="key_looking">Looking for a stored key…</string>
+    <string name="key_stored">A key is stored.</string>
+    <string name="key_missing">No key is stored.</string>
+    <string name="key_unreadable">The stored key cannot be read. Enter it again.</string>
+    <!-- Follows one of the four texts above. %1$s is a list of steps: settings_reading, settings_speech, settings_translation. -->
+    <string name="key_used_for">Used for: %1$s.</string>
+    <string name="key_not_used">Not used by any step now.</string>
+    <string name="key_of_service_used">Your key for %1$s is used.</string>
+    <string name="key_of_service_missing">No key for %1$s is stored.</string>
+    <string name="key_of_service_unreadable">The stored key for %1$s cannot be read.</string>
+    <string name="key_enter">Enter a key</string>
+    <string name="keys_open">Open API keys</string>
+    <string name="key_yours">Your key</string>
+    <string name="key_new">New key</string>
+    <string name="key_save">Save key</string>
+    <string name="key_remove">Remove key</string>
+    <!-- What a screen reader says for the field and its buttons, which look the same for each service. -->
+    <string name="key_field_for">API key for %1$s</string>
+    <string name="key_save_for">Save key for %1$s</string>
+    <string name="key_remove_for">Remove key for %1$s</string>
+    <string name="key_remove_title">Remove the API key?</string>
+    <string name="key_remove_note">The key for %1$s is deleted from this device, for every step that uses %1$s.</string>
+
+    <!-- The consent before the first data goes to a service %1$s. "API keys" is the page of Settings: settings_api_keys. -->
+    <string name="consent_title">Send data to %1$s?</string>
+    <!-- %2$s is a list of the three texts below. -->
+    <string name="consent_scope">Your answer covers every step that you give to %1$s. What it gets there: %2$s.</string>
+    <string name="consent_your_images">your images</string>
+    <string name="consent_your_audio">your audio</string>
+    <string name="consent_your_text">your text (from images, from audio, typed or pasted)</string>
+    <string name="consent_images_title">Images</string>
+    <string name="consent_audio_title">Audio</string>
+    <string name="consent_text_title">Text</string>
+    <string name="consent_once_note">You are asked once for each service. You can withdraw this in Settings, "API keys".</string>
+    <string name="consent_send">Send</string>
+    <string name="consent_given">You agreed to send data to %1$s.</string>
+    <string name="consent_given_where">You agreed to send data to %1$s. You can withdraw this under "API keys".</string>
+    <string name="consent_not_given">You are asked before anything is sent to %1$s for the first time.</string>
+    <string name="consent_withdraw">Withdraw</string>
+    <string name="consent_withdraw_for">Withdraw for %1$s</string>
+    <string name="consent_withdrawn_note">After you withdraw, you are asked again before the next time. What was already sent is not called back.</string>
+
+    <!-- The models on the device, and the questions before a download and a removal. -->
+    <string name="models_title">Models on this device (%1$d of %2$d installed)</string>
+    <!-- %1$s is a size. -->
+    <string name="model_download">Download %1$s</string>
+    <string name="model_installed">Installed</string>
+    <string name="model_in_use">In use</string>
+    <string name="model_use">Use this model</string>
+    <string name="model_experimental">Experimental</string>
+    <!-- A size as in "1.2 GB": the whole part, then the tenths. -->
+    <string name="model_memory_note">Needs about %1$d.%2$d GB of memory while it works.</string>
+    <string name="model_remove_title">Remove "%1$s"?</string>
+    <!-- %1$s is a size. -->
+    <string name="model_remove_note">The model is deleted from this device and %1$s are freed. It can be downloaded again in Settings.</string>
+    <string name="model_remove_last_speech_note">Audio cannot be read until a speech model is downloaded again.</string>
+    <string name="download_models_title">Download language models?</string>
+    <string name="download_speech_title">Download a speech model?</string>
+    <!-- %1$s names the models. -->
+    <string name="download_running">Downloading %1$s</string>
+    <string name="download_failed">Download failed</string>
+    <string name="download_retry">Retry</string>
+    <!-- What is needed: the names of the models, then the size. -->
+    <string name="download_for_translation">Translating needs %1$s: %2$s, downloaded once.</string>
+    <string name="download_for_speech">Recognizing speech needs the model "%1$s": %2$s, downloaded once.</string>
+    <!-- The languages, the name or the number of the packs, the size. -->
+    <string name="download_for_reading">Reading %1$s needs the %2$s models: %3$s, downloaded once.</string>
+    <plurals name="download_packs_for_reading">
+        <item quantity="one">Reading %1$s needs %2$d model pack: %3$s, downloaded once.</item>
+        <item quantity="other">Reading %1$s needs %2$d model packs: %3$s, downloaded once.</item>
+    </plurals>
+    <string name="download_new_models_note">This version reads with new models, so a download is needed again.</string>
+    <string name="download_experimental_speech_note">This speech model is experimental: expect mistakes.</string>
+    <string name="download_experimental_translation_note">Part of this translation is experimental: the quality is lower.</string>
+    <!-- What holds after the download. %1$s is the online service that is chosen for the step. -->
+    <string name="download_then_images_stay">Afterwards it works offline. Images never leave this device.</string>
+    <string name="download_then_images_sent">Afterwards these models work offline. Images are still sent to %1$s to be read, as chosen in Settings.</string>
+    <string name="download_then_audio_stays">Afterwards it works offline. Audio never leaves this device.</string>
+    <string name="download_then_audio_sent">Afterwards this model works offline. Audio is still sent to %1$s to be written down, as chosen in Settings.</string>
+
+    <!-- Settings, About. -->
+    <string name="about_note">Reads text from images and speech, and translates it.</string>
+    <!-- %1$s is an address. -->
+    <string name="about_license">Licensed under Apache-2.0. Source: %1$s</string>
+    <string name="credits_title">Credits</string>
+    <string name="credits_translation">Translation uses OPUS-MT models by Helsinki-NLP (University of Helsinki), licensed CC-BY 4.0, converted to ONNX by Xenova and, for the Hebrew models, by R4kSo1997. Changes: int8 quantization and conversion only.</string>
+    <string name="credits_speech">Speech recognition uses Whisper models by OpenAI (MIT license), converted to ONNX and quantized to int8 by Xenova.</string>
+    <string name="credits_reading">Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0).</string>
+
+    <!-- The camera screen of the phone. -->
+    <string name="camera_hint">Hold the phone steady over the text. Tap to focus, pinch to zoom.</string>
+    <string name="camera_light">Light</string>
+    <string name="camera_capture">Capture</string>
+    <string name="camera_review_question">Is all the text there and sharp?</string>
+    <string name="camera_retake">Retake</string>
+    <string name="camera_use_photo">Use photo</string>
+    <!-- When the app may not use the camera (yet). -->
+    <string name="camera_why">GlyphDraft needs the camera to photograph the text you want to read. The photo stays on this device and is not saved.</string>
+    <string name="camera_turned_off">The camera is turned off for GlyphDraft. Turn it on under Permissions in the app settings, then come back.</string>
+    <string name="camera_no_access">GlyphDraft has no access to the camera. Allow it below; if Android does not ask, turn the camera on under Permissions in the app settings.</string>
+    <string name="camera_allow">Allow camera</string>
+    <string name="camera_app_settings">Open app settings</string>
 </resources>

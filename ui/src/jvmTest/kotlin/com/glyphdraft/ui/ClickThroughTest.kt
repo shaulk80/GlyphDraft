@@ -395,7 +395,7 @@ class ClickThroughTest {
             onNodeWithText("Recognizing speech needs the model \"Speech (more accurate)\": 250.0 MB, downloaded once.").assertExists()
             onAllNodes(hasText(memory)).assertCountEquals(2)
             onNodeWithText("This speech model is experimental: expect mistakes.").assertExists()
-            onNodeWithText(speechAfterwardsNote(null)).assertExists()
+            onNodeWithText(AUDIO_STAYS_NOTE).assertExists()
             click("Download")
 
             waitForText("Installed")
@@ -491,7 +491,7 @@ class ClickThroughTest {
             waitForText("English, detected")
             val missing = partial.packs.filter { it.id != "latin-cjk" }
             val names = missing.joinToString { it.displayName }
-            val label = english(Res.string.install_and_read_again, names, megabytes(missing.sumOf { it.sizeBytes }))
+            val label = english(Res.string.install_and_read_again, names, "19.0 MB")
             onNodeWithText(label).assertExists()
 
             engine.result = RecognitionResult("Привет", Language.Russian, detected = true)
@@ -1008,7 +1008,7 @@ class ClickThroughTest {
             openTab(WorkTab.Source)
             click(RECOGNIZE_LABEL)
             waitForText("Download language models?")
-            onNodeWithText(afterwardsNote(null)).assertExists()
+            onNodeWithText(IMAGES_STAY_NOTE).assertExists()
         }
 
     /** M4 hand test, finding 6: "Remove key" removed the key at once, so a misclick lost it. */

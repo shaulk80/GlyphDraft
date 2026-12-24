@@ -12,7 +12,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.about_license
+import com.glyphdraft.ui.resources.about_note
 import com.glyphdraft.ui.resources.app_language_title
+import com.glyphdraft.ui.resources.credits_reading
+import com.glyphdraft.ui.resources.credits_speech
+import com.glyphdraft.ui.resources.credits_title
+import com.glyphdraft.ui.resources.credits_translation
 import com.glyphdraft.ui.resources.language_of_text
 import com.glyphdraft.ui.resources.start_languages_note
 import com.glyphdraft.ui.resources.start_languages_title
@@ -26,20 +32,8 @@ import com.glyphdraft.ui.state.AppState
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-internal const val ABOUT_APP = "Reads text from images and speech, and translates it."
-
-internal const val APP_LICENSE = "Licensed under Apache-2.0. Source: github.com/shaulk80/GlyphDraft"
-
-/**
- * Translation models are OPUS-MT models by the Helsinki-NLP group (CC-BY 4.0 or Apache 2.0, treated as CC-BY 4.0), converted
- * to ONNX by Xenova and, for the two Hebrew ones, by a community uploader (decisions 0012 and 0016).
- */
-internal const val TRANSLATION_CREDITS =
-    "Translation uses OPUS-MT models by Helsinki-NLP (University of Helsinki), licensed CC-BY 4.0, " +
-        "converted to ONNX by Xenova and, for the Hebrew models, by R4kSo1997. Changes: int8 quantization and conversion only."
-
-internal const val READING_CREDITS =
-    "Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0)."
+/** Where the code of the app is; the same in every language. */
+internal const val SOURCE_ADDRESS = "github.com/shaulk80/GlyphDraft"
 
 /** A titled group of settings on a page. */
 @Composable
@@ -99,21 +93,27 @@ internal fun GeneralSettings(state: AppState, controller: AppController) {
 /**
  * The version, the license and the credits: the CC-BY 4.0 attribution of the translation models (when the models can
  * translate at all; the README has the same words), and those of the speech (when the app takes audio) and reading models.
+ *
+ * Translation models are OPUS-MT models by the Helsinki-NLP group (CC-BY 4.0 or Apache 2.0, treated as CC-BY 4.0), converted
+ * to ONNX by Xenova and, for the two Hebrew ones, by a community uploader (decisions 0012 and 0016). Whisper is OpenAI's,
+ * under the MIT license; the ONNX conversions are Xenova's (decision 0032).
  */
 @Composable
 internal fun AboutSettings(state: AppState, version: String) {
     SettingsBlock("GlyphDraft $version") {
-        Text(ABOUT_APP)
+        Text(stringResource(Res.string.about_note))
         // Selectable, so the address can be copied into a browser.
-        SelectionContainer { Text(APP_LICENSE, style = MaterialTheme.typography.bodySmall) }
+        SelectionContainer {
+            Text(stringResource(Res.string.about_license, SOURCE_ADDRESS), style = MaterialTheme.typography.bodySmall)
+        }
     }
-    SettingsBlock("Credits") {
+    SettingsBlock(stringResource(Res.string.credits_title)) {
         if (state.targets.isNotEmpty()) {
-            Text(TRANSLATION_CREDITS)
+            Text(stringResource(Res.string.credits_translation))
         }
         if (state.offersAudio) {
-            Text(SPEECH_CREDITS)
+            Text(stringResource(Res.string.credits_speech))
         }
-        Text(READING_CREDITS)
+        Text(stringResource(Res.string.credits_reading))
     }
 }

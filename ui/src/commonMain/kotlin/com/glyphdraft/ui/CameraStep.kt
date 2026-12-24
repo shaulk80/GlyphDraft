@@ -15,8 +15,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.camera_retake
+import com.glyphdraft.ui.resources.camera_review_question
+import com.glyphdraft.ui.resources.camera_use_photo
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * What a host with a camera draws. The shared UI owns the camera screen (the photo that was taken, what happens to it, and
@@ -30,8 +35,6 @@ interface CameraHost {
     @Composable
     fun Preview(onPhoto: (ImageInput) -> Unit, onFailed: (String) -> Unit)
 }
-
-internal const val REVIEW_QUESTION = "Is all the text there and sharp?"
 
 private const val PREVIEW_KEY = "preview"
 
@@ -64,10 +67,10 @@ private fun PhotoReview(photo: ImageInput, controller: AppController, previews: 
         } else {
             Text(photo.name, whole)
         }
-        Text(REVIEW_QUESTION, style = MaterialTheme.typography.bodyMedium)
+        Text(stringResource(Res.string.camera_review_question), style = MaterialTheme.typography.bodyMedium)
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            OutlinedAction("Retake", controller::retakePhoto)
-            MainButton("Use photo", controller::usePhoto)
+            OutlinedAction(stringResource(Res.string.camera_retake), controller::retakePhoto)
+            MainButton(stringResource(Res.string.camera_use_photo), controller::usePhoto)
         }
     }
 }
