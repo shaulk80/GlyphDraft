@@ -14,7 +14,6 @@ import com.glyphdraft.core.Settings
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.ThemeMode
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -494,7 +493,7 @@ class AppControllerTest {
     fun anInstalledTranslationModelDoesNotCountAsAnInstalledReadingModel() =
         runTest {
             val translation =
-                ModelPack("mt-en-de", "English to German", emptySet(), 100, TranslationDirection(Language.English, Language.German))
+                StubModelCatalog.translationPack(Language.English, Language.German, 100)
             catalog = StubModelCatalog(StubModelCatalog.defaultPacks() + translation, installed = setOf(translation.id))
             val controller = controllerWithImage()
             controller.selectLanguage(null)

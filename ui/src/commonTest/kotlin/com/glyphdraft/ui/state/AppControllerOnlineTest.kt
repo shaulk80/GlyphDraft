@@ -9,6 +9,7 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -20,7 +21,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 
-private val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", "The image goes to a fake.")
+private val reader = OnlineReader("fake", "Fake reader", OnlineModels(OnlineModel("fake-model", "Fake model")), "https://example.test/terms", ServiceFact.OpenAiGetsImage)
 private val onlineResult = RecognitionResult("read online", Language.English, detected = true)
 
 private val chosenAndAgreed = Settings(onlineReader = reader.id, serviceConsents = setOf(reader.id))

@@ -94,7 +94,7 @@ class SelectableSpeechRecognizerTest {
         assertEquals(mapOf<String, SpeechRecognizer>("first" to first, "second" to second), online.engines)
     }
 
-    private fun describe(id: String) = OnlineRecognizer(id, "Service $id", "note", "https://example.com/terms", "data use")
+    private fun describe(id: String) = OnlineRecognizer(id, "Service $id", ServiceFact.OpenAiSpeechPrice, "https://example.com/terms", ServiceFact.OpenAiGetsAudio)
 
     private inner class NamedRecognizer(private val name: String, private val fails: Boolean = false) : SpeechRecognizer {
         /** The language hint and the model of every call. */

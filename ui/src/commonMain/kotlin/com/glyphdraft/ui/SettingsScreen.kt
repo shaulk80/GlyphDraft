@@ -207,8 +207,8 @@ internal fun summaryOf(page: SettingsPage, state: AppState, version: String): St
 @Composable
 private fun generalSummary(state: AppState): String {
     val settings = state.settings
-    val from = settings.defaultLanguage?.displayName ?: stringResource(Res.string.auto_detect).lowercase()
-    val to = settings.defaultTarget?.displayName ?: stringResource(Res.string.no_translation).lowercase()
+    val from = settings.defaultLanguage?.let { nameOf(it) } ?: stringResource(Res.string.auto_detect).lowercase()
+    val to = settings.defaultTarget?.let { nameOf(it) } ?: stringResource(Res.string.no_translation).lowercase()
     return stringResource(Res.string.theme_summary, stringResource(nameOf(settings.theme)).lowercase(), from, to)
 }
 

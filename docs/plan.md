@@ -39,7 +39,7 @@ Tasks, one pull request each:
 2. **Screen texts:** move the texts of `ui` into resources (two pull requests if over about 800 lines).
 3. **Messages:** message keys for failures and progress from `core`, `engine` and the apps.
 4. **Lists:** language names, model packs, notes and terms of the online services.
-5. **Russian and Hebrew:** the two files and the completeness test.
+5. **Russian and Hebrew:** the two files and the completeness test, which also compares the numbers in prices and terms (decision 0066).
 6. **Right to left and fit:** mirroring on PC and phone, longer Russian texts, menus, system dialogs where the system allows it.
 7. **Smoke script, docs and hand test;** then `/release 0.11.0`.
 

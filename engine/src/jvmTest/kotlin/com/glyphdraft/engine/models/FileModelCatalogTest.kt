@@ -3,6 +3,7 @@ package com.glyphdraft.engine.models
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.installedPacks
 import com.glyphdraft.core.usableLanguages
 import java.nio.file.Files
@@ -16,7 +17,7 @@ class FileModelCatalogTest {
     private val folder = Files.createTempDirectory("glyphdraft-catalog")
     private val first = ModelFile("a/one.bin", "https://example.invalid/one", "0".repeat(64), 5)
     private val second = ModelFile("b/two.bin", "https://example.invalid/two", "1".repeat(64), 3)
-    private val pack = PackManifest(ModelPack("p", "P", setOf(Language.English), 8), listOf(first, second))
+    private val pack = PackManifest(ModelPack("p", PackName.OneLanguage(Language.English), setOf(Language.English), 8), listOf(first, second))
 
     private fun write(file: ModelFile, size: Int) {
         val path = folder.resolve(file.path)
@@ -87,7 +88,7 @@ class FileModelCatalogTest {
 
     @Test
     fun aFileThatAnotherInstalledPackNeedsStaysAndGoesWithTheLastPack() {
-        val other = PackManifest(ModelPack("q", "Q", setOf(Language.German), 5), listOf(first))
+        val other = PackManifest(ModelPack("q", PackName.OneLanguage(Language.German), setOf(Language.German), 5), listOf(first))
         write(first, 5)
         write(second, 3)
         val catalog = FileModelCatalog(listOf(pack, other), folder)

@@ -16,6 +16,8 @@ import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
+import com.glyphdraft.core.PackName
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -29,9 +31,9 @@ import kotlin.test.assertNull
 
 private const val TERMS = "https://example.test/terms"
 private val oneModel = OnlineModels(OnlineModel("model", "Model"))
-private val readers = listOf("alpha", "beta").map { OnlineReader(it, it, oneModel, TERMS, "data use") }
-private val translators = listOf("alpha", "beta").map { OnlineTranslator(it, it, oneModel, TERMS, "data use") }
-private val recognizers = listOf("beta", "gamma").map { OnlineRecognizer(it, it, "note", TERMS, "data use") }
+private val readers = listOf("alpha", "beta").map { OnlineReader(it, it, oneModel, TERMS, ServiceFact.OpenAiGetsImage) }
+private val translators = listOf("alpha", "beta").map { OnlineTranslator(it, it, oneModel, TERMS, ServiceFact.OpenAiGetsText) }
+private val recognizers = listOf("beta", "gamma").map { OnlineRecognizer(it, it, ServiceFact.OpenAiSpeechPrice, TERMS, ServiceFact.OpenAiGetsAudio) }
 
 /** Everything agreed to, so that a test sees what a withdrawal leaves. */
 private val allAgreed =
@@ -125,7 +127,7 @@ class AppControllerSettingsPagesTest {
 
     @Test
     fun onlyPagesWithSomethingToSetAreOffered() {
-        val speechPack = ModelPack("speech", "Speech", setOf(Language.English), 1, kind = PackKind.Speech)
+        val speechPack = ModelPack("speech", PackName.SmallerSpeech, setOf(Language.English), 1, kind = PackKind.Speech)
         val always = listOf(SettingsPage.General, SettingsPage.Reading, SettingsPage.About)
         // what the app has, the pages it offers beside those that are always there
         val cases =

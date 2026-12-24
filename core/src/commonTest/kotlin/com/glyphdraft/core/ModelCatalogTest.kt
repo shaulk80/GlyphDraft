@@ -8,9 +8,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ModelCatalogTest {
-    private val latin = ModelPack("latin", "Latin", setOf(Language.English, Language.German), 100)
-    private val russian = ModelPack("eslav", "Russian", setOf(Language.Russian), 50)
-    private val russianToo = ModelPack("cyrillic", "Cyrillic", setOf(Language.Russian), 60)
+    private val latin = ModelPack("latin", PackName.LatinChineseJapanese, setOf(Language.English, Language.German), 100)
+    private val russian = ModelPack("eslav", PackName.OneLanguage(Language.Russian), setOf(Language.Russian), 50)
+    private val russianToo = ModelPack("cyrillic", PackName.OneLanguage(Language.Russian), setOf(Language.Russian), 60)
 
     private fun catalog(installed: Set<String>) =
         StubModelCatalog(packs = listOf(latin, russian, russianToo), installed = installed)
@@ -70,8 +70,8 @@ class ModelCatalogTest {
     fun translationPacksReadNoLanguageAndAreFoundByDirection() {
         val deToEn = TranslationDirection(Language.German, Language.English)
         val enToDe = TranslationDirection(Language.English, Language.German)
-        val germanToEnglish = ModelPack("de-en", "German to English", emptySet(), 110, deToEn)
-        val englishToGerman = ModelPack("en-de", "English to German", emptySet(), 112, enToDe, experimental = true)
+        val germanToEnglish = ModelPack("de-en", PackName.Translation(deToEn), emptySet(), 110, deToEn)
+        val englishToGerman = ModelPack("en-de", PackName.Translation(enToDe), emptySet(), 112, enToDe, experimental = true)
         val catalog = StubModelCatalog(packs = listOf(latin, germanToEnglish, englishToGerman), installed = setOf("latin", "en-de"))
 
         assertEquals(listOf(germanToEnglish, englishToGerman), catalog.translationPacks())
@@ -85,7 +85,7 @@ class ModelCatalogTest {
 
     @Test
     fun speechPacksHearLanguagesButNeverCountAsReadersOfImages() {
-        val speech = ModelPack("speech", "Speech", setOf(Language.Russian, Language.Hebrew), 78, kind = PackKind.Speech)
+        val speech = ModelPack("speech", PackName.SmallerSpeech, setOf(Language.Russian, Language.Hebrew), 78, kind = PackKind.Speech)
         val catalog = StubModelCatalog(packs = listOf(speech, latin, russian), installed = setOf("speech"))
 
         assertEquals(listOf(latin, russian), catalog.packs.reading())
@@ -98,8 +98,8 @@ class ModelCatalogTest {
 
     @Test
     fun theSpeechPackIsTheLastInstalledOneThatHearsTheLanguageElseTheFirstListed() {
-        val base = ModelPack("base", "Speech", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
-        val small = ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech)
+        val base = ModelPack("base", PackName.SmallerSpeech, setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val small = ModelPack("small", PackName.MoreAccurateSpeech, setOf(Language.English), 250, kind = PackKind.Speech)
         val packs = listOf(latin, base, small)
         val cases =
             listOf(
@@ -120,8 +120,8 @@ class ModelCatalogTest {
 
     @Test
     fun theChosenSpeechPackIsUsedWhenItIsInstalledAndHearsTheLanguage() {
-        val base = ModelPack("base", "Speech (smaller)", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
-        val small = ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech)
+        val base = ModelPack("base", PackName.SmallerSpeech, setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val small = ModelPack("small", PackName.MoreAccurateSpeech, setOf(Language.English), 250, kind = PackKind.Speech)
         val packs = listOf(latin, base, small)
         val both = setOf("base", "small")
         val cases =
@@ -147,9 +147,9 @@ class ModelCatalogTest {
 
     @Test
     fun thePreferredSpeechPackIsOfferedButAnInstalledOneIsUsed() {
-        val base = ModelPack("base", "Speech (smaller)", setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
+        val base = ModelPack("base", PackName.SmallerSpeech, setOf(Language.English, Language.Hebrew), 78, kind = PackKind.Speech)
         val small =
-            ModelPack("small", "Speech (more accurate)", setOf(Language.English), 250, kind = PackKind.Speech, preferred = true)
+            ModelPack("small", PackName.MoreAccurateSpeech, setOf(Language.English), 250, kind = PackKind.Speech, preferred = true)
         val packs = listOf(latin, base, small)
         val cases =
             listOf(
@@ -169,7 +169,7 @@ class ModelCatalogTest {
 
     @Test
     fun theKindFollowsFromTheDirectionUnlessItIsGiven() {
-        val translation = ModelPack("de-en", "German to English", emptySet(), 1, TranslationDirection(Language.German, Language.English))
+        val translation = StubModelCatalog.translationPack(Language.German, Language.English)
 
         assertEquals(PackKind.Reading, latin.kind)
         assertEquals(PackKind.Translation, translation.kind)

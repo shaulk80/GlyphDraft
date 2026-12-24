@@ -26,6 +26,7 @@ import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.stub.InMemoryApiKeyStore
@@ -50,16 +51,19 @@ import kotlinx.coroutines.runBlocking
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-private fun readerOf(id: String, name: String, note: String = "", conditions: List<String> = emptyList()) =
-    OnlineReader(id, name, OnlineModels(OnlineModel("$id-model", "$name model")), "https://example.test/$id", "The image goes to $name.", note, conditions)
+private fun readerOf(id: String, name: String, dataUse: ServiceFact, note: ServiceFact? = null, conditions: List<ServiceFact> = emptyList()) =
+    OnlineReader(id, name, OnlineModels(OnlineModel("$id-model", "$name model")), "https://example.test/$id", dataUse, note, conditions)
 
-private fun translatorOf(id: String, name: String, note: String = "", conditions: List<String> = emptyList()) =
-    OnlineTranslator(id, name, OnlineModels(OnlineModel("$id-text", "$name text")), "https://example.test/$id", "The text goes to $name.", note, conditions)
+private fun translatorOf(id: String, name: String, dataUse: ServiceFact, note: ServiceFact? = null, conditions: List<ServiceFact> = emptyList()) =
+    OnlineTranslator(id, name, OnlineModels(OnlineModel("$id-text", "$name text")), "https://example.test/$id", dataUse, note, conditions)
 
-private val alphaReader = readerOf("alpha", "Alpha")
-private val betaReader = readerOf("beta", "Beta", "Beta costs a little.", listOf("Beta is for adults."))
-private val alphaTranslator = translatorOf("alpha", "Alpha")
-private val betaTranslator = translatorOf("beta", "Beta", "Beta text costs a little.", listOf("Beta is for adults."))
+/** Said in both steps of a service, so the consent has to say it once. */
+private val sharedConditions = listOf(ServiceFact.GoogleAudience)
+
+private val alphaReader = readerOf("alpha", "Alpha", ServiceFact.OpenAiGetsImage)
+private val betaReader = readerOf("beta", "Beta", ServiceFact.GoogleGetsImage, ServiceFact.GoogleReadingPrice, sharedConditions)
+private val alphaTranslator = translatorOf("alpha", "Alpha", ServiceFact.OpenAiGetsText)
+private val betaTranslator = translatorOf("beta", "Beta", ServiceFact.GoogleGetsText, ServiceFact.GoogleTranslationPrice, sharedConditions)
 
 private class PicksNothingAtAll : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> = Outcome.Success(null)
@@ -178,17 +182,17 @@ class OnlineServicesClickThroughTest {
 
             choose(onlineLabel("Alpha"))
             waitForText(termsTitle(OnlineStep.Translation, "Alpha"))
-            onNodeWithText(alphaTranslator.dataUse).assertDoesNotExist()
+            onNodeWithText(english(alphaTranslator.dataUse)).assertDoesNotExist()
             choose(termsTitle(OnlineStep.Translation, "Alpha"))
-            waitForText(alphaTranslator.dataUse)
+            waitForText(english(alphaTranslator.dataUse))
             onNodeWithText("Model: alpha-text").assertExists()
             onNodeWithText("Terms: ${alphaTranslator.termsUrl}").assertExists()
 
             choose(onlineLabel("Beta"))
-            waitForText(betaTranslator.conditions.single())
-            onNodeWithText(betaTranslator.note).assertExists()
+            waitForText(english(betaTranslator.conditions.single()))
+            onNodeWithText(english(ServiceFact.GoogleTranslationPrice)).assertExists()
             choose(termsTitle(OnlineStep.Translation, "Beta"))
-            onNodeWithText(betaTranslator.conditions.single()).assertDoesNotExist()
+            onNodeWithText(english(betaTranslator.conditions.single())).assertDoesNotExist()
         }
 
     @Test
@@ -232,18 +236,18 @@ class OnlineServicesClickThroughTest {
             onNodeWithText(consentScope("Beta", Res.string.consent_your_images, Res.string.consent_your_text)).assertExists()
             val once =
                 listOf(
-                    betaTranslator.note,
-                    betaTranslator.dataUse,
-                    betaReader.note,
-                    betaReader.dataUse,
-                    betaReader.conditions.single(),
+                    english(ServiceFact.GoogleTranslationPrice),
+                    english(betaTranslator.dataUse),
+                    english(ServiceFact.GoogleReadingPrice),
+                    english(betaReader.dataUse),
+                    english(betaReader.conditions.single()),
                     "Terms: ${betaReader.termsUrl}",
                     ASKED_ONCE_NOTE,
                 )
             for (text in once) {
                 onAllNodes(hasText(text)).assertCountEquals(1)
             }
-            onNodeWithText(alphaReader.dataUse).assertDoesNotExist()
+            onNodeWithText(english(alphaReader.dataUse)).assertDoesNotExist()
         }
 
     /** What is below the edge of the page is scrolled to first; the tabs are always in view. */

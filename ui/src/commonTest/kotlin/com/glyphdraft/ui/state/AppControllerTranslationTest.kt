@@ -8,7 +8,6 @@ import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.Settings
 import com.glyphdraft.core.Translation
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.stub.StubModelCatalog
@@ -27,7 +26,7 @@ import kotlin.test.assertTrue
 private const val MB = 1024L * 1024L
 
 private fun modelOf(from: Language, to: Language, megabytes: Long): ModelPack =
-    ModelPack("mt-${from.code}-${to.code}", "${from.displayName} to ${to.displayName}", emptySet(), megabytes * MB, TranslationDirection(from, to))
+    StubModelCatalog.translationPack(from, to, megabytes * MB)
 
 private val englishToGerman = modelOf(Language.English, Language.German, 100)
 private val englishToRussian = modelOf(Language.English, Language.Russian, 110)

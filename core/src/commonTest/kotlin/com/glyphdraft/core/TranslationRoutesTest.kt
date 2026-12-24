@@ -97,7 +97,7 @@ class TranslationRoutesTest {
 
     @Test
     fun theCatalogNamesTheModelsOfARoute() {
-        val packs = hubs.map { ModelPack("${it.from.code}-${it.to.code}", "${it.from.code} to ${it.to.code}", emptySet(), 100, it) }
+        val packs = hubs.map { ModelPack("${it.from.code}-${it.to.code}", PackName.Translation(it), emptySet(), 100, it) }
         val catalog = StubModelCatalog(packs = packs, installed = setOf("de-en", "en-ru"))
 
         val route = catalog.packsForRoute(de, he)

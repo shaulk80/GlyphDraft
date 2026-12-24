@@ -1,8 +1,6 @@
 package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,7 +19,7 @@ class AppControllerWorkspaceTest {
     private val engine = FakeEngine()
     private val translator = FakeTranslator()
     private val englishToGerman =
-        ModelPack("mt-en-de", "English to German", emptySet(), 1, TranslationDirection(Language.English, Language.German))
+        StubModelCatalog.translationPack(Language.English, Language.German)
     private val catalog = StubModelCatalog(StubModelCatalog.defaultPacks() + englishToGerman)
 
     private fun TestScope.controllerWithImage(): AppController {

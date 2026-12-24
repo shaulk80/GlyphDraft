@@ -1,8 +1,10 @@
 package com.glyphdraft.core.stub
 
 import com.glyphdraft.core.InstallProgress
+import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -47,7 +49,7 @@ class StubModelInstallerTest {
     @Test
     fun unknownPackIsAFailureNotAnException() =
         runTest {
-            val stranger = ModelPack("nope", "Nope", emptySet(), 1)
+            val stranger = ModelPack("nope", PackName.OneLanguage(Language.English), emptySet(), 1)
 
             val outcome = StubModelInstaller(notInstalledCatalog()).install(stranger) {}
 

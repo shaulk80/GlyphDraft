@@ -130,7 +130,7 @@ class SelectableTranslatorTest {
     }
 
     private fun describe(id: String) =
-        OnlineTranslator(id, "Service $id", OnlineModels(OnlineModel("model-$id", "Model $id")), "https://example.com/terms", "data use")
+        OnlineTranslator(id, "Service $id", OnlineModels(OnlineModel("model-$id", "Model $id")), "https://example.com/terms", ServiceFact.OpenAiGetsText)
 
     /** The engines of a service with one model; its engine is [translator]. */
     private fun engines(translator: Translator): ModelEngines<Translator> =

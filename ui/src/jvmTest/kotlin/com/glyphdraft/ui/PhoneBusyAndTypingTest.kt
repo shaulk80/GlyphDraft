@@ -13,8 +13,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
-import com.glyphdraft.core.TranslationDirection
 import com.glyphdraft.core.stub.InMemorySettingsStore
 import com.glyphdraft.core.stub.StubModelCatalog
 import com.glyphdraft.core.stub.StubModelInstaller
@@ -36,7 +34,7 @@ import kotlin.test.Test
 private const val OLD_WORDS = "my old words"
 
 private val englishToGerman =
-    ModelPack("mt-en-de", "English to German", emptySet(), 1L, TranslationDirection(Language.English, Language.German))
+    StubModelCatalog.translationPack(Language.English, Language.German)
 
 /** On a phone: what shows while a step runs, and the way out of typing. */
 @OptIn(ExperimentalTestApi::class)

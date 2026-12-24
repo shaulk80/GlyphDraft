@@ -1,7 +1,6 @@
 package com.glyphdraft.engine.translation
 
 import com.glyphdraft.core.Language
-import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
@@ -29,7 +28,7 @@ class OnDeviceTranslatorTest {
         listOf(en to de, de to en, en to fr, fr to en, en to ru, ru to en, ja to en, ru to he).map { (from, to) -> TranslationDirection(from, to) }
 
     private fun packOf(direction: TranslationDirection) =
-        ModelPack("mt-${direction.from.code}-${direction.to.code}", direction.from.displayName, emptySet(), 1, direction)
+        StubModelCatalog.translationPack(direction.from, direction.to)
 
     private fun catalog(installed: List<TranslationDirection> = directions) =
         StubModelCatalog(directions.map(::packOf), installed.mapTo(mutableSetOf()) { packOf(it).id })

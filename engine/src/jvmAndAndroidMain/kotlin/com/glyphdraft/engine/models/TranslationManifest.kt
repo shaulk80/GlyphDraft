@@ -2,6 +2,7 @@ package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.TranslationDirection
 
 /**
@@ -169,7 +170,7 @@ object TranslationManifest {
         val pack =
             ModelPack(
                 id = packId(direction),
-                displayName = "${direction.from.displayName} to ${direction.to.displayName}",
+                name = PackName.Translation(direction),
                 languages = emptySet(),
                 sizeBytes = model.all.sumOf { it.sizeBytes },
                 direction = direction,

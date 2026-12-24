@@ -5,6 +5,7 @@ import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import java.net.ServerSocket
 import java.nio.file.Files
 import java.nio.file.Path
@@ -172,7 +173,7 @@ class HttpModelInstallerTest {
 
     @Test
     fun unknownPackIsAFailure() = blocking {
-        val outcome = installer.install(ModelPack("nope", "Nope", setOf(Language.English), 1)) {}
+        val outcome = installer.install(ModelPack("nope", PackName.OneLanguage(Language.English), setOf(Language.English), 1)) {}
 
         assertIs<Outcome.Failure>(outcome)
     }
@@ -265,5 +266,5 @@ class HttpModelInstallerTest {
     }
 
     private fun manifest(id: String, vararg files: ModelFile): PackManifest =
-        PackManifest(ModelPack(id, id, setOf(Language.English), files.sumOf { it.sizeBytes }), files.toList())
+        PackManifest(ModelPack(id, PackName.OneLanguage(Language.English), setOf(Language.English), files.sumOf { it.sizeBytes }), files.toList())
 }

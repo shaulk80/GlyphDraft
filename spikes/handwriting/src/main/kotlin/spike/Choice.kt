@@ -2,6 +2,7 @@ package spike
 
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.ocr.BoxDetector
 import com.glyphdraft.engine.ocr.LineRecognizer
@@ -28,7 +29,7 @@ class Choice(private val detector: Config, private val candidates: List<String>)
     /** One line per page: its name, its language and the recognizer that was chosen. */
     fun of(pages: List<Page>): Outcome<List<String>> {
         val bench = Bench(pages, 0.0)
-        val packs = candidates.map { ModelPack(it, it, Models.recognizers[it]?.languages.orEmpty(), 0) }
+        val packs = candidates.map { ModelPack(it, PackName.LatinChineseJapanese, Models.recognizers[it]?.languages.orEmpty(), 0) }
 
         return PaddleReader(source).use { reader ->
             val lines = ArrayList<String>()

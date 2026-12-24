@@ -3,6 +3,7 @@ package com.glyphdraft.engine.ocr
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PackName
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -75,7 +76,7 @@ class PaddleReaderTest {
             assertEquals(Outcome.Success(other), reader.chooseBest(image, rows, listOf(russian, other)))
         }
 
-    private fun pack(id: String, vararg languages: Language): ModelPack = ModelPack(id, id, languages.toSet(), 1)
+    private fun pack(id: String, vararg languages: Language): ModelPack = ModelPack(id, PackName.LatinChineseJapanese, languages.toSet(), 1)
 
     @Test
     fun probesOnlyTheTwoLongestLinesAndOpensOnlyWhatItNeeds() =

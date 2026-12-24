@@ -72,7 +72,7 @@ internal fun textOf(message: Message): String = textOf(wordingOf(message))
 internal fun textOf(problem: Problem): String = textOf(wordingOf(problem))
 
 @Composable
-private fun textOf(wording: Wording): String {
+internal fun textOf(wording: Wording): String {
     val values = wording.values.map { if (it is Wording) textOf(it) else it }
 
     return stringResource(wording.resource, *values.toTypedArray())
@@ -87,10 +87,10 @@ internal fun wordingOf(message: Message): Wording =
         Message.KeyRemoved -> Wording(Res.string.notice_key_removed)
         is Message.KeyNeeded -> Wording(Res.string.notice_key_needed, message.service)
         is Message.KeyToEnterAgain -> Wording(Res.string.notice_key_enter_again, message.service)
-        is Message.PackRemoved -> Wording(Res.string.notice_model_removed, message.pack.displayName)
+        is Message.PackRemoved -> Wording(Res.string.notice_model_removed, wordingOf(message.pack.name))
         Message.TargetNeeded -> Wording(Res.string.notice_target_needed)
         Message.NotSent -> Wording(Res.string.notice_not_sent)
-        is Message.AlreadyIn -> Wording(Res.string.notice_already_in, message.language.displayName)
+        is Message.AlreadyIn -> Wording(Res.string.notice_already_in, wordingOf(message.language))
         is Message.NoSpeechIn -> Wording(Res.string.notice_no_speech, message.fileName)
         Message.EditsUndone -> Wording(Res.string.notice_edits_undone)
         Message.Cleared -> Wording(Res.string.notice_cleared)
@@ -157,7 +157,7 @@ private fun wordingOf(problem: CameraProblem): Wording =
 
 private fun wordingOf(problem: TranslationProblem): Wording =
     when (problem) {
-        is TranslationProblem.NoRoute -> Wording(Res.string.problem_no_route, problem.from.displayName, problem.to.displayName)
+        is TranslationProblem.NoRoute -> Wording(Res.string.problem_no_route, wordingOf(problem.from), wordingOf(problem.to))
         TranslationProblem.LanguageUnclear -> Wording(Res.string.problem_language_unclear)
         TranslationProblem.NothingToTranslate -> Wording(Res.string.problem_nothing_to_translate)
     }

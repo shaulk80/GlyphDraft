@@ -31,7 +31,7 @@ internal fun changeHint(state: AppState, translation: Translation): String? {
     return when {
         state.session.isOutdated -> stringResource(Res.string.translation_outdated_hint)
         target != null && target != translation.to ->
-            stringResource(Res.string.translation_other_target_hint, target.displayName, translation.to.displayName)
+            stringResource(Res.string.translation_other_target_hint, nameOf(target), nameOf(translation.to))
         else -> null
     }
 }

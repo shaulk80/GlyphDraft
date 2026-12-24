@@ -144,7 +144,7 @@ private fun PlaceBlock(step: OnlineStep, choice: StepChoice, chosen: ServiceDeta
                 stringResource(Res.string.place_online, service.name),
                 selected = service == chosen,
                 onSelect = { choice.onChoose(service.id) },
-                note = service.note,
+                note = service.note?.let { stringResource(textOf(it)) },
             )
         }
         if (step == OnlineStep.Reading) {
@@ -185,7 +185,12 @@ private fun ModelChoice(title: String, models: OnlineModels, chosenId: String?, 
     val chosen = models.chosen(chosenId)
     SettingsBlock(title) {
         for (model in models.all) {
-            RadioOption(model.name, selected = model == chosen, onSelect = { onSelect(model.id) }, note = model.note)
+            RadioOption(
+                model.name,
+                selected = model == chosen,
+                onSelect = { onSelect(model.id) },
+                note = model.note?.let { stringResource(textOf(it)) },
+            )
         }
     }
 }

@@ -39,6 +39,7 @@ import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.TextAction
+import com.glyphdraft.ui.nameOf
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.auto_detect
@@ -107,12 +108,12 @@ internal fun LanguageLine(state: AppState, controller: AppController, modifier: 
 
 @Composable
 private fun languagesLabel(state: AppState): String {
-    val from = state.language?.displayName ?: stringResource(Res.string.auto_detect)
+    val from = state.language?.let { nameOf(it) } ?: stringResource(Res.string.auto_detect)
     if (state.targets.isEmpty()) {
         return from
     }
 
-    return "$from → ${state.target?.displayName ?: stringResource(Res.string.no_translation)}"
+    return "$from → ${state.target?.let { nameOf(it) } ?: stringResource(Res.string.no_translation)}"
 }
 
 @Composable

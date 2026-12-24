@@ -29,6 +29,7 @@ import com.glyphdraft.ui.TextEditor
 import com.glyphdraft.ui.TranslatedWords
 import com.glyphdraft.ui.changeHint
 import com.glyphdraft.ui.leftUntranslated
+import com.glyphdraft.ui.nameOf
 import com.glyphdraft.ui.phone.TypingActions
 import com.glyphdraft.ui.readStepLine
 import com.glyphdraft.ui.rememberCopier
@@ -173,7 +174,7 @@ private fun ColumnScope.TextBody(state: AppState, controller: AppController, lin
 @Composable
 private fun languageTag(read: ReadText): String {
     val tag = if (read.result.detected) Res.string.language_detected else Res.string.language_chosen
-    return stringResource(tag, read.result.language.displayName)
+    return stringResource(tag, nameOf(read.result.language))
 }
 
 /** Where the text came from, what to expect of it, and the other ways to look at it. */
@@ -239,7 +240,7 @@ internal fun TranslationPane(state: AppState, controller: AppController, modifie
         PaneHead(
             stringResource(Res.string.translation_title),
             tags = {
-                translation?.let { Tag(it.to.displayName) }
+                translation?.let { Tag(nameOf(it.to)) }
                 if (state.session.isOutdated && !state.isOnPhone) {
                     Tag(stringResource(Res.string.translation_outdated), warns = true)
                 }
@@ -301,7 +302,7 @@ private fun EmptyTranslation(state: AppState, height: Dp) {
         if (target == null) {
             stringResource(Res.string.translation_no_target)
         } else {
-            stringResource(Res.string.translation_awaited, target.displayName)
+            stringResource(Res.string.translation_awaited, nameOf(target))
         }
     Box(Modifier.fillMaxWidth().heightIn(min = height), contentAlignment = Alignment.Center) {
         Text(text, textAlign = TextAlign.Center)

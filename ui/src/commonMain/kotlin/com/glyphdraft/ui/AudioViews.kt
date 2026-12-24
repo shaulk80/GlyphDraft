@@ -96,8 +96,8 @@ internal fun speechAccuracyNote(state: AppState, language: Language): String? {
     val pack = state.packs.speechPack(state.installedPackIds, language) ?: return null
     val warning =
         when (pack.accuracy[language]) {
-            Accuracy.Poor -> stringResource(Res.string.speech_poor_note, language.displayName)
-            Accuracy.Experimental -> stringResource(Res.string.speech_experimental_note, language.displayName)
+            Accuracy.Poor -> stringResource(Res.string.speech_poor_note, nameOf(language))
+            Accuracy.Experimental -> stringResource(Res.string.speech_experimental_note, nameOf(language))
             Accuracy.Good, null -> return null
         }
 
@@ -106,5 +106,5 @@ internal fun speechAccuracyNote(state: AppState, language: Language): String? {
         return warning
     }
 
-    return "$warning ${stringResource(Res.string.speech_better_model_note, better.displayName)}"
+    return "$warning ${stringResource(Res.string.speech_better_model_note, nameOf(better))}"
 }

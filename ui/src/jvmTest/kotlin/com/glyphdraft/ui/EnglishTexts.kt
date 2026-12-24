@@ -1,6 +1,8 @@
 package com.glyphdraft.ui
 
+import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineStep
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.about_app
 import com.glyphdraft.ui.resources.about_license
@@ -129,6 +131,10 @@ internal fun english(wording: Wording): String {
 
     return english(wording.resource, *values.toTypedArray())
 }
+
+internal fun english(fact: ServiceFact): String = english(textOf(fact))
+
+internal fun english(pack: ModelPack): String = english(wordingOf(pack.name))
 
 internal fun pictureOf(fileName: String): String = english(Res.string.picture_of, fileName)
 

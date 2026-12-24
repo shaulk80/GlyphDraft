@@ -245,7 +245,7 @@ internal fun HintLine(text: String, action: @Composable () -> Unit) {
 
 /** One choice of a group where exactly one is selected; a [note] under the label says more about it. */
 @Composable
-internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String = "") {
+internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
@@ -253,7 +253,7 @@ internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit,
         RadioButton(selected = selected, onClick = null)
         Column(Modifier.padding(start = 8.dp)) {
             Text(label)
-            if (note.isNotEmpty()) {
+            if (note != null) {
                 Text(note, style = MaterialTheme.typography.bodySmall)
             }
         }

@@ -12,6 +12,7 @@ import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslator
+import com.glyphdraft.core.ServiceFact
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.audio_leaves_device
 import com.glyphdraft.ui.resources.image_leaves_device
@@ -26,9 +27,10 @@ import org.jetbrains.compose.resources.stringResource
 internal data class ServiceDetails(
     val id: String,
     val name: String,
-    val note: String,
-    val dataUse: String,
-    val conditions: List<String>,
+    /** What to know when choosing it; null when its models say it. */
+    val note: ServiceFact?,
+    val dataUse: ServiceFact,
+    val conditions: List<ServiceFact>,
     val termsUrl: String,
     /** The models that work in this step; null where the app does not name one. */
     val models: OnlineModels? = null,
@@ -63,9 +65,9 @@ internal fun leavesDeviceNote(step: OnlineStep): StringResource =
 @Composable
 internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null, showsAddress: Boolean = true) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(service.dataUse)
+        Text(stringResource(textOf(service.dataUse)))
         for (condition in service.conditions) {
-            Text(condition)
+            Text(stringResource(textOf(condition)))
         }
         service.models?.let { Text(stringResource(Res.string.service_model, it.chosen(modelId).id), style = MaterialTheme.typography.bodySmall) }
         // Selectable, so the address can be copied into a browser.
