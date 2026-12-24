@@ -21,6 +21,7 @@ import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
@@ -42,7 +43,6 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ConsentRequest
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineService
-import com.glyphdraft.ui.state.OnlineStep
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob

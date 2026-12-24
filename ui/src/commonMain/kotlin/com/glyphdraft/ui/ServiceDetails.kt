@@ -10,6 +10,7 @@ import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.audio_leaves_device
@@ -18,7 +19,6 @@ import com.glyphdraft.ui.resources.service_model
 import com.glyphdraft.ui.resources.service_terms
 import com.glyphdraft.ui.resources.text_leaves_device
 import com.glyphdraft.ui.state.AppState
-import com.glyphdraft.ui.state.OnlineStep
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

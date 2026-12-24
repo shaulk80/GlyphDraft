@@ -16,6 +16,7 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineModels
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator
@@ -35,7 +36,6 @@ import com.glyphdraft.ui.resources.consent_your_text
 import com.glyphdraft.ui.resources.translated_online
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.ui.state.WorkTab

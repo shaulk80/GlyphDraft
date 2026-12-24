@@ -10,6 +10,7 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind

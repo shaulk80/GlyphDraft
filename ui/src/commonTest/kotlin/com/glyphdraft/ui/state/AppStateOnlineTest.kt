@@ -4,6 +4,7 @@ import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Settings
 import kotlin.test.Test

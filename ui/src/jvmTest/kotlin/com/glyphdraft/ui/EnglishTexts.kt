@@ -1,5 +1,6 @@
 package com.glyphdraft.ui
 
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.about_app
 import com.glyphdraft.ui.resources.about_license
@@ -107,7 +108,6 @@ import com.glyphdraft.ui.resources.undo_all_edits
 import com.glyphdraft.ui.resources.zoom_in
 import com.glyphdraft.ui.resources.zoom_out
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import java.util.Locale
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.StringResource
