@@ -2,6 +2,7 @@ package com.glyphdraft.engine.models
 
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import java.nio.file.Files
 import java.nio.file.Path
@@ -51,7 +52,7 @@ class FileModelCatalog(
     fun remove(packId: String): Outcome<Unit> {
         val manifest = manifestOf(packId)
         if (manifest == null) {
-            return Outcome.Failure("Unknown model pack '$packId'.")
+            return Outcome.Failure(ModelProblem.UnknownPack(packId))
         }
 
         if (packId !in installedIds.value) {

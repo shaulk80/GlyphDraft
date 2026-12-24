@@ -1,7 +1,11 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -63,11 +67,11 @@ class GeminiSpeechRecognizerTest {
         val cut = """{"candidates":[{"finishReason":"MAX_TOKENS","content":{"parts":[{"text":"half"}]}}]}"""
         val cases =
             listOf(
-                ErrorCase(200, cut, "Google did not finish writing down a piece of the audio (MAX_TOKENS)."),
-                ErrorCase(200, """{"candidates":[{}]}""", "Google did not finish writing down a piece of the audio (no reason given)."),
-                ErrorCase(200, """{"promptFeedback":{"blockReason":"OTHER"}}""", "Google refused to write down a piece of the audio (OTHER)."),
-                ErrorCase(200, "{}", "The answer of Google could not be read."),
-                ErrorCase(200, "not JSON", "The answer of Google could not be read."),
+                ErrorCase(200, cut, OnlineProblem.PieceNotFinished("Google", "MAX_TOKENS")),
+                ErrorCase(200, """{"candidates":[{}]}""", OnlineProblem.PieceNotFinished("Google", reason = null)),
+                ErrorCase(200, """{"promptFeedback":{"blockReason":"OTHER"}}""", OnlineProblem.PieceRefused("Google", "OTHER")),
+                ErrorCase(200, "{}", OnlineProblem.AnswerUnreadable("Google")),
+                ErrorCase(200, "not JSON", OnlineProblem.AnswerUnreadable("Google")),
             )
 
         check(cases)
@@ -79,16 +83,16 @@ class GeminiSpeechRecognizerTest {
         val wrongKey = error("API key not valid.", """{"reason":"API_KEY_INVALID"}""")
         val perDay = error("Quota exceeded", quota("GenerateRequestsPerDayPerProjectPerModel-FreeTier"), retry("82376s"))
         val perMinute = error("Quota exceeded", quota("GenerateRequestsPerMinutePerProjectPerModel-FreeTier"), retry("75s"))
-        val refused = "Google did not accept the API key. Check the key."
+        val refused = OnlineProblem.KeyRefused("Google")
         val cases =
             listOf(
                 ErrorCase(400, wrongKey, refused),
                 ErrorCase(403, said, refused),
-                ErrorCase(400, said, "Google rejected the request (HTTP 400): the reason"),
-                ErrorCase(400, """{"error":{"message":"bad $KEY"}}""", "Google rejected the request (HTTP 400): bad (key)"),
+                ErrorCase(400, said, OnlineProblem.Rejected("Google", 400, "the reason")),
+                ErrorCase(400, """{"error":{"message":"bad $KEY"}}""", OnlineProblem.Rejected("Google", 400, "bad (key)")),
                 // Both ask to wait longer than a minute, so neither is sent again.
-                ErrorCase(429, perDay, "Google reports that your key has reached its limit for the day. Try again tomorrow, or use a paid key."),
-                ErrorCase(429, perMinute, "Google is limiting the requests of your account. Try again later."),
+                ErrorCase(429, perDay, OnlineProblem.DailyLimit("Google")),
+                ErrorCase(429, perMinute, OnlineProblem.TooManyRequests("Google", said = null)),
             )
 
         check(cases)
@@ -114,9 +118,9 @@ class GeminiSpeechRecognizerTest {
 
     @Test
     fun nothingIsSentWithoutAKey() {
-        val message = failure(recognize(key = null))
+        val problem = failure(recognize(key = null))
 
-        assertEquals("Enter your Gemini API key to write down speech online.", message)
+        assertEquals(ApiKeyProblem.Missing("Gemini", OnlineStep.Speech), problem)
         assertTrue(server.requests.isEmpty())
     }
 
@@ -125,7 +129,7 @@ class GeminiSpeechRecognizerTest {
             server.requests.clear()
             server.answer(FakeServer.Answer(case.status, case.body))
 
-            assertEquals(case.message, failure(recognize()), case.body)
+            assertEquals(case.problem, failure(recognize()), case.body)
             assertEquals(1, server.requests.size, case.body)
         }
     }
@@ -149,11 +153,11 @@ class GeminiSpeechRecognizerTest {
 
     private fun success(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Success<RecognitionResult>>(outcome, "$outcome").value
 
-    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    private fun failure(outcome: Outcome<RecognitionResult>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     private class AnswerCase(val body: String, val text: String, val language: Language)
 
-    private class ErrorCase(val status: Int, val body: String, val message: String)
+    private class ErrorCase(val status: Int, val body: String, val problem: Problem)
 
     private companion object {
         const val KEY = "gemini-test-key"

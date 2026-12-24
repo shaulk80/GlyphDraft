@@ -1,8 +1,10 @@
 package com.glyphdraft.engine
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.keys.OwnerOnlyKeyProtection
 import com.glyphdraft.engine.log.FileLog
@@ -40,7 +42,7 @@ class OnlineEnginesTest {
                 for (model in provider.reader.models.all) {
                     val outcome = provider.engines.of(model.id).recognize(ImageInput("page.png", byteArrayOf(1)), null, false)
 
-                    assertEquals("Enter your $keyName API key to read online.", (outcome as Outcome.Failure).message, model.id)
+                    assertEquals(ApiKeyProblem.Missing(keyName, OnlineStep.Reading), (outcome as Outcome.Failure).problem, model.id)
                 }
             }
         }
@@ -55,7 +57,7 @@ class OnlineEnginesTest {
                 for (model in provider.translator.models.all) {
                     val outcome = provider.engines.of(model.id).translate("Hello", Language.English, Language.German)
 
-                    assertEquals("Enter your $keyName API key to translate online.", (outcome as Outcome.Failure).message, model.id)
+                    assertEquals(ApiKeyProblem.Missing(keyName, OnlineStep.Translation), (outcome as Outcome.Failure).problem, model.id)
                 }
             }
         }

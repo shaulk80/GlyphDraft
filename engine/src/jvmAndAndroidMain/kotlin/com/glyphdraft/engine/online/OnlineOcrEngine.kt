@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
@@ -12,7 +13,6 @@ import com.glyphdraft.engine.language.languageOf
 import com.glyphdraft.engine.layout.UnplacedLayout
 import com.glyphdraft.engine.ocr.ImageDecoder
 import com.glyphdraft.engine.ocr.ImageOps
-import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.PixelImage
 import com.glyphdraft.engine.ocr.decode
 import kotlinx.coroutines.Dispatchers
@@ -45,7 +45,7 @@ internal class OnlineOcrEngine(
     /** A model may make up a page of text for a picture that holds nothing (decision 0053). */
     private fun encoded(page: PixelImage): Outcome<ByteArray> {
         if (ImageOps.colourSpread(page) <= ONE_COLOUR_SPREAD) {
-            return Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
+            return Outcome.Failure(ImageProblem.NoText)
         }
 
         return encoder.encode(page)
@@ -55,7 +55,7 @@ internal class OnlineOcrEngine(
     private suspend fun read(answer: ModelAnswer, languageHint: Language?, correct: Boolean): Outcome<RecognitionResult> {
         val transcript = ReadingPrompts.transcriptOf(answer.text, correct, service.vendor)
         if (transcript.written.isEmpty()) {
-            return Outcome.Failure(OnDeviceOcrEngine.NO_TEXT)
+            return Outcome.Failure(ImageProblem.NoText)
         }
 
         return Outcome.Success(resultOf(transcript, answer.modelName, languageHint))

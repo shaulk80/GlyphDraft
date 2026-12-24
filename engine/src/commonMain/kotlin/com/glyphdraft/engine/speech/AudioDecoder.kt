@@ -8,7 +8,7 @@ import kotlin.time.Duration
 fun interface AudioDecoder {
     /**
      * Opens [audio] for reading; the caller closes what it gets. A file that cannot be opened, a format the platform does
-     * not read and a damaged file are an [Outcome.Failure] with a message for the user. Blocks.
+     * not read and a damaged file are an [Outcome.Failure]. Blocks.
      */
     fun open(audio: AudioInput): Outcome<AudioSamples>
 }

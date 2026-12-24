@@ -5,7 +5,10 @@ package com.glyphdraft.core
  * the app (decision 0065). Its [toString] is what the log says, so a value must never hold an API key or the user's text.
  */
 sealed interface Problem {
-    /** A problem that has no words of its own: the user sees [message] as it is, in English. */
+    /**
+     * A problem that has no words of its own: the user sees [message] as it is, in English. For what only the log is told,
+     * and for a fault inside the app that [ModelProblem] then has as its detail.
+     */
     data class Other(val message: String) : Problem {
         override fun toString(): String = message
     }
@@ -17,6 +20,8 @@ sealed interface Problem {
     data class UnknownService(val id: String) : Problem
 
     data object ClipboardUnreadable : Problem
+
+    data class SettingsNotSaved(val detail: String) : Problem
 }
 
 /** A file could not be chosen, opened or saved. A name is null when it is not known; a detail is what the system said. */
@@ -73,6 +78,8 @@ sealed interface TranslationProblem : Problem {
 
     /** The language of a text that the user wrote was neither chosen nor detected. */
     data object LanguageUnclear : TranslationProblem
+
+    data object NothingToTranslate : TranslationProblem
 }
 
 /** What the system says of this failure, for the detail of a [Problem]; its kind when it says nothing. */

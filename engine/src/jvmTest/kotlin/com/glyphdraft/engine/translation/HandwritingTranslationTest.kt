@@ -1,13 +1,14 @@
 package com.glyphdraft.engine.translation
 
 import com.glyphdraft.core.ImageInput
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.map
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.ocr.AwtImageDecoder
-import com.glyphdraft.engine.ocr.OnDeviceOcrEngine
 import com.glyphdraft.engine.ocr.TestModels
+import com.glyphdraft.engine.ocr.handwriting.NOTHING_FOUND
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPage
 import com.glyphdraft.engine.ocr.handwriting.HandwritingPages
@@ -78,12 +79,11 @@ class HandwritingTranslationTest {
             when (outcome) {
                 is Outcome.Failure -> {
                     // Finding no text is a reading result (everything is missed), as in the baseline.
-                    if (outcome.message != NOTHING_READ) {
+                    if (outcome.problem != ImageProblem.NoText) {
                         return outcome
                     }
 
-                    val note = OnDeviceOcrEngine.NO_TEXT
-                    return Outcome.Success(row(page, to, errorRate = 1.0, chrf = 0.0, seconds, note))
+                    return Outcome.Success(row(page, to, errorRate = 1.0, chrf = 0.0, seconds, NOTHING_FOUND))
                 }
                 is Outcome.Success -> outcome.value
             }
@@ -108,6 +108,5 @@ class HandwritingTranslationTest {
 
     private companion object {
         const val NANOS_PER_SECOND = 1_000_000_000.0
-        const val NOTHING_READ = "reading failed: ${OnDeviceOcrEngine.NO_TEXT}"
     }
 }

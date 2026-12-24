@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.ocr
 
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.layout.PlacedLine
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelManifest
@@ -82,12 +84,12 @@ class TesseractHebrewReader(catalog: FileModelCatalog) : HebrewReader {
 
             return Outcome.Success(PageRead(image, lines.mapNotNull(::placed), page.confidence))
         } catch (e: UnsatisfiedLinkError) {
-            return Outcome.Failure("Tesseract native library could not be loaded: ${e.message}", e)
+            return Outcome.Failure(ModelProblem.LibraryNotLoaded("Tesseract", e.detail), e)
         } catch (e: NoClassDefFoundError) {
             // JavaCPP reports a failed library load of a class initializer as this on later uses.
-            return Outcome.Failure("Tesseract native library could not be loaded: ${e.message}", e)
+            return Outcome.Failure(ModelProblem.LibraryNotLoaded("Tesseract", e.detail), e)
         } catch (e: RuntimeException) {
-            return Outcome.Failure("Tesseract failed: ${e.message}", e)
+            return Outcome.Failure(ModelProblem.Failed("Tesseract: ${e.detail}"), e)
         }
     }
 

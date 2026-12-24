@@ -369,9 +369,11 @@
     <string name="problem_screen_not_ready">The screen is not ready; try again in a moment.</string>
     <!-- %1$s is a short name such as "openai". -->
     <string name="problem_unknown_service">The online service "%1$s" is not part of this version.</string>
+    <string name="problem_settings_not_saved">Cannot save the settings: %1$s</string>
     <string name="problem_clipboard">The clipboard could not be read. Try again.</string>
     <string name="problem_no_route">There is no translation from %1$s to %2$s.</string>
     <string name="problem_language_unclear">The language of the text is not clear. Choose it, then translate again.</string>
+    <string name="problem_nothing_to_translate">There is no text to translate.</string>
 
     <!-- Files. %1$s is the name of the file, and in the texts with "chosen" in their name, which do not know it, what the system said. -->
     <string name="problem_file_too_large">The file %1$s is too large (%2$d MB; the limit is %3$d MB).</string>
@@ -397,4 +399,100 @@
     <string name="problem_camera_not_started">The camera could not be started.</string>
     <string name="problem_camera_none">This device has no camera that can be used.</string>
     <string name="problem_camera_no_photo">The photo could not be taken. Try again.</string>
+
+    <!-- Pictures. %1$s is a list such as "PNG, JPEG" or what the system said. -->
+    <string name="problem_image_unknown_kind">The file is not an image this app can read (it reads %1$s).</string>
+    <string name="problem_image_too_many_pixels">The image is too large (more than %1$d megapixels).</string>
+    <string name="problem_image_too_large_for_memory">The image is too large for the memory of this device.</string>
+    <string name="problem_image_unreadable">The image could not be read.</string>
+    <string name="problem_image_unreadable_detail">The image could not be read: %1$s</string>
+    <string name="problem_image_not_prepared">The image could not be prepared for sending.</string>
+    <string name="problem_image_not_prepared_detail">The image could not be prepared for sending: %1$s</string>
+    <string name="problem_image_no_text">No text was found in the image.</string>
+
+    <!-- Audio files. %1$s is the name of the file; "formats" are lists such as "WAV, MP3". -->
+    <string name="problem_audio_unknown_kind">"%1$s" is damaged or is not an audio file this app can read. It reads these formats on this device: %2$s.</string>
+    <!-- %2$s is a format such as "FLAC", %3$s are formats. -->
+    <string name="problem_audio_other_kind">"%1$s" is an audio file of the format %2$s, which this app cannot read on this device. Convert it to one of these first: %3$s.</string>
+    <string name="problem_audio_damaged">"%1$s" could not be decoded; the file may be damaged.</string>
+    <string name="problem_audio_wav">"%1$s" is damaged or is a WAV file this app cannot read.</string>
+    <string name="problem_audio_wav_encoding">"%1$s" uses a WAV encoding this app cannot read. Save it as 16 bit PCM first.</string>
+    <string name="problem_audio_mp3_rate">"%1$s" is an MP3 file at %2$d Hz. On a computer this app reads MP3 files at %3$d Hz and above only: convert the file to WAV first.</string>
+    <string name="problem_audio_decoder_stopped">"%1$s" could not be decoded: the decoder of the device stopped answering.</string>
+    <string name="problem_audio_samples">"%1$s" decodes to a kind of sound this app cannot read (%2$d).</string>
+    <string name="problem_audio_strange">The audio cannot be read: it says it has %1$d channels at %2$d Hz.</string>
+    <string name="problem_sound_taken">Another app is using the sound. Try again when it is done.</string>
+    <string name="problem_sound_output_taken">The sound output of this computer is not free. Close the app that uses it and try again.</string>
+    <string name="problem_sound_no_output">This computer has no sound output that can play this file.</string>
+    <string name="problem_sound_not_playable">"%1$s" cannot be played on this device.</string>
+
+    <!-- The models on the device. The texts that end without a full stop end with a technical detail in English. -->
+    <string name="problem_model_not_installed">The models for %1$s are not installed.</string>
+    <string name="problem_model_none">No language models are installed. Install one to read text.</string>
+    <string name="problem_model_no_speech">The speech models are not installed. Download one in Settings.</string>
+    <string name="problem_model_no_direction">The model for %1$s to %2$s is not installed.</string>
+    <string name="problem_model_no_hebrew">Reading Hebrew is not available in this version.</string>
+    <string name="problem_model_unusable">A model on this device cannot be used: %1$s</string>
+    <string name="problem_model_failed">The model stopped with an error: %1$s</string>
+    <!-- %1$s is a part of the app such as "Tesseract". -->
+    <string name="problem_library">%1$s, a part of this app, could not be loaded: %2$s</string>
+    <string name="problem_model_unknown_pack">The model "%1$s" is not part of this version.</string>
+    <string name="problem_model_not_removed">Model files could not be removed: %1$s</string>
+    <string name="problem_download_unreachable">Cannot reach the download server. Check the network connection and try again.</string>
+    <!-- In the texts of a download %1$s is the name of a file. -->
+    <string name="problem_download_refused">The download server answered HTTP %2$d for %1$s.</string>
+    <string name="problem_download_failed">Downloading %1$s failed: %2$s</string>
+    <string name="problem_download_too_long">%1$s is larger than expected (%2$d bytes); it was discarded.</string>
+    <string name="problem_download_incomplete">%1$s is incomplete (got %2$d of %3$d bytes); it was discarded.</string>
+    <string name="problem_download_checksum">%1$s does not match its checksum; it was discarded.</string>
+
+    <!-- API keys. %1$s is what the key is called, such as "Gemini". -->
+    <string name="problem_key_missing_reading">Enter your %1$s API key to read online.</string>
+    <string name="problem_key_missing_speech">Enter your %1$s API key to write down speech online.</string>
+    <string name="problem_key_missing_translation">Enter your %1$s API key to translate online.</string>
+    <string name="problem_key_malformed">The %1$s API key holds characters that a key cannot have. Enter it again.</string>
+    <string name="problem_key_empty">The API key is empty.</string>
+    <string name="problem_key_unreadable">Cannot read the stored API key. Enter it again.</string>
+    <string name="problem_key_not_saved">Cannot save the API key.</string>
+    <string name="problem_key_not_removed">Cannot remove the API key.</string>
+
+    <!-- The online services. %1$s is a company such as "OpenAI"; a text with "said" in its name ends with the service's own words. -->
+    <string name="problem_online_no_answer_reading">The online reader did not answer. Check the network connection and try again.</string>
+    <string name="problem_online_no_answer_speech">The online speech service did not answer. Check the network connection and try again.</string>
+    <string name="problem_online_no_answer_translation">The online translator did not answer. Check the network connection and try again.</string>
+    <!-- In the three texts %1$s is what the system said. -->
+    <string name="problem_online_request_reading">The request to the online reader failed: %1$s</string>
+    <string name="problem_online_request_speech">The request to the online speech service failed: %1$s</string>
+    <string name="problem_online_request_translation">The request to the online translator failed: %1$s</string>
+    <string name="problem_online_key_refused">%1$s did not accept the API key. Check the key.</string>
+    <string name="problem_online_billing">%1$s reports a billing problem with your account.</string>
+    <string name="problem_online_billing_said">%1$s reports a billing problem with your account: %2$s</string>
+    <string name="problem_online_no_credit">%1$s reports that your account has no credit left. Check the billing of your account.</string>
+    <string name="problem_online_limited">%1$s is limiting the requests of your account. Try again later.</string>
+    <string name="problem_online_limited_said">%1$s is limiting the requests of your account. Try again later: %2$s</string>
+    <string name="problem_online_daily_limit">%1$s reports that your key has reached its limit for the day. Try again tomorrow, or use a paid key.</string>
+    <string name="problem_online_busy">%1$s is busy or has a problem (HTTP %2$d). Try again later.</string>
+    <string name="problem_online_rejected">%1$s rejected the request (HTTP %2$d).</string>
+    <string name="problem_online_rejected_said">%1$s rejected the request (HTTP %2$d): %3$s</string>
+    <string name="problem_online_answer_unreadable">The answer of %1$s could not be read.</string>
+    <string name="problem_online_image_declined">%1$s declined to read this image.</string>
+    <string name="problem_online_image_too_long">The page holds more text than the online reader returns at once.</string>
+    <string name="problem_online_image_recited">%1$s stopped reading this image because its text is close to a published work.</string>
+    <string name="problem_online_image_unfinished">%1$s did not finish reading the image.</string>
+    <!-- %2$s is the service's own word, such as "OTHER". -->
+    <string name="problem_online_image_unfinished_reason">%1$s did not finish reading the image (stop reason: %2$s).</string>
+    <string name="problem_online_text_declined">%1$s declined to translate this text.</string>
+    <string name="problem_online_text_too_long">The text is longer than the online translator returns at once.</string>
+    <string name="problem_online_text_recited">%1$s stopped translating this text because it is close to a published work.</string>
+    <string name="problem_online_text_unfinished">%1$s did not finish translating the text.</string>
+    <string name="problem_online_text_unfinished_reason">%1$s did not finish translating the text (stop reason: %2$s).</string>
+    <string name="problem_online_piece_refused">%1$s refused to write down a piece of the audio (%2$s).</string>
+    <string name="problem_online_piece_unfinished">%1$s did not finish writing down a piece of the audio.</string>
+    <string name="problem_online_piece_unfinished_reason">%1$s did not finish writing down a piece of the audio (%2$s).</string>
+    <string name="problem_online_lines">%1$s did not return the text line by line as asked.</string>
+    <string name="problem_online_no_correction">%1$s sent no corrected text. This is the text as written.</string>
+    <!-- %1$s is one of the texts above. -->
+    <string name="problem_online_in_part">%1$s (part %2$d of %3$d)</string>
+    <!-- %1$s is one of the texts above, %2$s a time such as "3:20". -->
+    <string name="problem_online_stopped_after">%1$s (stopped after %2$s of the audio)</string>
 </resources>

@@ -1,7 +1,7 @@
 package com.glyphdraft.ui
 
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

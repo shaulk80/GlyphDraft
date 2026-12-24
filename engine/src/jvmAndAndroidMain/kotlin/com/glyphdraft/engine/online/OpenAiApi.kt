@@ -1,6 +1,9 @@
 package com.glyphdraft.engine.online
 
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
+import com.glyphdraft.core.Problem
 
 /** What every call to the API of OpenAI has in common, for speech, reading and translating. */
 internal object OpenAiApi {
@@ -11,9 +14,9 @@ internal object OpenAiApi {
 
     private const val NO_CREDIT = "insufficient_quota"
 
-    /** A client for the calls that send JSON; [subject] is what the user knows the call by. */
-    fun jsonClient(keys: ApiKeyStore, subject: String): KeyedClient =
-        KeyedClient(keys, ID, VENDOR, HttpPoster(subject), { headers(it, "application/json") }, ::problemOf)
+    /** A client for the calls that send JSON; [step] is what the calls are for. */
+    fun jsonClient(keys: ApiKeyStore, step: OnlineStep): KeyedClient =
+        KeyedClient(keys, ID, VENDOR, step, HttpPoster(step), { headers(it, "application/json") }, ::problemOf)
 
     /** Where reading and translating are asked. */
     fun responsesUrlOf(baseUrl: String): String = "$baseUrl/v1/responses"
@@ -26,11 +29,11 @@ internal object OpenAiApi {
         )
 
     /** An account without credit is answered like too many requests, but waiting does not help it. */
-    fun problemOf(answer: HttpAnswer): String {
+    fun problemOf(answer: RefusedAnswer): Problem {
         if (errorFieldOf(answer.body, "code") == NO_CREDIT) {
-            return "$VENDOR reports that your account has no credit left. Check the billing of your account."
+            return OnlineProblem.NoCredit(VENDOR)
         }
 
-        return statusMessage(VENDOR, answer)
+        return statusProblem(VENDOR, answer)
     }
 }

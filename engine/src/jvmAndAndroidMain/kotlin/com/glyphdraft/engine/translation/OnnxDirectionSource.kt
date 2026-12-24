@@ -1,13 +1,17 @@
 package com.glyphdraft.engine.translation
 
 import ai.onnxruntime.OrtSession
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.TranslationProblem
+import com.glyphdraft.core.detail
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
 import com.glyphdraft.engine.models.TranslationManifest
 import com.glyphdraft.engine.models.TranslationModelFiles
+import com.glyphdraft.engine.models.fromModelFiles
 import com.glyphdraft.engine.ocr.OrtSessions
 import java.io.IOException
 import java.nio.file.Files
@@ -20,17 +24,17 @@ class OnnxDirectionSource(private val catalog: FileModelCatalog) : DirectionSour
     override fun open(direction: TranslationDirection): Outcome<DirectionTranslator> {
         val files = TranslationManifest.filesOf(direction)
         if (files == null) {
-            return Outcome.Failure("There is no model for ${label(direction)}.")
+            return Outcome.Failure(TranslationProblem.NoRoute(direction.from, direction.to))
         }
 
         val missing = files.all.firstOrNull { !catalog.hasFile(it) }
         if (missing != null) {
-            return Outcome.Failure("The model for ${label(direction)} is not installed (${missing.path} is missing).")
+            return Outcome.Failure(ModelProblem.Unusable("${missing.path} is missing"))
         }
 
         return readTexts(files).flatMap { texts ->
-            MarianConfigReader.read(texts.config).flatMap { config ->
-                MarianVocabularyReader.read(texts.vocabulary, texts.tokenizer).flatMap { vocabulary ->
+            MarianConfigReader.read(texts.config).fromModelFiles().flatMap { config ->
+                MarianVocabularyReader.read(texts.vocabulary, texts.tokenizer).fromModelFiles().flatMap { vocabulary ->
                     val tokenizer = UnigramTokenizer(vocabulary)
                     checkIds(config, tokenizer, direction).flatMap { openModel(files, config).asTranslator(tokenizer, config) }
                 }
@@ -42,7 +46,7 @@ class OnnxDirectionSource(private val catalog: FileModelCatalog) : DirectionSour
         try {
             Outcome.Success(ModelTexts(read(files.config), read(files.vocabulary), read(files.tokenizer)))
         } catch (e: IOException) {
-            Outcome.Failure("The model files of ${label(files.direction)} could not be read: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Unusable("${label(files.direction)}: ${e.detail}"), e)
         }
 
     private fun read(file: ModelFile): String = String(Files.readAllBytes(catalog.pathOf(file)), Charsets.UTF_8)
@@ -50,7 +54,7 @@ class OnnxDirectionSource(private val catalog: FileModelCatalog) : DirectionSour
     /** A vocabulary whose end or padding id differs from the config would decode to nonsense, so it is refused at load. */
     private fun checkIds(config: MarianConfig, tokenizer: SubwordTokenizer, direction: TranslationDirection): Outcome<Unit> {
         if (config.endId != tokenizer.endOfSequenceId || config.padId != tokenizer.padId || config.startId != tokenizer.padId) {
-            return Outcome.Failure("The vocabulary and the config of ${label(direction)} do not match (end, pad or start id differ).")
+            return Outcome.Failure(ModelProblem.Unusable("${label(direction)}: end, pad or start id of the vocabulary and the config differ"))
         }
 
         return Outcome.Success(Unit)

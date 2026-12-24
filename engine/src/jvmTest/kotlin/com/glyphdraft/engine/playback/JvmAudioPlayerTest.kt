@@ -1,9 +1,10 @@
 package com.glyphdraft.engine.playback
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.core.PlayerState
-import com.glyphdraft.core.Problem
 import com.glyphdraft.engine.speech.AudioBytes
 import com.glyphdraft.engine.speech.wavOf
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -12,10 +13,8 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
@@ -184,7 +183,7 @@ class JvmAudioPlayerTest {
             runCurrent()
 
             val state = player.state.value
-            assertContains(assertNotNull(state.problem).toString(), "\"notes.wav\" is not an audio file")
+            assertEquals(AudioProblem.UnknownKind("notes.wav", listOf("WAV", "MP3")), state.problem)
             assertFalse(state.isReady || state.isPlaying)
             assertEquals(1, logged.size)
             player.close()
@@ -194,13 +193,13 @@ class JvmAudioPlayerTest {
     fun withoutASoundOutputItSaysSoAndTheNextTryCanWork() =
         runTest {
             val player = player()
-            refusal = Outcome.Failure("No sound here.")
+            refusal = Outcome.Failure(PlaybackProblem.NoOutput)
             player.load(wav("talk.wav", 10))
             player.seekTo(4.seconds)
             player.play()
             runCurrent()
             val refused = player.state.value
-            assertEquals(Problem.Other("No sound here."), refused.problem)
+            assertEquals(PlaybackProblem.NoOutput, refused.problem)
             assertTrue(refused.isReady && !refused.isPlaying)
             assertEquals(4.seconds, refused.position)
 

@@ -1,6 +1,10 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.net.isUnreachable
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -45,8 +49,8 @@ internal class RetryRules(
  * a cancelled caller is released at once and the request ends by itself, at the latest at the read timeout.
  */
 internal class HttpPoster(
-    /** What the user knows the call by ("online reader"), for the message of a failure. */
-    private val subject: String = "online reader",
+    /** What the calls are for, which the user is told when they fail. */
+    private val step: OnlineStep,
     private val connectTimeoutMillis: Int = CONNECT_TIMEOUT_MILLIS,
     private val readTimeoutMillis: Int = READ_TIMEOUT_MILLIS,
     private val retries: RetryRules = RetryRules(),
@@ -104,7 +108,7 @@ internal class HttpPoster(
                 connection.disconnect()
             }
         } catch (e: IOException) {
-            return Outcome.Failure(describe(e), e)
+            return Outcome.Failure(problemOf(e), e)
         }
     }
 
@@ -135,12 +139,12 @@ internal class HttpPoster(
         return bytes.toString(Charsets.UTF_8.name())
     }
 
-    private fun describe(e: IOException): String {
+    private fun problemOf(e: IOException): Problem {
         if (e.isUnreachable()) {
-            return "The $subject did not answer. Check the network connection and try again."
+            return OnlineProblem.NoAnswer(step)
         }
 
-        return "The request to the $subject failed: ${e.message}"
+        return OnlineProblem.RequestFailed(step, e.detail)
     }
 
     private companion object {

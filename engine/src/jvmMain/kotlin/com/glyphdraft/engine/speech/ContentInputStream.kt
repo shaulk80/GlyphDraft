@@ -2,6 +2,7 @@ package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioContent
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.io.IOException
 import java.io.InputStream
 
@@ -30,7 +31,7 @@ internal class ContentInputStream(private val content: AudioContent, private var
 
         return when (val read = content.read(position, b, off, len)) {
             // The contract of InputStream: a failed read is thrown. Every caller turns it back into an Outcome.
-            is Outcome.Failure -> throw IOException(read.message, read.cause)
+            is Outcome.Failure -> throw IOException(read.cause?.detail ?: read.message, read.cause)
             is Outcome.Success -> {
                 if (read.value > 0) {
                     position += read.value

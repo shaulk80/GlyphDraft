@@ -4,6 +4,7 @@ import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator

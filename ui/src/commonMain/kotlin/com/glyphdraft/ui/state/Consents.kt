@@ -1,5 +1,6 @@
 package com.glyphdraft.ui.state
 
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Settings
 
 /** An online service, whatever its steps; its API key and the user's consent serve them all. */

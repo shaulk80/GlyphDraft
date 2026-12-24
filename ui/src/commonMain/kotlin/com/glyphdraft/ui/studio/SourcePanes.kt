@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.HintCard
 import com.glyphdraft.ui.ImagePane
@@ -67,7 +68,6 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.Source
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

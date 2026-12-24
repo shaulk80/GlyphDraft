@@ -4,6 +4,8 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.flatMap
@@ -40,15 +42,11 @@ internal class OpenAiReadingService(
 ) : ReadingService {
     override val vendor = OpenAiApi.VENDOR
 
-    private val client = OpenAiApi.jsonClient(keys, subject = "online reader")
+    private val client = OpenAiApi.jsonClient(keys, OnlineStep.Reading)
 
     override suspend fun ask(prompt: ModelPrompt, jpeg: () -> Outcome<ByteArray>): Outcome<ModelAnswer> =
-        client.send(OpenAiApi.responsesUrlOf(baseUrl), MISSING_KEY) { jpeg().map { OpenAiMessages.readingRequest(model, prompt, it) } }
-            .flatMap { body -> OpenAiMessages.answerOf(body, model) { readingProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your OpenAI API key to read online."
-    }
+        client.send(OpenAiApi.responsesUrlOf(baseUrl)) { jpeg().map { OpenAiMessages.readingRequest(model, prompt, it) } }
+            .flatMap { body -> OpenAiMessages.answerOf(body, model) { OnlineProblem.ImageNotRead(vendor, it) } }
 }
 
 internal class OpenAiTranslatingService(
@@ -58,13 +56,9 @@ internal class OpenAiTranslatingService(
 ) : TranslatingService {
     override val vendor = OpenAiApi.VENDOR
 
-    private val client = OpenAiApi.jsonClient(keys, subject = "online translator")
+    private val client = OpenAiApi.jsonClient(keys, OnlineStep.Translation)
 
     override suspend fun ask(prompt: ModelPrompt): Outcome<ModelAnswer> =
-        client.send(OpenAiApi.responsesUrlOf(baseUrl), MISSING_KEY) { Outcome.Success(OpenAiMessages.translationRequest(model, prompt)) }
-            .flatMap { body -> OpenAiMessages.answerOf(body, model) { translationProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your OpenAI API key to translate online."
-    }
+        client.send(OpenAiApi.responsesUrlOf(baseUrl)) { Outcome.Success(OpenAiMessages.translationRequest(model, prompt)) }
+            .flatMap { body -> OpenAiMessages.answerOf(body, model) { OnlineProblem.TextNotTranslated(vendor, it) } }
 }

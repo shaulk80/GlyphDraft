@@ -1,7 +1,9 @@
 package com.glyphdraft.engine.keys
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.settings.PropertiesFile
 import java.nio.file.Path
@@ -14,7 +16,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The API keys in a file of their own in the data folder (`keys.properties`), one line per online reader, protected as
- * the platform's [protection] does it. Failures go to the log; neither they nor the messages hold a key.
+ * the platform's [protection] does it. Failures go to the log; neither they nor the problems hold a key.
  */
 class FileApiKeyStore(
     file: Path,
@@ -28,7 +30,7 @@ class FileApiKeyStore(
     private val lock = Mutex()
 
     override suspend fun load(readerId: String): Outcome<String?> =
-        locked("Cannot read the stored API key. Enter it again.") {
+        locked(ApiKeyProblem.Unreadable) {
             when (val read = properties.read()) {
                 is Outcome.Failure -> read
                 is Outcome.Success -> {
@@ -45,10 +47,10 @@ class FileApiKeyStore(
     override suspend fun save(readerId: String, key: String): Outcome<Unit> {
         val trimmed = key.trim()
         if (trimmed.isEmpty()) {
-            return Outcome.Failure("The API key is empty.")
+            return Outcome.Failure(ApiKeyProblem.Empty)
         }
 
-        return locked("Cannot save the API key.") {
+        return locked(ApiKeyProblem.NotSaved) {
             when (val sealed = protection.seal(trimmed)) {
                 is Outcome.Failure -> sealed
                 is Outcome.Success -> change { it.setProperty(readerId, sealed.value) }
@@ -57,7 +59,7 @@ class FileApiKeyStore(
     }
 
     override suspend fun remove(readerId: String): Outcome<Unit> =
-        locked("Cannot remove the API key.") {
+        locked(ApiKeyProblem.NotRemoved) {
             change { it.remove(readerId) }
         }
 
@@ -70,15 +72,15 @@ class FileApiKeyStore(
             }
         }
 
-    /** Runs [action] off the calling thread, one at a time; a failure is logged and told to the user as [message]. */
-    private suspend fun <T> locked(message: String, action: () -> Outcome<T>): Outcome<T> =
+    /** Runs [action] off the calling thread, one at a time; a failure is logged and told to the user as [problem]. */
+    private suspend fun <T> locked(problem: Problem, action: () -> Outcome<T>): Outcome<T> =
         lock.withLock {
             withContext(dispatcher) {
                 when (val outcome = action()) {
                     is Outcome.Success -> outcome
                     is Outcome.Failure -> {
                         report(outcome)
-                        Outcome.Failure(message, outcome.cause)
+                        Outcome.Failure(problem, outcome.cause)
                     }
                 }
             }

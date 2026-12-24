@@ -3,6 +3,7 @@ package com.glyphdraft.ui.state
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.OnlineModel
 import com.glyphdraft.core.OnlineModels
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PageText
@@ -68,6 +69,16 @@ class KeptWorkTest {
         assertEquals(readText.edits, after.edits)
         assertEquals(readText.readBy, after.readBy)
         assertEquals(readText.name, after.name)
+    }
+
+    @Test
+    fun aMissingCorrectionComesBackWithTheServiceItWasAskedOf() {
+        val uncorrected: Outcome<PageText> = Outcome.Failure(OnlineProblem.NoCorrection("Fake"))
+        val read = ReadText(Source.Image(photo), doubted.copy(corrected = uncorrected), readBy = reader)
+
+        val after = assertIs<ReadText>(started.copy(session = WorkSession(text = read)).closedAndStartedAgain().session.text)
+
+        assertEquals(uncorrected, after.result.corrected)
     }
 
     @Test

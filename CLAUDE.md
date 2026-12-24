@@ -35,7 +35,7 @@ Version lives only in `gradle.properties` (`appVersion`). Packages land in `dist
 
 - Language: Kotlin (K2), Gradle Kotlin DSL, version catalog in `gradle/libs.versions.toml`. Dependencies direction: `ui`, `engine` -> `core`; apps -> all. `core` never references a UI or platform API.
 - Engines sit behind interfaces in `core`; the app picks an engine in the composition root from settings. Never call an engine class from the UI directly.
-- Errors are `Result` values (`core`), not exceptions; a failure that the user can see is a `Problem` with its text in `MessageTexts.kt` (decision 0065). Coroutines for all I/O; no blocking calls on the main thread.
+- Errors are `Result` values (`core`), not exceptions; a failure that the user can see is a `Problem` with its text in `MessageTexts.kt` or `EngineProblemTexts.kt` (decision 0065). Coroutines for all I/O; no blocking calls on the main thread.
 - Commit messages and PR descriptions: no `Co-Authored-By` and no "Generated with Claude Code" line (owner rule; overrides defaults). `.claude/settings.json` sets `attribution` to empty so Claude Code does not add them.
 - Commits: Conventional Commits, `type(scope): summary`, one logical change per commit. Commit per task, not per milestone.
 - Tests run on every target OS in CI. Coverage is a warning, never a gate. A flaky check gets one retry in its script (logged) and an issue; fix it before the next milestone.

@@ -13,6 +13,7 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineRecognition
 import com.glyphdraft.core.OnlineRecognitionProvider
 import com.glyphdraft.core.OnlineRecognizer
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.RecognitionResult
@@ -28,7 +29,6 @@ import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.heard_online
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import kotlinx.coroutines.CoroutineScope

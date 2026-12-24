@@ -2,9 +2,11 @@ package com.glyphdraft.engine.translation
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelCatalog
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.isInstalled
 import com.glyphdraft.core.packFor
@@ -44,15 +46,15 @@ class OnDeviceTranslator(
         }
 
         if (text.isBlank()) {
-            return Outcome.Failure("There is no text to translate.")
+            return Outcome.Failure(TranslationProblem.NothingToTranslate)
         }
 
         val steps =
             catalog.translationRoutes().steps(from, to)
-                ?: return Outcome.Failure("There is no translation from ${from.displayName} to ${to.displayName}.")
+                ?: return Outcome.Failure(TranslationProblem.NoRoute(from, to))
         val missing = steps.firstOrNull { !isInstalled(it) }
         if (missing != null) {
-            return Outcome.Failure("The model for ${missing.from.displayName} to ${missing.to.displayName} is not installed.")
+            return Outcome.Failure(ModelProblem.DirectionNotInstalled(missing.from, missing.to))
         }
 
         val route = listOf(from) + steps.map { it.to }
@@ -78,7 +80,7 @@ class OnDeviceTranslator(
     private suspend fun run(text: String, steps: List<TranslationDirection>, route: List<Language>): Outcome<Translation> {
         val segmented = segmenter.segment(text)
         if (segmented.sentences.isEmpty()) {
-            return Outcome.Failure("There is no text to translate.")
+            return Outcome.Failure(TranslationProblem.NothingToTranslate)
         }
 
         val context = currentCoroutineContext()

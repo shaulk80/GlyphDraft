@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.speech
 
+import com.glyphdraft.core.AudioProblem
 import com.glyphdraft.core.Outcome
 import kotlin.time.Duration
 
@@ -40,9 +41,7 @@ class ResampledSamples(private val source: PcmSource) : AudioSamples {
         }
 
         if (block.sampleRate !in SAMPLE_RATES || block.channels !in CHANNEL_COUNTS) {
-            return Outcome.Failure(
-                "The audio cannot be read: it says it has ${block.channels} channels at ${block.sampleRate} Hz.",
-            )
+            return Outcome.Failure(AudioProblem.StrangeSound(block.channels, block.sampleRate))
         }
 
         // The rate can change within a file (a decoder may announce it late); what the old rate still owes comes first.

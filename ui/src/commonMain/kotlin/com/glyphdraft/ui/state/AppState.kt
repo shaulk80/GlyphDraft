@@ -7,6 +7,7 @@ import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineChoice
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineRecognizer
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslator
 import com.glyphdraft.core.Problem
 import com.glyphdraft.core.Settings
@@ -26,9 +27,6 @@ enum class Screen { Home, Settings, Camera }
  * then (not [AppState.busy]); the [AppController] makes whatever starts next wait for the engine.
  */
 enum class Activity { Idle, Picking, Installing, Removing, Recognizing, Translating, Cancelling, Saving }
-
-/** The steps that can go to an online service, in the order their settings show. */
-enum class OnlineStep { Reading, Speech, Translation }
 
 /** What a download continues with once the models are installed. */
 enum class AfterInstall { Nothing, Recognize, Translate }

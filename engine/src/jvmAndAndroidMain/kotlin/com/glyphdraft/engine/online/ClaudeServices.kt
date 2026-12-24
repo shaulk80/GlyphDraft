@@ -4,6 +4,8 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.flatMap
@@ -43,12 +45,8 @@ internal class ClaudeReadingService(
     private val client = ClaudeClient(keys, OnlineReaderList.Anthropic.id, baseUrl)
 
     override suspend fun ask(prompt: ModelPrompt, jpeg: () -> Outcome<ByteArray>): Outcome<ModelAnswer> =
-        client.send(MISSING_KEY) { jpeg().map { ClaudeMessages.readingRequest(model, prompt, it) } }
-            .flatMap { body -> ClaudeMessages.answerOf(body, model) { readingProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your Anthropic API key to read online."
-    }
+        client.send { jpeg().map { ClaudeMessages.readingRequest(model, prompt, it) } }
+            .flatMap { body -> ClaudeMessages.answerOf(body, model) { OnlineProblem.ImageNotRead(vendor, it) } }
 }
 
 internal class ClaudeTranslatingService(
@@ -58,13 +56,9 @@ internal class ClaudeTranslatingService(
 ) : TranslatingService {
     override val vendor = ClaudeClient.VENDOR
 
-    private val client = ClaudeClient(keys, OnlineTranslatorList.Anthropic.id, baseUrl, subject = "online translator")
+    private val client = ClaudeClient(keys, OnlineTranslatorList.Anthropic.id, baseUrl, OnlineStep.Translation)
 
     override suspend fun ask(prompt: ModelPrompt): Outcome<ModelAnswer> =
-        client.send(MISSING_KEY) { Outcome.Success(ClaudeMessages.translationRequest(model, prompt)) }
-            .flatMap { body -> ClaudeMessages.answerOf(body, model) { translationProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your Anthropic API key to translate online."
-    }
+        client.send { Outcome.Success(ClaudeMessages.translationRequest(model, prompt)) }
+            .flatMap { body -> ClaudeMessages.answerOf(body, model) { OnlineProblem.TextNotTranslated(vendor, it) } }
 }

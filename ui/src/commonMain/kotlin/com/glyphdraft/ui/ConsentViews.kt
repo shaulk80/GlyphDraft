@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.cancel
 import com.glyphdraft.ui.resources.consent_audio_title
@@ -34,7 +35,6 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ConsentRequest
 import com.glyphdraft.ui.state.OnlineService
-import com.glyphdraft.ui.state.OnlineStep
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

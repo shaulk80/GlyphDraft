@@ -24,6 +24,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.cancel
 import com.glyphdraft.ui.resources.consent_withdrawn_note
@@ -48,7 +49,6 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.KeyStatus
 import com.glyphdraft.ui.state.OnlineService
-import com.glyphdraft.ui.state.OnlineStep
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 

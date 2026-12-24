@@ -3,6 +3,7 @@ package com.glyphdraft.core.stub
 import com.glyphdraft.core.InstallProgress
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import kotlinx.coroutines.delay
 
@@ -14,7 +15,7 @@ class StubModelInstaller(
 ) : ModelInstaller {
     override suspend fun install(pack: ModelPack, onProgress: (InstallProgress) -> Unit): Outcome<Unit> {
         if (pack.id !in catalog.packs.map { it.id }) {
-            return Outcome.Failure("Unknown model pack '${pack.id}'.")
+            return Outcome.Failure(ModelProblem.UnknownPack(pack.id))
         }
 
         if (pack.id in catalog.installedPackIds.value) {

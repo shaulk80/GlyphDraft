@@ -46,6 +46,7 @@ import com.glyphdraft.core.OnlineModels
 import com.glyphdraft.core.OnlineProvider
 import com.glyphdraft.core.OnlineReader
 import com.glyphdraft.core.OnlineReading
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.PageText
@@ -69,7 +70,6 @@ import com.glyphdraft.ui.resources.text_of_other_file
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.WorkTab
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.core.ThemeMode

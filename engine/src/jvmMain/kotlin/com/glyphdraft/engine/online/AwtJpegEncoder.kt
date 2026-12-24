@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ImageProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import com.glyphdraft.engine.ocr.PixelImage
 import java.awt.image.BufferedImage
 import java.io.ByteArrayOutputStream
@@ -17,7 +19,7 @@ class AwtJpegEncoder : JpegEncoder {
         buffered.setRGB(0, 0, image.width, image.height, image.pixels, 0, image.width)
         val writer =
             ImageIO.getImageWritersByFormatName("jpeg").asSequence().firstOrNull()
-                ?: return Outcome.Failure("This Java runtime cannot write JPEG images.")
+                ?: return Outcome.Failure(ImageProblem.NotPrepared("this Java runtime cannot write JPEG images"))
 
         val bytes = ByteArrayOutputStream()
         return try {
@@ -31,7 +33,7 @@ class AwtJpegEncoder : JpegEncoder {
             }
             Outcome.Success(bytes.toByteArray())
         } catch (e: IOException) {
-            Outcome.Failure("The image could not be prepared for sending: ${e.message}", e)
+            Outcome.Failure(ImageProblem.NotPrepared(e.detail), e)
         } finally {
             writer.dispose()
         }

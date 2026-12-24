@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.about_summary
 import com.glyphdraft.ui.resources.auto_detect
@@ -52,7 +53,6 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.offeredSettingsPages
 import org.jetbrains.compose.resources.StringResource

@@ -2,13 +2,14 @@ package com.glyphdraft.engine.translation
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.ModelPack
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.TranslationDirection
+import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.core.stub.StubModelCatalog
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -111,30 +112,24 @@ class OnDeviceTranslatorTest {
     }
 
     @Test
-    fun problemsTheCallerCanFixAreFailuresWithAMessage() = runTest {
+    fun whatTheCallerCanFixIsAFailureThatNamesIt() = runTest {
         val partlyInstalled = OnDeviceTranslator(catalog(installed = listOf(TranslationDirection(de, en))), source)
         val cases =
             listOf(
-                Triple(translator, "   \n", en to de),
-                Triple(translator, "Hello.", en to ja),
-                Triple(partlyInstalled, "Hallo.", de to fr),
+                Triple(translator, "   \n", en to de) to TranslationProblem.NothingToTranslate,
+                Triple(translator, "Hello.", en to ja) to TranslationProblem.NoRoute(en, ja),
+                // The first model of the route is there, so the second is the one that is missing.
+                Triple(partlyInstalled, "Hallo.", de to fr) to ModelProblem.DirectionNotInstalled(en, fr),
             )
 
-        for ((candidate, text, pair) in cases) {
+        for ((case, problem) in cases) {
+            val (candidate, text, pair) = case
+
             val outcome = candidate.translate(text, pair.first, pair.second)
 
-            assertIs<Outcome.Failure>(outcome, "${pair.first.code} to ${pair.second.code}")
+            assertEquals(Outcome.Failure(problem), outcome, "${pair.first.code} to ${pair.second.code}")
         }
         assertEquals(emptyList(), source.events)
-    }
-
-    @Test
-    fun aMissingModelIsNamedInTheMessage() = runTest {
-        val partlyInstalled = OnDeviceTranslator(catalog(installed = listOf(TranslationDirection(de, en))), source)
-
-        val outcome = partlyInstalled.translate("Hallo.", de, fr) as Outcome.Failure
-
-        assertTrue("English to French" in outcome.message, outcome.message)
     }
 
     @Test
@@ -160,7 +155,7 @@ class OnDeviceTranslatorTest {
     }
 
     @Test
-    fun aDirectionThatDoesNotOpenIsAFailureWithItsMessage() = runTest {
+    fun aDirectionThatDoesNotOpenIsItsFailure() = runTest {
         val broken = OnDeviceTranslator(catalog(), TaggingSource(failing = setOf(TranslationDirection(en, fr))))
 
         val outcome = broken.translate("Hallo.", de, fr)

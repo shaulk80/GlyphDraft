@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.ModelPack
 import com.glyphdraft.core.OnlineModels
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.reading
 import com.glyphdraft.core.speech
@@ -54,7 +55,6 @@ import com.glyphdraft.ui.resources.translation_model_title
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.KeyStatus
-import com.glyphdraft.ui.state.OnlineStep
 import com.glyphdraft.ui.state.SettingsPage
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource

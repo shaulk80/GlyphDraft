@@ -3,7 +3,9 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.Problem
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
@@ -96,7 +98,7 @@ internal class OnlineSpeechRecognizer(
             if (piece.audible) {
                 val answer =
                     when (val outcome = writer.write(wavOf(piece.samples, AudioSamples.SAMPLE_RATE), hint)) {
-                        is Outcome.Failure -> return Outcome.Failure(whereItStopped(outcome.message), outcome.cause)
+                        is Outcome.Failure -> return Outcome.Failure(whereItStopped(outcome.problem), outcome.cause)
                         is Outcome.Success -> outcome.value
                     }
                 add(answer)
@@ -116,17 +118,9 @@ internal class OnlineSpeechRecognizer(
             }
         }
 
-        /** A long recording that fails midway has cost something already, so the message says how far it got. */
-        private fun whereItStopped(message: String): String {
-            if (done == Duration.ZERO) {
-                return message
-            }
-
-            val minutes = done.inWholeMinutes
-            val seconds = done.inWholeSeconds % SECONDS_PER_MINUTE
-
-            return "$message (stopped after $minutes:${seconds.toString().padStart(2, '0')} of the audio)"
-        }
+        /** A long recording that fails midway has cost something already, so the problem says how far it got. */
+        private fun whereItStopped(problem: Problem): Problem =
+            if (done == Duration.ZERO) problem else OnlineProblem.StoppedAfter(problem, done)
 
         /** The result after the whole audio. Without speech the text is empty (and the language a guess). */
         private suspend fun result(): RecognitionResult {
@@ -144,8 +138,4 @@ internal class OnlineSpeechRecognizer(
     }
 
     private fun durationOf(samples: Long): Duration = (samples.toDouble() / AudioSamples.SAMPLE_RATE).seconds
-
-    private companion object {
-        const val SECONDS_PER_MINUTE = 60
-    }
 }

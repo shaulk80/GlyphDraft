@@ -1,7 +1,10 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioContent
+import com.glyphdraft.core.AudioProblem
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
 import java.io.BufferedInputStream
 import java.io.IOException
 import javax.sound.sampled.AudioFormat
@@ -26,7 +29,7 @@ internal class WavPcmSource private constructor(
             try {
                 pcm.read(buffer)
             } catch (e: IOException) {
-                return Outcome.Failure("\"$name\" could not be read.", e)
+                return Outcome.Failure(FileProblem.Unreadable(name, e.detail), e)
             }
 
         if (count <= 0) {
@@ -58,12 +61,12 @@ internal class WavPcmSource private constructor(
 
                 Outcome.Success(WavPcmSource(name, content, pcm, duration))
             } catch (e: UnsupportedAudioFileException) {
-                Outcome.Failure("\"$name\" is damaged or is a WAV file this app cannot read.", e)
+                Outcome.Failure(AudioProblem.WavUnreadable(name), e)
             } catch (e: IOException) {
-                Outcome.Failure("\"$name\" could not be read.", e)
+                Outcome.Failure(FileProblem.Unreadable(name, e.detail), e)
             } catch (e: IllegalArgumentException) {
                 // No conversion to 16 bit exists for the encoding of the file.
-                Outcome.Failure("\"$name\" uses a WAV encoding this app cannot read. Save it as 16 bit PCM first.", e)
+                Outcome.Failure(AudioProblem.WavEncoding(name), e)
             }
 
         private fun skip(file: AudioInputStream, from: Duration) {

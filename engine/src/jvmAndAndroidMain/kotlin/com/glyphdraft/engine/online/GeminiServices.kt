@@ -4,6 +4,8 @@ import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.LanguageDetector
 import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineModel
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translator
 import com.glyphdraft.core.flatMap
@@ -40,15 +42,11 @@ internal class GeminiReadingService(
 ) : ReadingService {
     override val vendor = GeminiApi.VENDOR
 
-    private val client = GeminiApi.jsonClient(keys, subject = "online reader")
+    private val client = GeminiApi.jsonClient(keys, OnlineStep.Reading)
 
     override suspend fun ask(prompt: ModelPrompt, jpeg: () -> Outcome<ByteArray>): Outcome<ModelAnswer> =
-        client.send(GeminiApi.urlOf(baseUrl, model.id), MISSING_KEY) { jpeg().map { GeminiMessages.readingRequest(prompt, it) } }
-            .flatMap { body -> GeminiMessages.answerOf(body, model) { readingProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your Gemini API key to read online."
-    }
+        client.send(GeminiApi.urlOf(baseUrl, model.id)) { jpeg().map { GeminiMessages.readingRequest(prompt, it) } }
+            .flatMap { body -> GeminiMessages.answerOf(body, model) { OnlineProblem.ImageNotRead(vendor, it) } }
 }
 
 internal class GeminiTranslatingService(
@@ -58,13 +56,9 @@ internal class GeminiTranslatingService(
 ) : TranslatingService {
     override val vendor = GeminiApi.VENDOR
 
-    private val client = GeminiApi.jsonClient(keys, subject = "online translator")
+    private val client = GeminiApi.jsonClient(keys, OnlineStep.Translation)
 
     override suspend fun ask(prompt: ModelPrompt): Outcome<ModelAnswer> =
-        client.send(GeminiApi.urlOf(baseUrl, model.id), MISSING_KEY) { Outcome.Success(GeminiMessages.translationRequest(prompt)) }
-            .flatMap { body -> GeminiMessages.answerOf(body, model) { translationProblem(vendor, it) } }
-
-    private companion object {
-        const val MISSING_KEY = "Enter your Gemini API key to translate online."
-    }
+        client.send(GeminiApi.urlOf(baseUrl, model.id)) { Outcome.Success(GeminiMessages.translationRequest(prompt)) }
+            .flatMap { body -> GeminiMessages.answerOf(body, model) { OnlineProblem.TextNotTranslated(vendor, it) } }
 }

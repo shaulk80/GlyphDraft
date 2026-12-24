@@ -14,7 +14,12 @@ Date: 2026-12-24. Status: proposed (accepted by merging its pull request). M12 t
 ## Consequences
 
 - A problem that shows while the language is changed changes with it.
-- The work goes in two pull requests: part 1 has the types, `core`, `ui/state` and the apps; part 2 the engine, whose failures are `Problem.Other` until then.
+- The work goes in two pull requests: part 1 has the types, `core`, `ui/state` and the apps; part 2 the engine.
+- **A problem can hold a problem** (part 2): `OnlineProblem.InPart` and `StoppedAfter` say where a long text or audio stopped, around the cause.
+- **A fault inside a model or a library is one problem with a technical detail** (`ModelProblem.Unusable`, `Failed`, `LibraryNotLoaded`). The detail stays in English in every language: it is for whoever looks into it, and the user can do the same about all of them.
+- `Problem.Other` is left for what only the log is told (self-tests, the log and settings files, native libraries) and for the readers of model files, whose faults become such a detail.
+- **The key is taken out of the service's own words,** the only free text of a refused answer that gets into a problem (`RefusedAnswer.said`), after the JSON is read: in the raw answer it could be written with escapes.
+- The text kept for a closed app (decision 0061) holds the name of the service that sent no correction, not a sentence.
 - The three "not part of this version" texts for the online services are one now, and so are the two for a file dialog that does not open.
 
 ## Considered

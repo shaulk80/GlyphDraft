@@ -3,6 +3,7 @@ package com.glyphdraft.engine.online
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.SpeechRecognizer
 import com.glyphdraft.core.flatMap
@@ -27,10 +28,10 @@ fun openAiSpeechRecognizer(
 internal class OpenAiSpeechService(
     private val keys: ApiKeyStore,
     private val baseUrl: String = OpenAiApi.BASE_URL,
-    private val poster: HttpPoster = HttpPoster(subject = "online speech service"),
+    private val poster: HttpPoster = HttpPoster(OnlineStep.Speech),
 ) : SpeechService {
     override suspend fun connect(): Outcome<PieceWriter> =
-        keys.usableKey(OpenAiApi.ID, OpenAiApi.VENDOR, MISSING_KEY)
+        keys.usableKey(OpenAiApi.ID, OpenAiApi.VENDOR, OnlineStep.Speech)
             .flatMap { key -> Outcome.Success(PieceWriter { wav, hint -> write(key, wav, hint) }) }
 
     private suspend fun write(key: String, wav: ByteArray, languageHint: Language?): Outcome<HeardPiece> {
@@ -74,6 +75,5 @@ internal class OpenAiSpeechService(
 
     companion object {
         const val MODEL = "gpt-transcribe"
-        const val MISSING_KEY = "Enter your OpenAI API key to write down speech online."
     }
 }

@@ -2,16 +2,19 @@ package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.AudioInput
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RecognitionResult
 import com.glyphdraft.core.SpeechProgress
 import com.glyphdraft.core.SpeechRecognizer
+import com.glyphdraft.core.detail
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.core.speechPack
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.ModelFile
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.SpeechModelFiles
+import com.glyphdraft.engine.models.fromModelFiles
 import java.io.IOException
 import java.nio.file.Files
 import kotlinx.coroutines.Dispatchers
@@ -39,7 +42,7 @@ class OnDeviceSpeechRecognizer(
             val pack = catalog.packs.speechPack(installed, chosen = model)?.takeIf { it.id in installed }
             val files = pack?.let { SpeechManifest.filesOf(it.id) }
             if (files == null) {
-                Outcome.Failure(NOT_INSTALLED)
+                Outcome.Failure(ModelProblem.SpeechNotInstalled)
             } else {
                 // The file first: one that cannot be read is told at once, before the model is loaded.
                 when (val opened = audioDecoder.open(audio)) {
@@ -70,7 +73,7 @@ class OnDeviceSpeechRecognizer(
     private fun readVocabulary(files: SpeechModelFiles): Outcome<WhisperVocabulary> =
         read(files.vocabulary).flatMap { vocabulary ->
             read(files.addedTokens).flatMap { added ->
-                read(files.generationConfig).flatMap { config -> WhisperVocabularyReader.read(vocabulary, added, config) }
+                read(files.generationConfig).flatMap { config -> WhisperVocabularyReader.read(vocabulary, added, config).fromModelFiles() }
             }
         }
 
@@ -78,10 +81,6 @@ class OnDeviceSpeechRecognizer(
         try {
             Outcome.Success(String(Files.readAllBytes(catalog.pathOf(file)), Charsets.UTF_8))
         } catch (e: IOException) {
-            Outcome.Failure("The speech model's file ${file.path} could not be read: ${e.message}", e)
+            Outcome.Failure(ModelProblem.Unusable("${file.path}: ${e.detail}"), e)
         }
-
-    companion object {
-        const val NOT_INSTALLED = "The speech models are not installed. Download one in Settings."
-    }
 }

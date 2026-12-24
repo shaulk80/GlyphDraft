@@ -1,7 +1,10 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.ApiKeyProblem
 import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.OnlineProblem
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.Translation
 import com.glyphdraft.core.Translator
@@ -50,7 +53,7 @@ abstract class OnlineTranslatorContract {
     fun anAnswerThatDoesNotKeepTheLinesIsAskedForOnceMoreAndThenItIsAFailure() {
         server.answer(finished("Hallo"), finished("Hallo"), finished("[1] never asked"))
 
-        assertEquals("$vendor did not return the text line by line as asked.", failure(translate("Hello")))
+        assertEquals(OnlineProblem.LinesNotKept(vendor), failure(translate("Hello")))
         assertEquals(2, server.requests.size)
     }
 
@@ -60,7 +63,7 @@ abstract class OnlineTranslatorContract {
 
         val said = failure(runBlocking { translator(keys, server.url).translate("Hello", Language.English, Language.German) })
 
-        assertEquals("Enter your $keyName API key to translate online.", said)
+        assertEquals(ApiKeyProblem.Missing(keyName, OnlineStep.Translation), said)
         assertTrue(server.requests.isEmpty())
     }
 
@@ -78,7 +81,7 @@ abstract class OnlineTranslatorContract {
     fun aRefusedKeyIsAFailureThatSaysWhatToDo() {
         server.answer(FakeServer.Answer(401, "", mapOf("x-should-retry" to "false")))
 
-        assertEquals("$vendor did not accept the API key. Check the key.", failure(translate("Hello")))
+        assertEquals(OnlineProblem.KeyRefused(vendor), failure(translate("Hello")))
         assertEquals(1, server.requests.size)
     }
 
@@ -91,7 +94,7 @@ abstract class OnlineTranslatorContract {
 
         val said = failure(runBlocking { translator(keys, url).translate("Hello", Language.English, Language.German) })
 
-        assertEquals("The online translator did not answer. Check the network connection and try again.", said)
+        assertEquals(OnlineProblem.NoAnswer(OnlineStep.Translation), said)
     }
 
     internal fun translate(text: String, from: Language = Language.English, to: Language = Language.German): Outcome<Translation> =
@@ -99,7 +102,7 @@ abstract class OnlineTranslatorContract {
 
     internal fun success(outcome: Outcome<Translation>) = assertIs<Outcome.Success<Translation>>(outcome, "$outcome").value
 
-    internal fun failure(outcome: Outcome<Translation>) = assertIs<Outcome.Failure>(outcome, "$outcome").message
+    internal fun failure(outcome: Outcome<Translation>) = assertIs<Outcome.Failure>(outcome, "$outcome").problem
 
     internal companion object {
         const val KEY = "test-key"

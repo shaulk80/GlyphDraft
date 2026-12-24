@@ -1,6 +1,8 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.AnswerEnd
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.engine.language.TextLanguageDetector
 import com.glyphdraft.engine.ocr.AwtImageDecoder
 import java.util.Base64
@@ -70,19 +72,18 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
     @Test
     fun anAnswerThatIsNotAFinishedReadingIsAFailure() {
         val half = """"content":{"parts":[{"text":"half a page"}]}"""
-        val declined = "Google declined to read this image."
-        val unfinished = "Google did not finish reading the image (stop reason:"
+        val declined = OnlineProblem.ImageNotRead("Google", AnswerEnd.Declined)
         val cases =
             mapOf(
                 """{"candidates":[{"finishReason":"SAFETY"}]}""" to declined,
                 """{"candidates":[{"finishReason":"PROHIBITED_CONTENT",$half}]}""" to declined,
                 """{"promptFeedback":{"blockReason":"OTHER"}}""" to declined,
                 """{"candidates":[{"finishReason":"MAX_TOKENS",$half}]}""" to
-                    "The page holds more text than the online reader returns at once.",
+                    OnlineProblem.ImageNotRead(vendor, AnswerEnd.TooLong),
                 """{"candidates":[{"finishReason":"RECITATION"}]}""" to
-                    "Google stopped reading this image because its text is close to a published work.",
-                """{"candidates":[{"finishReason":"OTHER",$half}]}""" to "$unfinished OTHER).",
-                """{"candidates":[{$half}]}""" to "$unfinished null).",
+                    OnlineProblem.ImageNotRead("Google", AnswerEnd.Recited),
+                """{"candidates":[{"finishReason":"OTHER",$half}]}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.Other("OTHER")),
+                """{"candidates":[{$half}]}""" to OnlineProblem.ImageNotRead(vendor, AnswerEnd.Other(null)),
                 """{"candidates":[]}""" to UNREADABLE,
                 "[1]" to UNREADABLE,
                 "<html>" to UNREADABLE,
@@ -103,12 +104,12 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
             """{"error":{"details":[{"violations":[{"quotaId":"RequestsPerDayPerProject"}]},{"retryDelay":"3600s"}]}}"""
         val cases =
             listOf(
-                Triple(400, wrongKey, "Google did not accept the API key. Check the key."),
-                Triple(400, """{"error":{"message":"the reason"}}""", "Google rejected the request (HTTP 400): the reason"),
+                Triple(400, wrongKey, OnlineProblem.KeyRefused("Google")),
+                Triple(400, """{"error":{"message":"the reason"}}""", OnlineProblem.Rejected("Google", 400, "the reason")),
                 Triple(
                     429,
                     daily,
-                    "Google reports that your key has reached its limit for the day. Try again tomorrow, or use a paid key.",
+                    OnlineProblem.DailyLimit("Google"),
                 ),
             )
 
@@ -131,6 +132,6 @@ class GeminiOcrEngineTest : OnlineReaderContract() {
     }
 
     private companion object {
-        const val UNREADABLE = "The answer of Google could not be read."
+        val UNREADABLE = OnlineProblem.AnswerUnreadable("Google")
     }
 }

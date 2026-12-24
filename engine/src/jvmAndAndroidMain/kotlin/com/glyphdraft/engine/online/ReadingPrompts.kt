@@ -1,5 +1,6 @@
 package com.glyphdraft.engine.online
 
+import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.Outcome
 
 /**
@@ -35,7 +36,7 @@ internal object ReadingPrompts {
 
     /**
      * The texts in [answer]; [correct] must be what the [prompt] was made with. A missing corrected text leaves the
-     * reading usable ([PageTranscript.corrected]), with a message that names the [vendor].
+     * reading usable ([PageTranscript.corrected]), with a problem that names the [vendor].
      */
     fun transcriptOf(answer: String, correct: Boolean, vendor: String): PageTranscript =
         if (correct) split(answer, vendor) else PageTranscript(answer)
@@ -58,7 +59,7 @@ internal object ReadingPrompts {
     }
 
     private fun noCorrection(vendor: String): Outcome.Failure =
-        Outcome.Failure("$vendor sent no corrected text. This is the text as written.")
+        Outcome.Failure(OnlineProblem.NoCorrection(vendor))
 
     /** A model does not always write the spaces of the mark as asked, so they do not count. */
     private fun isCorrectedMark(line: String): Boolean = withoutSpaces(line).equals(withoutSpaces(CORRECTED_MARK), ignoreCase = true)

@@ -10,6 +10,7 @@ import com.glyphdraft.core.OnlineReading
 import com.glyphdraft.core.OnlineRecognition
 import com.glyphdraft.core.OnlineRecognitionProvider
 import com.glyphdraft.core.OnlineRecognizer
+import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.OnlineTranslationProvider
 import com.glyphdraft.core.OnlineTranslator

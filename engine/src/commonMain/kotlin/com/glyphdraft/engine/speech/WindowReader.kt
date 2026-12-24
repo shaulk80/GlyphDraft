@@ -1,6 +1,7 @@
 package com.glyphdraft.engine.speech
 
 import com.glyphdraft.core.Language
+import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.map
 import kotlin.math.exp
@@ -67,7 +68,7 @@ internal class WindowReader(
         val language = hint ?: mostLikelyLanguage(scores)
         val languageId =
             ids.languageIds[language.code]
-                ?: return Outcome.Failure("The speech model does not know ${language.displayName}.")
+                ?: return Outcome.Failure(ModelProblem.Unusable("the speech model does not know the language ${language.code}"))
         val start = intArrayOf(ids.start, languageId, ids.transcribe)
         val prompts = LanguagePrompts.of(language).map { before(it) + start }
 
