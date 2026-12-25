@@ -94,12 +94,13 @@ internal fun LanguageLine(state: AppState, controller: AppController, modifier: 
     ) {
         Row(Modifier.padding(horizontal = 12.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(languagesLabel(state), fontWeight = FontWeight.SemiBold)
-                // On its side the phone has no height for a second line.
+                // On its side the phone has no height for a second line of either.
+                val mostLines = if (isLow) 1 else Int.MAX_VALUE
+                Text(languagesLabel(state), fontWeight = FontWeight.SemiBold, maxLines = mostLines, overflow = TextOverflow.Ellipsis)
                 Text(
                     placeLabel(state),
                     style = MaterialTheme.typography.bodySmall,
-                    maxLines = if (isLow) 1 else Int.MAX_VALUE,
+                    maxLines = mostLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }

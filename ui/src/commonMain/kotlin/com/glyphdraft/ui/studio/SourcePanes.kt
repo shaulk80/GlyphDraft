@@ -88,6 +88,7 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             InputChoice(state, controller)
@@ -146,7 +147,7 @@ internal fun ChosenFile(
                 Text(stringResource(Res.string.drop_hint), textAlign = TextAlign.Center)
             } else if (source == null) {
                 Text(emptyHint, textAlign = TextAlign.Center)
-                SmallText(stringResource(Res.string.type_instead_hint))
+                SmallText(stringResource(Res.string.type_instead_hint), textAlign = TextAlign.Center)
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
                 Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(PreviewIconSize))

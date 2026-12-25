@@ -80,7 +80,7 @@ internal fun <T> OptionDropdown(
             enabled = enabled,
             shape = ButtonShape,
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
-            contentPadding = PaddingValues(start = 12.dp, end = 8.dp),
+            contentPadding = PaddingValues(start = 12.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Text(labelOf(selected), modifier = Modifier.weight(1f))

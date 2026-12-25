@@ -241,7 +241,7 @@ internal fun SettingsRow(text: String, action: @Composable () -> Unit) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(vertical = 4.dp),
         ) {
             Text(text, modifier = Modifier.weight(1f))
             action()
