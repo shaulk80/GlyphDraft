@@ -2,7 +2,7 @@
 
 AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
 
-**Status: version 0.10.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages, an optional online translation (each with a choice of the Claude model, or OpenAI or Gemini) and optional online speech recognition (OpenAI or Gemini). The text can be corrected and translated again, next to its picture or audio (on a phone below it). See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
+**Status: version 0.11.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages, an optional online translation (each with a choice of the Claude model, or OpenAI or Gemini) and optional online speech recognition (OpenAI or Gemini). The text can be corrected and translated again, next to its picture or audio (on a phone below it). See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 

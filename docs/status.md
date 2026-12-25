@@ -4,13 +4,13 @@ Updated: 2026-12-25. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m12.md` (open). CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M12 are done; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m12.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`):** decisions 0054 to 0063, released in 0.9.0 (PC) and 0.10.0 (phone); the owner's hand tests passed. The mock-up for both platforms is `docs/mockups/m11/index.html`.
+**M12 (the app in English, Russian and Hebrew, `docs/plan.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`). Technical details of a model and the words of a service stay in English. A new or changed text goes into all three string files (`StringFilesTest`).
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Task 6 (decision 0068): Hebrew goes from right to left on PC and phone, longer Russian texts fit, and the titles of the file dialogs and the right-click menu are in the app's language. Task 7: the smoke scripts check the languages (Android: chosen, direction, kept after a restart; desktop: the package starts in each one), README and checklist are written. Next: the owner's hand test and wording review (`docs/manual/m12.md`), then `/release 0.11.0`. Batch is now M13.
+Close M12 in `docs/plan.md` and plan M13 (batch: many files in one run).
 
 ## Known limits and accepted findings
 
