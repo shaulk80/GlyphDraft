@@ -10,6 +10,7 @@ import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.knownLanguages
 import com.glyphdraft.engine.JavaCppNativeLibraries
+import com.glyphdraft.engine.JnaNativeLibraries
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.OnnxNativeLibraries
 import com.glyphdraft.engine.OnnxSelfTest
@@ -146,8 +147,8 @@ private fun removeRetiredModels(engine: OnDeviceEngine, log: FileLog) {
 }
 
 /**
- * Points ONNX Runtime and JavaCPP at the data folder. Both must be done before the first use of the library, which is
- * why the engine is built after this.
+ * Points ONNX Runtime, JavaCPP and JNA at the data folder. This must be done before the first use of each library,
+ * which is why the engine is built after this.
  */
 private fun prepareNativeLibraries(dataDirectory: Path, log: FileLog) {
     val libraries = OnnxNativeLibraries.prepare(dataDirectory.resolve("native"))
@@ -158,6 +159,11 @@ private fun prepareNativeLibraries(dataDirectory: Path, log: FileLog) {
     val cache = JavaCppNativeLibraries.prepare(dataDirectory.resolve("native").resolve("javacpp"))
     if (cache is Outcome.Failure) {
         log.info("JavaCPP stays in its default cache folder: ${cache.message}")
+    }
+
+    val jna = JnaNativeLibraries.prepare(dataDirectory.resolve("native").resolve("jna"))
+    if (jna is Outcome.Failure) {
+        log.info("JNA stays in the temp folder: ${jna.message}")
     }
 }
 
