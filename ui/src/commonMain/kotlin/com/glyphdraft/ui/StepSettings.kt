@@ -211,6 +211,7 @@ internal fun termsTitle(step: OnlineStep): StringResource =
 private fun FoldedTerms(step: OnlineStep, service: ServiceDetails, modelId: String?) {
     var open by rememberSaveable(step, service.id) { mutableStateOf(service.conditions.isNotEmpty()) }
     val foldState = stringResource(if (open) Res.string.terms_open else Res.string.terms_folded)
+    val downwards = if (isRightToLeft()) -QUARTER_TURN else QUARTER_TURN
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -221,7 +222,7 @@ private fun FoldedTerms(step: OnlineStep, service: ServiceDetails, modelId: Stri
                     .semantics { stateDescription = foldState }
                     .heightIn(min = RowMinHeight),
         ) {
-            Chevron(Modifier.padding(end = 8.dp).rotate(if (open) QUARTER_TURN else 0f))
+            Chevron(Modifier.padding(end = 8.dp).rotate(if (open) downwards else 0f))
             Text(
                 stringResource(termsTitle(step), service.name),
                 color = MaterialTheme.colorScheme.primary,
@@ -241,7 +242,7 @@ internal fun SettingsRow(text: String, action: @Composable () -> Unit) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight),
+            modifier = Modifier.fillMaxWidth().heightIn(min = RowMinHeight).padding(vertical = 4.dp),
         ) {
             Text(text, modifier = Modifier.weight(1f))
             action()

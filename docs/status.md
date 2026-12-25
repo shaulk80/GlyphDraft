@@ -10,7 +10,7 @@ M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Next: task 6, right to left and fit: Hebrew still stands in a left-to-right layout, with its full stops on the wrong side. The titles of the desktop's file dialogs are task 6, too. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Task 6 (decision 0068): Hebrew goes from right to left on PC and phone, longer Russian texts fit, and the titles of the file dialogs and the right-click menu are in the app's language. Next: task 7, smoke script, docs and the hand test, then `/release 0.11.0`. Batch is now M13.
 
 ## Known limits and accepted findings
 

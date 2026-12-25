@@ -21,6 +21,7 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.ui.byFirstLetter
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.close
 import com.glyphdraft.ui.resources.shortcuts_player_title
@@ -106,6 +107,6 @@ internal fun ShortcutsDialog(menus: List<Menu>, onClose: () -> Unit) {
 private fun ShortcutRow(label: String, keys: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp)) {
         Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Text(keys, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        Text(keys, style = MaterialTheme.typography.bodyMedium.byFirstLetter, color = MaterialTheme.colorScheme.onSurface)
     }
 }

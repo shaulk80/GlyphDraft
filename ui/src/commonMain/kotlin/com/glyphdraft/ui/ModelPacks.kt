@@ -237,7 +237,7 @@ internal fun ModelPackSection(packs: List<ModelPack>, state: AppState, controlle
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(nameOf(pack).asEntry())

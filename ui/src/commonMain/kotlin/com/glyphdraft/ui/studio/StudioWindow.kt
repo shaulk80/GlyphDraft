@@ -42,11 +42,12 @@ import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.FileDropHost
 import com.glyphdraft.ui.LocalFieldTarget
 import com.glyphdraft.ui.MainButton
-import com.glyphdraft.ui.PassingNotice
 import com.glyphdraft.ui.OutlinedAction
+import com.glyphdraft.ui.PassingNotice
 import com.glyphdraft.ui.SettingsScreen
 import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.Tip
+import com.glyphdraft.ui.isRightToLeft
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.back
 import com.glyphdraft.ui.resources.cancel
@@ -81,9 +82,10 @@ internal fun StudioWindow(
     onExit: () -> Unit,
 ) {
     val menus = studioMenus(state, controller, view, onExit)
+    val rightToLeft = isRightToLeft()
     CompositionLocalProvider(LocalFieldTarget provides view.fields, LocalMinimumInteractiveComponentSize provides MouseTarget) {
         KeyCatcher(
-            onKey = { view.menuBar.onKey(it, menus) || view.menuBar.runShortcut(it, menus) || leaveSettings(it, state, controller) },
+            onKey = { view.menuBar.onKey(it, menus, rightToLeft) || view.menuBar.runShortcut(it, menus) || leaveSettings(it, state, controller) },
             modifier = fileDropArea(fileDrop, controller, view),
         ) {
             MenuBar(menus, view.menuBar)

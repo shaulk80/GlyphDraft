@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.dp
+import com.glyphdraft.ui.isRightToLeft
 
 private val DividerWidth = 10.dp
 private val GripLength = 36.dp
@@ -95,6 +96,8 @@ private fun Divider(orientation: Orientation, share: SplitShare, description: St
     val hovered by interactions.collectIsHoveredAsState()
     val focused by interactions.collectIsFocusedAsState()
     val dragged by interactions.collectIsDraggedAsState()
+    // The first pane is the right one in a right-to-left language, so it grows when the divider goes left.
+    val reversed = orientation == Orientation.Horizontal && isRightToLeft()
     val drag =
         rememberDraggableState { delta ->
             if (length() > 0) {
@@ -114,8 +117,8 @@ private fun Divider(orientation: Orientation, share: SplitShare, description: St
                     }
                 }.pointerHoverIcon(resizePointer(orientation))
                 .hoverable(interactions)
-                .draggable(drag, orientation, interactionSource = interactions, startDragImmediately = true)
-                .onKeyEvent { moveWithKeys(it, orientation, share) }
+                .draggable(drag, orientation, interactionSource = interactions, startDragImmediately = true, reverseDirection = reversed)
+                .onKeyEvent { moveWithKeys(it, orientation, share, reversed) }
                 .focusable(interactionSource = interactions),
     ) {
         val lit = hovered || focused || dragged
@@ -125,7 +128,7 @@ private fun Divider(orientation: Orientation, share: SplitShare, description: St
     }
 }
 
-private fun moveWithKeys(event: KeyEvent, orientation: Orientation, share: SplitShare): Boolean {
+private fun moveWithKeys(event: KeyEvent, orientation: Orientation, share: SplitShare, reversed: Boolean): Boolean {
     val (back, forth) = if (orientation == Orientation.Horizontal) Key.DirectionLeft to Key.DirectionRight else Key.DirectionUp to Key.DirectionDown
     val step =
         when (event.key) {
@@ -134,7 +137,7 @@ private fun moveWithKeys(event: KeyEvent, orientation: Orientation, share: Split
             else -> return false
         }
     if (event.type == KeyEventType.KeyDown) {
-        share.moveTo(share.value + step)
+        share.moveTo(share.value + if (reversed) -step else step)
     }
     return true
 }

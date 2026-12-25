@@ -86,7 +86,7 @@
     <string name="read_with">Читать через</string>
     <string name="write_down_with">Расшифровывать через</string>
     <string name="translate_with">Переводить через</string>
-    <string name="auto_detect">Определять автоматически</string>
+    <string name="auto_detect">Автоопределение</string>
     <string name="no_translation">Не переводить</string>
     <string name="choose_language">Выберите язык</string>
     <string name="language_download_needed">нужно скачать</string>
@@ -190,6 +190,11 @@
     <string name="divider_source_options">Источник и параметры: перетащите, чтобы изменить размер</string>
     <string name="divider_text_translation">Текст и перевод: перетащите, чтобы изменить размер</string>
 
+    <!-- The titles of the file dialogs of a computer. The rest of a dialog is in the language of the system. -->
+    <string name="dialog_open_image">Выбор изображения</string>
+    <string name="dialog_open_audio">Выбор аудиофайла</string>
+    <string name="dialog_save_text">Сохранение текста</string>
+
     <!-- Settings. -->
     <string name="app_language_title">Язык приложения</string>
     <string name="settings_title">Настройки</string>
@@ -275,7 +280,7 @@
     <string name="model_download">Скачать %1$s</string>
     <string name="model_installed">Установлена</string>
     <string name="model_in_use">Используется</string>
-    <string name="model_use">Использовать эту модель</string>
+    <string name="model_use">Выбрать</string>
     <string name="model_experimental">Экспериментальная</string>
     <string name="model_memory_note">Во время работы нужно около %1$d,%2$d ГБ памяти.</string>
     <string name="model_remove_title">Удалить модель «%1$s»?</string>

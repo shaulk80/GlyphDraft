@@ -8,6 +8,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
 import java.nio.file.Path
+import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -17,11 +18,16 @@ import kotlin.test.assertTrue
 
 internal class FakeChooser(var toOpen: Path? = null, var toSave: Path? = null) : FileChooser {
     var suggestedName: String? = null
+    val titles = mutableListOf<String>()
     var failure: Outcome.Failure? = null
 
-    override suspend fun chooseToOpen(title: String, extensions: Set<String>): Outcome<Path?> = failure ?: Outcome.Success(toOpen)
+    override suspend fun chooseToOpen(title: String, extensions: Set<String>): Outcome<Path?> {
+        titles += title
+        return failure ?: Outcome.Success(toOpen)
+    }
 
     override suspend fun chooseToSave(title: String, suggestedName: String): Outcome<Path?> {
+        titles += title
         this.suggestedName = suggestedName
         return failure ?: Outcome.Success(toSave)
     }
@@ -47,6 +53,34 @@ class FilePlatformTest {
             assertEquals("scan.png", image?.name)
             assertContentEquals(byteArrayOf(1, 2, 3), image?.bytes)
         }
+
+    /** The language of the app is the locale of the process (decision 0064). */
+    @Test
+    fun theTitlesOfTheDialogsAreInTheLanguageOfTheApp() {
+        val before = Locale.getDefault()
+        val cases =
+            mapOf(
+                "en" to listOf("Choose an image", "Choose an audio file", "Save text"),
+                "ru" to listOf("Выбор изображения", "Выбор аудиофайла", "Сохранение текста"),
+                "he" to listOf("בחירת תמונה", "בחירת קובץ שמע", "שמירת הטקסט"),
+            )
+        try {
+            for ((language, titles) in cases) {
+                Locale.setDefault(Locale.forLanguageTag(language))
+                chooser.titles.clear()
+
+                runBlocking {
+                    picker.pick()
+                    audioPicker.pick()
+                    saver.save("scan.txt", "text")
+                }
+
+                assertEquals(titles, chooser.titles, language)
+            }
+        } finally {
+            Locale.setDefault(before)
+        }
+    }
 
     @Test
     fun audioPickerHandsOnTheChosenFileWithItsNameAndSize() =

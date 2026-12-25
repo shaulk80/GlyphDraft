@@ -70,10 +70,11 @@ internal fun ServiceTerms(service: ServiceDetails, modelId: String? = null, show
             Text(stringResource(textOf(condition)))
         }
         service.models?.let { Text(stringResource(Res.string.service_model, it.chosen(modelId).id), style = MaterialTheme.typography.bodySmall) }
-        // Selectable, so the address can be copied into a browser.
+        // Selectable, so the address can be copied into a browser. A "/" at its end would jump to its start in a right-to-left
+        // line; it opens without it, too.
         if (showsAddress) {
             SelectionContainer {
-                Text(stringResource(Res.string.service_terms, service.termsUrl), style = MaterialTheme.typography.bodySmall)
+                Text(stringResource(Res.string.service_terms, service.termsUrl.trimEnd('/')), style = MaterialTheme.typography.bodySmall)
             }
         }
     }

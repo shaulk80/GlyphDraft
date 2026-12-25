@@ -11,13 +11,13 @@ import org.jetbrains.compose.resources.pluralStringResource
 @Composable
 internal fun describe(source: Source): String =
     when (source) {
-        is Source.Image -> source.input.bytes.size.let { pluralStringResource(Res.plurals.image_file, it, source.name, it) }
+        is Source.Image -> source.input.bytes.size.let { pluralStringResource(Res.plurals.image_file, it, isolated(source.name), it) }
         is Source.Audio -> describe(source.input)
     }
 
 /** "talk.wav (3.2 MB)"; the size is left out where the platform does not tell it. */
 @Composable
 private fun describe(audio: AudioInput): String {
-    val size = audio.sizeBytes ?: return audio.name
-    return "${audio.name} (${megabytes(size)})"
+    val size = audio.sizeBytes ?: return isolated(audio.name)
+    return "${isolated(audio.name)} (${megabytes(size)})"
 }

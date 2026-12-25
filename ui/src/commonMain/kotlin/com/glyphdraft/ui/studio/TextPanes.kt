@@ -29,6 +29,7 @@ import com.glyphdraft.ui.TextEditor
 import com.glyphdraft.ui.TranslatedWords
 import com.glyphdraft.ui.asEntry
 import com.glyphdraft.ui.changeHint
+import com.glyphdraft.ui.isolated
 import com.glyphdraft.ui.leftUntranslated
 import com.glyphdraft.ui.nameOf
 import com.glyphdraft.ui.phone.TypingActions
@@ -221,7 +222,7 @@ private fun OtherFileHint(state: AppState, controller: AppController) {
         return
     }
 
-    HintLine(stringResource(Res.string.text_of_other_file, read.name, chosen)) {
+    HintLine(stringResource(Res.string.text_of_other_file, isolated(read.name), isolated(chosen))) {
         OutlinedAction(
             stringResource(Res.string.recognize_now),
             controller::recognize,
