@@ -16,6 +16,8 @@
     <string name="undo">Undo</string>
     <!-- Two names, as in "English and Russian". -->
     <string name="two_names">%1$s and %2$s</string>
+    <!-- The two languages of a translation, as in "English → Russian". The arrow points the way the language is read. -->
+    <string name="from_to">%1$s → %2$s</string>
     <!-- A time or a size out of the whole, as in "0:12 of 1:05". -->
     <string name="part_of_whole">%1$s of %2$s</string>
     <!-- A size as in "13.4 MB": the whole part, then the tenths. -->
@@ -346,7 +348,7 @@
     <string name="camera_allow">Allow camera</string>
     <string name="camera_app_settings">Open app settings</string>
 
-    <!-- The languages of texts. In a list, or as a value in another text: "German speech is experimental". -->
+    <!-- The languages of texts. In a list, which gives them a capital, or as a value in another text: "German speech is experimental". -->
     <string name="lang_english">English</string>
     <string name="lang_russian">Russian</string>
     <string name="lang_hebrew">Hebrew</string>

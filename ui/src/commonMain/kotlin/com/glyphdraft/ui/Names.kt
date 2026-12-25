@@ -27,6 +27,12 @@ internal fun nameOf(language: Language): String = textOf(wordingOf(language))
 @Composable
 internal fun nameOf(pack: ModelPack): String = textOf(wordingOf(pack.name))
 
+/**
+ * This name with a capital, as an entry of a list or a tag has it. Inside a sentence a name stays as its language writes
+ * it: Russian has the names of languages in lower case.
+ */
+internal fun String.asEntry(): String = replaceFirstChar { it.titlecase() }
+
 /** A language that is not in [Language.Supported] has its English name. */
 internal fun wordingOf(language: Language): Wording =
     when (language) {

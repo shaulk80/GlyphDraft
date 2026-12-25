@@ -216,7 +216,7 @@ private fun DownloadProgress(progress: InstallProgress?) {
 private fun PackDetail(pack: ModelPack) {
     val languages = languagesOf(pack)
     if (languages.isNotEmpty() && languages != nameOf(pack)) {
-        Text(languages, style = MaterialTheme.typography.bodySmall)
+        Text(languages.asEntry(), style = MaterialTheme.typography.bodySmall)
     }
 
     val memory = memoryNote(pack)
@@ -240,7 +240,7 @@ internal fun ModelPackSection(packs: List<ModelPack>, state: AppState, controlle
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
                 Column(Modifier.weight(1f)) {
-                    Text(nameOf(pack))
+                    Text(nameOf(pack).asEntry())
                     PackDetail(pack)
                 }
                 if (state.isInstalled(pack)) {

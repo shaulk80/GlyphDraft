@@ -39,6 +39,7 @@ import com.glyphdraft.ui.AppIcons
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.TextAction
+import com.glyphdraft.ui.asEntry
 import com.glyphdraft.ui.nameOf
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.resources.Res
@@ -47,6 +48,7 @@ import com.glyphdraft.ui.resources.cancel
 import com.glyphdraft.ui.resources.choose_language
 import com.glyphdraft.ui.resources.copy_translation
 import com.glyphdraft.ui.resources.done
+import com.glyphdraft.ui.resources.from_to
 import com.glyphdraft.ui.resources.no_translation
 import com.glyphdraft.ui.resources.on_this_device
 import com.glyphdraft.ui.resources.options_folded
@@ -108,12 +110,13 @@ internal fun LanguageLine(state: AppState, controller: AppController, modifier: 
 
 @Composable
 private fun languagesLabel(state: AppState): String {
-    val from = state.language?.let { nameOf(it) } ?: stringResource(Res.string.auto_detect)
+    val from = state.language?.let { nameOf(it).asEntry() } ?: stringResource(Res.string.auto_detect)
     if (state.targets.isEmpty()) {
         return from
     }
 
-    return "$from → ${state.target?.let { nameOf(it) } ?: stringResource(Res.string.no_translation)}"
+    val to = state.target?.let { nameOf(it).asEntry() } ?: stringResource(Res.string.no_translation)
+    return stringResource(Res.string.from_to, from, to)
 }
 
 @Composable

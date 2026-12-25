@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-24. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-25. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,7 +10,7 @@ M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Task 1 (decision 0064): string resources and the language setting; only the titles of Settings and its General page are translated so far. Task 2: every text of the screens on PC and phone, Settings, the dialogs and the camera is a resource, still in English only. Task 3 (decision 0065): failures are `Problem`s and notices `Message`s, which the screens word, those of `engine` too; technical details of a model stay in English. Task 4 (decision 0066): so are the names of languages and models and the notes and terms of the services. Next: task 5, the Russian and Hebrew files and the completeness test. The titles of the desktop's file dialogs are task 6. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Next: task 6, right to left and fit: Hebrew still stands in a left-to-right layout, with its full stops on the wrong side. The titles of the desktop's file dialogs are task 6, too. Batch is now M13.
 
 ## Known limits and accepted findings
 
