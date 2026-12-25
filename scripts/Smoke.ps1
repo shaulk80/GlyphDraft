@@ -144,13 +144,19 @@ function Test-ScreenErrors {
 }
 
 function Test-LanguageSetting {
-    # The app logs the language that its settings name.
-    param([string]$DataDirectory, [string]$Language)
+    # The app logs the language that its settings name when it builds its window, which can take longer than the engine
+    # self-test on a computer without a graphics card (CI on Linux).
+    param([string]$DataDirectory, [string]$Language, [int]$TimeoutSeconds = 30)
     $logFile = Join-Path $DataDirectory 'logs/glyphdraft.log'
-    if (Select-String -LiteralPath $logFile -Pattern "app language: $Language$" -Quiet) {
-        return $true
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        if (Select-String -LiteralPath $logFile -Pattern "app language: $Language$" -Quiet) {
+            return $true
+        }
+        Start-Sleep -Seconds 1
     }
-    Write-Warning "The log does not name $Language as the language of the app"
+    Write-Warning "The log does not name $Language as the language of the app after $TimeoutSeconds s; the log:"
+    Get-Content -LiteralPath $logFile -Tail 40 | Out-Host
     return $false
 }
 
@@ -170,12 +176,14 @@ function Test-AppStart {
         if (-not (Test-EngineSelfTest $DataDirectory)) {
             return $false
         }
+        if (-not (Test-LanguageSetting $DataDirectory $Language)) {
+            Get-Content -LiteralPath $errorFile -TotalCount 40 | Out-Host
+            return $false
+        }
+        # The language is known; give the screen the time to show it, or to fail.
         Start-Sleep -Seconds 3
         if ($app.HasExited) {
             Write-Warning "App exited after starting, code $($app.ExitCode)"
-            return $false
-        }
-        if (-not (Test-LanguageSetting $DataDirectory $Language)) {
             return $false
         }
         if (-not (Test-ScreenErrors $errorFile)) {
