@@ -63,6 +63,35 @@ class FileApiKeyStore(
             change { it.remove(readerId) }
         }
 
+    override suspend fun sealStored(): Outcome<Unit> =
+        locked(ApiKeyProblem.NotSaved) {
+            when (val read = properties.read()) {
+                is Outcome.Failure -> read
+                is Outcome.Success -> sealAll(read.value)
+            }
+        }
+
+    /** Writes the file again when [stored] holds values of an earlier form; when one cannot be sealed, all stay as they are. */
+    private fun sealAll(stored: Properties): Outcome<Unit> {
+        val earlier = stored.stringPropertyNames().filterNot { protection.isSealed(stored.getProperty(it)) }
+        if (earlier.isEmpty()) {
+            return Outcome.Success(Unit)
+        }
+
+        for (readerId in earlier) {
+            when (val sealed = protection.seal(stored.getProperty(readerId))) {
+                is Outcome.Failure -> return sealed
+                is Outcome.Success -> stored.setProperty(readerId, sealed.value)
+            }
+        }
+        val written = properties.write(stored, protection::restrict)
+        if (written is Outcome.Success) {
+            log.info("Encrypted the stored API keys of an earlier version: ${earlier.size}")
+        }
+
+        return written
+    }
+
     private fun change(edit: (Properties) -> Unit): Outcome<Unit> =
         when (val read = properties.read()) {
             is Outcome.Failure -> read

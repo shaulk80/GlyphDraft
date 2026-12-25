@@ -14,4 +14,10 @@ interface ApiKeyStore {
 
     /** Forgets the key of [readerId]; nothing to forget is not a failure. */
     suspend fun remove(readerId: String): Outcome<Unit>
+
+    /**
+     * Brings the keys that an earlier version of the app stored with less protection into the form of this one. An app
+     * calls it once at start. After a failure the keys are as they were and can still be loaded.
+     */
+    suspend fun sealStored(): Outcome<Unit> = Outcome.Success(Unit)
 }

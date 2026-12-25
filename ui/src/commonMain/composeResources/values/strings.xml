@@ -249,7 +249,7 @@
     <string name="service_terms">Terms: %1$s</string>
 
     <!-- Settings, the API keys. %1$s is a service. -->
-    <string name="keys_note">One key for each service, used by every step that you give to it. A key is stored on this device and not shown again. On Windows and Linux the file is readable by your user account and not encrypted.</string>
+    <string name="keys_note">One key for each service, used by every step that you give to it. A key is stored on this device and not shown again. On Windows and Android it is encrypted. On Linux it is not encrypted; the file is readable by your user account.</string>
     <string name="key_looking">Looking for a stored key…</string>
     <string name="key_stored">A key is stored.</string>
     <string name="key_missing">No key is stored.</string>

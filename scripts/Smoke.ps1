@@ -1,5 +1,8 @@
 # Smoke test of a desktop package: extract it into an empty folder, start it, and check that it
-# stays alive and writes a log file into the data folder, in each language of the app. Dot-source after Common.ps1.
+# stays alive, writes a log file into the data folder and (Windows) encrypts a stored API key, in each language
+# of the app. Dot-source after Common.ps1.
+
+$script:SmokeKey = 'smoke-test-key-in-the-clear'
 
 function Expand-Package {
     param([string]$Package, [string]$Destination)
@@ -160,11 +163,44 @@ function Test-LanguageSetting {
     return $false
 }
 
+function Set-EarlierKeyFile {
+    # A key file as versions up to 0.11 wrote it, with the key in the clear. It is not a real key.
+    param([string]$DataDirectory)
+    Set-Content -LiteralPath (Join-Path $DataDirectory 'keys.properties') -Value "anthropic=$script:SmokeKey" -Encoding Ascii
+}
+
+function Test-StoredKey {
+    # On Windows the app encrypts the keys of an earlier version when it starts (decision 0069), with JNA's library
+    # unpacked into the data folder. On Linux the file stays as it is.
+    param([string]$DataDirectory, [int]$TimeoutSeconds = 30)
+    if (-not (Test-IsWindowsHost)) {
+        return $true
+    }
+    $keyFile = Join-Path $DataDirectory 'keys.properties'
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        $text = Get-Content -LiteralPath $keyFile -Raw -ErrorAction SilentlyContinue
+        if (($text -match 'anthropic=dpapi') -and -not $text.Contains($script:SmokeKey)) {
+            $jna = Get-ChildItem -LiteralPath (Join-Path $DataDirectory 'native/jna') -Filter '*.dll' -ErrorAction SilentlyContinue
+            if ($null -eq $jna) {
+                Write-Warning 'The key was encrypted, but JNA did not unpack its library into <data>/native/jna'
+                return $false
+            }
+            return $true
+        }
+        Start-Sleep -Seconds 1
+    }
+    Write-Warning "The stored API key is still in the clear after $TimeoutSeconds s; the log:"
+    Get-Content -LiteralPath (Join-Path $DataDirectory 'logs/glyphdraft.log') -Tail 40 | Out-Host
+    return $false
+}
+
 function Test-AppStart {
-    # Starts the app with an empty data folder that holds only the choice of the language.
+    # Starts the app with a data folder that holds only the choice of the language and a key file of an earlier version.
     param([string]$Launcher, [string]$DataDirectory, [string]$Language)
     New-EmptyDirectory $DataDirectory
     Set-Content -LiteralPath (Join-Path $DataDirectory 'settings.properties') -Value "appLanguage=$Language" -Encoding Ascii
+    Set-EarlierKeyFile $DataDirectory
     $env:GLYPHDRAFT_DATA_DIR = $DataDirectory
     $errorFile = "$DataDirectory-errors.txt"
     $app = $null
@@ -174,6 +210,9 @@ function Test-AppStart {
             return $false
         }
         if (-not (Test-EngineSelfTest $DataDirectory)) {
+            return $false
+        }
+        if (-not (Test-StoredKey $DataDirectory)) {
             return $false
         }
         if (-not (Test-LanguageSetting $DataDirectory $Language)) {

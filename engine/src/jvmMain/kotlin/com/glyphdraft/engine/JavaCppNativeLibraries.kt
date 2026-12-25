@@ -1,8 +1,6 @@
 package com.glyphdraft.engine
 
 import com.glyphdraft.core.Outcome
-import java.io.IOException
-import java.nio.file.Files
 import java.nio.file.Path
 
 /**
@@ -16,14 +14,5 @@ object JavaCppNativeLibraries {
     const val CACHE_PROPERTY = "org.bytedeco.javacpp.cachedir"
 
     /** Creates [target], sets [CACHE_PROPERTY] to it and returns it. */
-    fun prepare(target: Path): Outcome<Path> {
-        try {
-            Files.createDirectories(target)
-        } catch (e: IOException) {
-            return Outcome.Failure("Cannot create the JavaCPP cache folder $target: ${e.message}", e)
-        }
-
-        System.setProperty(CACHE_PROPERTY, target.toAbsolutePath().toString())
-        return Outcome.Success(target)
-    }
+    fun prepare(target: Path): Outcome<Path> = unpackInto(target, CACHE_PROPERTY, "JavaCPP")
 }

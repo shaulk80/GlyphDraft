@@ -109,6 +109,47 @@ class FileApiKeyStoreTest {
         }
 
     @Test
+    fun keysOfAnEarlierVersionAreSealedOnceAllTogether() =
+        runTest {
+            Files.write(file, "first=clear-1\nsecond=clear-2\n".toByteArray())
+            assertIs<Outcome.Success<Unit>>(store(MarkingProtection()).save("third", "key-3"))
+
+            assertIs<Outcome.Success<Unit>>(store(MarkingProtection()).sealStored())
+
+            val sealed = Files.readAllBytes(file).toString(Charsets.UTF_8)
+            assertFalse("clear-" in sealed, sealed)
+            for ((reader, key) in listOf("first" to "clear-1", "second" to "clear-2", "third" to "key-3")) {
+                assertEquals(Outcome.Success(key), store(MarkingProtection()).load(reader))
+            }
+
+            assertIs<Outcome.Success<Unit>>(store(MarkingProtection()).sealStored())
+            assertEquals(sealed, Files.readAllBytes(file).toString(Charsets.UTF_8), "nothing is left to seal, so nothing is written")
+        }
+
+    @Test
+    fun keysThatCannotBeSealedStayAsTheyWere() =
+        runTest {
+            val earlier = "first=clear-1\nsecond=clear-2\n"
+            Files.write(file, earlier.toByteArray())
+            val failing = listOf(MarkingProtection(sealFails = true), MarkingProtection(restrictFails = true))
+
+            for (protection in failing) {
+                assertIs<Outcome.Failure>(store(protection).sealStored())
+
+                assertEquals(earlier, Files.readAllBytes(file).toString(Charsets.UTF_8))
+                assertEquals(Outcome.Success("clear-1"), store(protection).load("first"))
+            }
+        }
+
+    @Test
+    fun withoutAKeyFileThereIsNothingToSeal() =
+        runTest {
+            assertIs<Outcome.Success<Unit>>(store(MarkingProtection()).sealStored())
+
+            assertTrue(Files.notExists(file))
+        }
+
+    @Test
     fun aFileThatCannotBeReadOrWrittenIsAFailure() =
         runTest {
             val blocker = folder.resolve("not-a-folder")
@@ -120,7 +161,35 @@ class FileApiKeyStoreTest {
             assertIs<Outcome.Failure>(store().load("first"))
             assertIs<Outcome.Failure>(store().save("first", "key-1"))
             assertIs<Outcome.Failure>(store().remove("first"))
+            assertIs<Outcome.Failure>(store().sealStored())
         }
+
+    /** Stores a key backwards after a mark; a value without the mark is a key in the clear, as earlier versions stored it. */
+    private class MarkingProtection(
+        restrictFails: Boolean = false,
+        sealFails: Boolean = false,
+        private val reversing: KeyProtection = ReversingProtection(restrictFails, sealFails),
+    ) : KeyProtection by reversing {
+        override fun isSealed(stored: String): Boolean = stored.startsWith(MARK)
+
+        override fun seal(key: String): Outcome<String> =
+            when (val sealed = reversing.seal(key)) {
+                is Outcome.Failure -> sealed
+                is Outcome.Success -> Outcome.Success(MARK + sealed.value)
+            }
+
+        override fun open(stored: String): Outcome<String> {
+            if (!isSealed(stored)) {
+                return Outcome.Success(stored)
+            }
+
+            return reversing.open(stored.removePrefix(MARK))
+        }
+
+        private companion object {
+            const val MARK = "sealed:"
+        }
+    }
 
     /** Stores a key backwards; each step can be made to fail. */
     private class ReversingProtection(

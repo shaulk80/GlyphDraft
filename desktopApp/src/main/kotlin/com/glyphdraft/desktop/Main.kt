@@ -5,16 +5,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.LoggingOcrEngine
 import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.knownLanguages
 import com.glyphdraft.engine.JavaCppNativeLibraries
+import com.glyphdraft.engine.JnaNativeLibraries
 import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.OnnxNativeLibraries
 import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
-import com.glyphdraft.engine.keys.OwnerOnlyKeyProtection
+import com.glyphdraft.engine.keys.desktopKeyProtection
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
@@ -57,7 +59,7 @@ fun main() {
     val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     val online =
-        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, model, reading ->
+        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), desktopKeyProtection(log), log) { reader, model, reading ->
             LoggingOcrEngine(reading, "${reader.id}, model ${model.id}") { message, cause -> logOutcome(log, message, cause) }
         }
     // The same holds for audio and the speech services.
@@ -67,6 +69,7 @@ fun main() {
         }
     val player = JvmAudioPlayer { message, cause -> logOutcome(log, message, cause) }
     removeRetiredModels(engine, log)
+    sealStoredKeys(online.keys)
     val icon = loadWindowIcon(log)
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
     application {
@@ -145,9 +148,16 @@ private fun removeRetiredModels(engine: OnDeviceEngine, log: FileLog) {
     }
 }
 
+/** Encrypts the API keys that a version up to 0.11 stored in the clear (Windows). The store logs what it did or why it failed. */
+private fun sealStoredKeys(keys: ApiKeyStore) {
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        keys.sealStored()
+    }
+}
+
 /**
- * Points ONNX Runtime and JavaCPP at the data folder. Both must be done before the first use of the library, which is
- * why the engine is built after this.
+ * Points ONNX Runtime, JavaCPP and JNA at the data folder. This must be done before the first use of each library,
+ * which is why the engine is built after this.
  */
 private fun prepareNativeLibraries(dataDirectory: Path, log: FileLog) {
     val libraries = OnnxNativeLibraries.prepare(dataDirectory.resolve("native"))
@@ -158,6 +168,11 @@ private fun prepareNativeLibraries(dataDirectory: Path, log: FileLog) {
     val cache = JavaCppNativeLibraries.prepare(dataDirectory.resolve("native").resolve("javacpp"))
     if (cache is Outcome.Failure) {
         log.info("JavaCPP stays in its default cache folder: ${cache.message}")
+    }
+
+    val jna = JnaNativeLibraries.prepare(dataDirectory.resolve("native").resolve("jna"))
+    if (jna is Outcome.Failure) {
+        log.info("JNA stays in the temp folder: ${jna.message}")
     }
 }
 

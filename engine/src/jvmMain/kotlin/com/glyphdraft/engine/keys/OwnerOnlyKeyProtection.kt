@@ -14,9 +14,10 @@ import java.nio.file.attribute.PosixFilePermission
 import java.nio.file.attribute.UserPrincipal
 
 /**
- * [KeyProtection] for the desktop: the key is stored as it is, in a file that only its owner can read (`rw-------` on
- * Linux, an access list of the owner and the current user on Windows). It is not encrypted: a program that runs as the
- * user can read it. A folder on a file system without file permissions (FAT, for one) takes no key.
+ * [KeyProtection] by the file alone, for Linux: the key is stored as it is, in a file that only its owner can read
+ * (`rw-------` on Linux, an access list of the owner and the current user on Windows). It is not encrypted: a program
+ * that runs as the user can read it. On Windows [DpapiKeyProtection] adds the encryption. A folder on a file system
+ * without file permissions (FAT, for one) takes no key.
  */
 class OwnerOnlyKeyProtection(private val log: FileLog) : KeyProtection {
     override fun restrict(file: Path): Outcome<Unit> =
