@@ -4,13 +4,13 @@ Updated: 2026-12-25. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m11.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M11 are done (M11 closed in `docs/plan.md`); the latest release is `v0.10.0` (the new screen on the phone). Hand tests: `docs/manual/m3.md` to `m12.md` (open). CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M11 (studio UI for PC and phone, `docs/plan.md`):** part 1 (decisions 0054 to 0060) is released in 0.9.0, part 2, the phone (PRs #174 to #177, decisions 0061 to 0063), in 0.10.0. The owner's hand tests and the re-tests of their fixes passed (`docs/manual/m11.md`). The mock-up for both platforms is `docs/mockups/m11/index.html`.
+**M11 (studio UI for PC and phone, `docs/plan.md`):** decisions 0054 to 0063, released in 0.9.0 (PC) and 0.10.0 (phone); the owner's hand tests passed. The mock-up for both platforms is `docs/mockups/m11/index.html`.
 
 ## Next
 
-**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Task 6 (decision 0068): Hebrew goes from right to left on PC and phone, longer Russian texts fit, and the titles of the file dialogs and the right-click menu are in the app's language. Next: task 7, smoke script, docs and the hand test, then `/release 0.11.0`. Batch is now M13.
+**M12: the app in English, Russian and Hebrew (`v0.11.0`, `docs/plan.md`),** agreed with the owner 2026-12-23. English on first start; the other two are chosen in Settings. Tasks 1 to 4 (decisions 0064 to 0066): the language setting; every text of the screens, failures, notices, names and service notes is a string resource. Technical details of a model stay in English. Task 5 (decision 0067): the Russian and Hebrew files are complete, and `StringFilesTest` compares them with the English one (texts, values, numbers, plural forms); the owner has not reviewed the wording yet. Task 6 (decision 0068): Hebrew goes from right to left on PC and phone, longer Russian texts fit, and the titles of the file dialogs and the right-click menu are in the app's language. Task 7: the smoke scripts check the languages (Android: chosen, direction, kept after a restart; desktop: the package starts in each one), README and checklist are written. Next: the owner's hand test and wording review (`docs/manual/m12.md`), then `/release 0.11.0`. Batch is now M13.
 
 ## Known limits and accepted findings
 
