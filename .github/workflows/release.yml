@@ -74,9 +74,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ steps.ver.outputs.version }}
         run: |
-          PRE=""
-          if [[ "$VERSION" == 0.* ]]; then PRE="--prerelease"; fi
           gh release create "$GITHUB_REF_NAME" dist/* \
-            --draft $PRE \
+            --draft \
             --title "GlyphDraft $VERSION" \
             --notes-file notes.md

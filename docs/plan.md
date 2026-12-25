@@ -17,7 +17,7 @@ Milestones with a goal and a Definition of Done (DoD). The current and next mile
 - **M10 - Other services for reading and translating.** OpenAI and Google Gemini next to Claude and the device, off by default, one key per vendor (decisions 0052, 0053; docs/manual/m10.md, docs/spikes/m10-online-services.md). `v0.8.0` 2026-12-16, with M9. Full plan: `docs/history/plan-M10.md`.
 - **M11 - Studio UI for PC and phone.** One screen on the computer, tabs on the phone; correct the text and translate it again, type a text, picture preview and audio player, Settings in pages, one consent per online service (decisions 0054 to 0063; docs/manual/m11.md, docs/mockups/m11/). `v0.9.0` 2026-12-21 (PC), `v0.10.0` 2026-12-23 (phone). Full plan: `docs/history/plan-M11.md`.
 
-All releases are pre-releases.
+Releases up to `v0.10.0` are pre-releases on GitHub; from `v0.11.0` on they are regular releases (owner, 2026-12-25).
 - Open from M0: `stacks/kotlin-multiplatform.md` for the newproject skill is the owner's call.
 
 ## M12 - The app in English, Russian and Hebrew
