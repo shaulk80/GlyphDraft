@@ -190,6 +190,11 @@
     <string name="divider_source_options">מקור ואפשרויות: גררו כדי לשנות את הגודל</string>
     <string name="divider_text_translation">טקסט ותרגום: גררו כדי לשנות את הגודל</string>
 
+    <!-- The titles of the file dialogs of a computer. The rest of a dialog is in the language of the system. -->
+    <string name="dialog_open_image">בחירת תמונה</string>
+    <string name="dialog_open_audio">בחירת קובץ שמע</string>
+    <string name="dialog_save_text">שמירת הטקסט</string>
+
     <!-- Settings. -->
     <string name="app_language_title">שפת היישום</string>
     <string name="settings_title">הגדרות</string>

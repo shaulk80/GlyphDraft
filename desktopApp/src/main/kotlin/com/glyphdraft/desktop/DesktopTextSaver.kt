@@ -5,12 +5,15 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.dialog_save_text
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 /**
  * Lets the user choose where to save the text and writes it as UTF-8. The chosen file may be anywhere:
@@ -23,7 +26,7 @@ class DesktopTextSaver(
 ) : TextSaver {
     override suspend fun save(suggestedName: String, text: String): Outcome<Boolean> =
         withContext(dispatcher) {
-            when (val chosen = chooser.chooseToSave("Save text", suggestedName)) {
+            when (val chosen = chooser.chooseToSave(getString(Res.string.dialog_save_text), suggestedName)) {
                 is Outcome.Failure -> chosen
                 is Outcome.Success -> writeIfChosen(chosen.value, text)
             }

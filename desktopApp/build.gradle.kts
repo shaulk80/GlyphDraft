@@ -45,6 +45,7 @@ dependencies {
     implementation(project(":core"))
     implementation(project(":engine"))
     implementation(compose.desktop.currentOs)
+    implementation(libs.compose.resources)
     implementation(libs.coroutines.swing)
     implementation(libs.filekit.dialogs)
     onnxruntimeSource(libs.onnxruntime.jvm)

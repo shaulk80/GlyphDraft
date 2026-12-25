@@ -190,6 +190,11 @@
     <string name="divider_source_options">Источник и параметры: перетащите, чтобы изменить размер</string>
     <string name="divider_text_translation">Текст и перевод: перетащите, чтобы изменить размер</string>
 
+    <!-- The titles of the file dialogs of a computer. The rest of a dialog is in the language of the system. -->
+    <string name="dialog_open_image">Выбор изображения</string>
+    <string name="dialog_open_audio">Выбор аудиофайла</string>
+    <string name="dialog_save_text">Сохранение текста</string>
+
     <!-- Settings. -->
     <string name="app_language_title">Язык приложения</string>
     <string name="settings_title">Настройки</string>

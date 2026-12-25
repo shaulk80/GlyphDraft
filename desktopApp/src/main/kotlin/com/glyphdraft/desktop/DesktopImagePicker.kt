@@ -6,12 +6,15 @@ import com.glyphdraft.core.ImagePicker
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.detail
 import com.glyphdraft.engine.log.FileLog
-import kotlinx.coroutines.CoroutineDispatcher
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.dialog_open_image
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.getString
 
 /** Lets the user choose an image file and reads it into memory. The dialog and the read run on [dispatcher]. */
 class DesktopImagePicker(
@@ -21,7 +24,7 @@ class DesktopImagePicker(
 ) : ImagePicker {
     override suspend fun pick(): Outcome<ImageInput?> =
         withContext(dispatcher) {
-            when (val chosen = chooser.chooseToOpen("Choose an image", IMAGE_EXTENSIONS)) {
+            when (val chosen = chooser.chooseToOpen(getString(Res.string.dialog_open_image), IMAGE_EXTENSIONS)) {
                 is Outcome.Failure -> chosen
                 is Outcome.Success -> readIfChosen(chosen.value)
             }

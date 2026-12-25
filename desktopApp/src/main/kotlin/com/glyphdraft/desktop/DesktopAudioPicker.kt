@@ -7,11 +7,14 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.speech.fileAudioInput
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.dialog_open_audio
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import java.nio.file.Files
-import java.nio.file.Path
+import org.jetbrains.compose.resources.getString
 
 /** Lets the user choose an audio file; it is not read here, the engine does that piece by piece. Runs on [dispatcher]. */
 class DesktopAudioPicker(
@@ -21,7 +24,7 @@ class DesktopAudioPicker(
 ) : AudioPicker {
     override suspend fun pick(): Outcome<AudioInput?> =
         withContext(dispatcher) {
-            chooser.chooseToOpen("Choose an audio file", AUDIO_EXTENSIONS).flatMap(::inputOf)
+            chooser.chooseToOpen(getString(Res.string.dialog_open_audio), AUDIO_EXTENSIONS).flatMap(::inputOf)
         }
 
     /** The audio at [path], without asking for one. */

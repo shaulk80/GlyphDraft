@@ -202,6 +202,11 @@
     <string name="divider_source_options">Source and options: drag to resize</string>
     <string name="divider_text_translation">Text and translation: drag to resize</string>
 
+    <!-- The titles of the file dialogs of a computer. The rest of a dialog is in the language of the system. -->
+    <string name="dialog_open_image">Choose an image</string>
+    <string name="dialog_open_audio">Choose an audio file</string>
+    <string name="dialog_save_text">Save text</string>
+
     <!-- Settings. -->
     <string name="app_language_title">App language</string>
     <string name="settings_title">Settings</string>
