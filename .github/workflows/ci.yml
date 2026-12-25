@@ -96,7 +96,8 @@ jobs:
   build-android:
     name: build-android
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # The smoke test on the emulator takes more than 20 minutes of it.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

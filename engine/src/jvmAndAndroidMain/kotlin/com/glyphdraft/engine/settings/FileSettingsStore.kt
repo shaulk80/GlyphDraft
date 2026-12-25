@@ -47,7 +47,12 @@ class FileSettingsStore(
                     report(read, "using the default settings")
                     Settings()
                 }
-                is Outcome.Success -> parse(read.value)
+                is Outcome.Success -> {
+                    val settings = parse(read.value)
+                    // The smoke test of the package looks for this line.
+                    log.info("app language: ${settings.appLanguage}")
+                    settings
+                }
             }
         }
 

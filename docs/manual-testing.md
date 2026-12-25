@@ -2,7 +2,7 @@
 
 Steps for the owner to click through the app. Automated tests cover the logic and a scripted desktop click-through of the screens with fake pickers (`.\gradlew jvmTest :desktopApp:test testAndroidHostTest`); this file covers what only a person can judge: the real file dialogs, the look and feel, the layout at different sizes.
 
-Status of this file: written during M1; the desktop part was rewritten for the one screen of M11 (2026-12-19), the Android part for the phone with its tabs (2026-12-23). The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`, the one for online translation `m7.md`, the one for the choice of the Claude model `m8.md`, the one for online speech recognition `m9.md`, the one for reading and translating with OpenAI and Gemini `m10.md`, the one for the studio screen on the PC `m11.md`. Update the "Known gaps" list as tasks land.
+Status of this file: written during M1; the desktop part was rewritten for the one screen of M11 (2026-12-19), the Android part for the phone with its tabs (2026-12-23). The M2 checklist (real recognition, download, offline, release package) is `docs/manual/m2.md`, the translation checklist `m3.md`, the one for handwriting and the online reader `m4.md`, the one for audio `m5.md`, the one for the Android camera `m6.md`, the one for online translation `m7.md`, the one for the choice of the Claude model `m8.md`, the one for online speech recognition `m9.md`, the one for reading and translating with OpenAI and Gemini `m10.md`, the one for the studio screen on the PC and the phone `m11.md`, the one for the app in Russian and Hebrew `m12.md`. The labels below are those of the app in English. Update the "Known gaps" list as tasks land.
 
 While reviewing, write down every change you want (wording, layout, flow, missing screen). Each one is then done or filed as a GitHub issue.
 
@@ -78,13 +78,14 @@ The dialog should be the current Windows one (address bar, paste a path, favouri
 
 | Do | Expect |
 |---|---|
-| Click "Settings" | Tabs on the left: General, Reading, Speech, Translation, API keys, About; General is open with the theme and the languages to start with. On Android a list of the same pages, each with a line on what is set, and Back goes from a page to the list |
+| Click "Settings" | Tabs on the left: General, Reading, Speech, Translation, API keys, About; General is open with the language of the app, the theme and the languages to start with. On Android a list of the same pages, each with a line on what is set, and Back goes from a page to the list |
 | Click through the tabs | Reading, Speech and Translation each say where the step is done, whether you agreed to send data to the chosen service and which models are installed; About shows the version ("GlyphDraft dev" when started with gradle; the packaged app shows the real version, Android shows it too) and the credits |
 | In Reading choose "Online: OpenAI", then "Enter a key" | The page says that the image leaves the device; "API keys" opens, with one field for each service, and says that OpenAI is used for Reading. On Android Back leads to Reading again |
 | After agreeing to send data to a service, open "API keys" and click "Withdraw" under that service | "You are asked before anything is sent to … for the first time."; the next time, in any step, the app asks again |
+| In General choose "Русский", then "עברית", then "English" | All words change at once; in Hebrew the screen goes from right to left |
 | Choose Dark, then Light | The whole window switches at once; "System" follows Windows |
 | In General set "Language of the text" to "Hebrew", go Back | Home dropdown shows Hebrew |
-| Restart the app | Theme and language are kept (`<data>/settings.properties`) |
+| Restart the app | Theme, language of the app and language of the text are kept (`<data>/settings.properties`) |
 | With one speech model installed, look at Speech, "Models on this device" | The installed speech model says "Installed" and has "Remove"; the other offers "Download" |
 | With both speech models installed | Each says "In use" or has "Use this model"; "Use this model" switches at once and survives a restart; recognizing audio then uses the chosen one (the time shows it) |
 | Click "Remove" on a speech model, then "Cancel" | Nothing is deleted. The same with "Remove": the dialog names the model, the space freed and, for the last speech model, that audio cannot be read; afterwards the notice "Removed ..." appears, the model offers "Download" again and its folder under `<data>/models/speech` is gone |

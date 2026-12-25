@@ -1,5 +1,5 @@
 # Smoke test of a desktop package: extract it into an empty folder, start it, and check that it
-# stays alive and writes a log file into the data folder. Dot-source after Common.ps1.
+# stays alive and writes a log file into the data folder, in each language of the app. Dot-source after Common.ps1.
 
 function Expand-Package {
     param([string]$Package, [string]$Destination)
@@ -117,40 +117,111 @@ function Stop-ProcessAndWait {
     }
 }
 
+function Get-AppLanguages {
+    # The codes of the string files: values/ is English, values-<code>/ is another language.
+    $resources = Join-Path $script:RepoRoot 'ui/src/commonMain/composeResources'
+    foreach ($folder in @(Get-ChildItem -LiteralPath $resources -Directory -Filter 'values*' | Sort-Object Name)) {
+        if ($folder.Name -eq 'values') {
+            'en'
+        }
+        else {
+            $folder.Name -replace '^values-', ''
+        }
+    }
+}
+
+function Test-ScreenErrors {
+    # A failure while the screen is built does not end the app: it shows a message and prints the exception. Only an
+    # exception that nothing caught counts; the graphics library may report one of its own and go on another way.
+    param([string]$ErrorFile)
+    $failures = @(Select-String -LiteralPath $ErrorFile -Pattern 'Exception in thread' -CaseSensitive -ErrorAction SilentlyContinue)
+    if ($failures.Count -eq 0) {
+        return $true
+    }
+    Write-Warning 'The app printed an exception:'
+    Get-Content -LiteralPath $ErrorFile -TotalCount 40 | Out-Host
+    return $false
+}
+
+function Test-LanguageSetting {
+    # The app logs the language that its settings name when it builds its window, which can take longer than the engine
+    # self-test on a computer without a graphics card (CI on Linux).
+    param([string]$DataDirectory, [string]$Language, [int]$TimeoutSeconds = 30)
+    $logFile = Join-Path $DataDirectory 'logs/glyphdraft.log'
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        if (Select-String -LiteralPath $logFile -Pattern "app language: $Language$" -Quiet) {
+            return $true
+        }
+        Start-Sleep -Seconds 1
+    }
+    Write-Warning "The log does not name $Language as the language of the app after $TimeoutSeconds s; the log:"
+    Get-Content -LiteralPath $logFile -Tail 40 | Out-Host
+    return $false
+}
+
+function Test-AppStart {
+    # Starts the app with an empty data folder that holds only the choice of the language.
+    param([string]$Launcher, [string]$DataDirectory, [string]$Language)
+    New-EmptyDirectory $DataDirectory
+    Set-Content -LiteralPath (Join-Path $DataDirectory 'settings.properties') -Value "appLanguage=$Language" -Encoding Ascii
+    $env:GLYPHDRAFT_DATA_DIR = $DataDirectory
+    $errorFile = "$DataDirectory-errors.txt"
+    $app = $null
+    try {
+        $app = Start-Process -FilePath $Launcher -PassThru -RedirectStandardError $errorFile
+        if (-not (Wait-ForLogFile (Join-Path $DataDirectory 'logs') $app)) {
+            return $false
+        }
+        if (-not (Test-EngineSelfTest $DataDirectory)) {
+            return $false
+        }
+        if (-not (Test-LanguageSetting $DataDirectory $Language)) {
+            Get-Content -LiteralPath $errorFile -TotalCount 40 | Out-Host
+            return $false
+        }
+        # The language is known; give the screen the time to show it, or to fail.
+        Start-Sleep -Seconds 3
+        if ($app.HasExited) {
+            Write-Warning "App exited after starting, code $($app.ExitCode)"
+            return $false
+        }
+        if (-not (Test-ScreenErrors $errorFile)) {
+            return $false
+        }
+        Write-Host "The app starts in the language $Language."
+        return $true
+    }
+    finally {
+        Stop-ProcessAndWait $app
+        Remove-Item Env:\GLYPHDRAFT_DATA_DIR -ErrorAction SilentlyContinue
+    }
+}
+
 function Test-DesktopSmoke {
     param([string]$Package)
     $work = Join-Path ([System.IO.Path]::GetTempPath()) "glyphdraft-smoke-$([guid]::NewGuid().ToString('N'))"
     New-EmptyDirectory $work
-    $app = $null
     $display = $null
-    $passed = $false
     try {
         if (-not (Expand-Package $Package $work)) {
             Write-Warning 'Could not extract the package'
             return $false
         }
-        $dataDir = Join-Path $work 'data'
-        $env:GLYPHDRAFT_DATA_DIR = $dataDir
         $display = Start-VirtualDisplay
-        $app = Start-Process -FilePath (Get-LauncherPath $work) -PassThru
-        $passed = Wait-ForLogFile (Join-Path $dataDir 'logs') $app
-        if ($passed) {
-            $passed = Test-EngineSelfTest $dataDir
+        foreach ($language in @(Get-AppLanguages)) {
+            if (-not (Test-AppStart (Get-LauncherPath $work) (Join-Path $work "data-$language") $language)) {
+                Write-Warning "The smoke test failed in the language $language"
+                return $false
+            }
         }
-        Start-Sleep -Seconds 3
-        if ($passed -and $app.HasExited) {
-            Write-Warning "App exited after starting, code $($app.ExitCode)"
-            $passed = $false
-        }
+        return $true
     }
     finally {
-        Stop-ProcessAndWait $app
         Stop-ProcessAndWait $display
-        Remove-Item Env:\GLYPHDRAFT_DATA_DIR -ErrorAction SilentlyContinue
         $removed = Invoke-WithRetry { Remove-Item -LiteralPath $work -Recurse -Force -ErrorAction Stop }
         if (-not $removed) {
             Write-Warning "Could not delete the temporary folder $work"
         }
     }
-    return $passed
 }

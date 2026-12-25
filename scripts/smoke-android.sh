@@ -134,6 +134,51 @@ open_tab() {
   tap_when_shown "$1" "Home has no tab $1"
 }
 
+# A text of the app in one of its languages, by its name in the string file, so that a new wording needs no change here.
+app_text() {
+  local folder='values'
+  if [ "$1" != 'en' ]; then
+    folder="values-$1"
+  fi
+
+  sed -n "s:.*<string name=\"$2\">\(.*\)</string>.*:\1:p" "ui/src/commonMain/composeResources/$folder/strings.xml"
+}
+
+# Opens Settings, General, where everything has the words of the language $1.
+open_general_in() {
+  tap_named "$(app_text "$1" settings_title)" || fail_on_screen "Home has no Settings button in the language $1"
+  tap_when_shown "$(app_text "$1" settings_general)" "Settings have no page General in the language $1"
+  expect_text "$(app_text "$1" app_language_title)" "The page General does not open in the language $1"
+}
+
+# From the page General to Home, which both have the words of the language $1.
+leave_general_in() {
+  press_back
+  expect_text "$(app_text "$1" settings_api_keys)" "Back from General does not lead to the list of pages in the language $1"
+  press_back
+  expect_home_in "$1"
+}
+
+expect_home_in() {
+  wait_element "content-desc=\"$(app_text "$1" settings_title)\"" || fail_on_screen "Home does not show in the language $1"
+  expect_text "$(app_text "$1" translation_title)" "The tabs of Home do not show in the language $1"
+}
+
+# The checks below look for English words. A device that ran the app before may still have it in another language.
+start_in_english() {
+  local folder code
+  for folder in ui/src/commonMain/composeResources/values-*; do
+    code="${folder##*values-}"
+    if screen_text | grep -q "content-desc=\"$(app_text "$code" settings_title)\""; then
+      echo "The app is in the language $code: putting it back to English"
+      open_general_in "$code"
+      tap_when_shown "$(app_text en language_name)" "Settings do not offer English"
+      expect_text "$(app_text en app_language_title)" "English does not show at once"
+      leave_general_in 'en'
+    fi
+  done
+}
+
 # Every answer to the camera question: closed without an answer, refused, refused for good, and opened again after
 # that. Android tells a closed question and a refusal for good apart only when a refusal came just before.
 check_camera_question() {
@@ -161,6 +206,8 @@ check_camera_question() {
   press_back
   echo "Camera question: every answer led to its screen"
 }
+
+start_in_english
 
 has_photo=false
 if adb shell pm list features | grep -q "android.hardware.camera.any"; then
@@ -464,6 +511,50 @@ check_settings_pages() {
 
 check_settings_pages
 
+# The tab Source comes first where the language is read from: on the right in Hebrew ($2 is rtl), else on the left.
+check_direction() {
+  local source translation direction='ltr'
+  source="$(element_bounds "text=\"$(app_text "$1" source_title)\"" | awk '{ print $1 }')"
+  translation="$(element_bounds "text=\"$(app_text "$1" translation_title)\"" | awk '{ print $1 }')"
+  if [ -z "$source" ] || [ -z "$translation" ]; then
+    fail_on_screen "Home does not show its tabs in the language $1"
+  fi
+
+  if [ "$source" -gt "$translation" ]; then
+    direction='rtl'
+  fi
+
+  if [ "$direction" != "$2" ]; then
+    fail_on_screen "In the language $1 the tabs go $direction, not $2"
+  fi
+}
+
+# The app's own language (M12, decisions 0064 and 0068): chosen from the language $1 by its own name, it shows at once,
+# gives the direction, and is there again after the app was started anew.
+check_app_language() {
+  local from="$1" to="$2" direction="$3"
+
+  open_general_in "$from"
+  tap_when_shown "$(app_text "$to" language_name)" "Settings do not offer the language $to"
+  expect_text "$(app_text "$to" app_language_title)" "The language $to does not show at once"
+  leave_general_in "$to"
+  check_direction "$to" "$direction"
+
+  adb shell am force-stop "$APP_ID"
+  adb shell monkey -p "$APP_ID" -c android.intent.category.LAUNCHER 1
+  expect_home_in "$to"
+  check_direction "$to" "$direction"
+  echo "App language $to: shown at once, $direction, and kept"
+}
+
+check_app_languages() {
+  check_app_language 'en' 'ru' 'ltr'
+  check_app_language 'ru' 'he' 'rtl'
+  check_app_language 'he' 'en' 'ltr'
+}
+
+check_app_languages
+
 # One online service of one step (M7 to M10, decisions 0045, 0050 and 0052). No file is chosen and no key is stored, so
 # nothing is sent: the page says where the data goes, that a key is missing and leads to the page of the keys, shows what
 # the service does with the data, and that nothing was agreed to; the choice survives leaving the page. The choice is
@@ -574,7 +665,7 @@ check_online_speech 'OpenAI' 'The audio is sent to OpenAI in pieces[^"]*'
 check_online_speech 'Gemini (Google)' 'The app cannot tell which kind of key you have\.'
 
 if adb logcat -d | grep -q "FATAL EXCEPTION"; then
-  echo "App crashed on the online settings"
+  echo "App crashed on the settings"
   adb logcat -d | grep -A 20 "FATAL EXCEPTION"
   exit 1
 fi
