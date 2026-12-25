@@ -12,7 +12,7 @@ kotlin {
 
 // The ONNX Runtime jar carries natives for Windows, Linux and macOS (about 55 MB, mostly macOS debug symbols).
 // The app image gets a copy with only the natives of the OS it is built on (packages are built on their own OS).
-val onnxruntimeSource by configurations.creating {
+val onnxruntimeSource: Configuration = configurations.create("onnxruntimeSource") {
     isTransitive = false
     isCanBeConsumed = false
 }
