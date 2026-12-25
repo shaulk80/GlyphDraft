@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
+import com.glyphdraft.ui.byFirstLetter
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.menu_state_checked
 import com.glyphdraft.ui.resources.menu_state_closed
@@ -94,15 +95,18 @@ internal class MenuBarState {
         item.onClick()
     }
 
-    /** F10 opens the first menu. In an open one the arrows move, Enter runs the item and Esc closes. */
-    fun onKey(event: KeyEvent, menus: List<Menu>): Boolean {
+    /**
+     * F10 opens the first menu. In an open one the arrows move, Enter runs the item and Esc closes. [rightToLeft] is how the
+     * menus stand beside each other.
+     */
+    fun onKey(event: KeyEvent, menus: List<Menu>, rightToLeft: Boolean): Boolean {
         if (open == NONE) {
             return event.key == Key.F10 && onDown(event) { show(0) }
         }
 
         return when (event.key) {
-            Key.DirectionRight -> onDown(event) { show((open + 1) % menus.size) }
-            Key.DirectionLeft -> onDown(event) { show((open + menus.size - 1) % menus.size) }
+            Key.DirectionRight -> onDown(event) { showBeside(if (rightToLeft) -1 else 1, menus) }
+            Key.DirectionLeft -> onDown(event) { showBeside(if (rightToLeft) 1 else -1, menus) }
             Key.DirectionDown -> onDown(event) { mark(menus[open].items, 1) }
             Key.DirectionUp -> onDown(event) { mark(menus[open].items, -1) }
             Key.Enter, Key.NumPadEnter -> onDown(event) { menus[open].items.getOrNull(marked)?.let(::run) }
@@ -110,6 +114,8 @@ internal class MenuBarState {
             else -> false
         }
     }
+
+    private fun showBeside(step: Int, menus: List<Menu>) = show((open + step + menus.size) % menus.size)
 
     /** Goes to the next item that can be used, and around at the end. */
     private fun mark(items: List<MenuItem>, step: Int) {
@@ -252,7 +258,7 @@ private fun MenuRow(item: MenuItem, index: Int, state: MenuBarState) {
         Text(
             item.shortcut?.label.orEmpty(),
             color = if (marked) ink else colors.onSurfaceVariant,
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodySmall.byFirstLetter,
             modifier = Modifier.padding(start = 24.dp),
         )
     }

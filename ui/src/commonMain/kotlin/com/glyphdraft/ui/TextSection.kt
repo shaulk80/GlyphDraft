@@ -121,7 +121,7 @@ internal fun ReplaceDialog(state: AppState, controller: AppController) {
     AlertDialog(
         onDismissRequest = controller::dismissReplace,
         title = { Text(stringResource(title)) },
-        text = { Text(stringResource(Res.string.replace_note, state.inputName.orEmpty())) },
+        text = { Text(stringResource(Res.string.replace_note, isolated(state.inputName.orEmpty()))) },
         confirmButton = { TextButton(onClick = controller::confirmReplace) { Text(stringResource(Res.string.replace)) } },
         dismissButton = { TextButton(onClick = controller::dismissReplace) { Text(stringResource(Res.string.cancel)) } },
     )

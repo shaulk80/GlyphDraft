@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -22,6 +23,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.glyphdraft.core.OnlineStep
@@ -105,6 +108,8 @@ private fun ApiKeyField(service: OnlineService, status: KeyStatus?, controller: 
         value = typed,
         onValueChange = { typed = it },
         label = { Text(stringResource(if (status == KeyStatus.Stored) Res.string.key_new else Res.string.key_yours)) },
+        // A key is Latin letters and signs, so it goes from left to right; it stands under its label in every language.
+        textStyle = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr, textAlign = if (isRightToLeft()) TextAlign.Right else TextAlign.Left),
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),

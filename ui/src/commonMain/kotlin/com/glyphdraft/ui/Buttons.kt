@@ -14,6 +14,7 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.PlainTooltip
@@ -121,7 +122,7 @@ internal fun ChoiceChip(label: String, selected: Boolean, enabled: Boolean, onCl
 internal fun Tip(text: String, button: @Composable () -> Unit) {
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Below),
-        tooltip = { PlainTooltip { Text(text) } },
+        tooltip = { PlainTooltip { Text(text, style = LocalTextStyle.current.byFirstLetter) } },
         state = rememberTooltipState(),
         focusable = false,
         content = button,

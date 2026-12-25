@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -43,9 +44,9 @@ import com.glyphdraft.ui.resources.turn_image
 import com.glyphdraft.ui.resources.turn_image_tip
 import com.glyphdraft.ui.resources.zoom_in
 import com.glyphdraft.ui.resources.zoom_out
-import org.jetbrains.compose.resources.stringResource
 import kotlin.math.pow
 import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.stringResource
 
 private val PreviewMargin = 12.dp
 
@@ -126,9 +127,11 @@ internal fun ImageTools(image: ImageInput, preview: PreviewState, canTurn: Boole
     val shown = preview.shows(image)
     val percent = (preview.placementOf(image).zoom * PERCENT).roundToInt()
     Row(verticalAlignment = Alignment.CenterVertically) {
-        ImageTool("−", stringResource(Res.string.zoom_out), shown) { preview.zoomBy(image, 1 / ZOOM_STEP) }
-        ImageTool("$percent %", stringResource(Res.string.fit_image), shown, preview::fit)
-        ImageTool("+", stringResource(Res.string.zoom_in), shown) { preview.zoomBy(image, ZOOM_STEP) }
+        LeftToRight(ofTexts = TextDirection.Ltr) {
+            ImageTool("−", stringResource(Res.string.zoom_out), shown) { preview.zoomBy(image, 1 / ZOOM_STEP) }
+            ImageTool("$percent %", stringResource(Res.string.fit_image), shown, preview::fit)
+            ImageTool("+", stringResource(Res.string.zoom_in), shown) { preview.zoomBy(image, ZOOM_STEP) }
+        }
         Tip(stringResource(Res.string.turn_image_tip)) {
             TextAction(
                 stringResource(Res.string.turn),

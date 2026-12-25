@@ -37,7 +37,7 @@ internal object AppIcons {
     val Play = icon("play", "M8 5l11 7l-11 7z")
     val Pause = icon("pause", "M8.5 5v14M15.5 5v14")
     val Turn = icon("turn", "M19.5 12a7.5 7.5 0 1 1 -2.5 -5.6M19.5 3.5v4h-4")
-    val Back = icon("back", "M19 12H5M11 6l-6 6l6 6")
+    val Back = icon("back", "M19 12H5M11 6l-6 6l6 6", pointsBack = true)
     val Down = icon("down", "M6 9l6 6l6 -6")
     val Up = icon("up", "M6 15l6 -6l6 6")
 
@@ -46,8 +46,9 @@ internal object AppIcons {
         return "M${x - radius} ${y}a$radius $radius 0 1 0 $across 0a$radius $radius 0 1 0 ${-across} 0"
     }
 
-    private fun icon(name: String, path: String): ImageVector =
-        ImageVector.Builder(name, GRID.dp, GRID.dp, GRID, GRID)
+    /** An icon that [pointsBack] points to the right in a right-to-left language. */
+    private fun icon(name: String, path: String, pointsBack: Boolean = false): ImageVector =
+        ImageVector.Builder(name, GRID.dp, GRID.dp, GRID, GRID, autoMirror = pointsBack)
             .addPath(
                 pathData = addPathNodes(path),
                 // Only a mask: the place where the icon is drawn gives the colour.

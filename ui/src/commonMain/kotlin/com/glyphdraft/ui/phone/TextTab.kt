@@ -35,6 +35,7 @@ import com.glyphdraft.ui.ImagePane
 import com.glyphdraft.ui.PlayerPane
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.SoundState
+import com.glyphdraft.ui.isolated
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.strip_folded
 import com.glyphdraft.ui.resources.strip_open
@@ -189,7 +190,7 @@ private fun FoldLine(name: String, open: Boolean, controller: AppController) {
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                name,
+                isolated(name),
                 style = MaterialTheme.typography.bodySmall,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,

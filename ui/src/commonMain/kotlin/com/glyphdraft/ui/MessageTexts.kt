@@ -73,7 +73,14 @@ internal fun textOf(problem: Problem): String = textOf(wordingOf(problem))
 
 @Composable
 internal fun textOf(wording: Wording): String {
-    val values = wording.values.map { if (it is Wording) textOf(it) else it }
+    val values =
+        wording.values.map {
+            when (it) {
+                is Wording -> textOf(it)
+                is String -> isolated(it)
+                else -> it
+            }
+        }
 
     return stringResource(wording.resource, *values.toTypedArray())
 }

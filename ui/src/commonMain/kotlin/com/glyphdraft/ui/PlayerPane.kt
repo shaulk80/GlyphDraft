@@ -58,8 +58,8 @@ internal fun PlayerPane(audio: AudioInput, sound: SoundState, modifier: Modifier
         } else if (!sound.canPlay(audio)) {
             CircularProgressIndicator()
         } else {
-            PlayButtons(sound)
-            PositionRow(sound)
+            LeftToRight { PlayButtons(sound) }
+            LeftToRight { PositionRow(sound) }
             sound.problem?.let { Text(textOf(it), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center) }
         }
     }
