@@ -28,7 +28,7 @@ internal fun languageLabel(state: AppState, language: Language, input: InputKind
 @Composable
 internal fun targetLabel(state: AppState, target: Language, source: Language?): String {
     if (source == null) {
-        return nameOf(target)
+        return nameOf(target).asEntry()
     }
 
     val info = state.routeInfo(source, target)
@@ -45,8 +45,10 @@ private fun notesOf(info: RouteInfo): List<String> {
 }
 
 @Composable
-private fun withNotes(language: Language, notes: List<String>): String =
-    if (notes.isEmpty()) nameOf(language) else "${nameOf(language)} (${notes.joinToString()})"
+private fun withNotes(language: Language, notes: List<String>): String {
+    val name = nameOf(language).asEntry()
+    return if (notes.isEmpty()) name else "$name (${notes.joinToString()})"
+}
 
 /** "English" or "English and Russian". */
 @Composable

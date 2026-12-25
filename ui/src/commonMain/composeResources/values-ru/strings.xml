@@ -1,6 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The Russian texts. What each one is for and what its values are is said in values/strings.xml. -->
+    <!-- The names of languages are in lower case and in their basic form; a list or a tag gives them a capital. -->
     <string name="language_name">Русский</string>
+
+    <!-- What several screens say. -->
+    <string name="back">Назад</string>
+    <string name="back_arrow">← Назад</string>
+    <string name="cancel">Отмена</string>
+    <string name="close">Закрыть</string>
+    <string name="dismiss">Скрыть</string>
+    <string name="download">Скачать</string>
+    <string name="on_this_device">На этом устройстве</string>
+    <string name="remove">Удалить</string>
+    <string name="take_photo">Сделать снимок</string>
+    <string name="undo">Отменить</string>
+    <string name="two_names">%1$s и %2$s</string>
+    <string name="from_to">%1$s → %2$s</string>
+    <string name="part_of_whole">%1$s из %2$s</string>
+    <string name="size_megabytes">%1$d,%2$d МБ</string>
+
+    <!-- The steps of the work. -->
+    <string name="recognize">Распознать</string>
+    <string name="recognize_now">Распознать сейчас</string>
+    <string name="recognize_and_translate">Распознать + перевести</string>
+    <string name="translate">Перевести</string>
+    <string name="translate_again">Перевести заново</string>
+    <string name="reading_text">Чтение текста…</string>
+    <string name="reading_online">Чтение онлайн через %1$s…</string>
+    <string name="translating">Перевод…</string>
+    <string name="translating_online">Перевод онлайн через %1$s…</string>
+    <string name="speech_preparing">Подготовка аудио…</string>
+    <string name="speech_loading_model">Загрузка модели речи…</string>
+    <string name="speech_time_done">Расшифровано: %1$s</string>
+    <string name="speech_writing_down">Расшифровка речи: %1$s</string>
+
+    <!-- The file that the text is taken from. -->
+    <string name="source_title">Источник</string>
+    <string name="input_image">Изображение</string>
+    <string name="input_audio">Аудио</string>
+    <string name="open_image">Открыть изображение…</string>
+    <string name="open_audio">Открыть аудио…</string>
+    <string name="choose_image">Выбрать изображение…</string>
+    <string name="choose_audio">Выбрать аудио…</string>
+    <string name="open_image_hint">Перетащите изображение сюда или откройте его.</string>
+    <string name="open_audio_hint">Перетащите аудиофайл сюда или откройте его.</string>
+    <string name="choose_image_hint">Для начала выберите изображение.</string>
+    <string name="choose_audio_hint">Для начала выберите аудиофайл.</string>
+    <string name="drop_hint">Отпустите файл, чтобы открыть его.</string>
+    <string name="type_instead_hint">Можно также ввести или вставить текст и перевести его.</string>
+    <plurals name="image_file">
+        <item quantity="one">%1$s (%2$d байт)</item>
+        <item quantity="few">%1$s (%2$d байта)</item>
+        <item quantity="many">%1$s (%2$d байт)</item>
+        <item quantity="other">%1$s (%2$d байта)</item>
+    </plurals>
+    <string name="strip_open">Файл показан</string>
+    <string name="strip_folded">Файл свёрнут</string>
+
+    <!-- The tools of the picture. -->
+    <string name="picture_of">Изображение из файла %1$s</string>
+    <string name="zoom_in">Увеличить</string>
+    <string name="zoom_out">Уменьшить</string>
+    <string name="fit_image">Показать целиком</string>
+    <string name="turn">Повернуть</string>
+    <string name="turn_image">Повернуть изображение</string>
+    <string name="turn_image_tip">Повернуть изображение на 90 градусов</string>
+
+    <!-- The audio player. -->
+    <string name="play">Воспроизвести</string>
+    <string name="pause">Пауза</string>
+    <string name="play_or_pause">Воспроизвести или приостановить аудио</string>
+    <string name="player_back">Назад на 10 секунд</string>
+    <string name="player_back_short">−10 с</string>
+    <string name="player_forward">Вперёд на 10 секунд</string>
+    <string name="player_forward_short">+10 с</string>
+    <string name="player_position">Место в аудиозаписи</string>
+
+    <!-- The options of the next step. -->
+    <string name="options_open">Параметры показаны</string>
+    <string name="options_folded">Параметры свёрнуты</string>
+    <string name="language_of_text">Язык текста</string>
+    <string name="language_spoken">Язык речи</string>
+    <string name="translate_into">Переводить на</string>
+    <string name="read_with">Читать через</string>
+    <string name="write_down_with">Расшифровывать через</string>
+    <string name="translate_with">Переводить через</string>
+    <string name="auto_detect">Определять автоматически</string>
+    <string name="no_translation">Не переводить</string>
+    <string name="choose_language">Выберите язык</string>
+    <string name="language_download_needed">нужно скачать</string>
+    <string name="language_experimental">экспериментально</string>
+    <string name="language_not_available">недоступно</string>
+    <string name="language_via">через %1$s</string>
+    <string name="speech_detection_note">Язык определяется по речи; с ивритом это часто не удаётся. Надёжнее выбрать язык самому.</string>
+    <string name="speech_poor_note">Язык речи — %1$s: она часто расшифровывается неверно. Проверяйте каждую строку.</string>
+    <string name="speech_experimental_note">Язык речи — %1$s: её распознавание экспериментальное, возможны ошибки.</string>
+    <string name="speech_better_model_note">Модель «%1$s» в настройках ошибается реже.</string>
+    <string name="correction_title">Исправлять ошибки автора</string>
+    <string name="correction_note">Сервис чтения тогда присылает ещё и текст с исправленными орфографическими и грамматическими ошибками; это дольше и дороже. Исправление может быть неверным, а в тексте «как написано» часть ошибок может оказаться уже исправленной.</string>
+    <string name="correction_online_only">Только при чтении онлайн</string>
+    <string name="all_stays_note">Всё остаётся на этом устройстве.</string>
+    <string name="image_goes_to">изображение в %1$s</string>
+    <string name="audio_goes_to">аудио в %1$s</string>
+    <string name="text_goes_to">текст в %1$s</string>
+    <string name="leaves_device_note">С этого устройства отправляется: %1$s.</string>
+    <string name="sends_note">Отправляется: %1$s</string>
+
+    <!-- The text. -->
+    <string name="text_title">Текст</string>
+    <string name="text_empty_hint">Распознайте файл либо введите или вставьте текст сюда.</string>
+    <string name="text_own">Ваш собственный текст.</string>
+    <string name="text_edited">Изменён</string>
+    <string name="text_of_other_file">Этот текст из файла %1$s; файл %2$s ещё не распознан.</string>
+    <string name="language_detected">Язык определён: %1$s</string>
+    <string name="language_chosen">Язык выбран: %1$s</string>
+    <string name="copy">Копировать</string>
+    <string name="save">Сохранить</string>
+    <string name="save_as">Сохранить как…</string>
+    <string name="clear">Очистить</string>
+    <string name="done">Готово</string>
+    <string name="undo_all_edits">Отменить все правки</string>
+    <string name="page_lines_show">Показать строки страницы</string>
+    <string name="page_lines_hide">Вернуться к правке</string>
+    <string name="page_lines_note">Строки как на странице, только для чтения и без ваших правок.</string>
+    <string name="as_written">Как написано</string>
+    <string name="corrected">Исправлено</string>
+    <string name="corrected_note">Исправление может быть неверным: сравните оба текста. Правка, перевод, копирование и сохранение относятся к тексту, который вы видите.</string>
+    <string name="read_here">Прочитано на этом устройстве.</string>
+    <string name="read_online">Прочитано онлайн через %1$s: изображение было отправлено туда.</string>
+    <string name="read_online_with_model">Прочитано онлайн через %1$s, модель %2$s: изображение было отправлено туда.</string>
+    <string name="heard_here">Расшифровано на этом устройстве; аудио никуда не отправлялось.</string>
+    <string name="heard_online">Расшифровано онлайн через %1$s: аудио было отправлено туда.</string>
+
+    <!-- The hint above a text that looks wrong, and its ways out. -->
+    <string name="doubted_note">Похоже, текст прочитан неверно. Возможно, языковые модели для этого изображения не установлены или выбран другой язык. Установите модели в настройках или выберите язык изображения, затем прочитайте его снова.</string>
+    <string name="retake_photo">Переснять</string>
+    <string name="retake_photo_note">Тёмный или размытый снимок читается плохо: снимите ещё раз при лучшем свете и держите телефон неподвижно.</string>
+    <string name="install_and_read_again">Установить модели (%1$s, %2$s) и прочитать снова</string>
+    <string name="read_with_service">Прочитать через %1$s</string>
+    <string name="read_with_service_note">Один раз, для этого изображения: оно отправляется в %1$s. После этого чтение по-прежнему выполняется на этом устройстве.</string>
+
+    <!-- The question before a recognized text takes the place of the user's words. -->
+    <string name="replace_typed_title">Заменить введённый вами текст?</string>
+    <string name="replace_edited_title">Заменить исправленный вами текст?</string>
+    <string name="replace_note">Текст из файла %1$s заменит ваш текст. Ваши изменения будут потеряны.</string>
+    <string name="replace">Заменить</string>
+
+    <!-- The translation. -->
+    <string name="translation_title">Перевод</string>
+    <string name="translation_no_target">Язык перевода не выбран.</string>
+    <string name="translation_awaited">Здесь появится перевод. Его язык: %1$s.</string>
+    <string name="translation_outdated">Устарел</string>
+    <string name="translation_outdated_hint">Перевод устарел: после него текст изменился.</string>
+    <string name="translation_other_target_hint">Сейчас выбран %1$s, а язык этого перевода — %2$s.</string>
+    <string name="translation_experimental_hint">Экспериментально: качество этого перевода ниже или мало проверено. Прочитайте его, прежде чем на него полагаться.</string>
+    <string name="translation_not_made_hint">Текст не переведён: похоже, он прочитан неверно. Проверьте его или нажмите «Перевести», чтобы всё равно его перевести.</string>
+    <string name="copy_translation">Копировать перевод</string>
+    <string name="translated_here">Переведено на этом устройстве.</string>
+    <string name="translated_here_via">Переведено на этом устройстве через %1$s.</string>
+    <string name="translated_online">Переведено онлайн через %1$s: текст был отправлен туда.</string>
+    <string name="translated_online_with_model">Переведено онлайн через %1$s, модель %2$s: текст был отправлен туда.</string>
+
+    <!-- The window of a computer: its menus, keys and the lines between its panes. -->
+    <string name="menu_file">Файл</string>
+    <string name="menu_edit">Правка</string>
+    <string name="menu_action">Действие</string>
+    <string name="menu_about">О программе</string>
+    <string name="menu_state_open">Открыто</string>
+    <string name="menu_state_closed">Закрыто</string>
+    <string name="menu_state_checked">Отмечено</string>
+    <string name="save_text_as">Сохранить текст как…</string>
+    <string name="save_translation_as">Сохранить перевод как…</string>
+    <string name="exit">Выход</string>
+    <string name="redo">Повторить</string>
+    <string name="cut">Вырезать</string>
+    <string name="paste">Вставить</string>
+    <string name="select_all">Выделить всё</string>
+    <string name="copy_whole_text">Копировать весь текст</string>
+    <string name="copy_the_translation">Копировать перевод</string>
+    <string name="clear_all">Очистить текст и перевод</string>
+    <string name="about_app">О программе GlyphDraft</string>
+    <string name="shortcuts_title">Сочетания клавиш</string>
+    <string name="shortcuts_player_title">Когда выбран аудиоплеер</string>
+    <string name="key_space">Пробел</string>
+    <string name="key_left">Стрелка влево</string>
+    <string name="key_right">Стрелка вправо</string>
+    <string name="divider_source_text">Источник и текст: перетащите, чтобы изменить размер</string>
+    <string name="divider_source_options">Источник и параметры: перетащите, чтобы изменить размер</string>
+    <string name="divider_text_translation">Текст и перевод: перетащите, чтобы изменить размер</string>
+
+    <!-- Settings. -->
     <string name="app_language_title">Язык приложения</string>
     <string name="settings_title">Настройки</string>
     <string name="settings_general">Общие</string>
@@ -16,6 +206,308 @@
     <string name="theme_summary">Тема: %1$s, %2$s → %3$s</string>
     <string name="start_languages_title">Начинать с этих языков</string>
     <string name="start_languages_note">Выбранное на главном экране действует до закрытия приложения.</string>
-    <string name="language_of_text">Язык текста</string>
-    <string name="translate_into">Переводить на</string>
+    <string name="keys_summary">Сохранено: %1$d из %2$d</string>
+    <string name="about_summary">Версия %1$s, благодарности</string>
+
+    <!-- Settings, the pages of the three steps. -->
+    <string name="place_title">Где это выполняется</string>
+    <string name="place_online">Онлайн: %1$s</string>
+    <string name="reading_here_note">Изображения никуда не отправляются; скачиваются только языковые модели, один раз.</string>
+    <string name="speech_here_note">Речь распознаётся на этом устройстве; аудио его не покидает.</string>
+    <string name="translation_here_note">Текст переводится на этом устройстве; скачиваются только языковые модели, один раз.</string>
+    <string name="handwriting_note">Чтение рукописного текста на этом устройстве экспериментальное для русского, немецкого, французского, испанского, китайского и японского языков и слабое для иврита.</string>
+    <string name="image_leaves_device">Данные покидают это устройство: изображение отправляется в %1$s.</string>
+    <string name="audio_leaves_device">Данные покидают это устройство: аудио отправляется в %1$s.</string>
+    <string name="text_leaves_device">Данные покидают это устройство: текст отправляется в %1$s.</string>
+    <string name="reading_model_title">Модель для чтения</string>
+    <string name="translation_model_title">Модель для перевода</string>
+    <string name="image_terms_title">Что %1$s делает с изображением</string>
+    <string name="audio_terms_title">Что %1$s делает с аудио</string>
+    <string name="text_terms_title">Что %1$s делает с текстом</string>
+    <string name="terms_open">Развёрнуто</string>
+    <string name="terms_folded">Свёрнуто</string>
+    <string name="service_model">Модель: %1$s</string>
+    <string name="service_terms">Условия: %1$s</string>
+
+    <!-- Settings, the API keys. -->
+    <string name="keys_note">Один ключ на каждый сервис; его используют все шаги, которые вы поручаете этому сервису. Ключ хранится на этом устройстве и больше не показывается. В Windows и Linux файл доступен для чтения вашей учётной записи и не зашифрован.</string>
+    <string name="key_looking">Поиск сохранённого ключа…</string>
+    <string name="key_stored">Ключ сохранён.</string>
+    <string name="key_missing">Ключ не сохранён.</string>
+    <string name="key_unreadable">Сохранённый ключ не удаётся прочитать. Введите его снова.</string>
+    <string name="key_used_for">Используется для шагов: %1$s.</string>
+    <string name="key_not_used">Сейчас не используется ни одним шагом.</string>
+    <string name="key_of_service_used">Используется ваш ключ для %1$s.</string>
+    <string name="key_of_service_missing">Ключ для %1$s не сохранён.</string>
+    <string name="key_of_service_unreadable">Сохранённый ключ для %1$s не удаётся прочитать.</string>
+    <string name="key_enter">Ввести ключ</string>
+    <string name="keys_open">Открыть API-ключи</string>
+    <string name="key_yours">Ваш ключ</string>
+    <string name="key_new">Новый ключ</string>
+    <string name="key_save">Сохранить ключ</string>
+    <string name="key_remove">Удалить ключ</string>
+    <string name="key_field_for">API-ключ для %1$s</string>
+    <string name="key_save_for">Сохранить ключ для %1$s</string>
+    <string name="key_remove_for">Удалить ключ для %1$s</string>
+    <string name="key_remove_title">Удалить API-ключ?</string>
+    <string name="key_remove_note">Ключ для %1$s удаляется с этого устройства для всех шагов, которые используют этот сервис.</string>
+
+    <!-- The consent before the first data goes to a service. "API-ключи" is settings_api_keys. -->
+    <string name="consent_title">Отправлять данные в %1$s?</string>
+    <string name="consent_scope">Ваш ответ действует для всех шагов, которые вы поручаете %1$s. Что туда отправляется: %2$s.</string>
+    <string name="consent_your_images">ваши изображения</string>
+    <string name="consent_your_audio">ваши аудиозаписи</string>
+    <string name="consent_your_text">ваш текст (из изображений, из аудио, введённый или вставленный)</string>
+    <string name="consent_images_title">Изображения</string>
+    <string name="consent_audio_title">Аудио</string>
+    <string name="consent_text_title">Текст</string>
+    <string name="consent_once_note">Для каждого сервиса вопрос задаётся один раз. Согласие можно отозвать в настройках, в разделе «API-ключи».</string>
+    <string name="consent_send">Отправлять</string>
+    <string name="consent_given">Вы согласились отправлять данные в %1$s.</string>
+    <string name="consent_given_where">Вы согласились отправлять данные в %1$s. Согласие можно отозвать в разделе «API-ключи».</string>
+    <string name="consent_not_given">Прежде чем что-либо впервые отправить в %1$s, приложение спросит вас.</string>
+    <string name="consent_withdraw">Отозвать согласие</string>
+    <string name="consent_withdraw_for">Отозвать согласие для %1$s</string>
+    <string name="consent_withdrawn_note">После отзыва приложение снова спросит вас перед следующей отправкой. То, что уже отправлено, вернуть нельзя.</string>
+
+    <!-- The models on the device, and the questions before a download and a removal. -->
+    <string name="models_title">Модели на этом устройстве (установлено %1$d из %2$d)</string>
+    <string name="model_download">Скачать %1$s</string>
+    <string name="model_installed">Установлена</string>
+    <string name="model_in_use">Используется</string>
+    <string name="model_use">Использовать эту модель</string>
+    <string name="model_experimental">Экспериментальная</string>
+    <string name="model_memory_note">Во время работы нужно около %1$d,%2$d ГБ памяти.</string>
+    <string name="model_remove_title">Удалить модель «%1$s»?</string>
+    <string name="model_remove_note">Модель удаляется с этого устройства, освобождается %1$s. Её можно снова скачать в настройках.</string>
+    <string name="model_remove_last_speech_note">Аудио нельзя будет расшифровать, пока модель речи не будет скачана снова.</string>
+    <string name="download_models_title">Скачать языковые модели?</string>
+    <string name="download_speech_title">Скачать модель речи?</string>
+    <string name="download_running">Скачивается: %1$s</string>
+    <string name="download_failed">Не удалось скачать</string>
+    <string name="download_retry">Повторить</string>
+    <string name="download_for_translation">Для перевода нужно один раз скачать: %1$s (%2$s).</string>
+    <string name="download_for_speech">Для распознавания речи нужно один раз скачать модель «%1$s» (%2$s).</string>
+    <string name="download_for_reading">Чтобы читать текст (%1$s), нужно один раз скачать модели «%2$s» (%3$s).</string>
+    <plurals name="download_packs_for_reading">
+        <item quantity="one">Чтобы читать текст (%1$s), нужно один раз скачать %2$d набор моделей (%3$s).</item>
+        <item quantity="few">Чтобы читать текст (%1$s), нужно один раз скачать %2$d набора моделей (%3$s).</item>
+        <item quantity="many">Чтобы читать текст (%1$s), нужно один раз скачать %2$d наборов моделей (%3$s).</item>
+        <item quantity="other">Чтобы читать текст (%1$s), нужно один раз скачать %2$d набора моделей (%3$s).</item>
+    </plurals>
+    <string name="download_new_models_note">Эта версия читает с помощью новых моделей, поэтому их нужно скачать ещё раз.</string>
+    <string name="download_experimental_speech_note">Эта модель речи экспериментальная: возможны ошибки.</string>
+    <string name="download_experimental_translation_note">Часть этого перевода экспериментальная: качество ниже.</string>
+    <string name="download_then_images_stay">После этого всё работает без интернета. Изображения никогда не покидают это устройство.</string>
+    <string name="download_then_images_sent">После этого эти модели работают без интернета. Изображения по-прежнему отправляются для чтения в %1$s, как выбрано в настройках.</string>
+    <string name="download_then_audio_stays">После этого всё работает без интернета. Аудио никогда не покидает это устройство.</string>
+    <string name="download_then_audio_sent">После этого эта модель работает без интернета. Аудио по-прежнему отправляется для расшифровки в %1$s, как выбрано в настройках.</string>
+
+    <!-- Settings, About. -->
+    <string name="about_note">Читает текст с изображений, расшифровывает речь и переводит их.</string>
+    <string name="about_license">Лицензия: Apache-2.0. Исходный код: %1$s</string>
+    <string name="credits_title">Благодарности</string>
+    <string name="credits_translation">Для перевода используются модели OPUS-MT от Helsinki-NLP (Хельсинкский университет), лицензия CC-BY 4.0, преобразованные в формат ONNX пользователем Xenova, а модели для иврита — пользователем R4kSo1997. Изменения: только квантование int8 и преобразование формата.</string>
+    <string name="credits_speech">Для распознавания речи используются модели Whisper от OpenAI (лицензия MIT), преобразованные в формат ONNX и квантованные до int8 пользователем Xenova.</string>
+    <string name="credits_reading">Для распознавания текста используются PP-OCRv6 и PP-OCRv5 от PaddlePaddle и Tesseract (все по лицензии Apache-2.0).</string>
+
+    <!-- The camera screen of the phone. -->
+    <string name="camera_hint">Держите телефон над текстом неподвижно. Коснитесь экрана, чтобы навести резкость; сведите или разведите пальцы, чтобы изменить масштаб.</string>
+    <string name="camera_light">Подсветка</string>
+    <string name="camera_capture">Снять</string>
+    <string name="camera_review_question">Весь текст попал в кадр и получился резким?</string>
+    <string name="camera_retake">Переснять</string>
+    <string name="camera_use_photo">Использовать</string>
+    <string name="camera_why">Камера нужна GlyphDraft, чтобы сфотографировать текст, который вы хотите прочитать. Снимок остаётся на этом устройстве и не сохраняется.</string>
+    <string name="camera_turned_off">Для GlyphDraft камера отключена. Включите её в настройках приложения, в разделе «Разрешения», и вернитесь сюда.</string>
+    <string name="camera_no_access">У GlyphDraft нет доступа к камере. Разрешите его ниже; если Android не задаёт вопроса, включите камеру в настройках приложения, в разделе «Разрешения».</string>
+    <string name="camera_allow">Разрешить камеру</string>
+    <string name="camera_app_settings">Открыть настройки приложения</string>
+
+    <!-- The languages of texts. -->
+    <string name="lang_english">английский</string>
+    <string name="lang_russian">русский</string>
+    <string name="lang_hebrew">иврит</string>
+    <string name="lang_german">немецкий</string>
+    <string name="lang_french">французский</string>
+    <string name="lang_spanish">испанский</string>
+    <string name="lang_chinese">китайский</string>
+    <string name="lang_japanese">японский</string>
+    <!-- The names of the models on the device. -->
+    <string name="pack_latin_chinese_japanese">латиница, китайский и японский</string>
+    <string name="pack_speech_smaller">речь (меньше размером)</string>
+    <string name="pack_speech_more_accurate">речь (точнее)</string>
+    <string name="pack_translation">%1$s → %2$s</string>
+
+    <!-- What an online service does with what it gets. -->
+    <string name="service_anthropic_gets_image">Изображение отправляется в Anthropic и читается с вашим собственным API-ключом; оплата начисляется по этому ключу. Anthropic по умолчанию не хранит изображение и текст и не обучает на них свои модели без вашего разрешения. То, что отметят её системы безопасности, может храниться до 2 лет. Если запрос отклонён, изображение может прочитать другая модель Claude.</string>
+    <string name="service_anthropic_gets_text">Текст отправляется в Anthropic и переводится с вашим собственным API-ключом; оплата начисляется по этому ключу. Anthropic по умолчанию не хранит текст и не обучает на нём свои модели без вашего разрешения. То, что отметят её системы безопасности, может храниться до 2 лет. Если запрос отклонён, текст может перевести другая модель Claude.</string>
+    <string name="service_openai_gets_image">Изображение отправляется в OpenAI и читается с вашим собственным API-ключом; оплата начисляется по этому ключу. OpenAI не обучает на нём свои модели, если вы сами на это не согласились. Приложение просит OpenAI не сохранять запрос; то, что OpenAI записывает для выявления злоупотреблений, может храниться до 30 дней. Изображение, отмеченное как материал о насилии над детьми, сохраняется для проверки.</string>
+    <string name="service_openai_gets_audio">Аудио отправляется в OpenAI по частям и расшифровывается с вашим собственным API-ключом; оплата начисляется по этому ключу. OpenAI не обучает на нём свои модели, если вы сами на это не согласились, и может хранить его до 30 дней.</string>
+    <string name="service_openai_gets_text">Текст отправляется в OpenAI и переводится с вашим собственным API-ключом; оплата начисляется по этому ключу. OpenAI не обучает на нём свои модели, если вы сами на это не согласились. Приложение просит OpenAI не сохранять запрос; то, что OpenAI записывает для выявления злоупотреблений, может храниться до 30 дней.</string>
+    <string name="service_google_gets_image">Изображение отправляется в Google и читается с вашим собственным API-ключом. С платным ключом Google не обучает на нём свои модели и хранит его ограниченное время для выявления злоупотреблений (55 дней).</string>
+    <string name="service_google_gets_audio">Аудио отправляется в Google по частям и расшифровывается с вашим собственным API-ключом. С платным ключом Google не обучает на нём свои модели и хранит его ограниченное время для выявления злоупотреблений (55 дней).</string>
+    <string name="service_google_gets_text">Текст отправляется в Google и переводится с вашим собственным API-ключом. С платным ключом Google не обучает на нём свои модели и хранит его ограниченное время для выявления злоупотреблений (55 дней).</string>
+    <!-- What it costs. The space inside a number is a no-break one. -->
+    <string name="price_openai_reading">Около 0,5 цента США за страницу; оплата по вашему ключу OpenAI.</string>
+    <string name="price_openai_speech">Около 0,27 доллара США за час аудио; оплата по вашему ключу OpenAI.</string>
+    <string name="price_openai_translation">Около 1,7 цента США за 9&#160;000 знаков при переводе на иврит в нашей проверке; оплата по вашему ключу OpenAI.</string>
+    <string name="price_google_reading">Около 0,5 цента США за страницу с платным ключом.</string>
+    <string name="price_google_speech">Около 0,19 доллара США за час аудио или бесплатно с ограничениями.</string>
+    <string name="price_google_translation">Около 4 центов США за 9&#160;000 знаков при переводе на иврит в нашей проверке, с платным ключом.</string>
+    <!-- How the models of Claude compare. -->
+    <string name="model_opus_reading">Лучше всех читает рукописный текст. Самая дорогая.</string>
+    <string name="model_sonnet_reading">Слабее, чем Opus, в рукописном иврите и в исправлениях. Дешевле.</string>
+    <string name="model_haiku_reading">Самая дешёвая. Плохо читает рукописный иврит.</string>
+    <string name="model_haiku_translation">Хороша для повседневных текстов. Самая дешёвая.</string>
+    <string name="model_sonnet_translation">В некоторых языках немного лучше, чем Haiku. Намного дороже.</string>
+    <string name="model_opus_translation">Примерно на уровне Sonnet. Самая дорогая.</string>
+    <!-- The conditions of the Gemini API. -->
+    <string name="google_audience">Google предлагает этот сервис для профессионального или делового, а не потребительского использования и только лицам не моложе 18 лет.</string>
+    <string name="google_free_key_images">С бесплатным ключом Google может использовать ваше изображение и его текст для улучшения своих продуктов, и их могут просматривать люди. С платным ключом этого не происходит. В ЕЭЗ, Швейцарии и Великобритании используйте платный ключ.</string>
+    <string name="google_free_key_audio">С бесплатным ключом Google может использовать ваше аудио и его текст для улучшения своих продуктов, и их могут просматривать люди. С платным ключом этого не происходит. В ЕЭЗ, Швейцарии и Великобритании используйте платный ключ.</string>
+    <string name="google_free_key_text">С бесплатным ключом Google может использовать ваш текст и его перевод для улучшения своих продуктов, и их могут просматривать люди. С платным ключом этого не происходит. В ЕЭЗ, Швейцарии и Великобритании используйте платный ключ.</string>
+    <string name="google_key_kind">Приложение не может узнать, какой у вас ключ.</string>
+    <string name="google_own_log">По умолчанию Google также записывает запросы в журнал вашего собственного проекта Google (в проектах, созданных с 26 октября 2026 года); это можно отключить в AI Studio.</string>
+    <string name="google_speech_daily_limit">Бесплатный ключ допускает 300 запросов в день (декабрь 2026 года), то есть не более примерно 5 часов аудио.</string>
+    <string name="google_speech_gaps">Иногда сервис слишком загружен, чтобы ответить, а в нашей проверке он однажды пропустил часть записи.</string>
+
+    <!-- What the app tells after a step. "Переводить на" is translate_into. -->
+    <string name="notice_copied">Скопировано в буфер обмена.</string>
+    <string name="notice_saved">Сохранено.</string>
+    <string name="notice_edits_undone">Ваши изменения отменены.</string>
+    <string name="notice_cleared">Текст и перевод очищены.</string>
+    <string name="notice_no_speech">В файле %1$s речь не обнаружена.</string>
+    <string name="notice_target_needed">Выберите язык в поле «Переводить на», затем переведите снова.</string>
+    <string name="notice_already_in">Язык текста уже %1$s.</string>
+    <string name="notice_not_sent">Ничего не было отправлено, поэтому текст не переведён.</string>
+    <string name="notice_model_removed">Модель удалена: %1$s.</string>
+    <string name="notice_key_saved">API-ключ сохранён.</string>
+    <string name="notice_key_removed">API-ключ удалён.</string>
+    <string name="notice_key_needed">Для чтения онлайн нужен ваш собственный ключ для %1$s. Введите его ниже, затем вернитесь и прочитайте снова.</string>
+    <string name="notice_key_enter_again">Сохранённый ключ для %1$s не удаётся прочитать. Введите его снова, затем вернитесь и прочитайте ещё раз.</string>
+    <string name="notice_choose_file_again">Система закрыла приложение в фоновом режиме. Чтобы продолжить работу с файлом %1$s, выберите его снова.</string>
+
+    <!-- What went wrong. -->
+    <string name="problem_as_told">%1$s</string>
+    <string name="problem_screen_not_ready">Экран ещё не готов; повторите попытку через мгновение.</string>
+    <string name="problem_unknown_service">Онлайн-сервиса «%1$s» нет в этой версии.</string>
+    <string name="problem_settings_not_saved">Не удаётся сохранить настройки: %1$s</string>
+    <string name="problem_clipboard">Не удалось прочитать буфер обмена. Повторите попытку.</string>
+    <string name="problem_no_route">Такого перевода нет: %1$s → %2$s.</string>
+    <string name="problem_language_unclear">Язык текста неясен. Выберите его, затем переведите снова.</string>
+    <string name="problem_nothing_to_translate">Нет текста для перевода.</string>
+
+    <!-- Files. -->
+    <string name="problem_file_too_large">Файл %1$s слишком большой (%2$d МБ; допустимо не более %3$d МБ).</string>
+    <string name="problem_file_missing">Не удаётся прочитать %1$s: такого файла нет.</string>
+    <string name="problem_file_unreadable">Не удаётся прочитать %1$s: %2$s</string>
+    <string name="problem_file_chosen_unreadable">Не удаётся прочитать выбранный файл: %1$s</string>
+    <string name="problem_file_not_opened">Не удаётся открыть %1$s.</string>
+    <string name="problem_file_not_allowed">Приложению не разрешено открывать %1$s.</string>
+    <string name="problem_file_chosen_not_allowed">Приложению не разрешено читать выбранный файл.</string>
+    <string name="problem_file_not_saved">Не удаётся сохранить %1$s: %2$s</string>
+    <string name="problem_file_chosen_not_saved">Не удаётся сохранить файл: %1$s</string>
+    <string name="problem_file_not_writable">Не удаётся открыть файл для записи.</string>
+    <string name="problem_file_unknown_kind">Не удаётся открыть %1$s. GlyphDraft принимает изображения (%2$s) и аудио (%3$s).</string>
+    <string name="problem_file_drop_one">Перетаскивайте по одному файлу.</string>
+    <string name="problem_file_drop">Не удаётся принять перетащенный файл: %1$s</string>
+    <string name="problem_file_dialog">Не удаётся открыть окно выбора файла: %1$s</string>
+    <string name="problem_file_no_app_to_open">На этом устройстве нет приложения для выбора файла.</string>
+    <string name="problem_file_no_app_to_save">На этом устройстве нет приложения для сохранения файла.</string>
+    <string name="problem_file_choose_again">Файл нужно выбрать снова.</string>
+
+    <!-- The camera. -->
+    <string name="problem_camera_not_started">Не удалось включить камеру.</string>
+    <string name="problem_camera_none">На этом устройстве нет камеры, которую можно использовать.</string>
+    <string name="problem_camera_no_photo">Не удалось сделать снимок. Повторите попытку.</string>
+
+    <!-- Pictures. -->
+    <string name="problem_image_unknown_kind">Этот файл — не изображение, которое приложение может прочитать (оно читает %1$s).</string>
+    <string name="problem_image_too_many_pixels">Изображение слишком большое (мегапикселей больше, чем %1$d).</string>
+    <string name="problem_image_too_large_for_memory">Изображение слишком большое для памяти этого устройства.</string>
+    <string name="problem_image_unreadable">Не удалось прочитать изображение.</string>
+    <string name="problem_image_unreadable_detail">Не удалось прочитать изображение: %1$s</string>
+    <string name="problem_image_not_prepared">Не удалось подготовить изображение к отправке.</string>
+    <string name="problem_image_not_prepared_detail">Не удалось подготовить изображение к отправке: %1$s</string>
+    <string name="problem_image_no_text">На изображении не найден текст.</string>
+
+    <!-- Audio files. -->
+    <string name="problem_audio_unknown_kind">Файл «%1$s» повреждён или не является аудиофайлом, который приложение может прочитать. На этом устройстве оно читает такие форматы: %2$s.</string>
+    <string name="problem_audio_other_kind">«%1$s» — аудиофайл в формате %2$s, который приложение не может прочитать на этом устройстве. Сначала преобразуйте его в один из этих форматов: %3$s.</string>
+    <string name="problem_audio_damaged">Не удалось декодировать «%1$s»; возможно, файл повреждён.</string>
+    <string name="problem_audio_wav">Файл «%1$s» повреждён или является файлом WAV, который приложение не может прочитать.</string>
+    <string name="problem_audio_wav_encoding">В файле «%1$s» используется кодирование WAV, которое приложение не может прочитать. Сначала сохраните его как PCM, 16 бит.</string>
+    <string name="problem_audio_mp3_rate">«%1$s» — файл MP3 с частотой %2$d Гц. На компьютере приложение читает файлы MP3 только с частотой от %3$d Гц: сначала преобразуйте файл в WAV.</string>
+    <string name="problem_audio_decoder_stopped">Не удалось декодировать «%1$s»: декодер устройства перестал отвечать.</string>
+    <string name="problem_audio_samples">Файл «%1$s» декодируется в вид звука, который приложение не может прочитать (%2$d).</string>
+    <string name="problem_audio_strange">Не удаётся прочитать аудио: в нём указано каналов: %1$d, частота: %2$d Гц.</string>
+    <string name="problem_sound_taken">Звук использует другое приложение. Повторите попытку, когда оно закончит.</string>
+    <string name="problem_sound_output_taken">Звуковой выход этого компьютера занят. Закройте приложение, которое его использует, и повторите попытку.</string>
+    <string name="problem_sound_no_output">На этом компьютере нет звукового выхода, который может воспроизвести этот файл.</string>
+    <string name="problem_sound_not_playable">Файл «%1$s» нельзя воспроизвести на этом устройстве.</string>
+
+    <!-- The models on the device. -->
+    <string name="problem_model_not_installed">Не установлены модели для языка: %1$s.</string>
+    <string name="problem_model_none">Языковые модели не установлены. Установите хотя бы одну, чтобы читать текст.</string>
+    <string name="problem_model_no_speech">Модели речи не установлены. Скачайте одну из них в настройках.</string>
+    <string name="problem_model_no_direction">Модель для перевода %1$s → %2$s не установлена.</string>
+    <string name="problem_model_no_hebrew">В этой версии чтение на иврите недоступно.</string>
+    <string name="problem_model_unusable">Модель на этом устройстве нельзя использовать: %1$s</string>
+    <string name="problem_model_failed">Модель остановилась с ошибкой: %1$s</string>
+    <string name="problem_library">Не удалось загрузить %1$s, часть этого приложения: %2$s</string>
+    <string name="problem_model_unknown_pack">Модели «%1$s» нет в этой версии.</string>
+    <string name="problem_model_not_removed">Не удалось удалить файлы модели: %1$s</string>
+    <string name="problem_download_unreachable">Сервер загрузки недоступен. Проверьте подключение к сети и повторите попытку.</string>
+    <string name="problem_download_refused">Сервер загрузки ответил HTTP %2$d на запрос файла %1$s.</string>
+    <string name="problem_download_failed">Не удалось скачать %1$s: %2$s</string>
+    <string name="problem_download_too_long">Файл %1$s больше, чем ожидалось (ожидалось байт: %2$d); он удалён.</string>
+    <string name="problem_download_incomplete">Файл %1$s неполный (получено байт: %2$d из %3$d); он удалён.</string>
+    <string name="problem_download_checksum">Контрольная сумма файла %1$s не совпадает; он удалён.</string>
+
+    <!-- API keys. -->
+    <string name="problem_key_missing_reading">Чтобы читать онлайн, введите ваш API-ключ для %1$s.</string>
+    <string name="problem_key_missing_speech">Чтобы расшифровывать речь онлайн, введите ваш API-ключ для %1$s.</string>
+    <string name="problem_key_missing_translation">Чтобы переводить онлайн, введите ваш API-ключ для %1$s.</string>
+    <string name="problem_key_malformed">В API-ключе для %1$s есть символы, которых в ключе быть не может. Введите его снова.</string>
+    <string name="problem_key_empty">API-ключ пуст.</string>
+    <string name="problem_key_unreadable">Не удаётся прочитать сохранённый API-ключ. Введите его снова.</string>
+    <string name="problem_key_not_saved">Не удаётся сохранить API-ключ.</string>
+    <string name="problem_key_not_removed">Не удаётся удалить API-ключ.</string>
+
+    <!-- The online services. -->
+    <string name="problem_online_no_answer_reading">Сервис чтения не ответил. Проверьте подключение к сети и повторите попытку.</string>
+    <string name="problem_online_no_answer_speech">Сервис распознавания речи не ответил. Проверьте подключение к сети и повторите попытку.</string>
+    <string name="problem_online_no_answer_translation">Сервис перевода не ответил. Проверьте подключение к сети и повторите попытку.</string>
+    <string name="problem_online_request_reading">Запрос к сервису чтения не удался: %1$s</string>
+    <string name="problem_online_request_speech">Запрос к сервису распознавания речи не удался: %1$s</string>
+    <string name="problem_online_request_translation">Запрос к сервису перевода не удался: %1$s</string>
+    <string name="problem_online_key_refused">Сервис %1$s не принял API-ключ. Проверьте ключ.</string>
+    <string name="problem_online_billing">Сервис %1$s сообщает о проблеме с оплатой вашей учётной записи.</string>
+    <string name="problem_online_billing_said">Сервис %1$s сообщает о проблеме с оплатой вашей учётной записи: %2$s</string>
+    <string name="problem_online_no_credit">Сервис %1$s сообщает, что на вашей учётной записи закончились средства. Проверьте её оплату.</string>
+    <string name="problem_online_limited">Сервис %1$s ограничивает запросы вашей учётной записи. Повторите попытку позже.</string>
+    <string name="problem_online_limited_said">Сервис %1$s ограничивает запросы вашей учётной записи. Повторите попытку позже: %2$s</string>
+    <string name="problem_online_daily_limit">Сервис %1$s сообщает, что для вашего ключа достигнут дневной предел. Повторите попытку завтра или используйте платный ключ.</string>
+    <string name="problem_online_busy">Сервис %1$s перегружен или неисправен (HTTP %2$d). Повторите попытку позже.</string>
+    <string name="problem_online_rejected">Сервис %1$s отклонил запрос (HTTP %2$d).</string>
+    <string name="problem_online_rejected_said">Сервис %1$s отклонил запрос (HTTP %2$d): %3$s</string>
+    <string name="problem_online_answer_unreadable">Не удалось прочитать ответ сервиса %1$s.</string>
+    <string name="problem_online_image_declined">Сервис %1$s отказался читать это изображение.</string>
+    <string name="problem_online_image_too_long">На странице больше текста, чем сервис чтения возвращает за один раз.</string>
+    <string name="problem_online_image_recited">Сервис %1$s прекратил читать это изображение, потому что его текст близок к опубликованному произведению.</string>
+    <string name="problem_online_image_unfinished">Сервис %1$s не закончил чтение изображения.</string>
+    <string name="problem_online_image_unfinished_reason">Сервис %1$s не закончил чтение изображения (причина остановки: %2$s).</string>
+    <string name="problem_online_text_declined">Сервис %1$s отказался переводить этот текст.</string>
+    <string name="problem_online_text_too_long">Текст длиннее, чем сервис перевода возвращает за один раз.</string>
+    <string name="problem_online_text_recited">Сервис %1$s прекратил переводить этот текст, потому что он близок к опубликованному произведению.</string>
+    <string name="problem_online_text_unfinished">Сервис %1$s не закончил перевод текста.</string>
+    <string name="problem_online_text_unfinished_reason">Сервис %1$s не закончил перевод текста (причина остановки: %2$s).</string>
+    <string name="problem_online_piece_refused">Сервис %1$s отказался расшифровать часть аудио (%2$s).</string>
+    <string name="problem_online_piece_unfinished">Сервис %1$s не закончил расшифровку части аудио.</string>
+    <string name="problem_online_piece_unfinished_reason">Сервис %1$s не закончил расшифровку части аудио (%2$s).</string>
+    <string name="problem_online_lines">Сервис %1$s не вернул текст построчно, как его просили.</string>
+    <string name="problem_online_no_correction">Сервис %1$s не прислал исправленный текст. Это текст, как он написан.</string>
+    <string name="problem_online_in_part">%1$s (часть %2$d из %3$d)</string>
+    <string name="problem_online_stopped_after">%1$s (остановлено после %2$s аудио)</string>
 </resources>

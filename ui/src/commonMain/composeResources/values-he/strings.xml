@@ -1,6 +1,196 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- The Hebrew texts. What each one is for and what its values are is said in values/strings.xml. -->
+    <!-- &#x200E; is the invisible mark for left-to-right: it keeps a sign before its number. -->
     <string name="language_name">עברית</string>
+
+    <!-- What several screens say. -->
+    <string name="back">חזרה</string>
+    <string name="back_arrow">→ חזרה</string>
+    <string name="cancel">ביטול</string>
+    <string name="close">סגירה</string>
+    <string name="dismiss">הסתרה</string>
+    <string name="download">הורדה</string>
+    <string name="on_this_device">במכשיר הזה</string>
+    <string name="remove">הסרה</string>
+    <string name="take_photo">צילום תמונה</string>
+    <string name="undo">ביטול הפעולה</string>
+    <!-- The two may be Hebrew or Latin names, so no prefix is joined to them. -->
+    <string name="two_names">%1$s וגם %2$s</string>
+    <string name="from_to">%1$s ← %2$s</string>
+    <string name="part_of_whole">%1$s מתוך %2$s</string>
+    <string name="size_megabytes">%1$d.%2$d מ״ב</string>
+
+    <!-- The steps of the work. -->
+    <string name="recognize">זיהוי</string>
+    <string name="recognize_now">זיהוי עכשיו</string>
+    <string name="recognize_and_translate">זיהוי + תרגום</string>
+    <string name="translate">תרגום</string>
+    <string name="translate_again">תרגום מחדש</string>
+    <string name="reading_text">קריאת הטקסט…</string>
+    <string name="reading_online">קריאה מקוונת באמצעות %1$s…</string>
+    <string name="translating">מתבצע תרגום…</string>
+    <string name="translating_online">תרגום מקוון באמצעות %1$s…</string>
+    <string name="speech_preparing">הכנת השמע…</string>
+    <string name="speech_loading_model">טעינת מודל הדיבור…</string>
+    <string name="speech_time_done">תומללו %1$s</string>
+    <string name="speech_writing_down">תמלול הדיבור: %1$s</string>
+
+    <!-- The file that the text is taken from. -->
+    <string name="source_title">מקור</string>
+    <string name="input_image">תמונה</string>
+    <string name="input_audio">שמע</string>
+    <string name="open_image">פתיחת תמונה…</string>
+    <string name="open_audio">פתיחת קובץ שמע…</string>
+    <string name="choose_image">בחירת תמונה…</string>
+    <string name="choose_audio">בחירת קובץ שמע…</string>
+    <string name="open_image_hint">אפשר לגרור לכאן תמונה או לפתוח תמונה.</string>
+    <string name="open_audio_hint">אפשר לגרור לכאן קובץ שמע או לפתוח קובץ.</string>
+    <string name="choose_image_hint">כדי להתחיל, בחרו תמונה.</string>
+    <string name="choose_audio_hint">כדי להתחיל, בחרו קובץ שמע.</string>
+    <string name="drop_hint">שחררו את הקובץ כדי לפתוח אותו.</string>
+    <string name="type_instead_hint">אפשר גם להקליד או להדביק טקסט ולתרגם אותו.</string>
+    <plurals name="image_file">
+        <item quantity="one">%1$s (בית %2$d)</item>
+        <item quantity="two">%1$s (%2$d בתים)</item>
+        <item quantity="other">%1$s (%2$d בתים)</item>
+    </plurals>
+    <string name="strip_open">הקובץ מוצג</string>
+    <string name="strip_folded">הקובץ מקופל</string>
+
+    <!-- The tools of the picture. -->
+    <string name="picture_of">התמונה מהקובץ %1$s</string>
+    <string name="zoom_in">הגדלה</string>
+    <string name="zoom_out">הקטנה</string>
+    <string name="fit_image">התאמת התמונה לחלון</string>
+    <string name="turn">סיבוב</string>
+    <string name="turn_image">סיבוב התמונה</string>
+    <string name="turn_image_tip">סיבוב התמונה ב-90 מעלות</string>
+
+    <!-- The audio player. -->
+    <string name="play">הפעלה</string>
+    <string name="pause">השהיה</string>
+    <string name="play_or_pause">הפעלה או השהיה של השמע</string>
+    <string name="player_back">10 שניות אחורה</string>
+    <string name="player_back_short">&#x200E;−10 שנ׳</string>
+    <string name="player_forward">10 שניות קדימה</string>
+    <string name="player_forward_short">&#x200E;+10 שנ׳</string>
+    <string name="player_position">המיקום בשמע</string>
+
+    <!-- The options of the next step. -->
+    <string name="options_open">האפשרויות מוצגות</string>
+    <string name="options_folded">האפשרויות מקופלות</string>
+    <string name="language_of_text">שפת הטקסט</string>
+    <string name="language_spoken">שפת הדיבור</string>
+    <string name="translate_into">תרגום לשפה</string>
+    <string name="read_with">קריאה באמצעות</string>
+    <string name="write_down_with">תמלול באמצעות</string>
+    <string name="translate_with">תרגום באמצעות</string>
+    <string name="auto_detect">זיהוי אוטומטי</string>
+    <string name="no_translation">ללא תרגום</string>
+    <string name="choose_language">בחרו שפה</string>
+    <string name="language_download_needed">נדרשת הורדה</string>
+    <string name="language_experimental">ניסיוני</string>
+    <string name="language_not_available">לא זמין</string>
+    <string name="language_via">דרך %1$s</string>
+    <string name="speech_detection_note">השפה מזוהה מתוך הדיבור, והזיהוי נכשל לעיתים קרובות בעברית. בטוח יותר לבחור אותה.</string>
+    <string name="speech_poor_note">דיבור בשפה %1$s מתומלל לעיתים קרובות באופן שגוי. בדקו כל שורה.</string>
+    <string name="speech_experimental_note">זיהוי דיבור בשפה %1$s הוא ניסיוני: צפויות טעויות.</string>
+    <string name="speech_better_model_note">המודל "%1$s" שבהגדרות טועה פחות.</string>
+    <string name="correction_title">תיקון הטעויות של הכותב</string>
+    <string name="correction_note">שירות הקריאה שולח אז גם את הטקסט לאחר תיקון טעויות כתיב ודקדוק, וזה לוקח יותר זמן ועולה יותר. תיקון יכול להיות שגוי, וייתכן שגם בטקסט "כפי שנכתב" כבר תוקנו חלק מהטעויות.</string>
+    <string name="correction_online_only">רק בקריאה מקוונת</string>
+    <string name="all_stays_note">הכול נשאר במכשיר הזה.</string>
+    <string name="image_goes_to">התמונה אל %1$s</string>
+    <string name="audio_goes_to">השמע אל %1$s</string>
+    <string name="text_goes_to">הטקסט אל %1$s</string>
+    <string name="leaves_device_note">יוצא מהמכשיר הזה: %1$s.</string>
+    <string name="sends_note">לשליחה: %1$s</string>
+
+    <!-- The text. -->
+    <string name="text_title">טקסט</string>
+    <string name="text_empty_hint">הטקסט של הקובץ שיזוהה יופיע כאן. אפשר גם להקליד או להדביק טקסט.</string>
+    <string name="text_own">הטקסט שלכם.</string>
+    <string name="text_edited">נערך</string>
+    <string name="text_of_other_file">הטקסט הזה הוא מהקובץ %1$s; הקובץ %2$s עדיין לא זוהה.</string>
+    <string name="language_detected">השפה זוהתה: %1$s</string>
+    <string name="language_chosen">השפה נבחרה: %1$s</string>
+    <string name="copy">העתקה</string>
+    <string name="save">שמירה</string>
+    <string name="save_as">שמירה בשם…</string>
+    <string name="clear">ניקוי</string>
+    <string name="done">סיום</string>
+    <string name="undo_all_edits">ביטול כל העריכות</string>
+    <string name="page_lines_show">הצגת שורות הדף</string>
+    <string name="page_lines_hide">חזרה לעריכה</string>
+    <string name="page_lines_note">השורות כפי שהן בדף, לקריאה בלבד וללא העריכות שלכם.</string>
+    <string name="as_written">כפי שנכתב</string>
+    <string name="corrected">מתוקן</string>
+    <string name="corrected_note">תיקון יכול להיות שגוי: השוו בין השניים. עריכה, תרגום, העתקה ושמירה פועלות על הטקסט המוצג.</string>
+    <string name="read_here">נקרא במכשיר הזה.</string>
+    <string name="read_online">נקרא באופן מקוון באמצעות %1$s: התמונה נשלחה לשם.</string>
+    <string name="read_online_with_model">נקרא באופן מקוון באמצעות %1$s, מודל %2$s: התמונה נשלחה לשם.</string>
+    <string name="heard_here">תומלל במכשיר הזה; השמע לא נשלח.</string>
+    <string name="heard_online">תומלל באופן מקוון באמצעות %1$s: השמע נשלח לשם.</string>
+
+    <!-- The hint above a text that looks wrong, and its ways out. -->
+    <string name="doubted_note">הטקסט הזה נראה שגוי. ייתכן שמודלי השפה לתמונה הזאת אינם מותקנים, או שנבחרה שפה אחרת. התקינו את המודלים בהגדרות או בחרו את שפת התמונה, ואז קראו אותה שוב.</string>
+    <string name="retake_photo">צילום מחדש</string>
+    <string name="retake_photo_note">תמונה כהה או מטושטשת נקראת בצורה גרועה: צלמו שוב באור חזק יותר והחזיקו את הטלפון יציב.</string>
+    <string name="install_and_read_again">התקנת %1$s (%2$s) וקריאה מחדש</string>
+    <string name="read_with_service">קריאה באמצעות %1$s</string>
+    <string name="read_with_service_note">פעם אחת, עבור התמונה הזאת: היא נשלחת אל %1$s. לאחר מכן הקריאה ממשיכה להתבצע במכשיר הזה.</string>
+
+    <!-- The question before a recognized text takes the place of the user's words. -->
+    <string name="replace_typed_title">להחליף את הטקסט שהקלדתם?</string>
+    <string name="replace_edited_title">להחליף את הטקסט שערכתם?</string>
+    <string name="replace_note">זיהוי הקובץ %1$s ישים את הטקסט שלו במקום הטקסט שלכם. השינויים שלכם יאבדו.</string>
+    <string name="replace">החלפה</string>
+
+    <!-- The translation. -->
+    <string name="translation_title">תרגום</string>
+    <string name="translation_no_target">לא נבחרה שפה לתרגום.</string>
+    <string name="translation_awaited">התרגום לשפה %1$s יופיע כאן.</string>
+    <string name="translation_outdated">לא עדכני</string>
+    <string name="translation_outdated_hint">התרגום אינו עדכני: הטקסט השתנה מאז שנוצר.</string>
+    <string name="translation_other_target_hint">השפה שנבחרה עכשיו היא %1$s; שפת התרגום הזה היא %2$s.</string>
+    <string name="translation_experimental_hint">ניסיוני: איכות התרגום הזה נמוכה יותר או שלא נבדקה היטב. קראו אותו לפני שתסתמכו עליו.</string>
+    <string name="translation_not_made_hint">הטקסט לא תורגם כי הוא נראה שגוי. בדקו אותו, או לחצו על "תרגום" כדי לתרגם אותו בכל זאת.</string>
+    <string name="copy_translation">העתקת התרגום</string>
+    <string name="translated_here">תורגם במכשיר הזה.</string>
+    <string name="translated_here_via">תורגם במכשיר הזה, דרך %1$s.</string>
+    <string name="translated_online">תורגם באופן מקוון באמצעות %1$s: הטקסט נשלח לשם.</string>
+    <string name="translated_online_with_model">תורגם באופן מקוון באמצעות %1$s, מודל %2$s: הטקסט נשלח לשם.</string>
+
+    <!-- The window of a computer: its menus, keys and the lines between its panes. -->
+    <string name="menu_file">קובץ</string>
+    <string name="menu_edit">עריכה</string>
+    <string name="menu_action">פעולה</string>
+    <string name="menu_about">אודות</string>
+    <string name="menu_state_open">פתוח</string>
+    <string name="menu_state_closed">סגור</string>
+    <string name="menu_state_checked">מסומן</string>
+    <string name="save_text_as">שמירת הטקסט בשם…</string>
+    <string name="save_translation_as">שמירת התרגום בשם…</string>
+    <string name="exit">יציאה</string>
+    <string name="redo">ביצוע מחדש</string>
+    <string name="cut">גזירה</string>
+    <string name="paste">הדבקה</string>
+    <string name="select_all">בחירת הכול</string>
+    <string name="copy_whole_text">העתקת כל הטקסט</string>
+    <string name="copy_the_translation">העתקת התרגום</string>
+    <string name="clear_all">ניקוי הטקסט והתרגום</string>
+    <string name="about_app">אודות GlyphDraft</string>
+    <string name="shortcuts_title">קיצורי מקשים</string>
+    <string name="shortcuts_player_title">כשנגן השמע במוקד</string>
+    <string name="key_space">רווח</string>
+    <string name="key_left">חץ שמאלה</string>
+    <string name="key_right">חץ ימינה</string>
+    <string name="divider_source_text">מקור וטקסט: גררו כדי לשנות את הגודל</string>
+    <string name="divider_source_options">מקור ואפשרויות: גררו כדי לשנות את הגודל</string>
+    <string name="divider_text_translation">טקסט ותרגום: גררו כדי לשנות את הגודל</string>
+
+    <!-- Settings. -->
     <string name="app_language_title">שפת היישום</string>
     <string name="settings_title">הגדרות</string>
     <string name="settings_general">כללי</string>
@@ -13,9 +203,310 @@
     <string name="theme_system">לפי המערכת</string>
     <string name="theme_light">בהירה</string>
     <string name="theme_dark">כהה</string>
-    <string name="theme_summary">ערכת נושא: %1$s, %2$s → %3$s</string>
+    <string name="theme_summary">ערכת נושא: %1$s, %2$s ← %3$s</string>
     <string name="start_languages_title">להתחיל עם השפות האלה</string>
     <string name="start_languages_note">מה שנבחר במסך הראשי תקף עד לסגירת היישום.</string>
-    <string name="language_of_text">שפת הטקסט</string>
-    <string name="translate_into">תרגום לשפה</string>
+    <string name="keys_summary">נשמרו %1$d מתוך %2$d</string>
+    <string name="about_summary">גרסה %1$s, תודות</string>
+
+    <!-- Settings, the pages of the three steps. -->
+    <string name="place_title">היכן זה מתבצע</string>
+    <string name="place_online">מקוון: %1$s</string>
+    <string name="reading_here_note">התמונות לעולם אינן נשלחות; רק מודלי השפה מורדים, פעם אחת.</string>
+    <string name="speech_here_note">הדיבור מזוהה במכשיר הזה; השמע לעולם אינו יוצא ממנו.</string>
+    <string name="translation_here_note">הטקסט מתורגם במכשיר הזה; רק מודלי השפה מורדים, פעם אחת.</string>
+    <string name="handwriting_note">קריאת כתב יד במכשיר הזה היא ניסיונית ברוסית, בגרמנית, בצרפתית, בספרדית, בסינית וביפנית, וגרועה בעברית.</string>
+    <string name="image_leaves_device">יוצא מהמכשיר הזה: התמונה נשלחת אל %1$s.</string>
+    <string name="audio_leaves_device">יוצא מהמכשיר הזה: השמע נשלח אל %1$s.</string>
+    <string name="text_leaves_device">יוצא מהמכשיר הזה: הטקסט נשלח אל %1$s.</string>
+    <string name="reading_model_title">המודל שקורא</string>
+    <string name="translation_model_title">המודל שמתרגם</string>
+    <string name="image_terms_title">מה קורה לתמונה אצל %1$s</string>
+    <string name="audio_terms_title">מה קורה לשמע אצל %1$s</string>
+    <string name="text_terms_title">מה קורה לטקסט אצל %1$s</string>
+    <string name="terms_open">פרוס</string>
+    <string name="terms_folded">מקופל</string>
+    <string name="service_model">מודל: %1$s</string>
+    <string name="service_terms">תנאים: %1$s</string>
+
+    <!-- Settings, the API keys. -->
+    <string name="keys_note">מפתח אחד לכל שירות, המשמש כל שלב שתמסרו לו. המפתח נשמר במכשיר הזה ואינו מוצג שוב. ב-Windows וב-Linux הקובץ ניתן לקריאה על ידי חשבון המשתמש שלכם ואינו מוצפן.</string>
+    <string name="key_looking">מתבצע חיפוש של מפתח שמור…</string>
+    <string name="key_stored">יש מפתח שמור.</string>
+    <string name="key_missing">אין מפתח שמור.</string>
+    <string name="key_unreadable">לא ניתן לקרוא את המפתח השמור. הזינו אותו שוב.</string>
+    <string name="key_used_for">משמש עבור: %1$s.</string>
+    <string name="key_not_used">אינו משמש כרגע אף שלב.</string>
+    <string name="key_of_service_used">נעשה שימוש במפתח שלכם עבור %1$s.</string>
+    <string name="key_of_service_missing">אין מפתח שמור עבור %1$s.</string>
+    <string name="key_of_service_unreadable">לא ניתן לקרוא את המפתח השמור עבור %1$s.</string>
+    <string name="key_enter">הזנת מפתח</string>
+    <string name="keys_open">פתיחת מפתחות API</string>
+    <string name="key_yours">המפתח שלכם</string>
+    <string name="key_new">מפתח חדש</string>
+    <string name="key_save">שמירת המפתח</string>
+    <string name="key_remove">הסרת המפתח</string>
+    <string name="key_field_for">מפתח API עבור %1$s</string>
+    <string name="key_save_for">שמירת המפתח עבור %1$s</string>
+    <string name="key_remove_for">הסרת המפתח עבור %1$s</string>
+    <string name="key_remove_title">להסיר את מפתח ה-API?</string>
+    <string name="key_remove_note">המפתח עבור %1$s נמחק מהמכשיר הזה, לכל שלב שמשתמש בשירות הזה.</string>
+
+    <!-- The consent before the first data goes to a service. "מפתחות API" is settings_api_keys. -->
+    <string name="consent_title">לשלוח נתונים אל %1$s?</string>
+    <string name="consent_scope">התשובה שלכם חלה על כל שלב שתמסרו אל %1$s. מה שנשלח לשם: %2$s.</string>
+    <string name="consent_your_images">התמונות שלכם</string>
+    <string name="consent_your_audio">השמע שלכם</string>
+    <string name="consent_your_text">הטקסט שלכם (מתמונות, משמע, מוקלד או מודבק)</string>
+    <string name="consent_images_title">תמונות</string>
+    <string name="consent_audio_title">שמע</string>
+    <string name="consent_text_title">טקסט</string>
+    <string name="consent_once_note">השאלה נשאלת פעם אחת לכל שירות. אפשר לבטל את ההסכמה בהגדרות, תחת "מפתחות API".</string>
+    <string name="consent_send">שליחה</string>
+    <string name="consent_given">הסכמתם לשלוח נתונים אל %1$s.</string>
+    <string name="consent_given_where">הסכמתם לשלוח נתונים אל %1$s. אפשר לבטל את ההסכמה תחת "מפתחות API".</string>
+    <string name="consent_not_given">תישאלו לפני שמשהו יישלח אל %1$s בפעם הראשונה.</string>
+    <string name="consent_withdraw">ביטול ההסכמה</string>
+    <string name="consent_withdraw_for">ביטול ההסכמה עבור %1$s</string>
+    <string name="consent_withdrawn_note">לאחר ביטול ההסכמה תישאלו שוב לפני הפעם הבאה. מה שכבר נשלח אינו חוזר.</string>
+
+    <!-- The models on the device, and the questions before a download and a removal. -->
+    <string name="models_title">מודלים במכשיר הזה (%1$d מתוך %2$d מותקנים)</string>
+    <string name="model_download">הורדה: %1$s</string>
+    <string name="model_installed">מותקן</string>
+    <string name="model_in_use">בשימוש</string>
+    <string name="model_use">שימוש במודל הזה</string>
+    <string name="model_experimental">ניסיוני</string>
+    <string name="model_memory_note">דורש כ-%1$d.%2$d ג״ב זיכרון בזמן העבודה.</string>
+    <string name="model_remove_title">להסיר את "%1$s"?</string>
+    <string name="model_remove_note">המודל נמחק מהמכשיר הזה ומתפנים %1$s. אפשר להוריד אותו שוב בהגדרות.</string>
+    <string name="model_remove_last_speech_note">לא יהיה אפשר לתמלל שמע עד שמודל דיבור יורד שוב.</string>
+    <string name="download_models_title">להוריד מודלי שפה?</string>
+    <string name="download_speech_title">להוריד מודל דיבור?</string>
+    <string name="download_running">מתבצעת הורדה: %1$s</string>
+    <string name="download_failed">ההורדה נכשלה</string>
+    <string name="download_retry">ניסיון חוזר</string>
+    <string name="download_for_translation">לתרגום נדרש: %1$s (%2$s), בהורדה חד-פעמית.</string>
+    <string name="download_for_speech">לזיהוי דיבור נדרש המודל "%1$s" (%2$s), בהורדה חד-פעמית.</string>
+    <string name="download_for_reading">לקריאת טקסט (%1$s) נדרשים המודלים "%2$s" (%3$s), בהורדה חד-פעמית.</string>
+    <plurals name="download_packs_for_reading">
+        <item quantity="one">לקריאת טקסט (%1$s) נדרשת חבילת מודלים %2$d (%3$s), בהורדה חד-פעמית.</item>
+        <item quantity="two">לקריאת טקסט (%1$s) נדרשות %2$d חבילות מודלים (%3$s), בהורדה חד-פעמית.</item>
+        <item quantity="other">לקריאת טקסט (%1$s) נדרשות %2$d חבילות מודלים (%3$s), בהורדה חד-פעמית.</item>
+    </plurals>
+    <string name="download_new_models_note">הגרסה הזאת קוראת בעזרת מודלים חדשים, ולכן נדרשת הורדה נוספת.</string>
+    <string name="download_experimental_speech_note">מודל הדיבור הזה ניסיוני: צפויות טעויות.</string>
+    <string name="download_experimental_translation_note">חלק מהתרגום הזה ניסיוני: האיכות נמוכה יותר.</string>
+    <string name="download_then_images_stay">לאחר מכן הכול עובד ללא אינטרנט. התמונות לעולם אינן יוצאות מהמכשיר הזה.</string>
+    <string name="download_then_images_sent">לאחר מכן המודלים האלה עובדים ללא אינטרנט. התמונות עדיין נשלחות אל %1$s לקריאה, כפי שנבחר בהגדרות.</string>
+    <string name="download_then_audio_stays">לאחר מכן הכול עובד ללא אינטרנט. השמע לעולם אינו יוצא מהמכשיר הזה.</string>
+    <string name="download_then_audio_sent">לאחר מכן המודל הזה עובד ללא אינטרנט. השמע עדיין נשלח אל %1$s לתמלול, כפי שנבחר בהגדרות.</string>
+
+    <!-- Settings, About. -->
+    <string name="about_note">קורא טקסט מתמונות ומדיבור, ומתרגם אותו.</string>
+    <string name="about_license">ברישיון Apache-2.0. קוד המקור: %1$s</string>
+    <string name="credits_title">תודות</string>
+    <string name="credits_translation">התרגום משתמש במודלי OPUS-MT של Helsinki-NLP (אוניברסיטת הלסינקי), ברישיון CC-BY 4.0, שהומרו ל-ONNX על ידי Xenova, ומודלי העברית על ידי R4kSo1997. שינויים: קוונטיזציית int8 והמרה בלבד.</string>
+    <string name="credits_speech">זיהוי הדיבור משתמש במודלי Whisper של OpenAI (רישיון MIT), שהומרו ל-ONNX ועברו קוונטיזציה ל-int8 על ידי Xenova.</string>
+    <string name="credits_reading">זיהוי הטקסט משתמש ב-PP-OCRv6 וב-PP-OCRv5 של PaddlePaddle וב-Tesseract (כולם ברישיון Apache-2.0).</string>
+
+    <!-- The camera screen of the phone. -->
+    <string name="camera_hint">החזיקו את הטלפון יציב מעל הטקסט. הקישו כדי למקד, צבטו כדי לשנות את הזום.</string>
+    <string name="camera_light">תאורה</string>
+    <string name="camera_capture">צילום</string>
+    <string name="camera_review_question">האם כל הטקסט נמצא בתמונה וחד?</string>
+    <string name="camera_retake">צילום מחדש</string>
+    <string name="camera_use_photo">שימוש בתמונה</string>
+    <string name="camera_why">היישום GlyphDraft זקוק למצלמה כדי לצלם את הטקסט שתרצו לקרוא. התמונה נשארת במכשיר הזה ואינה נשמרת.</string>
+    <string name="camera_turned_off">המצלמה כבויה עבור GlyphDraft. הפעילו אותה תחת "הרשאות" בהגדרות היישום, ואז חזרו לכאן.</string>
+    <string name="camera_no_access">ליישום GlyphDraft אין גישה למצלמה. אשרו אותה למטה; אם Android אינו שואל, הפעילו את המצלמה תחת "הרשאות" בהגדרות היישום.</string>
+    <string name="camera_allow">אישור המצלמה</string>
+    <string name="camera_app_settings">פתיחת הגדרות היישום</string>
+
+    <!-- The languages of texts. -->
+    <string name="lang_english">אנגלית</string>
+    <string name="lang_russian">רוסית</string>
+    <string name="lang_hebrew">עברית</string>
+    <string name="lang_german">גרמנית</string>
+    <string name="lang_french">צרפתית</string>
+    <string name="lang_spanish">ספרדית</string>
+    <string name="lang_chinese">סינית</string>
+    <string name="lang_japanese">יפנית</string>
+    <!-- The names of the models on the device. -->
+    <string name="pack_latin_chinese_japanese">כתב לטיני, סינית ויפנית</string>
+    <string name="pack_speech_smaller">דיבור (קטן יותר)</string>
+    <string name="pack_speech_more_accurate">דיבור (מדויק יותר)</string>
+    <string name="pack_translation">מ%1$s ל%2$s</string>
+
+    <!-- What an online service does with what it gets. -->
+    <string name="service_anthropic_gets_image">התמונה נשלחת אל Anthropic ונקראת עם מפתח ה-API שלכם, והחיוב הוא על המפתח הזה. כברירת מחדל Anthropic אינה שומרת את התמונה או את הטקסט, ואינה מאמנת עליהם את המודלים שלה ללא רשותכם. מה שמערכות הבטיחות שלה מסמנות עשוי להישמר עד 2 שנים. אם בקשה נדחית, ייתכן שמודל Claude אחר יקרא את התמונה.</string>
+    <string name="service_anthropic_gets_text">הטקסט נשלח אל Anthropic ומתורגם עם מפתח ה-API שלכם, והחיוב הוא על המפתח הזה. כברירת מחדל Anthropic אינה שומרת את הטקסט, ואינה מאמנת עליו את המודלים שלה ללא רשותכם. מה שמערכות הבטיחות שלה מסמנות עשוי להישמר עד 2 שנים. אם בקשה נדחית, ייתכן שמודל Claude אחר יתרגם את הטקסט.</string>
+    <string name="service_openai_gets_image">התמונה נשלחת אל OpenAI ונקראת עם מפתח ה-API שלכם, והחיוב הוא על המפתח הזה. OpenAI אינה מאמנת עליה את המודלים שלה אלא אם בחרתם לאפשר זאת. היישום מבקש מ-OpenAI לא לשמור את הבקשה; מה שהיא רושמת כדי לזהות שימוש לרעה עשוי להישמר עד 30 יום. תמונה שסומנה כחומר של התעללות בילדים נשמרת לבדיקה.</string>
+    <string name="service_openai_gets_audio">השמע נשלח אל OpenAI בחלקים ומתומלל עם מפתח ה-API שלכם, והחיוב הוא על המפתח הזה. OpenAI אינה מאמנת עליו את המודלים שלה אלא אם בחרתם לאפשר זאת, ועשויה לשמור אותו עד 30 יום.</string>
+    <string name="service_openai_gets_text">הטקסט נשלח אל OpenAI ומתורגם עם מפתח ה-API שלכם, והחיוב הוא על המפתח הזה. OpenAI אינה מאמנת עליו את המודלים שלה אלא אם בחרתם לאפשר זאת. היישום מבקש מ-OpenAI לא לשמור את הבקשה; מה שהיא רושמת כדי לזהות שימוש לרעה עשוי להישמר עד 30 יום.</string>
+    <string name="service_google_gets_image">התמונה נשלחת אל Google ונקראת עם מפתח ה-API שלכם. עם מפתח בתשלום Google אינה מאמנת עליה את המודלים שלה, ושומרת אותה לזמן מוגבל כדי לזהות שימוש לרעה (55 ימים).</string>
+    <string name="service_google_gets_audio">השמע נשלח אל Google בחלקים ומתומלל עם מפתח ה-API שלכם. עם מפתח בתשלום Google אינה מאמנת עליו את המודלים שלה, ושומרת אותו לזמן מוגבל כדי לזהות שימוש לרעה (55 ימים).</string>
+    <string name="service_google_gets_text">הטקסט נשלח אל Google ומתורגם עם מפתח ה-API שלכם. עם מפתח בתשלום Google אינה מאמנת עליו את המודלים שלה, ושומרת אותו לזמן מוגבל כדי לזהות שימוש לרעה (55 ימים).</string>
+    <!-- What it costs. -->
+    <string name="price_openai_reading">כ-0.5 סנט אמריקני לעמוד, בתשלום דרך מפתח ה-OpenAI שלכם.</string>
+    <string name="price_openai_speech">כ-0.27 דולר אמריקני לשעת שמע, בתשלום דרך מפתח ה-OpenAI שלכם.</string>
+    <string name="price_openai_translation">כ-1.7 סנט אמריקני ל-9,000 תווים בתרגום לעברית בבדיקה שלנו, בתשלום דרך מפתח ה-OpenAI שלכם.</string>
+    <string name="price_google_reading">כ-0.5 סנט אמריקני לעמוד עם מפתח בתשלום.</string>
+    <string name="price_google_speech">כ-0.19 דולר אמריקני לשעת שמע, או בחינם עם מגבלות.</string>
+    <string name="price_google_translation">כ-4 סנט אמריקני ל-9,000 תווים בתרגום לעברית בבדיקה שלנו, עם מפתח בתשלום.</string>
+    <!-- How the models of Claude compare. -->
+    <string name="model_opus_reading">קורא כתב יד הכי טוב. היקר ביותר.</string>
+    <string name="model_sonnet_reading">חלש יותר מ-Opus בכתב יד בעברית ובתיקונים. עולה פחות.</string>
+    <string name="model_haiku_reading">הזול ביותר. גרוע בכתב יד בעברית.</string>
+    <string name="model_haiku_translation">טוב לטקסט יומיומי. הזול ביותר.</string>
+    <string name="model_sonnet_translation">מעט טוב יותר מ-Haiku בחלק מהשפות. עולה הרבה יותר.</string>
+    <string name="model_opus_translation">טוב בערך כמו Sonnet. היקר ביותר.</string>
+    <!-- The conditions of the Gemini API. -->
+    <string name="google_audience">השירות הזה של Google מוצע לשימוש מקצועי או עסקי, לא לשימוש צרכני, ורק לבני 18 ומעלה.</string>
+    <string name="google_free_key_images">עם מפתח חינמי Google עשויה להשתמש בתמונה שלכם ובטקסט שלה כדי לשפר את המוצרים שלה, ואנשים עשויים לעיין בהם. עם מפתח בתשלום היא אינה עושה זאת. באזור הכלכלי האירופי (EEA), בשווייץ ובבריטניה השתמשו במפתח בתשלום.</string>
+    <string name="google_free_key_audio">עם מפתח חינמי Google עשויה להשתמש בשמע שלכם ובטקסט שלו כדי לשפר את המוצרים שלה, ואנשים עשויים לעיין בהם. עם מפתח בתשלום היא אינה עושה זאת. באזור הכלכלי האירופי (EEA), בשווייץ ובבריטניה השתמשו במפתח בתשלום.</string>
+    <string name="google_free_key_text">עם מפתח חינמי Google עשויה להשתמש בטקסט שלכם ובתרגום שלו כדי לשפר את המוצרים שלה, ואנשים עשויים לעיין בהם. עם מפתח בתשלום היא אינה עושה זאת. באזור הכלכלי האירופי (EEA), בשווייץ ובבריטניה השתמשו במפתח בתשלום.</string>
+    <string name="google_key_kind">היישום אינו יכול לדעת איזה סוג מפתח יש לכם.</string>
+    <string name="google_own_log">כברירת מחדל Google גם רושמת בקשות בפרויקט ה-Google שלכם (בפרויקטים שנוצרו מ-26 באוקטובר 2026); אפשר לכבות זאת ב-AI Studio.</string>
+    <string name="google_speech_daily_limit">מפתח חינמי מאפשר 300 בקשות ביום (דצמבר 2026), לכל היותר כ-5 שעות שמע.</string>
+    <string name="google_speech_gaps">לפעמים השירות עמוס מכדי לענות, ובבדיקה שלנו הוא השמיט פעם אחת חלק מהקלטה.</string>
+
+    <!-- What the app tells after a step. "תרגום לשפה" is translate_into. -->
+    <string name="notice_copied">הועתק ללוח.</string>
+    <string name="notice_saved">נשמר.</string>
+    <string name="notice_edits_undone">השינויים שלכם בוטלו.</string>
+    <string name="notice_cleared">הטקסט והתרגום נוקו.</string>
+    <string name="notice_no_speech">לא נשמע דיבור בקובץ %1$s.</string>
+    <string name="notice_target_needed">בחרו שפה תחת "תרגום לשפה", ואז תרגמו שוב.</string>
+    <string name="notice_already_in">הטקסט כבר בשפה %1$s.</string>
+    <string name="notice_not_sent">דבר לא נשלח, ולכן הטקסט לא תורגם.</string>
+    <string name="notice_model_removed">המודל הוסר: %1$s.</string>
+    <string name="notice_key_saved">מפתח ה-API נשמר.</string>
+    <string name="notice_key_removed">מפתח ה-API הוסר.</string>
+    <string name="notice_key_needed">לקריאה מקוונת נדרש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו וקראו שוב.</string>
+    <string name="notice_key_enter_again">לא ניתן לקרוא את המפתח השמור עבור %1$s. הזינו אותו שוב, ואז חזרו וקראו שוב.</string>
+    <string name="notice_choose_file_again">המערכת סגרה את היישום ברקע. בחרו שוב את הקובץ %1$s כדי להמשיך לעבוד איתו.</string>
+
+    <!-- What went wrong. -->
+    <string name="problem_as_told">%1$s</string>
+    <string name="problem_screen_not_ready">המסך עדיין לא מוכן; נסו שוב בעוד רגע.</string>
+    <string name="problem_unknown_service">השירות המקוון "%1$s" אינו חלק מהגרסה הזאת.</string>
+    <string name="problem_settings_not_saved">לא ניתן לשמור את ההגדרות: %1$s</string>
+    <string name="problem_clipboard">לא ניתן היה לקרוא את הלוח. נסו שוב.</string>
+    <string name="problem_no_route">אין תרגום מ%1$s ל%2$s.</string>
+    <string name="problem_language_unclear">שפת הטקסט אינה ברורה. בחרו אותה, ואז תרגמו שוב.</string>
+    <string name="problem_nothing_to_translate">אין טקסט לתרגום.</string>
+
+    <!-- Files. -->
+    <string name="problem_file_too_large">הקובץ %1$s גדול מדי (%2$d מ״ב; המגבלה היא %3$d מ״ב).</string>
+    <string name="problem_file_missing">לא ניתן לקרוא את %1$s: אין קובץ כזה.</string>
+    <string name="problem_file_unreadable">לא ניתן לקרוא את %1$s: %2$s</string>
+    <string name="problem_file_chosen_unreadable">לא ניתן לקרוא את הקובץ שנבחר: %1$s</string>
+    <string name="problem_file_not_opened">לא ניתן לפתוח את %1$s.</string>
+    <string name="problem_file_not_allowed">היישום אינו מורשה לפתוח את %1$s.</string>
+    <string name="problem_file_chosen_not_allowed">היישום אינו מורשה לקרוא את הקובץ שנבחר.</string>
+    <string name="problem_file_not_saved">לא ניתן לשמור את %1$s: %2$s</string>
+    <string name="problem_file_chosen_not_saved">לא ניתן לשמור את הקובץ: %1$s</string>
+    <string name="problem_file_not_writable">לא ניתן לפתוח את הקובץ לכתיבה.</string>
+    <string name="problem_file_unknown_kind">לא ניתן לפתוח את %1$s. היישום מקבל תמונות (%2$s) ושמע (%3$s).</string>
+    <string name="problem_file_drop_one">גררו קובץ אחד בכל פעם.</string>
+    <string name="problem_file_drop">לא ניתן לקבל את הקובץ שנגרר: %1$s</string>
+    <string name="problem_file_dialog">לא ניתן לפתוח את חלון הקבצים: %1$s</string>
+    <string name="problem_file_no_app_to_open">אין במכשיר הזה יישום שיכול לפתוח את בוחר הקבצים.</string>
+    <string name="problem_file_no_app_to_save">אין במכשיר הזה יישום שיכול לשמור קבצים.</string>
+    <string name="problem_file_choose_again">צריך לבחור את הקובץ שוב.</string>
+
+    <!-- The camera. -->
+    <string name="problem_camera_not_started">לא ניתן היה להפעיל את המצלמה.</string>
+    <string name="problem_camera_none">אין במכשיר הזה מצלמה שאפשר להשתמש בה.</string>
+    <string name="problem_camera_no_photo">לא ניתן היה לצלם את התמונה. נסו שוב.</string>
+
+    <!-- Pictures. -->
+    <string name="problem_image_unknown_kind">הקובץ אינו תמונה שהיישום יכול לקרוא (הוא קורא %1$s).</string>
+    <string name="problem_image_too_many_pixels">התמונה גדולה מדי (יותר מ-%1$d מגה-פיקסל).</string>
+    <string name="problem_image_too_large_for_memory">התמונה גדולה מדי לזיכרון של המכשיר הזה.</string>
+    <string name="problem_image_unreadable">לא ניתן היה לקרוא את התמונה.</string>
+    <string name="problem_image_unreadable_detail">לא ניתן היה לקרוא את התמונה: %1$s</string>
+    <string name="problem_image_not_prepared">לא ניתן היה להכין את התמונה לשליחה.</string>
+    <string name="problem_image_not_prepared_detail">לא ניתן היה להכין את התמונה לשליחה: %1$s</string>
+    <string name="problem_image_no_text">לא נמצא טקסט בתמונה.</string>
+
+    <!-- Audio files. -->
+    <string name="problem_audio_unknown_kind">הקובץ "%1$s" פגום או אינו קובץ שמע שהיישום יכול לקרוא. במכשיר הזה הוא קורא את הפורמטים האלה: %2$s.</string>
+    <string name="problem_audio_other_kind">הקובץ "%1$s" הוא קובץ שמע בפורמט %2$s, שהיישום אינו יכול לקרוא במכשיר הזה. המירו אותו קודם לאחד מאלה: %3$s.</string>
+    <string name="problem_audio_damaged">לא ניתן היה לפענח את "%1$s"; ייתכן שהקובץ פגום.</string>
+    <string name="problem_audio_wav">הקובץ "%1$s" פגום או שהוא קובץ WAV שהיישום אינו יכול לקרוא.</string>
+    <string name="problem_audio_wav_encoding">הקובץ "%1$s" משתמש בקידוד WAV שהיישום אינו יכול לקרוא. שמרו אותו קודם כ-PCM של 16 סיביות.</string>
+    <string name="problem_audio_mp3_rate">הקובץ "%1$s" הוא קובץ MP3 בתדר %2$d הרץ. במחשב היישום קורא קובצי MP3 רק מ-%3$d הרץ ומעלה: המירו קודם את הקובץ ל-WAV.</string>
+    <string name="problem_audio_decoder_stopped">לא ניתן היה לפענח את "%1$s": המפענח של המכשיר הפסיק להגיב.</string>
+    <string name="problem_audio_samples">פענוח הקובץ "%1$s" נותן סוג צליל שהיישום אינו יכול לקרוא (%2$d).</string>
+    <string name="problem_audio_strange">לא ניתן לקרוא את השמע: לפי הקובץ יש בו %1$d ערוצים בתדר %2$d הרץ.</string>
+    <string name="problem_sound_taken">יישום אחר משתמש בצליל. נסו שוב כשיסיים.</string>
+    <string name="problem_sound_output_taken">יציאת הצליל של המחשב הזה תפוסה. סגרו את היישום שמשתמש בה ונסו שוב.</string>
+    <string name="problem_sound_no_output">אין במחשב הזה יציאת צליל שיכולה לנגן את הקובץ הזה.</string>
+    <string name="problem_sound_not_playable">לא ניתן לנגן את "%1$s" במכשיר הזה.</string>
+
+    <!-- The models on the device. -->
+    <string name="problem_model_not_installed">המודלים לשפה %1$s אינם מותקנים.</string>
+    <string name="problem_model_none">לא מותקנים מודלי שפה. התקינו אחד כדי לקרוא טקסט.</string>
+    <string name="problem_model_no_speech">מודלי הדיבור אינם מותקנים. הורידו אחד מהם בהגדרות.</string>
+    <string name="problem_model_no_direction">המודל לתרגום מ%1$s ל%2$s אינו מותקן.</string>
+    <string name="problem_model_no_hebrew">קריאת עברית אינה זמינה בגרסה הזאת.</string>
+    <string name="problem_model_unusable">לא ניתן להשתמש במודל במכשיר הזה: %1$s</string>
+    <string name="problem_model_failed">המודל נעצר עם שגיאה: %1$s</string>
+    <string name="problem_library">לא ניתן היה לטעון את %1$s, חלק מהיישום הזה: %2$s</string>
+    <string name="problem_model_unknown_pack">המודל "%1$s" אינו חלק מהגרסה הזאת.</string>
+    <string name="problem_model_not_removed">לא ניתן היה להסיר קובצי מודל: %1$s</string>
+    <string name="problem_download_unreachable">לא ניתן להגיע לשרת ההורדות. בדקו את החיבור לרשת ונסו שוב.</string>
+    <string name="problem_download_refused">שרת ההורדות ענה HTTP %2$d עבור %1$s.</string>
+    <string name="problem_download_failed">ההורדה של %1$s נכשלה: %2$s</string>
+    <string name="problem_download_too_long">הקובץ %1$s גדול מהצפוי (%2$d בתים); הוא נמחק.</string>
+    <string name="problem_download_incomplete">הקובץ %1$s אינו שלם (התקבלו %2$d מתוך %3$d בתים); הוא נמחק.</string>
+    <string name="problem_download_checksum">סכום הביקורת של הקובץ %1$s אינו תואם; הוא נמחק.</string>
+
+    <!-- API keys. -->
+    <string name="problem_key_missing_reading">הזינו את מפתח ה-API שלכם עבור %1$s כדי לקרוא באופן מקוון.</string>
+    <string name="problem_key_missing_speech">הזינו את מפתח ה-API שלכם עבור %1$s כדי לתמלל דיבור באופן מקוון.</string>
+    <string name="problem_key_missing_translation">הזינו את מפתח ה-API שלכם עבור %1$s כדי לתרגם באופן מקוון.</string>
+    <string name="problem_key_malformed">מפתח ה-API עבור %1$s מכיל תווים שאינם יכולים להופיע במפתח. הזינו אותו שוב.</string>
+    <string name="problem_key_empty">מפתח ה-API ריק.</string>
+    <string name="problem_key_unreadable">לא ניתן לקרוא את מפתח ה-API השמור. הזינו אותו שוב.</string>
+    <string name="problem_key_not_saved">לא ניתן לשמור את מפתח ה-API.</string>
+    <string name="problem_key_not_removed">לא ניתן להסיר את מפתח ה-API.</string>
+
+    <!-- The online services. -->
+    <string name="problem_online_no_answer_reading">שירות הקריאה המקוון לא ענה. בדקו את החיבור לרשת ונסו שוב.</string>
+    <string name="problem_online_no_answer_speech">שירות הדיבור המקוון לא ענה. בדקו את החיבור לרשת ונסו שוב.</string>
+    <string name="problem_online_no_answer_translation">שירות התרגום המקוון לא ענה. בדקו את החיבור לרשת ונסו שוב.</string>
+    <string name="problem_online_request_reading">הבקשה לשירות הקריאה המקוון נכשלה: %1$s</string>
+    <string name="problem_online_request_speech">הבקשה לשירות הדיבור המקוון נכשלה: %1$s</string>
+    <string name="problem_online_request_translation">הבקשה לשירות התרגום המקוון נכשלה: %1$s</string>
+    <string name="problem_online_key_refused">השירות %1$s לא קיבל את מפתח ה-API. בדקו את המפתח.</string>
+    <string name="problem_online_billing">השירות %1$s מדווח על בעיית חיוב בחשבון שלכם.</string>
+    <string name="problem_online_billing_said">השירות %1$s מדווח על בעיית חיוב בחשבון שלכם: %2$s</string>
+    <string name="problem_online_no_credit">השירות %1$s מדווח שלא נותרה יתרה בחשבון שלכם. בדקו את החיוב של החשבון.</string>
+    <string name="problem_online_limited">השירות %1$s מגביל את הבקשות של החשבון שלכם. נסו שוב מאוחר יותר.</string>
+    <string name="problem_online_limited_said">השירות %1$s מגביל את הבקשות של החשבון שלכם. נסו שוב מאוחר יותר: %2$s</string>
+    <string name="problem_online_daily_limit">השירות %1$s מדווח שהמפתח שלכם הגיע למגבלה היומית. נסו שוב מחר, או השתמשו במפתח בתשלום.</string>
+    <string name="problem_online_busy">השירות %1$s עמוס או שיש בו תקלה (HTTP %2$d). נסו שוב מאוחר יותר.</string>
+    <string name="problem_online_rejected">השירות %1$s דחה את הבקשה (HTTP %2$d).</string>
+    <string name="problem_online_rejected_said">השירות %1$s דחה את הבקשה (HTTP %2$d): %3$s</string>
+    <string name="problem_online_answer_unreadable">לא ניתן היה לקרוא את התשובה של %1$s.</string>
+    <string name="problem_online_image_declined">השירות %1$s סירב לקרוא את התמונה הזאת.</string>
+    <string name="problem_online_image_too_long">בדף יש יותר טקסט ממה ששירות הקריאה המקוון מחזיר בבת אחת.</string>
+    <string name="problem_online_image_recited">השירות %1$s הפסיק לקרוא את התמונה הזאת כי הטקסט שלה קרוב ליצירה שפורסמה.</string>
+    <string name="problem_online_image_unfinished">השירות %1$s לא סיים לקרוא את התמונה.</string>
+    <string name="problem_online_image_unfinished_reason">השירות %1$s לא סיים לקרוא את התמונה (סיבת העצירה: %2$s).</string>
+    <string name="problem_online_text_declined">השירות %1$s סירב לתרגם את הטקסט הזה.</string>
+    <string name="problem_online_text_too_long">הטקסט ארוך ממה ששירות התרגום המקוון מחזיר בבת אחת.</string>
+    <string name="problem_online_text_recited">השירות %1$s הפסיק לתרגם את הטקסט הזה כי הוא קרוב ליצירה שפורסמה.</string>
+    <string name="problem_online_text_unfinished">השירות %1$s לא סיים לתרגם את הטקסט.</string>
+    <string name="problem_online_text_unfinished_reason">השירות %1$s לא סיים לתרגם את הטקסט (סיבת העצירה: %2$s).</string>
+    <string name="problem_online_piece_refused">השירות %1$s סירב לתמלל חלק מהשמע (%2$s).</string>
+    <string name="problem_online_piece_unfinished">השירות %1$s לא סיים לתמלל חלק מהשמע.</string>
+    <string name="problem_online_piece_unfinished_reason">השירות %1$s לא סיים לתמלל חלק מהשמע (%2$s).</string>
+    <string name="problem_online_lines">השירות %1$s לא החזיר את הטקסט שורה אחר שורה כפי שהתבקש.</string>
+    <string name="problem_online_no_correction">השירות %1$s לא שלח טקסט מתוקן. זהו הטקסט כפי שנכתב.</string>
+    <string name="problem_online_in_part">%1$s (חלק %2$d מתוך %3$d)</string>
+    <string name="problem_online_stopped_after">%1$s (נעצר לאחר %2$s של שמע)</string>
 </resources>

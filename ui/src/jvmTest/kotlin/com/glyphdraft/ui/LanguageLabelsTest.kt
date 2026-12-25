@@ -26,6 +26,9 @@ private val germanToEnglish = modelOf(Language.German, Language.English)
 private val englishToRussian = modelOf(Language.English, Language.Russian)
 private val russianToHebrew = modelOf(Language.Russian, Language.Hebrew, experimental = true)
 
+/** What the labels say in the language [code]: a [target] with all its notes, and the word for 1, 2, 5 and 20 bytes. */
+private data class SpokenLabels(val code: String, val target: String, val bytes: List<String>)
+
 /** The names of languages and files with what is said about them, put together from the texts of the app. */
 @OptIn(ExperimentalTestApi::class)
 class LanguageLabelsTest {
@@ -89,4 +92,32 @@ class LanguageLabelsTest {
 
             assertEquals(cases.map { it.second }, labelsOf(cases) { (size) -> describe(Source.Image(ImageInput("scan.png", ByteArray(size)))) })
         }
+
+    /** A name has a capital at the start of an entry and stays as it is inside the brackets. */
+    @Test
+    fun anotherLanguageHasItsOwnFormsOfNamesAndNumbers() {
+        val cases =
+            listOf(
+                SpokenLabels("ru", "Иврит (через английский и русский, нужно скачать, экспериментально)", listOf("байт", "байта", "байт", "байт")),
+                SpokenLabels("he", "עברית (דרך אנגלית וגם רוסית, נדרשת הורדה, ניסיוני)", listOf("בית", "בתים", "בתים", "בתים")),
+            )
+
+        for (case in cases) {
+            Locale.setDefault(Locale.forLanguageTag(case.code))
+            runComposeUiTest {
+                val sizes = listOf(1, 2, 5, 20)
+                val labels =
+                    labelsOf(sizes + null) { size ->
+                        if (size == null) {
+                            targetLabel(state, Language.Hebrew, Language.German)
+                        } else {
+                            describe(Source.Image(ImageInput("scan.png", ByteArray(size))))
+                        }
+                    }
+
+                assertEquals(case.target, labels.last())
+                assertEquals(case.bytes, labels.dropLast(1).map { label -> label.substringAfter('(').filter { it.isLetter() } })
+            }
+        }
+    }
 }

@@ -27,6 +27,7 @@ import com.glyphdraft.ui.ReadOnlyText
 import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.TextEditor
 import com.glyphdraft.ui.TranslatedWords
+import com.glyphdraft.ui.asEntry
 import com.glyphdraft.ui.changeHint
 import com.glyphdraft.ui.leftUntranslated
 import com.glyphdraft.ui.nameOf
@@ -240,7 +241,7 @@ internal fun TranslationPane(state: AppState, controller: AppController, modifie
         PaneHead(
             stringResource(Res.string.translation_title),
             tags = {
-                translation?.let { Tag(nameOf(it.to)) }
+                translation?.let { Tag(nameOf(it.to).asEntry()) }
                 if (state.session.isOutdated && !state.isOnPhone) {
                     Tag(stringResource(Res.string.translation_outdated), warns = true)
                 }
