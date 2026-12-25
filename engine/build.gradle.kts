@@ -69,6 +69,8 @@ kotlin {
             api(libs.leptonica)
             // MP3 on the desktop (decision 0032); Android has its own decoders.
             implementation(libs.javamp3)
+            // DPAPI for the stored API keys on Windows (decision 0069); the desktop app has it already, through FileKit.
+            implementation(libs.jna.platform)
         }
         androidMain.dependencies {
             api(libs.onnxruntime.android)

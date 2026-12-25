@@ -4,8 +4,8 @@ import com.glyphdraft.core.Outcome
 import java.nio.file.Path
 
 /**
- * How a platform keeps a stored API key from other users and programs (decision 0024): the desktop restricts the file
- * to its owner, Android encrypts the key.
+ * How a platform keeps a stored API key from other users and programs (decisions 0024 and 0069): Windows and Android
+ * encrypt the key, the desktop restricts the file to its owner.
  */
 interface KeyProtection {
     /** Called for the new, still empty key file. */
@@ -14,6 +14,9 @@ interface KeyProtection {
     /** [key] as it is written into the file. */
     fun seal(key: String): Outcome<String>
 
-    /** The key of a value that [seal] made. */
+    /** False for a value in the form of an earlier version, which [open] still reads and [seal] would write differently. */
+    fun isSealed(stored: String): Boolean = true
+
+    /** The key of a value that [seal] or an earlier version made. */
     fun open(stored: String): Outcome<String>
 }

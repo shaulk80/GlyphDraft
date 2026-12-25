@@ -289,7 +289,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 
 **Online speech recognition** (off by default, a choice of its own). What is sent, to whom and on what terms is under "Online speech recognition" above. It goes to `api.openai.com` or `generativelanguage.googleapis.com`, whichever you chose, and that service bills your account (a free Gemini key is not billed).
 
-- **Your keys** (Anthropic, OpenAI, Google) are each kept in `keys.properties` in the data folder and are never shown again or logged. On **Windows and Linux the file is not encrypted**: it is readable by your user account only, but any program that runs as you can read it. On Android it is encrypted with the Android Keystore. "Remove key" deletes one.
+- **Your keys** (Anthropic, OpenAI, Google) are each kept in `keys.properties` in the data folder and are never shown again or logged. On **Windows** they are encrypted for your Windows account (DPAPI): a copy of the file, in a backup for example, is of no use on another computer or account, but any program that runs as you can still have them decrypted. After a move to another computer or account, or after an administrator reset your Windows password, the app may be unable to read a key and asks you to enter it again. On **Linux the file is not encrypted**: it is readable by your user account only, but any program that runs as you can read it. On Android the keys are encrypted with the Android Keystore. "Remove key" deletes one.
 
 | Model pack | Download | Source |
 |---|---|---|

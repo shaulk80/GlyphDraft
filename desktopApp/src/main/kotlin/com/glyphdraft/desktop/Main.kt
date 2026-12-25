@@ -5,6 +5,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
+import com.glyphdraft.core.ApiKeyStore
 import com.glyphdraft.core.LoggingOcrEngine
 import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
@@ -15,7 +16,7 @@ import com.glyphdraft.engine.OnDeviceEngine
 import com.glyphdraft.engine.OnnxNativeLibraries
 import com.glyphdraft.engine.OnnxSelfTest
 import com.glyphdraft.engine.TesseractSelfTest
-import com.glyphdraft.engine.keys.OwnerOnlyKeyProtection
+import com.glyphdraft.engine.keys.desktopKeyProtection
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.ocr.AwtImageDecoder
@@ -58,7 +59,7 @@ fun main() {
     val speech = LoggingSpeechRecognizer(engine.speech) { message, cause -> logOutcome(log, message, cause) }
     // Sends nothing by itself: an image goes online only when the user chose a reader and agreed to it.
     val online =
-        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), OwnerOnlyKeyProtection(log), log) { reader, model, reading ->
+        onlineReading(dataDirectory, decoder, AwtJpegEncoder(), desktopKeyProtection(log), log) { reader, model, reading ->
             LoggingOcrEngine(reading, "${reader.id}, model ${model.id}") { message, cause -> logOutcome(log, message, cause) }
         }
     // The same holds for audio and the speech services.
@@ -68,6 +69,7 @@ fun main() {
         }
     val player = JvmAudioPlayer { message, cause -> logOutcome(log, message, cause) }
     removeRetiredModels(engine, log)
+    sealStoredKeys(online.keys)
     val icon = loadWindowIcon(log)
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
     application {
@@ -143,6 +145,13 @@ private fun removeRetiredModels(engine: OnDeviceEngine, log: FileLog) {
             }
             is Outcome.Failure -> logOutcome(log, outcome.message, outcome.cause)
         }
+    }
+}
+
+/** Encrypts the API keys that a version up to 0.11 stored in the clear (Windows). The store logs what it did or why it failed. */
+private fun sealStoredKeys(keys: ApiKeyStore) {
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        keys.sealStored()
     }
 }
 

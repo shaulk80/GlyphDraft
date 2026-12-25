@@ -235,7 +235,7 @@
     <string name="service_terms">תנאים: %1$s</string>
 
     <!-- Settings, the API keys. -->
-    <string name="keys_note">מפתח אחד לכל שירות, המשמש כל שלב שתמסרו לו. המפתח נשמר במכשיר הזה ואינו מוצג שוב. ב-Windows וב-Linux הקובץ ניתן לקריאה על ידי חשבון המשתמש שלכם ואינו מוצפן.</string>
+    <string name="keys_note">מפתח אחד לכל שירות, המשמש כל שלב שתמסרו לו. המפתח נשמר במכשיר הזה ואינו מוצג שוב. ב-Windows וב-Android הוא מוצפן. ב-Linux הוא אינו מוצפן, והקובץ ניתן לקריאה על ידי חשבון המשתמש שלכם.</string>
     <string name="key_looking">מתבצע חיפוש של מפתח שמור…</string>
     <string name="key_stored">יש מפתח שמור.</string>
     <string name="key_missing">אין מפתח שמור.</string>

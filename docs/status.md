@@ -8,9 +8,11 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 **M12 (the app in English, Russian and Hebrew, `docs/history/plan-M12.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`). Technical details of a model and the words of a service stay in English. A new or changed text goes into all three string files (`StringFilesTest`).
 
+**API keys on Windows are encrypted with DPAPI (#190, decision 0069),** not released yet. Keys stored in the clear by 0.11.0 are encrypted at the next start. The notes of the next release must say: after going back to an older version the keys have to be entered again. The changed note on the page of the API keys (Russian and Hebrew) waits for the owner's look.
+
 ## Next
 
-Encrypt the stored API keys on Windows with DPAPI (#190, `docs/plan.md`), a small task of its own. Then plan M13 (batch: many files in one run).
+Plan M13 (batch: many files in one run).
 
 ## Known limits and accepted findings
 

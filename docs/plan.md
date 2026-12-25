@@ -21,9 +21,9 @@ Milestones with a goal and a Definition of Done (DoD). The current and next mile
 Releases up to `v0.10.0` are pre-releases on GitHub; from `v0.11.0` on they are regular releases (owner, 2026-12-25).
 - Open from M0: `stacks/kotlin-multiplatform.md` for the newproject skill is the owner's call.
 
-## Next: a small task before M13
+## Before M13
 
-**Encrypt the stored API keys on Windows (#190).** Today they are in the clear in `keys.properties`, protected by the file permissions only; DPAPI would keep a copied file or a backup from giving them away. The proposal, the open points and "done when" are in the issue; it amends decision 0024. One pull request.
+**API keys on Windows encrypted with DPAPI (#190, decision 0069).** One pull request, released with the next version.
 
 ## Roadmap
 
