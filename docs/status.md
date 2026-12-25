@@ -4,13 +4,13 @@ Updated: 2026-12-25. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M12 are done; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m12.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m12.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M12 (the app in English, Russian and Hebrew, `docs/plan.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`). Technical details of a model and the words of a service stay in English. A new or changed text goes into all three string files (`StringFilesTest`).
+**M12 (the app in English, Russian and Hebrew, `docs/history/plan-M12.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`). Technical details of a model and the words of a service stay in English. A new or changed text goes into all three string files (`StringFilesTest`).
 
 ## Next
 
-Close M12 in `docs/plan.md` and plan M13 (batch: many files in one run).
+Encrypt the stored API keys on Windows with DPAPI (#190, `docs/plan.md`), a small task of its own. Then plan M13 (batch: many files in one run).
 
 ## Known limits and accepted findings
 
