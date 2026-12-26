@@ -76,6 +76,57 @@ abstract class OnlineReaderContract {
         }
     }
 
+    /** Claude answers a picture without text by a sentence unless it has something fixed to say (issue 154). */
+    @Test
+    fun aRequestAsksForTheMarkWhenThereIsNoText() {
+        for (correct in listOf(false, true)) {
+            server.answer(finished("Hello"))
+
+            read(correct)
+
+            val prompt = promptOf(jsonOf(server.requests.last().body))
+            assertTrue("reply with only the line $NO_TEXT_MARK" in prompt, prompt)
+        }
+    }
+
+    @Test
+    fun anAnswerWithTheMarkForNoTextIsNoReading() {
+        val answers =
+            listOf(
+                NO_TEXT_MARK,
+                "===No text===",
+                "$NO_TEXT_MARK\n\nThe image shows plain, textured paper.",
+                "I can't read any text in this image with confidence.\n\n$NO_TEXT_MARK",
+                "$NO_TEXT_MARK\n=== corrected ===\n$NO_TEXT_MARK",
+            )
+
+        for (answer in answers) {
+            for (correct in listOf(false, true)) {
+                server.answer(finished(answer))
+
+                assertEquals(ImageProblem.NoText, failure(read(correct)), "answer '$answer', correct $correct")
+            }
+        }
+    }
+
+    @Test
+    fun theMarkForNoTextCountsOnlyOnALineOfItsOwn() {
+        val text = "The file says $NO_TEXT_MARK here."
+        server.answer(finished(text))
+
+        assertEquals(text, success(read()).text)
+    }
+
+    @Test
+    fun theMarkInPlaceOfTheCorrectedTextLeavesTheTextAsWritten() {
+        server.answer(finished("I has a dog.\n=== corrected ===\n$NO_TEXT_MARK"))
+
+        val result = success(read(correct = true))
+
+        val missing: Outcome<PageText> = Outcome.Failure(OnlineProblem.NoCorrection(vendor))
+        assertEquals("I has a dog." to missing, result.text to result.corrected)
+    }
+
     @Test
     fun nothingIsSentWithoutAUsableKeyOrImage() {
         val missing = ApiKeyProblem.Missing(keyName, OnlineStep.Reading)
@@ -107,6 +158,19 @@ abstract class OnlineReaderContract {
         assertTrue(server.requests.isEmpty())
     }
 
+    /** Else the paid check of the mark for no text would check nothing. */
+    @Test
+    fun thePicturesWithoutTextOfTheRealTestsAreSent() {
+        for (picture in TextlessPictures.all()) {
+            server.answer(finished(NO_TEXT_MARK))
+
+            val said = failure(runBlocking { engine(FixedKeys(Outcome.Success(KEY))).recognize(picture, null) })
+
+            assertEquals(ImageProblem.NoText, said, picture.name)
+        }
+        assertEquals(TextlessPictures.all().size, server.requests.size)
+    }
+
     @Test
     fun theKeyIsTheOneOfTheService() {
         val keys = FixedKeys(Outcome.Success(KEY))
@@ -126,5 +190,6 @@ abstract class OnlineReaderContract {
 
     internal companion object {
         const val KEY = "test-key"
+        const val NO_TEXT_MARK = "=== no text ==="
     }
 }
