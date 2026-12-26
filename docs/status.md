@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2026-12-25. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2026-12-26. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -12,7 +12,7 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 ## Next
 
-Plan M13 (batch: many files in one run).
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Next: task 1, the mock-up of the batch screen.
 
 ## Known limits and accepted findings
 
