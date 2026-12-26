@@ -94,17 +94,19 @@ private class NamedTranslator : Translator {
 private class FakeResults : BatchResults {
     val files = LinkedHashMap<String, String>()
     val lists = ArrayList<String>()
+    val places = ArrayList<ResultPlace>()
     var problem: Problem? = null
     var gate: CompletableDeferred<Unit>? = null
 
-    override suspend fun save(entry: BatchEntry, all: List<BatchEntry>): Outcome<List<String>> {
+    override suspend fun save(entry: BatchEntry, all: List<BatchEntry>, place: ResultPlace): Outcome<SavedFiles?> {
         gate?.await()
         problem?.let { return Outcome.Failure(it) }
         lists.add(all.joinToString(" ") { "${it.id}:${it.state}" })
-        val text = entry.text ?: return Outcome.Success(emptyList())
+        places.add(place)
+        val text = entry.text ?: return Outcome.Success(null)
         val written = listOfNotNull(entry.id to text.working, entry.translation?.let { "${entry.id}.${it.to.code}" to it.text })
         files.putAll(written)
-        return Outcome.Success(written.map { it.first })
+        return Outcome.Success(SavedFiles(place.folder, written.first().first, written.getOrNull(1)?.first))
     }
 }
 
@@ -118,6 +120,7 @@ class BatchFlowTest {
     private val opened = ArrayList<String>()
     private var choices = StepChoices()
     private var target: Language? = null
+    private var place = ResultPlace("first")
 
     private fun image(name: String) =
         BatchFile(name, name, InputKind.Image) {
@@ -140,7 +143,7 @@ class BatchFlowTest {
                 SpeechInput(FakeAudioPicker(), recognizer),
                 catalog,
             )
-        return BatchFlow(this, steps, results, { choices }, { target }).also { it.add(files.toList()) }
+        return BatchFlow(this, steps, results, { choices }, { target }, { place }).also { it.add(files.toList()) }
     }
 
     private fun TestScope.flowOfImages(names: String): BatchFlow = flowOf(*names.split(' ').map(::image).toTypedArray())
@@ -169,7 +172,7 @@ class BatchFlowTest {
             assertEquals(BatchActivity.Idle, flow.state.value.activity)
             val saved = listOf("a" to "spoken", "a.de" to "[de] spoken", "c" to "text of c", "c.de" to "[de] text of c", "b" to "text of b", "b.de" to "[de] text of b")
             assertEquals(saved, results.files.toList())
-            assertEquals(listOf("b", "b.de"), flow.entry("b").saved)
+            assertEquals(listOf("b", "b.de"), flow.entry("b").saved?.names)
             assertEquals("a:Running c:Waiting b:Waiting", results.lists.first())
         }
 
@@ -315,7 +318,7 @@ class BatchFlowTest {
 
             assertEquals("a:Done b:Done", flow.states())
             assertEquals(listOf("a", "b"), engine.read)
-            assertEquals(listOf("a", "a.de"), flow.entry("a").saved)
+            assertEquals(listOf("a", "a.de"), flow.entry("a").saved?.names)
         }
 
     @Test
@@ -332,11 +335,13 @@ class BatchFlowTest {
             assertEquals(RunEnd.Paused(PauseReason.Fault(full)), flow.state.value.end)
 
             results.problem = null
+            place = ResultPlace("second")
             startAndWait(flow)
 
             assertEquals("a:Done b:Done", flow.states())
             assertEquals(listOf("a", "b"), engine.read)
             assertEquals(4, results.files.size)
+            assertEquals(listOf(place), results.places.distinct())
         }
 
     @Test
@@ -430,7 +435,7 @@ class BatchFlowTest {
             advanceUntilIdle()
 
             assertEquals("a:Done b:Waiting", flow.states())
-            assertEquals(listOf("a"), flow.entry("a").saved)
+            assertEquals(listOf("a"), flow.entry("a").saved?.names)
             assertEquals(RunEnd.Cancelled, flow.state.value.end)
         }
 
@@ -545,7 +550,7 @@ class BatchFlowTest {
             flow.doAllAgain()
 
             assertEquals("a:Waiting b:Waiting", flow.states())
-            assertEquals(emptyList(), flow.entry("a").saved)
+            assertNull(flow.entry("a").saved)
             assertNull(flow.entry("a").text)
             startAndWait(flow)
             assertEquals(listOf("a", "b", "a", "b"), engine.read)
