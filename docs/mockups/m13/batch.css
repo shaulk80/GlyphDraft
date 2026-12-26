@@ -1,0 +1,234 @@
+/* What the batch screen adds to the styles of the M11 mock-up. */
+
+.batch {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(280px, 30%) minmax(0, 1fr);
+  gap: 10px;
+  min-height: 0;
+  padding: 0 10px 10px;
+}
+
+.batch > .pane {
+  min-height: 0;
+  border-radius: 12px;
+}
+
+.batch h2 {
+  font-size: 17px;
+  font-weight: 600;
+}
+
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group,
+.bare {
+  display: grid;
+  gap: 10px;
+}
+
+.group {
+  padding-top: 4px;
+}
+
+.group + .group {
+  margin-top: 8px;
+}
+
+.group legend {
+  padding: 0 0 4px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.bare {
+  gap: 4px;
+}
+
+fieldset:disabled .field,
+fieldset:disabled .radio,
+fieldset:disabled .switch {
+  opacity: 0.55;
+}
+
+.folder .row {
+  flex-wrap: nowrap;
+}
+
+.path {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path.none {
+  color: var(--soft);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.summary p {
+  flex: 1;
+}
+
+#app .batch .head button.text {
+  padding-inline: 7px;
+}
+
+/* ---- The list ---- */
+
+.files {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.file {
+  display: grid;
+  grid-template-columns: 18px 40px 22px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  min-height: 54px;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--line);
+}
+
+.file > svg {
+  color: var(--soft);
+}
+
+.file .number {
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.file .number b {
+  margin-right: 6px;
+  font-weight: 400;
+}
+
+.file[draggable] {
+  cursor: grab;
+}
+
+.file.over {
+  box-shadow: inset 0 2px 0 var(--main);
+}
+
+.file.over.below {
+  box-shadow: inset 0 -2px 0 var(--main);
+}
+
+.file.selected {
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.file.selected small,
+.file.selected .number,
+.file.selected > svg {
+  color: inherit;
+}
+
+.file.selected .tag:not(.warn, .bad) {
+  border-color: var(--edge);
+  color: inherit;
+}
+
+.file.dragged {
+  opacity: 0.5;
+}
+
+.file {
+  user-select: none;
+}
+
+.pick {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  accent-color: var(--main);
+}
+
+/* The box over the list stands in the column of the boxes below it. */
+.head:has(#pickAll) {
+  padding-left: 8px;
+}
+
+.head #pickAll {
+  order: -1;
+}
+
+#app .file button.tool {
+  width: 32px;
+}
+
+.file.is-running {
+  border-radius: 8px;
+  background: var(--ground);
+}
+
+.file .what strong {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file .progress,
+.file .bar {
+  display: block;
+}
+
+.file .progress {
+  margin-top: 3px;
+}
+
+.file .acts {
+  flex-wrap: nowrap;
+  justify-content: flex-end;
+}
+
+.tag.good {
+  border-color: transparent;
+  background: var(--tone);
+  color: var(--on-tone);
+}
+
+.tag.bad {
+  border-color: transparent;
+  background: #a3261d;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---- The folder in a dialog ---- */
+
+.names {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.words h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.words pre {
+  flex: none;
+  max-height: 170px;
+}
