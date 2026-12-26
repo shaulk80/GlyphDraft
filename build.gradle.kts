@@ -1,4 +1,5 @@
 import com.github.jk1.license.filter.LicenseBundleNormalizer
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
@@ -36,5 +37,12 @@ extra["javacppHostPlatform"] =
 subprojects {
     tasks.withType<KotlinCompilationTask<*>>().configureEach {
         compilerOptions.allWarningsAsErrors.set(true)
+    }
+}
+
+// A failed test prints its message, not only the exception's name and line: the CI log is often all there is (#171).
+subprojects {
+    tasks.withType<Test>().configureEach {
+        testLogging.exceptionFormat = TestExceptionFormat.FULL
     }
 }
