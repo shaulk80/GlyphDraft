@@ -91,6 +91,8 @@ fun main() {
             val chooser = remember { FileKitFileChooser(window, LastFolder(dataDirectory.resolve("last-folder.txt"), log), log) }
             val images = remember { DesktopImagePicker(chooser, log) }
             val audio = remember { DesktopAudioPicker(chooser, log) }
+            val sources = remember { DesktopSources(images, audio) }
+            val batchFiles = remember { DesktopBatchFiles(chooser, sources, log) }
             val controller =
                 remember {
                     AppController(
@@ -116,7 +118,7 @@ fun main() {
             App(
                 controller,
                 version,
-                fileDrop = remember { DesktopFileDrop(images, audio, log) },
+                fileDrop = remember { DesktopFileDrop(sources, batchFiles, log) },
                 previews = remember { DesktopPreviewDecoder(decoder, log) },
                 player = player,
                 onExit = exit,

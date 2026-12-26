@@ -17,6 +17,10 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 internal class FakeChooser(var toOpen: Path? = null, var toSave: Path? = null) : FileChooser {
+    var several: List<Path>? = null
+    var folder: Path? = null
+    var startFolder: Path? = null
+    var extensions: Set<String> = emptySet()
     var suggestedName: String? = null
     val titles = mutableListOf<String>()
     var failure: Outcome.Failure? = null
@@ -24,6 +28,18 @@ internal class FakeChooser(var toOpen: Path? = null, var toSave: Path? = null) :
     override suspend fun chooseToOpen(title: String, extensions: Set<String>): Outcome<Path?> {
         titles += title
         return failure ?: Outcome.Success(toOpen)
+    }
+
+    override suspend fun chooseSeveralToOpen(title: String, extensions: Set<String>): Outcome<List<Path>?> {
+        titles += title
+        this.extensions = extensions
+        return failure ?: Outcome.Success(several)
+    }
+
+    override suspend fun chooseFolder(title: String, current: Path?): Outcome<Path?> {
+        titles += title
+        startFolder = current
+        return failure ?: Outcome.Success(folder)
     }
 
     override suspend fun chooseToSave(title: String, suggestedName: String): Outcome<Path?> {
@@ -39,6 +55,7 @@ class FilePlatformTest {
     private val chooser = FakeChooser()
     private val picker = DesktopImagePicker(chooser, FileLog(logFile), Dispatchers.Unconfined)
     private val audioPicker = DesktopAudioPicker(chooser, FileLog(logFile), Dispatchers.Unconfined)
+    private val batchFiles = DesktopBatchFiles(chooser, DesktopSources(picker, audioPicker), FileLog(logFile), Dispatchers.Unconfined)
     private val saver = DesktopTextSaver(chooser, FileLog(logFile), Dispatchers.Unconfined)
 
     @Test
@@ -60,9 +77,9 @@ class FilePlatformTest {
         val before = Locale.getDefault()
         val cases =
             mapOf(
-                "en" to listOf("Choose an image", "Choose an audio file", "Save text"),
-                "ru" to listOf("Выбор изображения", "Выбор аудиофайла", "Сохранение текста"),
-                "he" to listOf("בחירת תמונה", "בחירת קובץ שמע", "שמירת הטקסט"),
+                "en" to listOf("Choose an image", "Choose an audio file", "Save text", "Choose images and audio files", "Choose the folder for the results"),
+                "ru" to listOf("Выбор изображения", "Выбор аудиофайла", "Сохранение текста", "Выбор изображений и аудиофайлов", "Выбор папки для результатов"),
+                "he" to listOf("בחירת תמונה", "בחירת קובץ שמע", "שמירת הטקסט", "בחירת תמונות וקובצי שמע", "בחירת התיקייה לתוצאות"),
             )
         try {
             for ((language, titles) in cases) {
@@ -73,6 +90,8 @@ class FilePlatformTest {
                     picker.pick()
                     audioPicker.pick()
                     saver.save("scan.txt", "text")
+                    batchFiles.chooseFiles()
+                    batchFiles.chooseFolder(current = null)
                 }
 
                 assertEquals(titles, chooser.titles, language)

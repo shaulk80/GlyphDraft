@@ -14,6 +14,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.DROP_HINT
 import com.glyphdraft.ui.FileDropHost
 import com.glyphdraft.ui.OPEN_IMAGE_HINT
+import com.glyphdraft.ui.batch.ChosenFiles
 import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.waitForText
 import kotlin.test.Test
@@ -25,6 +26,8 @@ private class DropsTalk(private val files: Boolean = true) : FileDropHost {
 
     override fun opener(event: DragAndDropEvent): suspend () -> Outcome<Source> =
         { Outcome.Success(Source.Audio(AudioInput("talk.wav", 1024L * 1024L) { error("not opened here") })) }
+
+    override fun batchFiles(event: DragAndDropEvent): suspend () -> Outcome<ChosenFiles> = { error("not taken here") }
 }
 
 @OptIn(ExperimentalTestApi::class, ExperimentalComposeUiApi::class)

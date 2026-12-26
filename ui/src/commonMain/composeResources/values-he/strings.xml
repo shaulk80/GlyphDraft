@@ -194,6 +194,8 @@
     <string name="dialog_open_image">בחירת תמונה</string>
     <string name="dialog_open_audio">בחירת קובץ שמע</string>
     <string name="dialog_save_text">שמירת הטקסט</string>
+    <string name="dialog_open_batch_files">בחירת תמונות וקובצי שמע</string>
+    <string name="dialog_choose_result_folder">בחירת התיקייה לתוצאות</string>
 
     <!-- Settings. -->
     <string name="app_language_title">שפת היישום</string>

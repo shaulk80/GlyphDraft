@@ -194,6 +194,8 @@
     <string name="dialog_open_image">Выбор изображения</string>
     <string name="dialog_open_audio">Выбор аудиофайла</string>
     <string name="dialog_save_text">Сохранение текста</string>
+    <string name="dialog_open_batch_files">Выбор изображений и аудиофайлов</string>
+    <string name="dialog_choose_result_folder">Выбор папки для результатов</string>
 
     <!-- Settings. -->
     <string name="app_language_title">Язык приложения</string>

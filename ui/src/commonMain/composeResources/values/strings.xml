@@ -206,6 +206,8 @@
     <string name="dialog_open_image">Choose an image</string>
     <string name="dialog_open_audio">Choose an audio file</string>
     <string name="dialog_save_text">Save text</string>
+    <string name="dialog_open_batch_files">Choose images and audio files</string>
+    <string name="dialog_choose_result_folder">Choose the folder for the results</string>
 
     <!-- Settings. -->
     <string name="app_language_title">App language</string>

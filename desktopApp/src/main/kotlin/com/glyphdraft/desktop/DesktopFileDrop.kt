@@ -6,9 +6,9 @@ import androidx.compose.ui.draganddrop.awtTransferable
 import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.detail
-import com.glyphdraft.core.map
 import com.glyphdraft.engine.log.FileLog
 import com.glyphdraft.ui.FileDropHost
+import com.glyphdraft.ui.batch.ChosenFiles
 import com.glyphdraft.ui.state.Source
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.Transferable
@@ -17,13 +17,12 @@ import java.awt.dnd.InvalidDnDOperationException
 import java.io.File
 import java.io.IOException
 import java.nio.file.Path
-import kotlin.io.path.extension
 
-/** Opens a file that was dragged from the file manager, with the same checks as a chosen one. */
+/** Takes files that were dragged from the file manager, with the same checks as chosen ones. */
 @OptIn(ExperimentalComposeUiApi::class)
 class DesktopFileDrop(
-    private val images: DesktopImagePicker,
-    private val audio: DesktopAudioPicker,
+    private val sources: DesktopSources,
+    private val batch: DesktopBatchFiles,
     private val log: FileLog,
 ) : FileDropHost {
     override fun carriesFiles(event: DragAndDropEvent): Boolean =
@@ -35,6 +34,16 @@ class DesktopFileDrop(
             when (files) {
                 is Outcome.Failure -> files
                 is Outcome.Success -> open(files.value)
+            }
+        }
+    }
+
+    override fun batchFiles(event: DragAndDropEvent): suspend () -> Outcome<ChosenFiles> {
+        val files = filesIn(event.awtTransferable)
+        return {
+            when (files) {
+                is Outcome.Failure -> files
+                is Outcome.Success -> Outcome.Success(batch.from(files.value))
             }
         }
     }
@@ -56,14 +65,10 @@ class DesktopFileDrop(
         return Outcome.Failure(FileProblem.DropFailed(cause.detail), cause)
     }
 
-    /** The kind of input follows from the name of the file, as in the file dialogs. */
     internal suspend fun open(files: List<Path>): Outcome<Source> {
         val file = files.singleOrNull() ?: return Outcome.Failure(FileProblem.NotOneDropped)
-        return when (file.extension.lowercase()) {
-            in DesktopImagePicker.IMAGE_EXTENSIONS -> images.open(file).map { Source.Image(it) }
-            in DesktopAudioPicker.AUDIO_EXTENSIONS -> audio.open(file).map { Source.Audio(it) }
-            else -> Outcome.Failure(unknownKind(file))
-        }
+        val kind = sources.kindOf(file) ?: return Outcome.Failure(unknownKind(file))
+        return sources.open(file, kind)
     }
 }
 

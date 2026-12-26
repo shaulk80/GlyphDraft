@@ -30,12 +30,12 @@ class DesktopFileDropTest {
     private val dir = Files.createTempDirectory("glyphdraft-drop")
     private val log = FileLog(dir.resolve("logs").resolve("glyphdraft.log"))
     private val chooser = FakeChooser()
-    private val drop =
-        DesktopFileDrop(
+    private val sources =
+        DesktopSources(
             DesktopImagePicker(chooser, log, Dispatchers.Unconfined),
             DesktopAudioPicker(chooser, log, Dispatchers.Unconfined),
-            log,
         )
+    private val drop = DesktopFileDrop(sources, DesktopBatchFiles(chooser, sources, log, Dispatchers.Unconfined), log)
 
     private fun fileNamed(name: String): Path = Files.write(dir.resolve(name), byteArrayOf(1, 2, 3))
 
