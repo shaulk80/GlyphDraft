@@ -15,8 +15,6 @@ import com.glyphdraft.core.OnlineTranslation
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.PackKind
 import com.glyphdraft.core.Problem
-import com.glyphdraft.core.SelectableOcrEngine
-import com.glyphdraft.core.SelectableTranslator
 import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.ThemeMode
@@ -80,8 +78,7 @@ class AppController(
     private val workFlow =
         WorkFlow(
             mutableState,
-            SelectableOcrEngine(onDevice, online.engines) { mutableState.value.nextReading },
-            SelectableTranslator(translator, onlineTranslation.engines) { mutableState.value.nextTranslating },
+            WorkSteps(onDevice, online, translator, onlineTranslation, speech, catalog),
             speechFlow,
             installFlow,
             keyFlow,
@@ -288,9 +285,9 @@ class AppController(
     private fun packsNeeded(current: AppState): List<ModelPack> =
         when {
             current.takesAudio && current.hearsOnline -> emptyList()
-            current.takesAudio -> installFlow.speechPacksNeededFor(current.language)
+            current.takesAudio -> catalog.speechPacksNeededFor(current.language)
             current.readsOnline -> emptyList()
-            else -> installFlow.packsNeededFor(current.language)
+            else -> catalog.packsNeededFor(current.language)
         }
 
     /**
