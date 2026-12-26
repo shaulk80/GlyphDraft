@@ -2,12 +2,8 @@ package com.glyphdraft.ui.state
 
 import com.glyphdraft.core.Language
 import com.glyphdraft.core.LanguageDetector
-import com.glyphdraft.core.OcrEngine
 import com.glyphdraft.core.OnlineReader
-import com.glyphdraft.core.OnlineStep
-import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.TranslationProblem
-import com.glyphdraft.core.Translator
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,14 +13,12 @@ import kotlinx.coroutines.flow.update
  * The work on [AppState.session]: takes the text from the chosen file and translates it. The [AppController] owns the
  * coroutine and the busy flag, and starts a step only when it may run.
  *
- * Here are the three gates before anything leaves the device, each right before the call: [read] for images, [listen]
- * for audio and [runTranslation] for text. [engine] and [translator] choose between the device and the services.
- * [languageDetector] tells the language of a text that the user typed; without one the user has to choose it.
+ * The [steps] do the work, and ask nothing: this class shows on the screen how each of them ended, a question or an offer
+ * included. [languageDetector] tells the language of a text that the user typed; without one the user has to choose it.
  */
 internal class WorkFlow(
     private val state: MutableStateFlow<AppState>,
-    private val engine: OcrEngine,
-    private val translator: Translator,
+    private val steps: WorkSteps,
     private val speechFlow: SpeechFlow?,
     private val installFlow: InstallFlow,
     private val keyFlow: ApiKeyFlow,
@@ -51,8 +45,8 @@ internal class WorkFlow(
     }
 
     /**
-     * Translates [text] into [target]: says so when nothing is to do, offers the missing models, else runs the route.
-     * An online translator takes every pair and needs no models.
+     * Translates [text] into [target]: says so when nothing is to do, offers the missing models, asks for a missing
+     * consent. The old translation stays until the new one is there.
      */
     suspend fun translate(text: SessionText, target: Language) {
         val from = languageOf(text)
@@ -61,21 +55,13 @@ internal class WorkFlow(
             return
         }
 
-        if (from == target) {
-            state.showNotice(Message.AlreadyIn(target))
-            return
-        }
-
-        if (state.value.translatesOnline) {
-            runTranslation(text, from, target)
-            return
-        }
-
-        val missing = installFlow.packsNeededForTranslation(from, target)
-        when {
-            missing == null -> state.showProblem(TranslationProblem.NoRoute(from, target))
-            missing.isNotEmpty() -> installFlow.offer(missing, AfterInstall.Translate)
-            else -> runTranslation(text, from, target)
+        val result = steps.translate(text.working, from, target, state.value.stepChoices, onStart = { showWorking(Activity.Translating) })
+        when (result) {
+            is Translated -> state.update { it.copy(session = it.session.withTranslation(result.translation, text)) }
+            is AlreadyInTarget -> state.showNotice(Message.AlreadyIn(target))
+            is ModelsMissing -> installFlow.offer(result.packs, AfterInstall.Translate)
+            is ConsentMissing -> ask(result.request)
+            is StepFailed -> state.showProblem(result.problem)
         }
     }
 
@@ -94,65 +80,36 @@ internal class WorkFlow(
         return detected
     }
 
-    /** Translates [text] into [target] with models that are installed, or online. The old translation stays until then. */
-    private suspend fun runTranslation(text: SessionText, from: Language, target: Language) {
-        // The one gate before text can leave the device. Nothing suspends between it and the engine's choice of translator.
-        if (asksConsentFor(OnlineStep.Translation)) {
-            return
-        }
-
-        state.update { it.working(Activity.Translating) }
-        when (val outcome = translator.translate(text.working, from, target)) {
-            is Outcome.Success -> state.update { it.copy(session = it.session.withTranslation(outcome.value, text)) }
-            is Outcome.Failure -> state.showProblem(outcome.problem)
-        }
-    }
-
-    /** Asks the user when [step] would send something to a service that they have not agreed to; then nothing may be sent. */
-    private fun asksConsentFor(step: OnlineStep): Boolean {
-        val request = state.value.consentMissingFor(step) ?: return false
-        state.update { it.copy(consentPrompt = request) }
-        return true
-    }
-
     private suspend fun read(image: Source.Image) {
-        // The one gate before an image can leave the device. Nothing suspends between it and the engine's choice of reader.
-        if (asksConsentFor(OnlineStep.Reading)) {
-            return
-        }
-
-        state.update { it.working(Activity.Recognizing) }
-        val current = state.value
-        val reader = current.nextReader
-        when (val outcome = engine.recognize(image.input, current.language, current.settings.correctMistakes)) {
-            is Outcome.Success -> accept(ReadText(image, outcome.value, readBy = reader))
-            is Outcome.Failure -> state.showProblem(outcome.problem)
-        }
+        show(steps.read(image, state.value.stepChoices, onStart = { showWorking(Activity.Recognizing) }), image)
     }
 
     private suspend fun listen(audio: Source.Audio) {
         val flow = speechFlow ?: return
-        // The one gate before audio can leave the device. Nothing suspends between it and the choice of the recognizer.
-        if (asksConsentFor(OnlineStep.Speech)) {
-            return
-        }
+        val result =
+            flow.showingProgress { onProgress ->
+                steps.listen(audio, state.value.stepChoices, onStart = { showWorking(Activity.Recognizing) }, onProgress)
+            }
+        show(result, audio)
+    }
 
-        state.update { it.working(Activity.Recognizing) }
-        val recognizer = state.value.chosenRecognizer
-        when (val outcome = flow.recognize(audio.input)) {
-            is Outcome.Success -> heard(ReadText(audio, outcome.value, heardBy = recognizer))
-            is Outcome.Failure -> state.showProblem(outcome.problem)
+    private fun showWorking(step: Activity) {
+        state.update { it.working(step) }
+    }
+
+    /** Shows how taking the text from [source] ended. */
+    private suspend fun show(result: TextResult, source: Source) {
+        when (result) {
+            is TextTaken -> accept(result.text)
+            is NoSpeech -> state.showNotice(Message.NoSpeechIn(source.name))
+            is ConsentMissing -> ask(result.request)
+            is StepFailed -> state.showProblem(result.problem)
         }
     }
 
-    /** Audio without speech gives no text, and its language is then a guess, so there is no result to show. */
-    private suspend fun heard(text: ReadText) {
-        if (text.result.text.isBlank()) {
-            state.showNotice(Message.NoSpeechIn(text.source.name))
-            return
-        }
-
-        accept(text)
+    /** Asks the user whether something may be sent to the service; the step starts again after a yes. */
+    private fun ask(request: ConsentRequest) {
+        state.update { it.copy(consentPrompt = request) }
     }
 
     /** Shows the new [text], then translates it when that was asked for and the engine trusts what it read. */

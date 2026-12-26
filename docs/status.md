@@ -6,13 +6,13 @@ Updated: 2026-12-26. Keep under 3 KB; history belongs in git, pull requests and 
 
 M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m12.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M12 (the app in English, Russian and Hebrew, `docs/history/plan-M12.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`). Technical details of a model and the words of a service stay in English. A new or changed text goes into all three string files (`StringFilesTest`).
+**M12 (the app in English, Russian and Hebrew, `docs/history/plan-M12.md`):** decisions 0064 to 0068, released in 0.11.0. English on first start; the other two are chosen in Settings. The owner's hand test on Windows and the phone and the review of the wording passed 2026-12-25 without findings (`docs/manual/m12.md`).
 
 **API keys on Windows are encrypted with DPAPI (#190, decision 0069),** not released yet. Keys stored in the clear by 0.11.0 are encrypted at the next start. The notes of the next release must say: after going back to an older version the keys have to be entered again. The owner checked the changed note on the page of the API keys (Russian and Hebrew) 2026-12-25.
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Next: task 2, the steps apart from the screen.
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Task 2: reading, listening and translating are in `WorkSteps`, which returns results and holds the consent gates; `WorkFlow` shows them in the studio. Next: task 3, the queue (`BatchFlow`).
 
 ## Known limits and accepted findings
 
