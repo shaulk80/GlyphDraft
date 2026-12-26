@@ -37,8 +37,10 @@ Agreed with the owner 2026-12-26:
 - **Doubtful readings** are saved and marked, not translated (0054).
 - **Auto-detect with translation on the device:** files whose translation model is missing stay "not translated"; one question at the end offers the download and finishes them.
 
+What the approved mock-up adds (selecting and moving files, when the start asks, the joined file) is in decision 0070.
+
 Tasks, one pull request each:
-1. **Mock-up** of the batch screen (`docs/mockups/m13/`), for the owner's approval.
+1. **Mock-up** of the batch screen (`docs/mockups/m13/`). Approved 2026-12-26.
 2. **Steps apart from the screen:** reading, listening and translating in `WorkFlow` return a result instead of writing into the state of the studio, so that both use them. Nothing visible changes.
 3. **Queue** (`BatchFlow`, outside `AppController`): states, order, pause, cancel, try again. A file is opened only at its turn, because an image is held whole in memory. Tests with fake engines.
 4. **Files and folder:** choose or drop several files, choose a folder, safe names, separate or joined results. The Linux dialogs are tried in WSL.

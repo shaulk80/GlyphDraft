@@ -12,7 +12,7 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Next: task 1, the mock-up of the batch screen.
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Next: task 2, the steps apart from the screen.
 
 ## Known limits and accepted findings
 
