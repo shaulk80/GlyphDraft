@@ -50,6 +50,14 @@ kotlin {
         inputs.property("failingSpeech", providers.environmentVariable("GLYPHDRAFT_FAILING_SPEECH").orElse(""))
         inputs.property("longSpeechModel", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH_MODEL").orElse(""))
     }
+    // What a test asked a real server for again (NetworkRetry) shows in the log of a green run, too.
+    tasks.withType<Test>().configureEach {
+        addTestOutputListener { _, event ->
+            if (event.message.startsWith("RETRY:")) {
+                logger.lifecycle(event.message.trim())
+            }
+        }
+    }
     // The handwriting and speech baseline and translation tests write their tables here
     // (scripts/build.ps1 prints them). Declared as outputs, so that a run taken from the build cache brings them.
     tasks.withType<Test>().matching { it.name == "jvmTest" }.configureEach {

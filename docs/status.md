@@ -23,7 +23,7 @@ M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed
 - Handwriting on the device (decision 0023): English good, Russian experimental, Hebrew poor. `heb` misreads numbers and loses parts of lines (#125).
 - Camera (decision 0043): a flat, sideways phone gives a sideways photo; "Turn" puts it right.
 - Android: when the system closes the app in the background, the image or audio has to be chosen again (0061). Tried on one phone only.
-- Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048), #171.
+- Linux: #30 (window icon) is parked; #168, in WSL the window is sometimes black until it is maximized. CI flakes: #122, #127 (decision 0048).
 
 ## Open
 
