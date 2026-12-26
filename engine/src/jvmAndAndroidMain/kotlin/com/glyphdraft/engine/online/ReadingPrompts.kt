@@ -15,7 +15,16 @@ internal class PageTranscript(
 /** What a model is asked in order to read a page, and how its answer splits into the texts. The same for every service. */
 internal object ReadingPrompts {
     private const val SYSTEM_PROMPT = "You transcribe images of text."
-    private const val NO_TEXT_PROMPT = "If the image holds no text, reply with nothing."
+
+    /**
+     * The line that stands for a page without text. Claude does not keep to "reply with nothing" and says in a sentence
+     * that there is no text, which would be taken for the text (decision 0073).
+     */
+    private const val NO_TEXT_MARK = "=== no text ==="
+
+    private const val NO_TEXT_PROMPT =
+        "If the image holds no text, or not one word of it can be read, reply with only the line " + NO_TEXT_MARK +
+            " and nothing else: no description and no explanation."
     private const val PROMPT =
         "Transcribe all the text in this image, handwritten or printed, exactly as written, keeping the line breaks. " +
             "Do not correct spelling or grammar, do not add, drop or reorder words. Reply with the text only. " +
@@ -35,22 +44,23 @@ internal object ReadingPrompts {
     fun prompt(correct: Boolean): ModelPrompt = ModelPrompt(SYSTEM_PROMPT, if (correct) CORRECTING_PROMPT else PROMPT)
 
     /**
-     * The texts in [answer]; [correct] must be what the [prompt] was made with. A missing corrected text leaves the
-     * reading usable ([PageTranscript.corrected]), with a problem that names the [vendor].
+     * The texts in [answer]; [correct] must be what the [prompt] was made with. A text is empty when the answer says that
+     * the page has none. A missing corrected text leaves the reading usable ([PageTranscript.corrected]), with a problem
+     * that names the [vendor].
      */
     fun transcriptOf(answer: String, correct: Boolean, vendor: String): PageTranscript =
-        if (correct) split(answer, vendor) else PageTranscript(answer)
+        if (correct) split(answer, vendor) else PageTranscript(textOf(answer.lines()))
 
     /** The two texts of [answer], at the first line that is the [CORRECTED_MARK]. */
     private fun split(answer: String, vendor: String): PageTranscript {
         val lines = answer.lines()
-        val mark = lines.indexOfFirst(::isCorrectedMark)
+        val mark = lines.indexOfFirst { isMark(it, CORRECTED_MARK) }
         if (mark < 0) {
-            return PageTranscript(answer, noCorrection(vendor))
+            return PageTranscript(textOf(lines), noCorrection(vendor))
         }
 
-        val written = lines.take(mark).joinToString("\n").trim()
-        val corrected = lines.drop(mark + 1).joinToString("\n").trim()
+        val written = textOf(lines.take(mark))
+        val corrected = textOf(lines.drop(mark + 1))
         if (corrected.isEmpty()) {
             return PageTranscript(written, noCorrection(vendor))
         }
@@ -58,11 +68,20 @@ internal object ReadingPrompts {
         return PageTranscript(written, Outcome.Success(corrected))
     }
 
+    /** The text of [lines]; empty when one of them is the [NO_TEXT_MARK], whatever the model says around it. */
+    private fun textOf(lines: List<String>): String {
+        if (lines.any { isMark(it, NO_TEXT_MARK) }) {
+            return ""
+        }
+
+        return lines.joinToString("\n").trim()
+    }
+
     private fun noCorrection(vendor: String): Outcome.Failure =
         Outcome.Failure(OnlineProblem.NoCorrection(vendor))
 
-    /** A model does not always write the spaces of the mark as asked, so they do not count. */
-    private fun isCorrectedMark(line: String): Boolean = withoutSpaces(line).equals(withoutSpaces(CORRECTED_MARK), ignoreCase = true)
+    /** A model does not always write the spaces of a [mark] as asked, so they do not count. */
+    private fun isMark(line: String, mark: String): Boolean = withoutSpaces(line).equals(withoutSpaces(mark), ignoreCase = true)
 
     private fun withoutSpaces(text: String): String = text.filterNot { it.isWhitespace() }
 }

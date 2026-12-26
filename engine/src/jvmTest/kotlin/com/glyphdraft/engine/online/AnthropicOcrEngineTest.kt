@@ -210,7 +210,7 @@ class AnthropicOcrEngineTest {
 
     @Test
     fun anAnswerWithNothingAsWrittenIsNoReading() {
-        for (answer in listOf("", "=== corrected ===", "=== corrected ===\nI have a dog.")) {
+        for (answer in listOf("", "=== corrected ===", "=== corrected ===\nI have a dog.", "=== no text ===")) {
             server.answer(finished(answer))
 
             assertEquals(ImageProblem.NoText, failure(read(correct = true)), "answer $answer")

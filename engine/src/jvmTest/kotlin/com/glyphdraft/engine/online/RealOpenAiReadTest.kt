@@ -20,5 +20,5 @@ class RealOpenAiReadTest {
     fun thePagesAreReadAndTheirErrorRatesPrinted() = run.readPages()
 
     @Test
-    fun anEmptyPageHoldsNoText() = run.readAnEmptyPage()
+    fun picturesWithoutTextGiveNoText() = run.readPicturesWithoutText()
 }

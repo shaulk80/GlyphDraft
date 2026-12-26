@@ -13,7 +13,6 @@ import com.glyphdraft.engine.ocr.handwriting.HandwritingPages
 import com.glyphdraft.engine.ocr.handwriting.HandwritingScore
 import com.glyphdraft.engine.ocr.handwriting.LetterCase
 import com.glyphdraft.engine.ocr.handwriting.Source
-import java.awt.Color
 import java.io.File
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -55,22 +54,22 @@ internal class RealReadRun(
         }
     }
 
-    /** Empty ruled paper: a picture of one colour is not sent at all, so this one has to get past that. */
-    fun readAnEmptyPage() {
+    /** With `GLYPHDRAFT_ONLINE_CORRECT=1` the correcting prompt is asked, as for the pages. */
+    fun readPicturesWithoutText() {
         if (!asked()) {
             return
         }
 
-        val ruled =
-            pngOf(600, 400, Color.WHITE) {
-                color = Color.GRAY
-                for (y in 40 until 400 step 40) {
-                    drawLine(0, y, 600, y)
-                }
+        val engine = engineOf(EnvironmentKey(key))
+        val outcomes =
+            TextlessPictures.all().associate { picture ->
+                picture.name to runBlocking { engine.recognize(picture, null, correct) }
             }
-        val outcome = runBlocking { engineOf(EnvironmentKey(key)).recognize(ImageInput("ruled.png", ruled), null) }
 
-        assertEquals(ImageProblem.NoText, assertIs<Outcome.Failure>(outcome, "$outcome").problem)
+        println("$test: without text, $outcomes")
+        for ((name, outcome) in outcomes) {
+            assertEquals(ImageProblem.NoText, assertIs<Outcome.Failure>(outcome, "$name: $outcome").problem, name)
+        }
     }
 
     private fun asked(): Boolean {
