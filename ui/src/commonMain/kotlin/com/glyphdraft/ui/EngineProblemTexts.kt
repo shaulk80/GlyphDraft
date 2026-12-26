@@ -10,6 +10,7 @@ import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.notice_no_speech
 import com.glyphdraft.ui.resources.problem_audio_damaged
 import com.glyphdraft.ui.resources.problem_audio_decoder_stopped
 import com.glyphdraft.ui.resources.problem_audio_mp3_rate
@@ -121,6 +122,7 @@ internal fun wordingOf(problem: AudioProblem): Wording =
         is AudioProblem.DecoderStopped -> Wording(Res.string.problem_audio_decoder_stopped, problem.name)
         is AudioProblem.SampleEncoding -> Wording(Res.string.problem_audio_samples, problem.name, problem.encoding)
         is AudioProblem.StrangeSound -> Wording(Res.string.problem_audio_strange, problem.channels, problem.sampleRate)
+        is AudioProblem.NoSpeech -> Wording(Res.string.notice_no_speech, problem.name)
     }
 
 internal fun wordingOf(problem: PlaybackProblem): Wording =

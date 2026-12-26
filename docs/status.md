@@ -12,7 +12,7 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Task 2: reading, listening and translating are in `WorkSteps`, which returns results and holds the consent gates; `WorkFlow` shows them in the studio. Next: task 3, the queue (`BatchFlow`).
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071), tested with fake engines and not yet reachable in the app. Next: task 4, files and folder.
 
 ## Known limits and accepted findings
 
