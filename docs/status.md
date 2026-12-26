@@ -12,11 +12,11 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1, the clickable mock-up of the batch screen (`docs/mockups/m13/index.html`, on top of the M11 one), was approved by the owner 2026-12-26. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071), tested with fake engines. Task 4: files, folder and results on the disk (decision 0072), the dialogs tried on Windows and in WSL. None of it is reachable in the app before task 6. Next: task 5, #154.
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1: the mock-up (`docs/mockups/m13/index.html`), approved. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071), tested with fake engines. Task 4: files, folder and results on the disk (decision 0072), the dialogs tried on Windows and in WSL. None of this is reachable in the app before task 6. Task 5, #154: the online readers answer a fixed mark when there is no text (decision 0073); the paid check passed with all five models 2026-12-26. Next: task 6, the batch screen.
 
 ## Known limits and accepted findings
 
-- M10: one page loses its lines in translation with every model (accepted); Claude answers a picture without text by a sentence, which is translated (#154). Real cost (about 10 US cents estimated): read the usage pages later.
+- M10: one page loses its lines in translation with every model (accepted). Real cost (about 10 US cents estimated): read the usage pages later.
 - M9: Gemini refused the 1-hour file on a free key (cause unknown); OpenAI reads one noisy Hebrew recording wrong.
 - M8: the paid real-API tests have not run with its final requests; the hand test made real calls through them.
 - Audio (decisions 0035 to 0038): Hebrew speech is poor (#101); noise can give a made-up sentence (#93); the desktop refuses MP3 below 32 kHz.

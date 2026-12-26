@@ -46,7 +46,7 @@ Tasks, one pull request each:
 4. **Files and folder:** choose or drop several files, choose a folder, safe names, separate or joined results. The Linux dialogs are tried in WSL.
 5. **#154:** a fixed marker for "no text", so that no sentence of Claude is saved as a result. One paid check for each model, when the owner asks.
 6. **Batch screen,** in the three languages.
-7. **End to end:** 50 mixed files with real models (time, memory), smoke tests, docs, hand test (with the two untried checks of #190: the page of the API keys in the packaged app, an online call with an encrypted key); then `/release 0.12.0`.
+7. **End to end:** 50 mixed files with real models (time, memory), smoke tests, docs, hand test (with the two untried checks of #190: the page of the API keys in the packaged app, an online call with an encrypted key, and the photo of #154 read again with Sonnet); then `/release 0.12.0`.
 
 Risk: Whisper is loaded anew for each audio file, and a translation in two steps swaps models for each file. Task 7 measures it; only if loading takes a large share are all files read first and translated afterwards.
 

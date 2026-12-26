@@ -119,7 +119,7 @@ Both readers take "Correct the writer's mistakes", as Claude does.
 
 - 15 of the 16 pages are by one writer, and one or two runs of each are a small sample. The corrections and their cost were measured before the app had these readers, with the same prompts.
 - A page took 1 to 10 seconds from a computer. Printed pages and photos of them were read with next to no mistakes (CER 0.0 to 0.2 %).
-- **A picture of nearly one colour is not sent**, to Claude either: you get "No text was found in the image". The reason: for a solid black image the OpenAI model made up text in every one of 5 tries. A dark photo with more on it than plain noise is still sent, and a model may make up text for it.
+- **A picture of nearly one colour is not sent**, to Claude either: you get "No text was found in the image". The reason: for a solid black image the OpenAI model made up text in every one of 5 tries. A dark photo with more on it than plain noise is still sent, and a model may make up text for it. For any other picture without text the model is asked to answer with a fixed mark, and you get the same message; a model that writes a sentence instead would still be shown as text.
 
 **Translating quality.** On the 30 test sentences, measured on 2026-12-14 with the app's requests (chrF, higher is better):
 
