@@ -22,7 +22,7 @@ import kotlinx.coroutines.withContext
  * The batch (M13): a list of files that are worked through one after another, each saved at once to [results]. A fault of
  * one file is noted at it and the run goes on; one that would hit every file pauses the run (decision 0070).
  *
- * [choices] and [target] are what the user chose for all files, asked for as each file has its turn. A run asks nothing:
+ * [choices], [target] and [place] are what the user chose for all files, asked for as each file has its turn. A run asks nothing:
  * where a consent is missing it pauses, and a file whose translation lacks a model stays [FileState.Untranslated].
  *
  * The list can be changed only while nothing runs. Call it from one thread (the UI thread); [scope] decides where the work
@@ -34,6 +34,7 @@ internal class BatchFlow(
     private val results: BatchResults,
     choices: () -> StepChoices,
     private val target: () -> Language?,
+    private val place: () -> ResultPlace,
 ) {
     private val mutableState = MutableStateFlow(BatchState())
     private val work = FileWork(steps, choices)
@@ -161,7 +162,7 @@ internal class BatchFlow(
      */
     private suspend fun save(entry: BatchEntry): PauseReason? {
         val all = state.value.entries.with(entry)
-        return when (val outcome = withContext(NonCancellable) { results.save(entry, all) }) {
+        return when (val outcome = withContext(NonCancellable) { results.save(entry, all, place()) }) {
             is Outcome.Success -> {
                 replace(entry.copy(saved = outcome.value))
                 null

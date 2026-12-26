@@ -35,6 +35,8 @@ class MessageTextsTest {
                 FileProblem.NotAllowed(name = null) to "This app is not allowed to read the chosen file.",
                 FileProblem.NotSaved("out.txt", "disk full") to "Cannot save out.txt: disk full",
                 FileProblem.NotSaved(name = null, "disk full") to "Cannot save the file: disk full",
+                FileProblem.FolderNotWritable("D:/Texts") to
+                    "Cannot save into the folder D:/Texts. It is missing, or this app is not allowed to write to it.",
                 FileProblem.UnknownKind("notes.pdf", listOf("png", "jpg"), listOf("wav")) to
                     "Cannot open notes.pdf. GlyphDraft takes images (png, jpg) and audio (wav).",
                 CameraProblem.NoPhoto to "The photo could not be taken. Try again.",

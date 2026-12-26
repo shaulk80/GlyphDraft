@@ -3,16 +3,20 @@ package com.glyphdraft.desktop
 import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.detail
+import com.glyphdraft.core.map
 import com.glyphdraft.engine.log.FileLog
 import io.github.vinceglb.filekit.FileKit
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.dialogs.FileKitDialogException
 import io.github.vinceglb.filekit.dialogs.FileKitDialogParent
 import io.github.vinceglb.filekit.dialogs.FileKitDialogSettings
+import io.github.vinceglb.filekit.dialogs.FileKitMode
 import io.github.vinceglb.filekit.dialogs.FileKitType
+import io.github.vinceglb.filekit.dialogs.openDirectoryPicker
 import io.github.vinceglb.filekit.dialogs.openFilePicker
 import io.github.vinceglb.filekit.dialogs.openFileSaver
 import java.awt.Window
+import java.nio.file.Files
 import java.nio.file.Path
 
 /** The exception of FileKit for the answer 2 of the XDG portal; the class itself is internal to FileKit. */
@@ -24,16 +28,22 @@ private const val PORTAL_RESPONSE = "XdgPortalResponseException"
  */
 private fun Throwable?.isClosedPortalDialog(): Boolean = this != null && javaClass.simpleName == PORTAL_RESPONSE
 
-/** Asks the user for a file. Success with null means the user cancelled; failure means no dialog could be shown. */
+/** Asks the user for files or a folder. Success with null means the user cancelled; failure means no dialog could be shown. */
 interface FileChooser {
     suspend fun chooseToOpen(title: String, extensions: Set<String>): Outcome<Path?>
 
+    suspend fun chooseSeveralToOpen(title: String, extensions: Set<String>): Outcome<List<Path>?>
+
     suspend fun chooseToSave(title: String, suggestedName: String): Outcome<Path?>
+
+    /** The dialog starts in [current], when that folder is there. */
+    suspend fun chooseFolder(title: String, current: Path?): Outcome<Path?>
 }
 
 /**
  * The operating system's own dialogs through FileKit (Windows common dialog, XDG portal on Linux with an AWT fallback).
- * The dialogs are parented to [parent] and start in the folder of the previous choice, which [lastFolder] keeps across runs.
+ * The dialogs are parented to [parent] and start in the folder of the file chosen before, which [lastFolder] keeps across
+ * runs. A folder chosen for results is not kept there: the next files are hardly in it.
  */
 class FileKitFileChooser(
     private val parent: Window?,
@@ -47,6 +57,19 @@ class FileKitFileChooser(
                 directory = startFolder(),
                 dialogSettings = settings(title),
             )
+        }.map(::remembered)
+
+    override suspend fun chooseSeveralToOpen(title: String, extensions: Set<String>): Outcome<List<Path>?> =
+        show {
+            FileKit.openFilePicker(
+                type = FileKitType.File(extensions),
+                mode = FileKitMode.Multiple(),
+                directory = startFolder(),
+                dialogSettings = settings(title),
+            )
+        }.map { chosen ->
+            remembered(chosen?.firstOrNull())
+            chosen?.map(::pathOf)
         }
 
     override suspend fun chooseToSave(title: String, suggestedName: String): Outcome<Path?> =
@@ -57,14 +80,19 @@ class FileKitFileChooser(
                 directory = startFolder(),
                 dialogSettings = settings(title),
             )
-        }
+        }.map(::remembered)
 
-    internal suspend fun show(dialog: suspend () -> PlatformFile?): Outcome<Path?> {
+    override suspend fun chooseFolder(title: String, current: Path?): Outcome<Path?> =
+        show {
+            FileKit.openDirectoryPicker(
+                directory = current?.takeIf { Files.isDirectory(it) }?.let { PlatformFile(it.toFile()) } ?: startFolder(),
+                dialogSettings = settings(title),
+            )
+        }.map { it?.let(::pathOf) }
+
+    internal suspend fun <T : Any> show(dialog: suspend () -> T?): Outcome<T?> {
         try {
-            val chosen = dialog()
-            val path = chosen?.file?.toPath()
-            rememberFolderOf(path)
-            return Outcome.Success(path)
+            return Outcome.Success(dialog())
         } catch (e: FileKitDialogException) {
             if (e.cause.isClosedPortalDialog()) {
                 log.info("The file dialog was closed without a choice: ${e.cause?.message}")
@@ -76,12 +104,18 @@ class FileKitFileChooser(
         }
     }
 
-    private fun rememberFolderOf(path: Path?) {
+    /** The path of the [chosen] file, whose folder is where the next dialog starts. */
+    private fun remembered(chosen: PlatformFile?): Path? {
+        val path = chosen?.let(::pathOf)
         val folder = path?.parent
         if (folder != null) {
             lastFolder.save(folder)
         }
+
+        return path
     }
+
+    private fun pathOf(chosen: PlatformFile): Path = chosen.file.toPath()
 
     private fun startFolder(): PlatformFile? = lastFolder.load()?.let { PlatformFile(it.toFile()) }
 

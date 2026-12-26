@@ -72,8 +72,8 @@ data class BatchEntry(
     val problem: Problem? = null,
     /** The models that the translation on the device lacks. */
     val missing: List<ModelPack> = emptyList(),
-    /** The files that hold the result, as [BatchResults.save] named them. */
-    val saved: List<String> = emptyList(),
+    /** The files that hold the result, as [BatchResults.save] named them; null when nothing was written. */
+    val saved: SavedFiles? = null,
 ) {
     val id: String get() = file.id
 }
