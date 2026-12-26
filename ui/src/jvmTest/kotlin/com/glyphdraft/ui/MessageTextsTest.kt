@@ -68,6 +68,7 @@ class MessageTextsTest {
             AudioProblem.SampleEncoding("a.ogg", 21) to "\"a.ogg\" decodes to a kind of sound this app cannot read (21).",
             AudioProblem.StrangeSound(channels = 99, sampleRate = 5) to
                 "The audio cannot be read: it says it has 99 channels at 5 Hz.",
+            AudioProblem.NoSpeech("talk.wav") to "No speech was heard in talk.wav.",
             PlaybackProblem.NotPlayable("a.ogg") to "\"a.ogg\" cannot be played on this device.",
             ModelProblem.NotInstalled(Language.German) to "The models for German are not installed.",
             ModelProblem.DirectionNotInstalled(Language.English, Language.French) to

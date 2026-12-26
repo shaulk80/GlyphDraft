@@ -18,7 +18,7 @@ sealed interface ImageProblem : Problem {
     data object NoText : ImageProblem
 }
 
-/** The sound of an audio file could not be read. */
+/** The sound of an audio file could not be read, or there is no speech in it. */
 sealed interface AudioProblem : Problem {
     /** No audio file, or none that the app reads on this device: [formats] are the ones that it does. */
     data class UnknownKind(val name: String, val formats: List<String>) : AudioProblem
@@ -43,6 +43,9 @@ sealed interface AudioProblem : Problem {
 
     /** The file says of its sound what cannot be true. */
     data class StrangeSound(val channels: Int, val sampleRate: Int) : AudioProblem
+
+    /** Nobody speaks in the file. */
+    data class NoSpeech(val name: String) : AudioProblem
 }
 
 /** An audio file could not be played. */
