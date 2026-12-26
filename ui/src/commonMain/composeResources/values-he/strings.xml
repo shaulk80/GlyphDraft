@@ -197,6 +197,9 @@
     <string name="dialog_open_batch_files">בחירת תמונות וקובצי שמע</string>
     <string name="dialog_choose_result_folder">בחירת התיקייה לתוצאות</string>
 
+    <string name="batch_gap_not_recognized">[%1$s: לא זוהה]</string>
+    <string name="batch_gap_not_translated">[%1$s: לא תורגם]</string>
+
     <!-- Settings. -->
     <string name="app_language_title">שפת היישום</string>
     <string name="settings_title">הגדרות</string>
@@ -415,6 +418,7 @@
     <string name="problem_file_not_saved">לא ניתן לשמור את %1$s: %2$s</string>
     <string name="problem_file_chosen_not_saved">לא ניתן לשמור את הקובץ: %1$s</string>
     <string name="problem_file_not_writable">לא ניתן לפתוח את הקובץ לכתיבה.</string>
+    <string name="problem_file_folder_not_writable">לא ניתן לשמור בתיקייה %1$s. היא חסרה, או שלאפליקציה אין הרשאה לכתוב אליה.</string>
     <string name="problem_file_unknown_kind">לא ניתן לפתוח את %1$s. היישום מקבל תמונות (%2$s) ושמע (%3$s).</string>
     <string name="problem_file_drop_one">גררו קובץ אחד בכל פעם.</string>
     <string name="problem_file_drop">לא ניתן לקבל את הקובץ שנגרר: %1$s</string>

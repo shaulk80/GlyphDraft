@@ -209,6 +209,10 @@
     <string name="dialog_open_batch_files">Choose images and audio files</string>
     <string name="dialog_choose_result_folder">Choose the folder for the results</string>
 
+    <!-- In a file that joins the texts of the batch, in the place of the text of the file %1$s. -->
+    <string name="batch_gap_not_recognized">[%1$s: not recognized]</string>
+    <string name="batch_gap_not_translated">[%1$s: not translated]</string>
+
     <!-- Settings. -->
     <string name="app_language_title">App language</string>
     <string name="settings_title">Settings</string>
@@ -442,6 +446,7 @@
     <string name="problem_file_not_saved">Cannot save %1$s: %2$s</string>
     <string name="problem_file_chosen_not_saved">Cannot save the file: %1$s</string>
     <string name="problem_file_not_writable">Cannot open the file for writing.</string>
+    <string name="problem_file_folder_not_writable">Cannot save into the folder %1$s. It is missing, or this app is not allowed to write to it.</string>
     <!-- %2$s and %3$s are lists such as "png, jpg". -->
     <string name="problem_file_unknown_kind">Cannot open %1$s. GlyphDraft takes images (%2$s) and audio (%3$s).</string>
     <string name="problem_file_drop_one">Drop one file at a time.</string>

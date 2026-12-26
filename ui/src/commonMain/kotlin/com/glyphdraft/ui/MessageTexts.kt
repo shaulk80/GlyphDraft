@@ -40,6 +40,7 @@ import com.glyphdraft.ui.resources.problem_file_chosen_unreadable
 import com.glyphdraft.ui.resources.problem_file_dialog
 import com.glyphdraft.ui.resources.problem_file_drop
 import com.glyphdraft.ui.resources.problem_file_drop_one
+import com.glyphdraft.ui.resources.problem_file_folder_not_writable
 import com.glyphdraft.ui.resources.problem_file_missing
 import com.glyphdraft.ui.resources.problem_file_no_app_to_open
 import com.glyphdraft.ui.resources.problem_file_no_app_to_save
@@ -140,6 +141,7 @@ private fun wordingOf(problem: FileProblem): Wording =
             withNameIfKnown(problem.name, Res.string.problem_file_not_saved, Res.string.problem_file_chosen_not_saved, problem.detail)
 
         FileProblem.NotWritable -> Wording(Res.string.problem_file_not_writable)
+        is FileProblem.FolderNotWritable -> Wording(Res.string.problem_file_folder_not_writable, problem.folder)
         is FileProblem.UnknownKind ->
             Wording(Res.string.problem_file_unknown_kind, problem.name, problem.images.joinToString(), problem.audio.joinToString())
 
