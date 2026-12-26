@@ -4,6 +4,7 @@ import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.models.FileModelCatalog
 import com.glyphdraft.engine.models.HttpModelInstaller
 import com.glyphdraft.engine.models.ModelManifest
+import com.glyphdraft.engine.models.NetworkRetry
 import com.glyphdraft.engine.models.PackManifest
 import com.glyphdraft.engine.models.SpeechManifest
 import com.glyphdraft.engine.models.TranslationManifest
@@ -35,9 +36,12 @@ internal object TestModels {
         }
 
         val installer = HttpModelInstaller(catalog)
-        for (id in missing) {
-            val pack = allPacks.first { it.pack.id == id }.pack
-            val outcome = runBlocking { installer.install(pack) {} }
+        val outcomes =
+            NetworkRetry.outcomesOf(missing) { id ->
+                val pack = allPacks.first { it.pack.id == id }.pack
+                runBlocking { installer.install(pack) {} }
+            }
+        for ((id, outcome) in outcomes) {
             assertTrue(outcome is Outcome.Success, "Installing $id failed: $outcome")
         }
 

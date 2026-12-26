@@ -40,6 +40,18 @@ function Get-AppVersion {
 $script:TransientGradleFailure = 'Received status code 429|Too Many Requests|Read timed out|Connect timed out|Connection reset|Connect to \S+ \[.*\] failed: Connection refused|could not resolve plugin artifact'
 $script:GradleRetryDelaySeconds = 30
 
+function Test-IsTransientGradleFailure {
+    # Whether the output in $LogFile says that a download failed. A failed test prints its message, which may hold the same
+    # words ("Read timed out"), and so may the RETRY: line of a test (NetworkRetry): neither is a reason to repeat the run.
+    param([string]$LogFile)
+    if (Select-String -LiteralPath $LogFile -Pattern 'There were failing tests' -SimpleMatch -Quiet) {
+        return $false
+    }
+
+    $lines = Select-String -LiteralPath $LogFile -Pattern $script:TransientGradleFailure | Where-Object { $_.Line -notlike 'RETRY:*' }
+    return ($null -ne $lines)
+}
+
 function ConvertTo-PlainLine {
     # A line of program output as text: stderr lines arrive as error records whose message is the line.
     param($Line)
@@ -78,7 +90,7 @@ function Invoke-Gradle {
             return $true
         }
 
-        if (-not (Select-String -Path $log -Pattern $script:TransientGradleFailure -Quiet)) {
+        if (-not (Test-IsTransientGradleFailure $log)) {
             return $false
         }
 

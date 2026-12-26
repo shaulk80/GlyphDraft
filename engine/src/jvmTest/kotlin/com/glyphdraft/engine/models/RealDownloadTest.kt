@@ -1,6 +1,9 @@
 package com.glyphdraft.engine.models
 
+import com.glyphdraft.core.DownloadProblem
 import com.glyphdraft.core.Outcome
+import com.glyphdraft.core.detail
+import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URI
 import java.nio.file.Files
@@ -11,7 +14,8 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * Downloads two small real packs from the real servers, to catch a manifest URL that no longer works. It uses the
- * network, so it runs only when the environment variable [ENABLE_VARIABLE] is set (CI does not set it):
+ * network, so it runs only when the environment variable [ENABLE_VARIABLE] is set (`scripts/build.ps1` sets it for the desktop
+ * targets, so CI runs it):
  * `$env:GLYPHDRAFT_NETWORK_TESTS = "1"; .\gradlew :engine:jvmTest --tests "*RealDownloadTest*"`.
  */
 class RealDownloadTest {
@@ -27,15 +31,17 @@ class RealDownloadTest {
             val installer = HttpModelInstaller(catalog)
 
             // Hebrew comes from GitHub, Russian from Hugging Face (which redirects to its CDN).
-            for (id in listOf(ModelManifest.HEBREW, ModelManifest.ESLAV)) {
-                val pack = ModelManifest.packs.first { it.pack.id == id }.pack
+            val ids = listOf(ModelManifest.HEBREW, ModelManifest.ESLAV)
+            val outcomes =
+                NetworkRetry.outcomesOf(ids) { id ->
+                    val pack = ModelManifest.packs.first { it.pack.id == id }.pack
+                    runBlocking { installer.install(pack) {} }
+                }
 
-                val outcome = runBlocking { installer.install(pack) {} }
-
+            for ((id, outcome) in outcomes) {
                 assertIs<Outcome.Success<*>>(outcome, "$id: $outcome")
             }
-
-            assertEquals(setOf(ModelManifest.HEBREW, ModelManifest.ESLAV), catalog.installedPackIds.value)
+            assertEquals(ids.toSet(), catalog.installedPackIds.value)
         } finally {
             folder.toFile().deleteRecursively()
         }
@@ -51,28 +57,28 @@ class RealDownloadTest {
             return
         }
 
-        val wrong = mutableListOf<String>()
-        for (file in (TranslationManifest.packs + SpeechManifest.packs).flatMap { it.files }) {
-            val size = sizeOnServer(file.url)
-            if (size != file.sizeBytes) {
-                wrong.add("${file.url}: server says $size, manifest ${file.sizeBytes}")
-            }
-        }
+        val files = (TranslationManifest.packs + SpeechManifest.packs).flatMap { it.files }
+        val wrong =
+            NetworkRetry.outcomesOf(files, ask = ::sizeOnServer)
+                .filter { (file, size) -> size != Outcome.Success(file.sizeBytes) }
+                .map { (file, size) -> "${file.url}: server says $size, manifest ${file.sizeBytes}" }
 
         assertEquals(emptyList(), wrong)
     }
 
-    private fun sizeOnServer(url: String): Long {
-        val connection = URI(url).toURL().openConnection() as HttpURLConnection
+    private fun sizeOnServer(file: ModelFile): Outcome<Long> {
+        val connection = URI(file.url).toURL().openConnection() as HttpURLConnection
         try {
             connection.requestMethod = "HEAD"
             connection.connectTimeout = 15_000
             connection.readTimeout = 30_000
             if (connection.responseCode != HttpURLConnection.HTTP_OK) {
-                return -connection.responseCode.toLong()
+                return Outcome.Failure(DownloadProblem.Refused(file.path, connection.responseCode))
             }
 
-            return connection.contentLengthLong
+            return Outcome.Success(connection.contentLengthLong)
+        } catch (e: IOException) {
+            return Outcome.Failure(DownloadProblem.Failed(file.path, e.detail), e)
         } finally {
             connection.disconnect()
         }
