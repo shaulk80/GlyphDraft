@@ -26,7 +26,8 @@ import kotlinx.coroutines.withContext
  * where a consent is missing it pauses, and a file whose translation lacks a model stays [FileState.Untranslated].
  *
  * The list can be changed only while nothing runs. Call it from one thread (the UI thread); [scope] decides where the work
- * runs. It does not know of the studio: whoever holds both must not let their engines run side by side.
+ * runs. It does not know of the studio: whoever holds both must not let their engines run side by side. For that a run
+ * waits for [engineFree] before its first file, and [onEnd] is called when it has let go of the engines.
  */
 internal class BatchFlow(
     private val scope: CoroutineScope,
@@ -35,6 +36,8 @@ internal class BatchFlow(
     choices: () -> StepChoices,
     private val target: () -> Language?,
     private val place: () -> ResultPlace,
+    private val engineFree: suspend () -> Unit = {},
+    private val onEnd: () -> Unit = {},
 ) {
     private val mutableState = MutableStateFlow(BatchState())
     private val work = FileWork(steps, choices)
@@ -117,6 +120,7 @@ internal class BatchFlow(
     }
 
     private suspend fun workThrough(ids: List<String>, targetOf: (id: String) -> Language?): RunEnd {
+        engineFree()
         var unclearInRow = 0
         for (id in ids) {
             currentCoroutineContext().ensureActive()
@@ -189,6 +193,7 @@ internal class BatchFlow(
             val shown = end.takeUnless { it == RunEnd.Finished && entries.any { entry -> entry.state == FileState.Waiting } }
             BatchState(entries, end = shown)
         }
+        onEnd()
     }
 
     private fun entry(id: String): BatchEntry = state.value.entries.first { it.id == id }

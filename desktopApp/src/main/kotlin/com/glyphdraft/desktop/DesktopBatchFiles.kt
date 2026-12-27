@@ -24,6 +24,7 @@ class DesktopBatchFiles(
     private val sources: DesktopSources,
     private val log: FileLog,
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
+    private val folders: FolderOpener = FolderOpener(log),
 ) : BatchFilePicker {
     override suspend fun chooseFiles(): Outcome<ChosenFiles?> =
         withContext(dispatcher) {
@@ -34,6 +35,8 @@ class DesktopBatchFiles(
         withContext(dispatcher) {
             chooser.chooseFolder(getString(Res.string.dialog_choose_result_folder), current?.let(Path::of)).map { it?.toString() }
         }
+
+    override suspend fun openFolder(folder: String): Outcome<Unit> = withContext(dispatcher) { folders.open(Path.of(folder)) }
 
     /** Tells the images and audio files among [paths] from what the batch does not take, such as folders. */
     suspend fun from(paths: List<Path>): ChosenFiles = withContext(dispatcher) { sort(paths) }
@@ -59,8 +62,16 @@ class DesktopBatchFiles(
             return null
         }
 
-        return BatchFile(idOf(path), nameOf(path), kind) { sources.open(path, kind) }
+        return BatchFile(idOf(path), nameOf(path), kind, sizeOf(path)) { sources.open(path, kind) }
     }
+
+    private fun sizeOf(path: Path): Long? =
+        try {
+            Files.size(path)
+        } catch (e: IOException) {
+            log.error("Cannot see the size of $path", e)
+            null
+        }
 
     /** The path as the disk writes it, so that a file that is chosen twice is one file, whatever the capitals. */
     private fun idOf(path: Path): String =

@@ -19,8 +19,11 @@ import com.glyphdraft.ui.resources.notice_choose_file_again
 import com.glyphdraft.ui.resources.notice_cleared
 import com.glyphdraft.ui.resources.notice_copied
 import com.glyphdraft.ui.resources.notice_edits_undone
+import com.glyphdraft.ui.resources.notice_files_left_out
+import com.glyphdraft.ui.resources.notice_files_listed
 import com.glyphdraft.ui.resources.notice_key_enter_again
 import com.glyphdraft.ui.resources.notice_key_needed
+import com.glyphdraft.ui.resources.notice_key_needed_for_batch
 import com.glyphdraft.ui.resources.notice_key_removed
 import com.glyphdraft.ui.resources.notice_key_saved
 import com.glyphdraft.ui.resources.notice_model_removed
@@ -40,6 +43,7 @@ import com.glyphdraft.ui.resources.problem_file_chosen_unreadable
 import com.glyphdraft.ui.resources.problem_file_dialog
 import com.glyphdraft.ui.resources.problem_file_drop
 import com.glyphdraft.ui.resources.problem_file_drop_one
+import com.glyphdraft.ui.resources.problem_file_folder_not_opened
 import com.glyphdraft.ui.resources.problem_file_folder_not_writable
 import com.glyphdraft.ui.resources.problem_file_missing
 import com.glyphdraft.ui.resources.problem_file_no_app_to_open
@@ -62,6 +66,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val BYTES_PER_MB = 1024L * 1024L
+
+/** So many names of files a message has at most; the rest would fill the screen. */
+internal const val NAMES_SHOWN = 5
 
 /** The text [resource] with the [values] that belong in it; a value may be a text of its own. */
 internal class Wording(val resource: StringResource, vararg val values: Any)
@@ -94,6 +101,7 @@ internal fun wordingOf(message: Message): Wording =
         Message.KeySaved -> Wording(Res.string.notice_key_saved)
         Message.KeyRemoved -> Wording(Res.string.notice_key_removed)
         is Message.KeyNeeded -> Wording(Res.string.notice_key_needed, message.service)
+        is Message.KeyNeededForBatch -> Wording(Res.string.notice_key_needed_for_batch, message.service)
         is Message.KeyToEnterAgain -> Wording(Res.string.notice_key_enter_again, message.service)
         is Message.PackRemoved -> Wording(Res.string.notice_model_removed, wordingOf(message.pack.name))
         Message.TargetNeeded -> Wording(Res.string.notice_target_needed)
@@ -102,6 +110,8 @@ internal fun wordingOf(message: Message): Wording =
         is Message.NoSpeechIn -> Wording(Res.string.notice_no_speech, message.fileName)
         Message.EditsUndone -> Wording(Res.string.notice_edits_undone)
         Message.Cleared -> Wording(Res.string.notice_cleared)
+        is Message.FilesLeftOut -> Wording(Res.string.notice_files_left_out, message.names.joinToString(limit = NAMES_SHOWN))
+        Message.FilesListedAlready -> Wording(Res.string.notice_files_listed)
         is Message.FileToChooseAgain -> Wording(Res.string.notice_choose_file_again, message.fileName)
     }
 
@@ -142,6 +152,7 @@ private fun wordingOf(problem: FileProblem): Wording =
 
         FileProblem.NotWritable -> Wording(Res.string.problem_file_not_writable)
         is FileProblem.FolderNotWritable -> Wording(Res.string.problem_file_folder_not_writable, problem.folder)
+        is FileProblem.FolderNotOpened -> Wording(Res.string.problem_file_folder_not_opened, problem.folder, problem.detail)
         is FileProblem.UnknownKind ->
             Wording(Res.string.problem_file_unknown_kind, problem.name, problem.images.joinToString(), problem.audio.joinToString())
 

@@ -412,6 +412,8 @@
     <string name="notice_edits_undone">Your changes are undone.</string>
     <string name="notice_cleared">Text and translation are cleared.</string>
     <string name="notice_no_speech">No speech was heard in %1$s.</string>
+    <string name="notice_files_left_out">Left out, because they are neither images nor audio files: %1$s</string>
+    <string name="notice_files_listed">These files are in the list already.</string>
     <!-- "Translate into" is translate_into. -->
     <string name="notice_target_needed">Choose a language under "Translate into", then translate again.</string>
     <string name="notice_already_in">The text is already in %1$s.</string>
@@ -420,6 +422,7 @@
     <string name="notice_key_saved">API key saved.</string>
     <string name="notice_key_removed">API key removed.</string>
     <string name="notice_key_needed">Reading online needs your own key for %1$s. Enter it below, then go back and read again.</string>
+    <string name="notice_key_needed_for_batch">This run needs your own key for %1$s. Enter it below, then go back and start again.</string>
     <string name="notice_key_enter_again">The stored key of %1$s cannot be read. Enter it again, then go back and read again.</string>
     <string name="notice_choose_file_again">The system closed the app in the background. Choose %1$s again to work on with it.</string>
 
@@ -447,6 +450,7 @@
     <string name="problem_file_chosen_not_saved">Cannot save the file: %1$s</string>
     <string name="problem_file_not_writable">Cannot open the file for writing.</string>
     <string name="problem_file_folder_not_writable">Cannot save into the folder %1$s. It is missing, or this app is not allowed to write to it.</string>
+    <string name="problem_file_folder_not_opened">Cannot open the folder %1$s: %2$s</string>
     <!-- %2$s and %3$s are lists such as "png, jpg". -->
     <string name="problem_file_unknown_kind">Cannot open %1$s. GlyphDraft takes images (%2$s) and audio (%3$s).</string>
     <string name="problem_file_drop_one">Drop one file at a time.</string>

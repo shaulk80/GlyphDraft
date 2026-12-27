@@ -61,12 +61,12 @@ private val broken = Problem.Other("broken")
 private val noCredit = OnlineProblem.NoCredit("Alpha")
 private val rejected = OnlineProblem.Rejected("Alpha", 400, "limit reached")
 
-private fun english(text: String) = RecognitionResult(text, Language.English, detected = true)
+internal fun english(text: String) = RecognitionResult(text, Language.English, detected = true)
 
-private fun textOf(name: String) = "text of $name"
+internal fun textOf(name: String) = "text of $name"
 
 /** Reads each image as its [answers] say, by name; one without an answer has the text "text of (name)". */
-private class NamedEngine : OcrEngine {
+internal class NamedEngine : OcrEngine {
     val answers = HashMap<String, Outcome<RecognitionResult>>()
     val read = ArrayList<String>()
 
@@ -80,7 +80,7 @@ private class NamedEngine : OcrEngine {
     }
 }
 
-private class NamedTranslator : Translator {
+internal class NamedTranslator : Translator {
     val problems = HashMap<String, Problem>()
     val translated = ArrayList<String>()
 
@@ -91,7 +91,7 @@ private class NamedTranslator : Translator {
 }
 
 /** Keeps the texts by file name, as the folder would. */
-private class FakeResults : BatchResults {
+internal class FakeResults : BatchResults {
     val files = LinkedHashMap<String, String>()
     val lists = ArrayList<String>()
     val places = ArrayList<ResultPlace>()

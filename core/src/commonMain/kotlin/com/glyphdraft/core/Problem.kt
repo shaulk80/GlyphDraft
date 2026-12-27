@@ -45,6 +45,9 @@ sealed interface FileProblem : Problem {
     /** The [folder] that the texts go to is gone, or the system does not let the app write to it. */
     data class FolderNotWritable(val folder: String) : FileProblem
 
+    /** The file manager could not show the [folder]. */
+    data class FolderNotOpened(val folder: String, val detail: String) : FileProblem
+
     /** Not a kind of file that the app takes: [images] and [audio] are the name extensions that it does. */
     data class UnknownKind(val name: String, val images: List<String>, val audio: List<String>) : FileProblem
 

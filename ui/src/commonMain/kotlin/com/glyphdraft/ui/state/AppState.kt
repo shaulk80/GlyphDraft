@@ -18,7 +18,8 @@ import com.glyphdraft.core.speechPack
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
 
-enum class Screen { Home, Settings, Camera }
+/** [Batch] is on a computer only, and only when the app was given what the batch needs. */
+enum class Screen { Home, Settings, Camera, Batch }
 
 /**
  * What the app is busy with. Only one thing at a time: a second request while busy is ignored. [Cancelling] is the short
@@ -99,6 +100,8 @@ data class AppState(
     /** Set while the user is asked whether the text of the chosen file may take the place of their own words. */
     val replacePrompt: TextTaking? = null,
     val activity: Activity = Activity.Idle,
+    /** True while the batch works through its files: the studio then only shows, and starts no step. */
+    val batchRuns: Boolean = false,
     val notice: Notice? = null,
     val settings: Settings = Settings(),
     /** Every model pack the app knows, installed or not, in the order the UI shows them. */
@@ -124,6 +127,8 @@ data class AppState(
     val onlineRecognizers: List<OnlineRecognizer> = emptyList(),
 ) {
     val screen: Screen get() = backStack.last()
+
+    val showsBatch: Boolean get() = screen == Screen.Batch
 
     val settingsPage: SettingsPage get() = settingsPages.last()
 
@@ -249,7 +254,10 @@ data class AppState(
             InputKind.Audio -> !hearsOnline && packs.speech().none { isInstalled(it) && language in it.languages }
         }
 
-    val busy: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
+    val busy: Boolean get() = acts || batchRuns
+
+    /** True while something runs that the user started outside the batch. */
+    internal val acts: Boolean get() = activity != Activity.Idle && activity != Activity.Cancelling
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean
@@ -274,9 +282,10 @@ data class AppState(
     /** True while a step runs that "Cancel" stops; a download has its own "Cancel" in its dialog. */
     val canCancel: Boolean get() = activity == Activity.Recognizing || activity == Activity.Translating
 
-    val canSaveText: Boolean get() = session.working.isNotEmpty() && !busy
+    /** A result of the batch can be saved also while the batch runs. */
+    val canSaveText: Boolean get() = session.working.isNotEmpty() && !acts
 
-    val canSaveTranslation: Boolean get() = session.translated != null && !busy
+    val canSaveTranslation: Boolean get() = session.translated != null && !acts
 
     val canClear: Boolean get() = (session.text != null || session.translated != null) && canEdit
 
