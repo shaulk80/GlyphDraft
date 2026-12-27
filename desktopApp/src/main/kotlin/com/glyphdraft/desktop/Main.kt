@@ -28,6 +28,7 @@ import com.glyphdraft.engine.playback.JvmAudioPlayer
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
+import com.glyphdraft.ui.batch.BatchHost
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.SpeechInput
@@ -113,6 +114,7 @@ fun main() {
                         onlineTranslation = onlineTranslation(online),
                         languageDetector = engine.languageDetector,
                         layout = AppLayout.Pc,
+                        batchHost = BatchHost(batchFiles, DesktopBatchResults(log)),
                     )
                 }
             App(
