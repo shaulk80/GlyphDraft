@@ -24,4 +24,5 @@ Date: 2026-12-27. Status: proposed (M13 task 6; accepted by merging its pull req
 
 - 2026-12-27, a temporary test with the whole screen in a window outside the desktop, real models and real files, German as the target: three images (German, English, Russian), a speech clip, a picture without text, a damaged MP3 and a file of another kind. Separate and joined results, a name that was taken, "Do all again", a result opened in the studio.
 - The screen as pictures in English, Russian (dark, 940 x 600) and Hebrew.
+- The owner read the Russian and Hebrew wording 2026-12-27: no findings.
 - Not tried: "Open the folder" with the real file manager, a drag from it, Linux, an online service with a real key. They are for task 7.
