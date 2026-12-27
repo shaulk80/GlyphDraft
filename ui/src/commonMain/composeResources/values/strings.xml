@@ -213,6 +213,156 @@
     <string name="batch_gap_not_recognized">[%1$s: not recognized]</string>
     <string name="batch_gap_not_translated">[%1$s: not translated]</string>
 
+    <!-- The batch screen of a computer: many files in one run. Its place in the rest of the app. -->
+    <string name="batch_title">Batch processing</string>
+    <string name="batch_menu_item">Batch processing…</string>
+    <string name="batch_link">Batch processing: many files at once</string>
+    <string name="batch_back_to_files">Back to the files</string>
+    <string name="batch_back_to_main">Back to the main screen</string>
+    <!-- The run. -->
+    <plurals name="batch_start">
+        <item quantity="one">Start (%1$d file)</item>
+        <item quantity="other">Start (%1$d files)</item>
+    </plurals>
+    <string name="batch_start_none">Start</string>
+    <plurals name="batch_continue">
+        <item quantity="one">Continue (%1$d file)</item>
+        <item quantity="other">Continue (%1$d files)</item>
+    </plurals>
+    <plurals name="batch_retry_all">
+        <item quantity="one">Try again (%1$d file)</item>
+        <item quantity="other">Try again (%1$d files)</item>
+    </plurals>
+    <string name="batch_retry">Try again</string>
+    <string name="batch_retry_file">Try %1$s again</string>
+    <string name="batch_progress">File %1$d of %2$d: %3$s</string>
+    <string name="batch_stopping">Stopping…</string>
+    <string name="batch_all_again">Do all again</string>
+    <string name="batch_menu_start">Start or continue</string>
+    <string name="batch_menu_retry">Try the failed files again</string>
+    <!-- The options for all files. "Open" is batch_open and "Do all again" is batch_all_again. -->
+    <string name="batch_options_title">For all files</string>
+    <string name="batch_languages_title">Languages</string>
+    <string name="batch_ways_title">Done with</string>
+    <string name="batch_results_title">Results</string>
+    <string name="batch_language">Language of the text or speech</string>
+    <string name="batch_read_with">Read images with</string>
+    <string name="batch_write_down_with">Write audio down with</string>
+    <string name="batch_correction_note">The corrected text is saved; "Open" also shows it as written.</string>
+    <string name="batch_folder">Folder</string>
+    <string name="batch_no_folder">No folder chosen yet</string>
+    <string name="batch_choose_folder">Choose…</string>
+    <string name="batch_separate">A text file for each file</string>
+    <string name="batch_joined">One joined file</string>
+    <string name="batch_joined_note">In the order of the list.</string>
+    <string name="batch_joined_name">Name of the joined file</string>
+    <string name="batch_fixed_note">Fixed while this joined file is being made. "Do all again" starts a new one.</string>
+    <!-- How many files go through a step. They stand in batch_goes_to and in the sentences before a run. -->
+    <plurals name="batch_images">
+        <item quantity="one">%1$d image</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
+    <plurals name="batch_audio">
+        <item quantity="one">%1$d audio file</item>
+        <item quantity="other">%1$d audio files</item>
+    </plurals>
+    <plurals name="batch_texts">
+        <item quantity="one">the text of %1$d file</item>
+        <item quantity="other">the texts of %1$d files</item>
+    </plurals>
+    <!-- What goes to the service %2$s; it stands in leaves_device_note. -->
+    <string name="batch_goes_to">%1$s to %2$s</string>
+    <!-- The list of files. The names of the buttons that show only a sign or a short word are for a screen reader. -->
+    <string name="batch_files_title">Files</string>
+    <string name="batch_selected">%1$d selected</string>
+    <string name="batch_add">Add files…</string>
+    <string name="batch_sort">Sort by name</string>
+    <string name="batch_empty_list">Empty the list</string>
+    <string name="batch_menu_empty_list">Empty the list…</string>
+    <string name="batch_up">Up</string>
+    <string name="batch_down">Down</string>
+    <string name="batch_remove">Remove</string>
+    <string name="batch_select_all">Select all files</string>
+    <string name="batch_select_file">Select %1$s</string>
+    <string name="batch_move_up">Move the selected files up</string>
+    <string name="batch_move_down">Move the selected files down</string>
+    <string name="batch_move_filtered">Show all files to move them</string>
+    <string name="batch_take_off">Take the selected files off the list</string>
+    <string name="batch_move_up_file">Move %1$s up</string>
+    <string name="batch_move_down_file">Move %1$s down</string>
+    <string name="batch_take_off_file">Take %1$s off the list</string>
+    <string name="batch_open">Open</string>
+    <string name="batch_open_file">Open %1$s on the main screen</string>
+    <string name="batch_empty_hint">Drop images and audio files here, or add them.</string>
+    <string name="batch_empty_note">They are worked on one after another. Each text is saved at once in a folder that you choose.</string>
+    <!-- What became of a file, as a tag and as a filter of the list with a number after it. -->
+    <string name="batch_all">All</string>
+    <string name="batch_state_waiting">Waiting</string>
+    <string name="batch_state_running">Running</string>
+    <string name="batch_state_done">Done</string>
+    <string name="batch_state_doubtful">Doubtful</string>
+    <string name="batch_state_untranslated">Not translated</string>
+    <string name="batch_state_failed">Failed</string>
+    <string name="batch_note_doubtful">The text looks wrong; it is saved.</string>
+    <string name="batch_note_doubtful_untranslated">The text looks wrong; it is saved, but not translated.</string>
+    <string name="batch_note_already_in">Already in %1$s, not translated.</string>
+    <!-- What the last run left to say. %1$s of batch_paused is a sentence: a problem, or batch_paused_consent. -->
+    <string name="batch_paused">Paused. %1$s</string>
+    <string name="batch_paused_consent">You have not agreed to send data to %1$s. When you continue, you are asked again.</string>
+    <string name="batch_finished">Finished.</string>
+    <string name="batch_cancelled">Cancelled.</string>
+    <string name="batch_saved">Texts saved in %2$s: %1$d.</string>
+    <string name="batch_saved_joined">Texts in %2$s: %1$d.</string>
+    <string name="batch_left">Still to do: %1$d.</string>
+    <string name="batch_open_folder">Open the folder</string>
+    <string name="batch_menu_open_folder">Open the result folder</string>
+    <string name="batch_menu_folder">Choose the result folder…</string>
+    <plurals name="batch_models_missing">
+        <item quantity="one">%1$d file is not translated: a language model is missing.</item>
+        <item quantity="other">%1$d files are not translated: a language model is missing.</item>
+    </plurals>
+    <string name="batch_download">Download…</string>
+    <!-- The questions about the list. -->
+    <plurals name="batch_remove_title">
+        <item quantity="one">Take %1$d file off the list?</item>
+        <item quantity="other">Take %1$d files off the list?</item>
+    </plurals>
+    <plurals name="batch_empty_title">
+        <item quantity="one">Empty the list of %1$d file?</item>
+        <item quantity="other">Empty the list of %1$d files?</item>
+    </plurals>
+    <string name="batch_remove_note">The files themselves and the texts that are saved already stay where they are.</string>
+    <plurals name="batch_unfinished">
+        <item quantity="one">%1$d file in the list is not done yet.</item>
+        <item quantity="other">%1$d files in the list are not done yet.</item>
+    </plurals>
+    <!-- The question before a run that sends or downloads something: a line for each step. %1$s is batch_images or batch_audio, or a language; %2$s is a service. -->
+    <plurals name="batch_start_title">
+        <item quantity="one">Start with %1$d file?</item>
+        <item quantity="other">Start with %1$d files?</item>
+    </plurals>
+    <string name="batch_plan_read_here">%1$s: read on this device.</string>
+    <string name="batch_plan_read_online">%1$s: sent to %2$s and read there.</string>
+    <string name="batch_plan_heard_here">%1$s: written down on this device.</string>
+    <string name="batch_plan_heard_online">%1$s: sent to %2$s and written down there.</string>
+    <string name="batch_plan_translated_here">Translation into %1$s: on this device.</string>
+    <string name="batch_plan_translated_online">Translation into %1$s: the texts are sent to %2$s.</string>
+    <!-- In the next one and in batch_rest_download %1$s are the names of models and %2$s is their size. -->
+    <string name="batch_plan_download">Downloaded first, once: %1$s (%2$s).</string>
+    <string name="batch_plan_bill">%1$s: this is billed to your own API key.</string>
+    <string name="batch_plan_folder">The results go to %1$s.</string>
+    <string name="batch_download_and_start">Download and start</string>
+    <!-- The question after a run, about files that lack a model for the translation. %1$s are their names. -->
+    <plurals name="batch_rest_title">
+        <item quantity="one">Translate %1$d more file?</item>
+        <item quantity="other">Translate %1$d more files?</item>
+    </plurals>
+    <string name="batch_rest_note">%1$s: the text is saved, but a model for its language is missing.</string>
+    <string name="batch_rest_download">Downloaded once: %1$s (%2$s).</string>
+    <string name="batch_rest_confirm">Download and translate</string>
+    <string name="batch_not_now">Not now</string>
+    <string name="batch_replace_note">Opening %1$s puts its text in place of yours. Your changes are lost.</string>
+
     <!-- Settings. -->
     <string name="app_language_title">App language</string>
     <string name="settings_title">Settings</string>

@@ -34,6 +34,10 @@ internal object AppIcons {
             circle(12f, 12f, 6.4f) + circle(12f, 12f, 2.2f) +
                 "M12 5.6V2.8M12 18.4v2.8M5.6 12H2.8M18.4 12h2.8M7.5 7.5L5.5 5.5M16.5 7.5l2 -2M7.5 16.5l-2 2M16.5 16.5l2 2",
         )
+    val Files =
+        icon("files", "M8 7.5V4.5a1 1 0 0 1 1 -1h7l4 4v9a1 1 0 0 1 -1 1h-3M4 8.5a1 1 0 0 1 1 -1h7l4 4v8a1 1 0 0 1 -1 1H5a1 1 0 0 1 -1 -1z")
+    val Folder = icon("folder", "M3.5 18.5v-13h6l2 2.5h9v10.5z")
+    val Again = icon("again", "M4.5 12a7.5 7.5 0 1 0 7.5 -7.5c-2.5 0 -4.5 1 -6 3M5.5 3.5v4h4")
     val Play = icon("play", "M8 5l11 7l-11 7z")
     val Pause = icon("pause", "M8.5 5v14M15.5 5v14")
     val Turn = icon("turn", "M19.5 12a7.5 7.5 0 1 1 -2.5 -5.6M19.5 3.5v4h-4")

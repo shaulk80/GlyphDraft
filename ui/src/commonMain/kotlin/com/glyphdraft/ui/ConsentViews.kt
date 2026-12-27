@@ -59,17 +59,17 @@ internal fun consentLine(agreed: Boolean): StringResource =
 /** Asks before the first data goes to a service. Shows nothing without a question. */
 @Composable
 internal fun ConsentDialog(state: AppState, controller: AppController) {
-    val request = state.consentPrompt
-    if (request == null) {
-        return
-    }
+    state.consentPrompt?.let { ConsentDialog(it, state, onAgree = controller::confirmConsent, onRefuse = controller::dismissConsent) }
+}
 
+@Composable
+internal fun ConsentDialog(request: ConsentRequest, state: AppState, onAgree: () -> Unit, onRefuse: () -> Unit) {
     AlertDialog(
-        onDismissRequest = controller::dismissConsent,
+        onDismissRequest = onRefuse,
         title = { Text(stringResource(Res.string.consent_title, request.service.name)) },
         text = { ConsentQuestion(request, state) },
-        confirmButton = { TextButton(onClick = controller::confirmConsent) { Text(stringResource(Res.string.consent_send)) } },
-        dismissButton = { TextButton(onClick = controller::dismissConsent) { Text(stringResource(Res.string.cancel)) } },
+        confirmButton = { TextButton(onClick = onAgree) { Text(stringResource(Res.string.consent_send)) } },
+        dismissButton = { TextButton(onClick = onRefuse) { Text(stringResource(Res.string.cancel)) } },
     )
 }
 

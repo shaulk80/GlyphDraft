@@ -66,15 +66,25 @@ internal fun PaneHead(title: String, tags: @Composable () -> Unit, actions: @Com
     }
 }
 
-/** A short fact about a text. A [warns] one stands out. */
+/** How much a [Tag] stands out. */
+internal enum class TagTone { Plain, Good, Warning, Error }
+
+/** A short fact about a text or a file. */
 @Composable
-internal fun Tag(text: String, warns: Boolean = false) {
+internal fun Tag(text: String, tone: TagTone = TagTone.Plain) {
     val colors = MaterialTheme.colorScheme
+    val (ground, ink) =
+        when (tone) {
+            TagTone.Plain -> Color.Transparent to colors.onSurfaceVariant
+            TagTone.Good -> colors.secondaryContainer to colors.onSecondaryContainer
+            TagTone.Warning -> colors.tertiary to colors.onTertiary
+            TagTone.Error -> colors.error to colors.onError
+        }
     Surface(
         shape = TagShape,
-        color = if (warns) colors.tertiary else Color.Transparent,
-        contentColor = if (warns) colors.onTertiary else colors.onSurfaceVariant,
-        border = if (warns) null else BorderStroke(1.dp, colors.outlineVariant),
+        color = ground,
+        contentColor = ink,
+        border = if (tone == TagTone.Plain) BorderStroke(1.dp, colors.outlineVariant) else null,
     ) {
         Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp))
     }

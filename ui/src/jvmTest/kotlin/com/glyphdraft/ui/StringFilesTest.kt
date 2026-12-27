@@ -28,6 +28,8 @@ private val quotations =
         "notice_target_needed" to "translate_into",
         "consent_once_note" to "settings_api_keys",
         "consent_given_where" to "settings_api_keys",
+        "batch_correction_note" to "batch_open",
+        "batch_fixed_note" to "batch_all_again",
     )
 
 private val placeholder = Regex("""%\d+\$[ds]""")

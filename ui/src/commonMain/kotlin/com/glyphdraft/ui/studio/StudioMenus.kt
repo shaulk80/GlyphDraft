@@ -8,6 +8,7 @@ import androidx.compose.ui.platform.Clipboard
 import androidx.compose.ui.platform.LocalClipboard
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.ui.FieldState
+import com.glyphdraft.ui.batch.BatchKeys
 import com.glyphdraft.ui.PreviewState
 import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.ZOOM_STEP
@@ -16,6 +17,7 @@ import com.glyphdraft.ui.plainTextClipEntry
 import com.glyphdraft.ui.rememberCopier
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.about_app
+import com.glyphdraft.ui.resources.batch_menu_item
 import com.glyphdraft.ui.resources.cancel
 import com.glyphdraft.ui.resources.clear_all
 import com.glyphdraft.ui.resources.copy
@@ -72,7 +74,7 @@ private val CopyTranslationKeys = Shortcut(Key.C, "C", ctrl = true, shift = true
 internal val RecognizeKeys = Shortcut(Key.F5, "F5")
 internal val TranslateKeys = Shortcut(Key.F6, "F6")
 internal val RecognizeAndTranslateKeys = Shortcut(Key.Enter, "Enter", ctrl = true, otherKeys = setOf(Key.NumPadEnter))
-private val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirst)
+internal val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirst)
 
 /** The plus is typed with Shift on many keyboards; without it the same key counts too, as in a browser. */
 private val ZoomInKeys = Shortcut(Key.Equals, "+", ctrl = true, shift = null, otherKeys = setOf(Key.Plus, Key.NumPadAdd))
@@ -106,6 +108,7 @@ private fun fileMenu(state: AppState, controller: AppController, onStudio: Boole
                 MenuItem(Res.string.open_image, mayOpen, OpenImageKeys) { controller.openFile(InputKind.Image) },
                 MenuItem(Res.string.open_audio, mayOpen, OpenAudioKeys) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
             ),
+            listOfNotNull(controller.batch?.let { MenuItem(Res.string.batch_menu_item, onStudio, BatchKeys, onClick = it::open) }),
             listOf(
                 MenuItem(Res.string.save_text_as, onStudio && state.canSaveText, SaveTextKeys, onClick = controller::saveText),
                 MenuItem(
@@ -115,11 +118,16 @@ private fun fileMenu(state: AppState, controller: AppController, onStudio: Boole
                     onClick = controller::saveTranslation,
                 ),
             ),
-            listOf(MenuItem(Res.string.settings_title, !state.busy, SettingsKeys) { controller.openSettings() }),
-            listOf(MenuItem(Res.string.exit, enabled = true, shortcut = ExitKeys, onClick = onExit)),
-        ),
+            listOf(settingsItem(!state.busy, controller)),
+            listOf(exitItem(onExit)),
+        ).filter { it.isNotEmpty() },
     )
 }
+
+internal fun settingsItem(enabled: Boolean, controller: AppController): MenuItem =
+    MenuItem(Res.string.settings_title, enabled, SettingsKeys) { controller.openSettings() }
+
+internal fun exitItem(onExit: () -> Unit): MenuItem = MenuItem(Res.string.exit, enabled = true, shortcut = ExitKeys, onClick = onExit)
 
 private fun editMenu(
     state: AppState,
@@ -201,7 +209,7 @@ private fun imageItems(state: AppState, controller: AppController, preview: Prev
     )
 }
 
-private fun aboutMenu(state: AppState, controller: AppController, view: StudioView): Menu =
+internal fun aboutMenu(state: AppState, controller: AppController, view: StudioView): Menu =
     Menu(
         Res.string.menu_about,
         listOf(

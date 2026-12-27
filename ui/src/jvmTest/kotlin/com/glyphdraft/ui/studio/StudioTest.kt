@@ -50,6 +50,7 @@ import com.glyphdraft.ui.NO_TRANSLATION_LABEL
 import com.glyphdraft.ui.OPEN_IMAGE_LABEL
 import com.glyphdraft.ui.PreviewDecoder
 import com.glyphdraft.ui.RECOGNIZE_LABEL
+import com.glyphdraft.ui.batch.BatchHost
 import com.glyphdraft.ui.click
 import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry
@@ -133,6 +134,8 @@ internal abstract class StudioTest {
     protected val clipboard = MemoryClipboard()
     private val packs = StubModelCatalog.defaultPacks() + englishToGerman
     private val catalog = StubModelCatalog(packs, packs.map { it.id }.toSet())
+    /** What the app is given for the batch; null for an app without one. */
+    protected open val batchHost: BatchHost? = null
     protected var exits = 0
         private set
 
@@ -150,6 +153,7 @@ internal abstract class StudioTest {
             SpeechInput(PicksTalk(), HearsForever()),
             languageDetector = StubLanguageDetector(),
             layout = AppLayout.Pc,
+            batchHost = batchHost,
         )
 
     protected fun ComposeUiTest.showStudio(

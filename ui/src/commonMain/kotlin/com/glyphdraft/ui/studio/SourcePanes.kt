@@ -42,10 +42,12 @@ import com.glyphdraft.ui.ScrollingColumn
 import com.glyphdraft.ui.SoundState
 import com.glyphdraft.ui.SpeechLanguageNote
 import com.glyphdraft.ui.TargetDropdown
+import com.glyphdraft.ui.TextAction
 import com.glyphdraft.ui.describe
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.all_stays_note
 import com.glyphdraft.ui.resources.audio_goes_to
+import com.glyphdraft.ui.resources.batch_link
 import com.glyphdraft.ui.resources.correction_online_only
 import com.glyphdraft.ui.resources.correction_title
 import com.glyphdraft.ui.resources.drop_hint
@@ -96,13 +98,15 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
             OutlinedAction(stringResource(label), { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
         }
         val hint = stringResource(if (state.takesAudio) Res.string.open_audio_hint else Res.string.open_image_hint)
-        ChosenFile(state, view.preview, view.sound, hint, Modifier.weight(1f), view.fileIsOver)
+        ChosenFile(state, view.preview, view.sound, hint, Modifier.weight(1f), view.fileIsOver) {
+            controller.batch?.let { TextAction(stringResource(Res.string.batch_link), it::open, enabled = !state.busy) }
+        }
         FileLine(state, controller, view.preview)
     }
 }
 
 /**
- * What was opened; [emptyHint] stands in its place before that. While a file that can be dropped [fileIsOver] the window,
+ * What was opened; [emptyHint] stands in its place before that, with the [otherWay] to work on files. While a file that can be dropped [fileIsOver] the window,
  * the pane says so. The mouse wheel and the keys work in it on a computer only.
  */
 @Composable
@@ -113,6 +117,7 @@ internal fun ChosenFile(
     emptyHint: String,
     modifier: Modifier,
     fileIsOver: Boolean = false,
+    otherWay: @Composable () -> Unit = {},
 ) {
     val source = state.session.source
     val onComputer = state.layout == AppLayout.Pc
@@ -148,6 +153,7 @@ internal fun ChosenFile(
             } else if (source == null) {
                 Text(emptyHint, textAlign = TextAlign.Center)
                 SmallText(stringResource(Res.string.type_instead_hint), textAlign = TextAlign.Center)
+                otherWay()
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
                 Icon(icon, contentDescription = null, tint = colors.primary, modifier = Modifier.size(PreviewIconSize))
@@ -194,7 +200,8 @@ internal fun Options(state: AppState, controller: AppController) {
     }
 }
 
-private class OptionField(val label: StringResource, val choice: @Composable () -> Unit)
+/** A choice under its [label]. */
+internal class OptionField(val label: StringResource, val choice: @Composable () -> Unit)
 
 private fun languageField(state: AppState, controller: AppController) =
     OptionField(if (state.takesAudio) Res.string.language_spoken else Res.string.language_of_text) {
@@ -214,26 +221,38 @@ private fun targetField(state: AppState, controller: AppController): OptionField
 /** Who reads the image, or writes down the audio; null when there is only the device. */
 private fun takingField(state: AppState, controller: AppController): OptionField? =
     if (state.takesAudio) {
-        val services = state.onlineRecognizers.associate { it.id to it.name }
-        serviceField(Res.string.write_down_with, OnlineStep.Speech, services, state, controller::chooseRecognizer)
+        serviceField(Res.string.write_down_with, OnlineStep.Speech, state, controller)
     } else {
-        val services = state.onlineReaders.associate { it.id to it.name }
-        serviceField(Res.string.read_with, OnlineStep.Reading, services, state, controller::chooseReader)
+        serviceField(Res.string.read_with, OnlineStep.Reading, state, controller)
     }
 
-private fun translatingField(state: AppState, controller: AppController): OptionField? {
-    val services = state.onlineTranslators.associate { it.id to it.name }
-    return serviceField(Res.string.translate_with, OnlineStep.Translation, services, state, controller::chooseTranslator)
-}
+private fun translatingField(state: AppState, controller: AppController): OptionField? =
+    serviceField(Res.string.translate_with, OnlineStep.Translation, state, controller)
 
-/** [services] are the names by their ids. */
-private fun serviceField(
+/** The names of the services that offer [step], by their ids. */
+private fun AppState.servicesFor(step: OnlineStep): Map<String, String> =
+    when (step) {
+        OnlineStep.Reading -> onlineReaders.associate { it.id to it.name }
+        OnlineStep.Speech -> onlineRecognizers.associate { it.id to it.name }
+        OnlineStep.Translation -> onlineTranslators.associate { it.id to it.name }
+    }
+
+private fun AppController.chooseService(step: OnlineStep, id: String?) =
+    when (step) {
+        OnlineStep.Reading -> chooseReader(id)
+        OnlineStep.Speech -> chooseRecognizer(id)
+        OnlineStep.Translation -> chooseTranslator(id)
+    }
+
+/** Who does [step], here or online; null when there is only the device. */
+internal fun serviceField(
     label: StringResource,
     step: OnlineStep,
-    services: Map<String, String>,
     state: AppState,
-    onChoose: (String?) -> Unit,
+    controller: AppController,
+    enabled: Boolean = !state.busy,
 ): OptionField? {
+    val services = state.servicesFor(step)
     if (services.isEmpty()) {
         return null
     }
@@ -243,15 +262,15 @@ private fun serviceField(
             selected = state.chosenServiceId(step),
             options = listOf<String?>(null) + services.keys,
             labelOf = { services[it] ?: stringResource(Res.string.on_this_device) },
-            enabled = !state.busy,
-            onSelected = onChoose,
+            enabled = enabled,
+            onSelected = { controller.chooseService(step, it) },
         )
     }
 }
 
 /** Two beside each other where there is room for them. */
 @Composable
-private fun OptionFields(fields: List<OptionField>) {
+internal fun OptionFields(fields: List<OptionField>) {
     BoxWithConstraints {
         val columns = if (maxWidth >= TwoColumnsMinWidth) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(OptionSpacing)) {
@@ -269,10 +288,10 @@ private fun OptionFields(fields: List<OptionField>) {
     }
 }
 
-/** The setting of the same name; what it costs is said in Settings. The device cannot correct. */
+/** The setting of the same name; what it costs is said in Settings. The device cannot correct. A [note] says more about it. */
 @Composable
-private fun CorrectionOption(state: AppState, controller: AppController) {
-    val usable = state.readsOnline && !state.busy
+internal fun CorrectionOption(state: AppState, controller: AppController, enabled: Boolean = !state.busy, note: String? = null) {
+    val usable = state.readsOnline && enabled
     val on = state.settings.correctMistakes
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -287,6 +306,8 @@ private fun CorrectionOption(state: AppState, controller: AppController) {
             )
             if (!state.readsOnline) {
                 SmallText(stringResource(Res.string.correction_online_only))
+            } else if (note != null) {
+                SmallText(note)
             }
         }
     }

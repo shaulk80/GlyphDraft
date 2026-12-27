@@ -35,6 +35,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
@@ -58,6 +59,8 @@ val ContentMaxWidth: Dp = 720.dp
 
 /** In windows at least this wide the tabs of Settings get their full width. */
 val WideLayoutMinWidth: Dp = 600.dp
+
+private const val DISABLED_ALPHA = 0.6f
 
 private val ShortNotice = 4.seconds
 private val UndoNotice = 8.seconds
@@ -245,12 +248,15 @@ internal fun HintLine(text: String, action: @Composable () -> Unit) {
 
 /** One choice of a group where exactly one is selected; a [note] under the label says more about it. */
 @Composable
-internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String? = null) {
+internal fun RadioOption(label: String, selected: Boolean, onSelect: () -> Unit, note: String? = null, enabled: Boolean = true) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.selectable(selected = selected, role = Role.RadioButton, onClick = onSelect),
+        modifier =
+            Modifier
+                .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onSelect)
+                .alpha(if (enabled) 1f else DISABLED_ALPHA),
     ) {
-        RadioButton(selected = selected, onClick = null)
+        RadioButton(selected = selected, onClick = null, enabled = enabled)
         Column(Modifier.padding(start = 8.dp)) {
             Text(label)
             if (note != null) {

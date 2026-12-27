@@ -28,6 +28,10 @@ class DesktopFileDrop(
     override fun carriesFiles(event: DragAndDropEvent): Boolean =
         event.awtTransferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor)
 
+    override fun carriesSeveral(event: DragAndDropEvent): Boolean = isSeveral(filesIn(event.awtTransferable))
+
+    internal fun isSeveral(files: Outcome<List<Path>>): Boolean = files is Outcome.Success && files.value.size > 1
+
     override fun opener(event: DragAndDropEvent): suspend () -> Outcome<Source> {
         val files = filesIn(event.awtTransferable)
         return {

@@ -36,6 +36,9 @@ internal enum class KeyOwner {
     /** The window while the item can be used, else the part that has the focus, which knows the same keys. */
     WindowFirst,
 
+    /** The window, except while a text field has the focus, which has its own use for them. */
+    OutsideFields,
+
     /** The text field or the system; the menu only shows them. */
     Elsewhere,
 }
@@ -50,29 +53,36 @@ internal class Shortcut(
     keyName: String = "",
     private val ctrl: Boolean = false,
     private val shift: Boolean? = false,
-    alt: Boolean = false,
+    private val alt: Boolean = false,
     private val otherKeys: Set<Key> = emptySet(),
     val owner: KeyOwner = KeyOwner.Window,
 ) {
     val label: String = listOfNotNull("Ctrl".takeIf { ctrl }, "Alt".takeIf { alt }, "Shift".takeIf { shift == true }, keyName).joinToString("+")
 
-    /** No key of the window has Alt: with Ctrl it types letters on some keyboards. */
+    /** No key has Ctrl and Alt: together they type letters on some keyboards. */
     fun isPressed(event: KeyEvent): Boolean {
         val pressed = event.keyByPlace()
         val sameKey = pressed == key || pressed in otherKeys
         val sameShift = shift == null || event.isShiftPressed == shift
-        return sameKey && sameShift && event.isCtrlPressed == ctrl && !event.isAltPressed && !event.isMetaPressed
+        return sameKey && sameShift && event.isCtrlPressed == ctrl && event.isAltPressed == alt && !event.isMetaPressed
     }
 }
 
 /** The pressed key by its place, so that a shortcut is the same key with a Hebrew or a Russian keyboard layout. */
 internal expect fun KeyEvent.keyByPlace(): Key
 
-/** Runs the item of [menus] that the keys belong to; true when nothing else may use them. */
-internal fun MenuBarState.runShortcut(event: KeyEvent, menus: List<Menu>): Boolean {
+/** Runs the item of [menus] that the keys belong to; true when nothing else may use them. [inField] is true while the user types. */
+internal fun MenuBarState.runShortcut(event: KeyEvent, menus: List<Menu>, inField: Boolean = false): Boolean {
     val item = menus.flatMap { it.items }.firstOrNull { it.shortcut?.isPressed(event) == true }
     val owner = item?.shortcut?.owner ?: KeyOwner.Elsewhere
-    if (item == null || owner == KeyOwner.Elsewhere || (owner == KeyOwner.WindowFirst && !item.enabled)) {
+    val isLeft =
+        when (owner) {
+            KeyOwner.Window -> false
+            KeyOwner.WindowFirst -> item?.enabled != true
+            KeyOwner.OutsideFields -> inField
+            KeyOwner.Elsewhere -> true
+        }
+    if (item == null || isLeft) {
         return false
     }
 
