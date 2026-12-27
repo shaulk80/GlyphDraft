@@ -12,7 +12,7 @@ M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0`
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1: the mock-up (`docs/mockups/m13/index.html`), approved. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071). Task 4: files, folder and results on the disk (decision 0072), the dialogs tried on Windows and in WSL. Task 5, #154: the online readers answer a fixed mark when there is no text (decision 0073); the paid check passed with all five models 2026-12-26. Task 6: what is behind the batch screen (`BatchController`: selection, questions before a run, engines kept apart from the studio) is there and tested; next the screen itself, in a pull request of its own.
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1: the mock-up (`docs/mockups/m13/index.html`), approved. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071). Task 4: files, folder and results on the disk (decision 0072), the dialogs tried on Windows and in WSL. Task 5, #154: the online readers answer a fixed mark when there is no text (decision 0073); the paid check passed with all five models 2026-12-26. Task 6: the batch screen in the three languages (decision 0074), tried with real models and files in a hidden window; the owner has not seen it or its Russian and Hebrew wording yet. Next: task 7, end to end (50 files, smoke tests, docs, hand test).
 
 ## Known limits and accepted findings
 
