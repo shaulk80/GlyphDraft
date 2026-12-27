@@ -26,7 +26,10 @@ internal class StudioView(
     /** True while the list of the key shortcuts is open. */
     var showsShortcuts by mutableStateOf(false)
 
-    /** True while a file that can be opened is dragged over the window. */
+    /** True while the user types the name of the joined file of the batch. */
+    var typesName by mutableStateOf(false)
+
+    /** True while files that can be taken are dragged over the window. */
     var fileIsOver by mutableStateOf(false)
 
     val lines = PageLines()

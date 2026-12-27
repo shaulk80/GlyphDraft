@@ -10,6 +10,9 @@ interface FileDropHost {
     /** True when files are dragged, not a text or something else. */
     fun carriesFiles(event: DragAndDropEvent): Boolean
 
+    /** True when more than one file was dropped. */
+    fun carriesSeveral(event: DragAndDropEvent): Boolean
+
     /** Takes the files out of the drop, which holds them only now, and returns how to open the one the studio works on. */
     fun opener(event: DragAndDropEvent): suspend () -> Outcome<Source>
 

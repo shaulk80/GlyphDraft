@@ -200,6 +200,156 @@
     <string name="batch_gap_not_recognized">[%1$s: לא זוהה]</string>
     <string name="batch_gap_not_translated">[%1$s: לא תורגם]</string>
 
+    <string name="batch_title">עיבוד קבצים מרובים</string>
+    <string name="batch_menu_item">עיבוד קבצים מרובים…</string>
+    <string name="batch_link">עיבוד קבצים מרובים: הרבה קבצים בבת אחת</string>
+    <string name="batch_back_to_files">חזרה לקבצים</string>
+    <string name="batch_back_to_main">חזרה למסך הראשי</string>
+    <plurals name="batch_start">
+        <item quantity="one">התחלה (קובץ %1$d)</item>
+        <item quantity="two">התחלה (%1$d קבצים)</item>
+        <item quantity="other">התחלה (%1$d קבצים)</item>
+    </plurals>
+    <string name="batch_start_none">התחלה</string>
+    <plurals name="batch_continue">
+        <item quantity="one">המשך (קובץ %1$d)</item>
+        <item quantity="two">המשך (%1$d קבצים)</item>
+        <item quantity="other">המשך (%1$d קבצים)</item>
+    </plurals>
+    <plurals name="batch_retry_all">
+        <item quantity="one">ניסיון חוזר (קובץ %1$d)</item>
+        <item quantity="two">ניסיון חוזר (%1$d קבצים)</item>
+        <item quantity="other">ניסיון חוזר (%1$d קבצים)</item>
+    </plurals>
+    <string name="batch_retry">ניסיון חוזר</string>
+    <string name="batch_retry_file">ניסיון חוזר: %1$s</string>
+    <string name="batch_progress">קובץ %1$d מתוך %2$d: %3$s</string>
+    <string name="batch_stopping">עצירה…</string>
+    <string name="batch_all_again">ביצוע הכול מחדש</string>
+    <string name="batch_menu_start">התחלה או המשך</string>
+    <string name="batch_menu_retry">ניסיון חוזר לקבצים שנכשלו</string>
+    <string name="batch_options_title">לכל הקבצים</string>
+    <string name="batch_languages_title">שפות</string>
+    <string name="batch_ways_title">איך זה מתבצע</string>
+    <string name="batch_results_title">תוצאות</string>
+    <string name="batch_language">שפת הטקסט או הדיבור</string>
+    <string name="batch_read_with">קריאת תמונות באמצעות</string>
+    <string name="batch_write_down_with">תמלול שמע באמצעות</string>
+    <string name="batch_correction_note">נשמר הטקסט המתוקן; "פתיחה" מציגה אותו גם כפי שנכתב.</string>
+    <string name="batch_folder">תיקייה</string>
+    <string name="batch_no_folder">עדיין לא נבחרה תיקייה</string>
+    <string name="batch_choose_folder">בחירה…</string>
+    <string name="batch_separate">קובץ טקסט לכל קובץ</string>
+    <string name="batch_joined">קובץ מאוחד אחד</string>
+    <string name="batch_joined_note">לפי סדר הרשימה.</string>
+    <string name="batch_joined_name">שם הקובץ המאוחד</string>
+    <string name="batch_fixed_note">קבוע כל עוד הקובץ המאוחד הזה נוצר. "ביצוע הכול מחדש" מתחיל קובץ חדש.</string>
+    <plurals name="batch_images">
+        <item quantity="one">תמונה %1$d</item>
+        <item quantity="two">%1$d תמונות</item>
+        <item quantity="other">%1$d תמונות</item>
+    </plurals>
+    <plurals name="batch_audio">
+        <item quantity="one">קובץ שמע %1$d</item>
+        <item quantity="two">%1$d קובצי שמע</item>
+        <item quantity="other">%1$d קובצי שמע</item>
+    </plurals>
+    <plurals name="batch_texts">
+        <item quantity="one">הטקסט של קובץ %1$d</item>
+        <item quantity="two">הטקסטים של %1$d קבצים</item>
+        <item quantity="other">הטקסטים של %1$d קבצים</item>
+    </plurals>
+    <string name="batch_goes_to">%1$s אל %2$s</string>
+    <string name="batch_files_title">קבצים</string>
+    <string name="batch_selected">נבחרו: %1$d</string>
+    <string name="batch_add">הוספת קבצים…</string>
+    <string name="batch_sort">מיון לפי שם</string>
+    <string name="batch_empty_list">ריקון הרשימה</string>
+    <string name="batch_menu_empty_list">ריקון הרשימה…</string>
+    <string name="batch_up">למעלה</string>
+    <string name="batch_down">למטה</string>
+    <string name="batch_remove">הסרה</string>
+    <string name="batch_select_all">בחירת כל הקבצים</string>
+    <string name="batch_select_file">בחירת %1$s</string>
+    <string name="batch_move_up">הזזת הקבצים שנבחרו למעלה</string>
+    <string name="batch_move_down">הזזת הקבצים שנבחרו למטה</string>
+    <string name="batch_move_filtered">כדי להזיז קבצים, הציגו את כולם</string>
+    <string name="batch_take_off">הסרת הקבצים שנבחרו מהרשימה</string>
+    <string name="batch_move_up_file">הזזה למעלה: %1$s</string>
+    <string name="batch_move_down_file">הזזה למטה: %1$s</string>
+    <string name="batch_take_off_file">הסרה מהרשימה: %1$s</string>
+    <string name="batch_open">פתיחה</string>
+    <string name="batch_open_file">פתיחה במסך הראשי: %1$s</string>
+    <string name="batch_empty_hint">אפשר לגרור לכאן תמונות וקובצי שמע או להוסיף אותם.</string>
+    <string name="batch_empty_note">הקבצים מעובדים בזה אחר זה. כל טקסט נשמר מיד בתיקייה שתבחרו.</string>
+    <string name="batch_all">הכול</string>
+    <string name="batch_state_waiting">ממתין</string>
+    <string name="batch_state_running">בעבודה</string>
+    <string name="batch_state_done">הושלם</string>
+    <string name="batch_state_doubtful">בספק</string>
+    <string name="batch_state_untranslated">לא תורגם</string>
+    <string name="batch_state_failed">נכשל</string>
+    <string name="batch_note_doubtful">הטקסט נראה שגוי; הוא נשמר.</string>
+    <string name="batch_note_doubtful_untranslated">הטקסט נראה שגוי; הוא נשמר, אך לא תורגם.</string>
+    <string name="batch_note_already_in">הטקסט כבר בשפה %1$s, ולכן לא תורגם.</string>
+    <string name="batch_paused">מושהה. %1$s</string>
+    <string name="batch_paused_consent">לא הסכמתם לשליחת נתונים אל %1$s. כשתמשיכו, תישאלו שוב.</string>
+    <string name="batch_finished">הסתיים.</string>
+    <string name="batch_cancelled">בוטל.</string>
+    <string name="batch_saved">טקסטים שנשמרו: %1$d, בתיקייה %2$s.</string>
+    <string name="batch_saved_joined">טקסטים בקובץ %2$s: %1$d.</string>
+    <string name="batch_left">נותרו: %1$d.</string>
+    <string name="batch_open_folder">פתיחת התיקייה</string>
+    <string name="batch_menu_open_folder">פתיחת תיקיית התוצאות</string>
+    <string name="batch_menu_folder">בחירת התיקייה לתוצאות…</string>
+    <plurals name="batch_models_missing">
+        <item quantity="one">קובץ %1$d לא תורגם: חסר מודל שפה.</item>
+        <item quantity="two">%1$d קבצים לא תורגמו: חסר מודל שפה.</item>
+        <item quantity="other">%1$d קבצים לא תורגמו: חסר מודל שפה.</item>
+    </plurals>
+    <string name="batch_download">הורדה…</string>
+    <plurals name="batch_remove_title">
+        <item quantity="one">להסיר מהרשימה קובץ %1$d?</item>
+        <item quantity="two">להסיר מהרשימה %1$d קבצים?</item>
+        <item quantity="other">להסיר מהרשימה %1$d קבצים?</item>
+    </plurals>
+    <plurals name="batch_empty_title">
+        <item quantity="one">לרוקן את הרשימה (קובץ %1$d)?</item>
+        <item quantity="two">לרוקן את הרשימה (%1$d קבצים)?</item>
+        <item quantity="other">לרוקן את הרשימה (%1$d קבצים)?</item>
+    </plurals>
+    <string name="batch_remove_note">הקבצים עצמם והטקסטים שכבר נשמרו יישארו במקומם.</string>
+    <plurals name="batch_unfinished">
+        <item quantity="one">קובץ %1$d ברשימה עדיין לא הושלם.</item>
+        <item quantity="two">%1$d קבצים ברשימה עדיין לא הושלמו.</item>
+        <item quantity="other">%1$d קבצים ברשימה עדיין לא הושלמו.</item>
+    </plurals>
+    <plurals name="batch_start_title">
+        <item quantity="one">להתחיל בעיבוד (קובץ %1$d)?</item>
+        <item quantity="two">להתחיל בעיבוד (%1$d קבצים)?</item>
+        <item quantity="other">להתחיל בעיבוד (%1$d קבצים)?</item>
+    </plurals>
+    <string name="batch_plan_read_here">%1$s: קריאה במכשיר הזה.</string>
+    <string name="batch_plan_read_online">%1$s: שליחה אל %2$s וקריאה שם.</string>
+    <string name="batch_plan_heard_here">%1$s: תמלול במכשיר הזה.</string>
+    <string name="batch_plan_heard_online">%1$s: שליחה אל %2$s ותמלול שם.</string>
+    <string name="batch_plan_translated_here">תרגום לשפה %1$s: במכשיר הזה.</string>
+    <string name="batch_plan_translated_online">תרגום לשפה %1$s: הטקסטים נשלחים אל %2$s.</string>
+    <string name="batch_plan_download">תחילה מורדים, פעם אחת: %1$s (%2$s).</string>
+    <string name="batch_plan_bill">%1$s: החיוב הוא לפי מפתח ה-API שלכם.</string>
+    <string name="batch_plan_folder">התוצאות נשמרות בתיקייה %1$s.</string>
+    <string name="batch_download_and_start">הורדה והתחלה</string>
+    <plurals name="batch_rest_title">
+        <item quantity="one">לתרגם עוד קובץ %1$d?</item>
+        <item quantity="two">לתרגם עוד %1$d קבצים?</item>
+        <item quantity="other">לתרגם עוד %1$d קבצים?</item>
+    </plurals>
+    <string name="batch_rest_note">%1$s: הטקסט נשמר, אבל חסר מודל לשפה שלו.</string>
+    <string name="batch_rest_download">בהורדה חד-פעמית: %1$s (%2$s).</string>
+    <string name="batch_rest_confirm">הורדה ותרגום</string>
+    <string name="batch_not_now">לא עכשיו</string>
+    <string name="batch_replace_note">פתיחת הקובץ %1$s תשים את הטקסט שלו במקום הטקסט שלכם. השינויים שלכם יאבדו.</string>
+
     <!-- Settings. -->
     <string name="app_language_title">שפת היישום</string>
     <string name="settings_title">הגדרות</string>
