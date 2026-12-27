@@ -75,14 +75,16 @@ fun main() {
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
     application {
         val placed = rememberPlacedWindow(windowPlace)
+        val exitScope = rememberCoroutineScope()
+        val appExit = remember { AppExit(exitScope, engine, log) }
         val exit = {
             placed.save()
             player.close()
-            engine.close()
-            exitApplication()
+            appExit.leave(::exitApplication)
         }
         Window(
             onCloseRequest = exit,
+            visible = !appExit.isLeaving,
             state = placed.state,
             title = "GlyphDraft",
             icon = icon,
@@ -115,7 +117,7 @@ fun main() {
                         languageDetector = engine.languageDetector,
                         layout = AppLayout.Pc,
                         batchHost = BatchHost(batchFiles, DesktopBatchResults(log)),
-                    )
+                    ).also { appExit.stopWork = it::stopWork }
                 }
             App(
                 controller,

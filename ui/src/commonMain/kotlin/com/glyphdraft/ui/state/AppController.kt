@@ -26,6 +26,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -499,6 +500,17 @@ class AppController(
         if (engineRuns || activity == Activity.Installing) {
             workJob?.cancel()
         }
+    }
+
+    /**
+     * Cancels what runs, here and in the batch, and returns when no engine is at work any more: only then may the models be
+     * released. A text that is being saved is saved to its end. A dialog of the system is not waited for.
+     */
+    suspend fun stopWork() {
+        cancelRecognition()
+        batch?.cancel()
+        state.first { !it.busy || it.activity == Activity.Picking }
+        stopping?.join()
     }
 
     /** A job that ends when [earlier] and [cancelled] have both ended. */
