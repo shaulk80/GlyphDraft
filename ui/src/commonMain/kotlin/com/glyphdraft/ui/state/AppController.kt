@@ -19,6 +19,8 @@ import com.glyphdraft.core.SettingsStore
 import com.glyphdraft.core.TextSaver
 import com.glyphdraft.core.ThemeMode
 import com.glyphdraft.core.Translator
+import com.glyphdraft.ui.batch.BatchController
+import com.glyphdraft.ui.batch.BatchHost
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,7 +42,8 @@ import kotlinx.coroutines.sync.withLock
  * settings name one of its online services. Its text is translated like that of an image. No service gets anything before
  * the user agreed to it, once for every step (decision 0060). The user can also change the text or write one
  * ([edits]); [languageDetector] tells the language of a text that was typed. [layout] is the one of the host's device.
- * [keptWork] is what [AppState.workToKeep] gave before the system closed the app; null on a start by the user.
+ * [keptWork] is what [AppState.workToKeep] gave before the system closed the app; null on a start by the user. With
+ * [batchHost] the app works through many files in one run, too ([batch]).
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -58,6 +61,7 @@ class AppController(
     languageDetector: LanguageDetector? = null,
     layout: AppLayout = AppLayout.Phone,
     private val keptWork: Map<String, String>? = null,
+    batchHost: BatchHost? = null,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -75,10 +79,11 @@ class AppController(
     private val installFlow = InstallFlow(mutableState, catalog, installer)
     private val keyFlow = ApiKeyFlow(mutableState, online.keys)
     private val speechFlow = speech?.let { SpeechFlow(mutableState, it) }
+    private val steps = WorkSteps(onDevice, online, translator, onlineTranslation, speech, catalog)
     private val workFlow =
         WorkFlow(
             mutableState,
-            WorkSteps(onDevice, online, translator, onlineTranslation, speech, catalog),
+            steps,
             speechFlow,
             installFlow,
             keyFlow,
@@ -98,6 +103,12 @@ class AppController(
 
     /** What the user does to the text by hand. */
     val edits = TextEdits(mutableState)
+
+    /** Many files in one run; null when the app does not offer that. */
+    internal val batch: BatchController? =
+        batchHost?.let {
+            BatchController(scope, state, catalog, it, steps, BatchStudio(mutableState, catalog, keyFlow, HelpForBatch()))
+        }
 
     init {
         scope.launch { loadSettings() }
@@ -331,13 +342,18 @@ class AppController(
     /** The user agreed that data is sent to the service that was asked about, in every step; the one that waited goes on. */
     fun confirmConsent() {
         val request = state.value.consentPrompt ?: return
-        mutableState.update { it.copy(consentPrompt = null, settings = it.settings.agreeing(request.service.id)) }
-        persistSettings()
+        mutableState.update { it.copy(consentPrompt = null) }
+        agreeTo(request.service.id)
         when (request.step) {
             OnlineStep.Reading -> if (state.value.onceReader != null) startReadingOnline() else startRecognition()
             OnlineStep.Speech -> startRecognition()
             OnlineStep.Translation -> translate()
         }
+    }
+
+    private fun agreeTo(serviceId: String) {
+        mutableState.update { it.copy(settings = it.settings.agreeing(serviceId)) }
+        persistSettings()
     }
 
     /** The user did not agree: nothing is sent, a text stays as it is, and the next time the app asks again. */
@@ -719,17 +735,18 @@ class AppController(
         keyFlow.lookUp(reader.id)
         val key = state.value.keys[reader.id]
         if (key != KeyStatus.Stored) {
-            askForKey(reader, key)
+            askForKey(reader.name, key, Message.KeyNeeded(reader.name))
             return
         }
 
         workFlow.readOnce(reader, image)
     }
 
-    private fun askForKey(reader: OnlineReader, key: KeyStatus?) {
+    /** Opens the page of the keys and shows [needed], or that the stored key cannot be read. */
+    private fun askForKey(service: String, key: KeyStatus?, needed: Message) {
         openSettings(SettingsPage.ApiKeys)
         val unreadable = key == KeyStatus.Unreadable
-        showNotice(if (unreadable) Message.KeyToEnterAgain(reader.name) else Message.KeyNeeded(reader.name))
+        showNotice(if (unreadable) Message.KeyToEnterAgain(service) else needed)
     }
 
     private fun lookUpKey(serviceId: String) {
@@ -760,7 +777,9 @@ class AppController(
      * it ends, also on cancellation, unless a newer job has taken over.
      */
     private fun launchExclusive(activity: Activity, block: suspend () -> Unit): Job? {
-        if (state.value.busy) {
+        val current = state.value
+        // Saving needs no engine, so a text can be saved beside the batch.
+        if (current.acts || (current.batchRuns && activity != Activity.Saving)) {
             return null
         }
 
@@ -782,5 +801,21 @@ class AppController(
     private fun suggestedFileName(inputName: String, language: Language?): String {
         val suffix = language?.let { ".${it.code}" }.orEmpty()
         return inputName.substringBeforeLast('.') + suffix + ".txt"
+    }
+
+    private inner class HelpForBatch : BatchHelp {
+        override suspend fun awaitEngine() {
+            stopping?.join()
+        }
+
+        override fun agreeTo(serviceId: String) = this@AppController.agreeTo(serviceId)
+
+        override fun askForKey(service: OnlineService) =
+            askForKey(service.name, state.value.keys[service.id], Message.KeyNeededForBatch(service.name))
+
+        override fun startDownload(packs: List<ModelPack>) {
+            installFlow.offer(packs, AfterInstall.Nothing)
+            confirmInstall()
+        }
     }
 }
