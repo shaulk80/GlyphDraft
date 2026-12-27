@@ -42,6 +42,7 @@ class DesktopBatchFilesTest {
 
         assertEquals(listOf("Scan.PNG" to InputKind.Image, "talk.mp3" to InputKind.Audio), chosen.files.map { it.name to it.kind })
         assertEquals(listOf("budget.xlsx", "folder.png", "README"), chosen.leftOut)
+        assertEquals(listOf<Long?>(3, 3), chosen.files.map { it.sizeBytes })
     }
 
     @Test
@@ -83,6 +84,15 @@ class DesktopBatchFilesTest {
             assertEquals<Outcome<String?>>(Outcome.Success(dir.toString()), batch.chooseFolder(dir.parent.toString()))
             assertEquals(dir.parent, chooser.startFolder)
         }
+
+    @Test
+    fun aFolderThatIsGoneIsNotShown() {
+        val gone = dir.resolve("gone")
+
+        val outcome = runBlocking { batch.openFolder(gone.toString()) }
+
+        assertEquals(gone.toString(), assertIs<FileProblem.FolderNotOpened>(assertIs<Outcome.Failure>(outcome).problem).folder)
+    }
 
     @Test
     fun cancelIsNullAndAFailureIsPassedOn() =

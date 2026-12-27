@@ -388,6 +388,8 @@
     <string name="notice_edits_undone">Ваши изменения отменены.</string>
     <string name="notice_cleared">Текст и перевод очищены.</string>
     <string name="notice_no_speech">В файле %1$s речь не обнаружена.</string>
+    <string name="notice_files_left_out">Пропущено, так как это не изображения и не аудиофайлы: %1$s</string>
+    <string name="notice_files_listed">Эти файлы уже есть в списке.</string>
     <string name="notice_target_needed">Выберите язык в поле «Переводить на», затем переведите снова.</string>
     <string name="notice_already_in">Язык текста уже %1$s.</string>
     <string name="notice_not_sent">Ничего не было отправлено, поэтому текст не переведён.</string>
@@ -395,6 +397,7 @@
     <string name="notice_key_saved">API-ключ сохранён.</string>
     <string name="notice_key_removed">API-ключ удалён.</string>
     <string name="notice_key_needed">Для чтения онлайн нужен ваш собственный ключ для %1$s. Введите его ниже, затем вернитесь и прочитайте снова.</string>
+    <string name="notice_key_needed_for_batch">Для этой обработки нужен ваш собственный ключ %1$s. Введите его ниже, затем вернитесь и начните снова.</string>
     <string name="notice_key_enter_again">Сохранённый ключ для %1$s не удаётся прочитать. Введите его снова, затем вернитесь и прочитайте ещё раз.</string>
     <string name="notice_choose_file_again">Система закрыла приложение в фоновом режиме. Чтобы продолжить работу с файлом %1$s, выберите его снова.</string>
 
@@ -420,6 +423,7 @@
     <string name="problem_file_chosen_not_saved">Не удаётся сохранить файл: %1$s</string>
     <string name="problem_file_not_writable">Не удаётся открыть файл для записи.</string>
     <string name="problem_file_folder_not_writable">Не удаётся сохранить в папку %1$s. Её нет, или приложению не разрешено в неё записывать.</string>
+    <string name="problem_file_folder_not_opened">Не удаётся открыть папку %1$s: %2$s</string>
     <string name="problem_file_unknown_kind">Не удаётся открыть %1$s. GlyphDraft принимает изображения (%2$s) и аудио (%3$s).</string>
     <string name="problem_file_drop_one">Перетаскивайте по одному файлу.</string>
     <string name="problem_file_drop">Не удаётся принять перетащенный файл: %1$s</string>

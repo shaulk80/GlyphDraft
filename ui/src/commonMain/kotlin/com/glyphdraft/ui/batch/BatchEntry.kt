@@ -21,6 +21,8 @@ class BatchFile(
     val id: String,
     val name: String,
     val kind: InputKind,
+    /** Null when it is not known. */
+    val sizeBytes: Long? = null,
     private val opener: suspend () -> Outcome<Source>,
 ) {
     suspend fun open(): Outcome<Source> = opener()

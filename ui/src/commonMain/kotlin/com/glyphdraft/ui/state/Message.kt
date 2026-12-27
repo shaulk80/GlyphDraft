@@ -19,6 +19,9 @@ sealed interface Message {
     /** Reading online with [service] was asked for, and there is no key for it. */
     data class KeyNeeded(val service: String) : Message
 
+    /** A run of the batch would send something to [service], and there is no key for it. */
+    data class KeyNeededForBatch(val service: String) : Message
+
     /** As [KeyNeeded], but there is a key that cannot be read. */
     data class KeyToEnterAgain(val service: String) : Message
 
@@ -38,6 +41,12 @@ sealed interface Message {
     data object EditsUndone : Message
 
     data object Cleared : Message
+
+    /** The batch does not take the files [names]: they are neither images nor audio. */
+    data class FilesLeftOut(val names: List<String>) : Message
+
+    /** Every file that was chosen for the batch is in its list already. */
+    data object FilesListedAlready : Message
 
     /** The system closed the app in the background, and the chosen file is gone. */
     data class FileToChooseAgain(val fileName: String) : Message

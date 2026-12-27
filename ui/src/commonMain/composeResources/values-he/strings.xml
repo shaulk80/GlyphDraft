@@ -387,6 +387,8 @@
     <string name="notice_edits_undone">השינויים שלכם בוטלו.</string>
     <string name="notice_cleared">הטקסט והתרגום נוקו.</string>
     <string name="notice_no_speech">לא נשמע דיבור בקובץ %1$s.</string>
+    <string name="notice_files_left_out">לא נוספו, כי אינם תמונות או קובצי שמע: %1$s</string>
+    <string name="notice_files_listed">הקבצים האלה כבר ברשימה.</string>
     <string name="notice_target_needed">בחרו שפה תחת "תרגום לשפה", ואז תרגמו שוב.</string>
     <string name="notice_already_in">הטקסט כבר בשפה %1$s.</string>
     <string name="notice_not_sent">דבר לא נשלח, ולכן הטקסט לא תורגם.</string>
@@ -394,6 +396,7 @@
     <string name="notice_key_saved">מפתח ה-API נשמר.</string>
     <string name="notice_key_removed">מפתח ה-API הוסר.</string>
     <string name="notice_key_needed">לקריאה מקוונת נדרש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו וקראו שוב.</string>
+    <string name="notice_key_needed_for_batch">לעיבוד הזה דרוש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו והתחילו שוב.</string>
     <string name="notice_key_enter_again">לא ניתן לקרוא את המפתח השמור עבור %1$s. הזינו אותו שוב, ואז חזרו וקראו שוב.</string>
     <string name="notice_choose_file_again">המערכת סגרה את היישום ברקע. בחרו שוב את הקובץ %1$s כדי להמשיך לעבוד איתו.</string>
 
@@ -419,6 +422,7 @@
     <string name="problem_file_chosen_not_saved">לא ניתן לשמור את הקובץ: %1$s</string>
     <string name="problem_file_not_writable">לא ניתן לפתוח את הקובץ לכתיבה.</string>
     <string name="problem_file_folder_not_writable">לא ניתן לשמור בתיקייה %1$s. היא חסרה, או שלאפליקציה אין הרשאה לכתוב אליה.</string>
+    <string name="problem_file_folder_not_opened">לא ניתן לפתוח את התיקייה %1$s: %2$s</string>
     <string name="problem_file_unknown_kind">לא ניתן לפתוח את %1$s. היישום מקבל תמונות (%2$s) ושמע (%3$s).</string>
     <string name="problem_file_drop_one">גררו קובץ אחד בכל פעם.</string>
     <string name="problem_file_drop">לא ניתן לקבל את הקובץ שנגרר: %1$s</string>

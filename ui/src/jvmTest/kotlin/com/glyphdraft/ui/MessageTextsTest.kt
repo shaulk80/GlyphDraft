@@ -154,6 +154,10 @@ class MessageTextsTest {
                 Message.AlreadyIn(Language.German) to "The text is already in German.",
                 Message.NoSpeechIn("talk.wav") to "No speech was heard in talk.wav.",
                 Message.KeyNeeded("Beta") to "Reading online needs your own key for Beta. Enter it below, then go back and read again.",
+                Message.KeyNeededForBatch("Beta") to
+                    "This run needs your own key for Beta. Enter it below, then go back and start again.",
+                Message.FilesLeftOut(listOf("a.xls", "b.doc", "c", "d", "e", "f")) to
+                    "Left out, because they are neither images nor audio files: a.xls, b.doc, c, d, e, ...",
                 Message.KeyToEnterAgain("Beta") to "The stored key of Beta cannot be read. Enter it again, then go back and read again.",
                 Message.FileToChooseAgain("scan.png") to
                     "The system closed the app in the background. Choose scan.png again to work on with it.",
