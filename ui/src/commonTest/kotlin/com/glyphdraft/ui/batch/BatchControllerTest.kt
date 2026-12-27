@@ -30,6 +30,7 @@ import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.state.failed
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
@@ -312,6 +313,37 @@ class BatchControllerTest {
             advanceUntilIdle()
             assertEquals(listOf("photo.png", "a"), engine.read)
             assertFalse(app.state.value.busy)
+        }
+
+    @Test
+    fun theWorkIsStoppedOnlyWhenTheEngineOfARunOrOfACancelledStepHasStopped() =
+        runTest {
+            val app = app()
+            add(app, "a b")
+            engine.gates["a"] = CompletableDeferred()
+            app.many.start()
+            runCurrent()
+            val batchStops = launch { app.stopWork() }
+            runCurrent()
+            assertTrue(batchStops.isActive)
+            engine.gates.getValue("a").complete(Unit)
+            advanceUntilIdle()
+            assertTrue(batchStops.isCompleted)
+            assertEquals("a:Waiting b:Waiting", app.states())
+
+            app.many.close()
+            app.pickImage()
+            advanceUntilIdle()
+            engine.gates["photo.png"] = CompletableDeferred()
+            app.recognize()
+            runCurrent()
+            val stepStops = launch { app.stopWork() }
+            runCurrent()
+            assertTrue(stepStops.isActive)
+            engine.gates.getValue("photo.png").complete(Unit)
+            advanceUntilIdle()
+            assertTrue(stepStops.isCompleted)
+            assertEquals(listOf("a", "photo.png"), engine.read)
         }
 
     @Test

@@ -4,15 +4,13 @@ Updated: 2026-12-27. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m12.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
-
-**M12 (the app in English, Russian and Hebrew, `docs/history/plan-M12.md`):** decisions 0064 to 0068, released in 0.11.0. Hand test and wording review passed 2026-12-25 (`docs/manual/m12.md`).
+M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m13.md` (open). CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
 **API keys on Windows are encrypted with DPAPI (#190, decision 0069),** not released yet. Keys stored in the clear by 0.11.0 are encrypted at the next start. The notes of the next release must say: after going back to an older version the keys have to be entered again. The owner checked the changed note on the page of the API keys (Russian and Hebrew) 2026-12-25.
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Task 1: the mock-up (`docs/mockups/m13/index.html`), approved. Task 2: the steps are in `WorkSteps`, apart from the screen. Task 3: the queue (`BatchFlow` in `ui/batch`, decision 0071). Task 4: files, folder and results on the disk (decision 0072), the dialogs tried on Windows and in WSL. Task 5, #154: the online readers answer a fixed mark when there is no text (decision 0073); the paid check passed with all five models 2026-12-26. Task 6: the batch screen in the three languages (decision 0074), tried with real models and files in a hidden window; the owner checked the Russian and Hebrew wording 2026-12-27. Next: task 7, end to end (50 files, smoke tests, docs, hand test).
+M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Tasks 1 to 6 are merged (decisions 0070 to 0074): mock-up, steps apart from the screen, queue, files and folder, the mark for "no text" (#154, paid check passed), the batch screen in three languages (wording checked by the owner 2026-12-27). Task 7: 50 mixed files took 4 minutes and at most 4.6 GB; loading models is 21 % of it, so the batch stays file by file (decision 0075). `RealBatchTest` runs a small batch with real models on CI. Closing the window during work crashed the app, in 0.11.0 too: fixed. Next: the owner's hand test (`docs/manual/m13.md`), then `/release 0.12.0`.
 
 ## Known limits and accepted findings
 
