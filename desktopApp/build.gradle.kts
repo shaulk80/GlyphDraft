@@ -55,6 +55,19 @@ dependencies {
     runtimeOnly("${libs.tesseract.get()}:$javacppPlatform")
     runtimeOnly("${libs.leptonica.get()}:$javacppPlatform")
     testImplementation(libs.kotlin.test)
+    testImplementation(libs.compose.ui.test)
+}
+
+// RealBatchTest runs with the real models of the engine's tests, which download them. The variables and the fixtures are
+// task inputs, so that a run with models is never replaced by a cached run without them.
+tasks.test {
+    mustRunAfter(":engine:jvmTest")
+    inputs.property("networkTests", providers.environmentVariable("GLYPHDRAFT_NETWORK_TESTS").orElse(""))
+    inputs.property("modelsDirectory", providers.environmentVariable("GLYPHDRAFT_MODELS_DIR").orElse(""))
+    inputs.property("batchFolder", providers.environmentVariable("GLYPHDRAFT_BATCH_FOLDER").orElse(""))
+    inputs.dir("../engine/src/test/resources/fixtures").withPropertyName("fixtures").withPathSensitivity(PathSensitivity.RELATIVE)
+    // As much as the packaged app gets on a computer with 16 GB: a quarter of the memory.
+    maxHeapSize = "4g"
 }
 
 compose.desktop {
