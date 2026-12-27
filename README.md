@@ -24,7 +24,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 
 ## The window on a computer
 
-- **Open a file** with "Open image…" or "Open audio…", or drop one file anywhere on the window. The text you have stays until you recognize the new file.
+- **Open a file** with "Open image…" or "Open audio…", or drop one file anywhere on the window. The text you have stays until you recognize the new file. Several files dropped together open the batch, see "Many files in one run".
 - **The menus** (File, Edit, Action, About) repeat what the screen offers. F10 opens them without the mouse, and "About", "Key shortcuts" (F1) lists every key. The keys below work wherever the cursor is (Space and the arrows only in the audio player), and by their place on the keyboard, so also with a Russian or Hebrew layout.
 - **Undo and Redo** take back changes of the text one by one, also "Clear" and "Undo all edits", up to 100 steps. Recognizing a file starts anew.
 - **The window** opens maximized the first time, and after that as you left it. The dividers between the parts can be dragged; their places are not kept.
@@ -40,7 +40,28 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 | Ctrl with plus, minus or 0 | zoom in, zoom out, show the whole picture (the mouse wheel zooms too) |
 | Ctrl+P | play or pause the audio |
 | Space, Left, Right | in the audio player, after a click on it: play or pause, back 10 seconds, forward 10 seconds |
+| Ctrl+B | open the batch, and go back |
 | Ctrl+comma | Settings |
+
+## Many files in one run
+
+On a computer only. Open it with "File", "Batch processing…" (Ctrl+B), or drop several images and audio files on the window. Choose the languages and a folder, press "Start", and each file is read (or written down) and translated, one after another.
+
+- **Each result is saved at once** as a text file in the folder you chose: `letter.txt` and, with a translation into German, `letter.de.txt`. A file that is there already is never overwritten; the new one gets a number.
+- **One joined file** instead: all texts in the order of the list. The list is sorted by name (page 2 before page 10), and files can be moved. A file that could not be read leaves a line with its name.
+- **A bad file does not stop the rest.** It is marked as failed, with the reason, and can be tried again. What would hit every file (no network, a refused key, a folder that is gone) pauses the run; "Continue" goes on where it stopped.
+- **A text that looks wrong** is saved and marked as doubtful, but not translated.
+- **Before anything is sent to an online service,** the app says how many files go to which service. The languages and the services are those of the main screen and Settings. Without an online service everything stays on your device; if a language model for the translation is missing, the app offers the download, before the run or at its end, and then finishes these files.
+- **"Open"** shows a finished file on the main screen, next to its picture or audio. Changes you make there do not change the saved file. While a run goes on, the main screen only shows.
+- **The list is not kept** when you close the app; what was saved stays. Closing the window ends the run.
+- **Time and memory.** 50 files (38 images, 12 short recordings, eight languages, translated into German) took about 4 minutes on the device, on a computer with a 6-core processor of 2020, and at most 4.6 GB of memory with the more accurate speech model.
+
+| Keys | What they do in the batch |
+|---|---|
+| Ctrl+O | add files |
+| F5, Esc | start or continue, cancel |
+| Ctrl+A, Del | select all files, take the selected ones off the list |
+| Alt+Up, Alt+Down | move the selected files |
 
 ## The screen on a phone
 
@@ -247,7 +268,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 10. ~~One screen on a computer with the source, the text and the translation; correcting and typing a text; the picture and an audio player in the app (see "The window on a computer").~~ (version 0.9)
 11. ~~The same on the phone: source, text and translation as tabs, and the text kept when Android closes the app (see "The screen on a phone").~~ (version 0.10)
 12. ~~The app itself in English, Russian and Hebrew (see "The language of the app" above).~~ (version 0.11)
-13. Many files in one run.
+13. ~~Many files in one run, on a computer (see "Many files in one run").~~ (version 0.12)
 
 ## Privacy
 
@@ -302,6 +323,7 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace; after an update from 0.5 or earlier it asks again for Hebrew, which gained a file.
 - **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (the language of the app, theme, default languages, where images are read, where speech is written down, which online services you agreed to send data to, which Claude models you chose, and whether the reader corrects mistakes), on a computer also the last folder you opened a file from and the place of the window, and, if you enter one, the file with your API keys. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Two things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
+- **The results of a batch** go into the folder you chose, and stay there when you remove the app.
 - **The log file** records start-up (with the language of the app), errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, when something was read or written down online, which service got the image or the audio. A translation gets no line of its own. It never contains the recognized text, the translated text, the image or audio itself or your API keys. It stays on your device; if you report a problem, check it for file names you do not want to share.
 - **The app keeps no copy of your audio.** It reads the chosen file where it is; the pieces for an online service are made in memory.
 - **Nor of your photos.** The Android camera permission is used only while the camera screen is open. The photo is kept in memory; the camera library (CameraX) passes it through a temporary file in the app's private cache and deletes it right away. It leaves the device only if you read it with the online reader, as any image does.
