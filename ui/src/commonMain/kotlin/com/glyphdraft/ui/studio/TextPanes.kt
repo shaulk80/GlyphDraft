@@ -244,7 +244,7 @@ internal fun TranslationPane(state: AppState, controller: AppController, modifie
             tags = {
                 translation?.let { Tag(nameOf(it.to).asEntry()) }
                 if (state.session.isOutdated && !state.isOnPhone) {
-                    Tag(stringResource(Res.string.translation_outdated), warns = true)
+                    Tag(stringResource(Res.string.translation_outdated), TagTone.Warning)
                 }
             },
         ) {
