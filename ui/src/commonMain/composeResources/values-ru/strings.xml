@@ -228,7 +228,8 @@
     <string name="batch_retry_file">Повторить: %1$s</string>
     <string name="batch_progress">Файл %1$d из %2$d: %3$s</string>
     <string name="batch_stopping">Остановка…</string>
-    <string name="batch_all_again">Выполнить всё заново</string>
+    <string name="batch_reset">Сбросить обработку</string>
+    <string name="batch_reset_note">Все файлы снова будут ожидать обработки. Сохранённые тексты останутся в папке.</string>
     <string name="batch_menu_start">Начать или продолжить</string>
     <string name="batch_menu_retry">Повторить для файлов с ошибкой</string>
     <string name="batch_options_title">Для всех файлов</string>
@@ -246,7 +247,7 @@
     <string name="batch_joined">Один общий файл</string>
     <string name="batch_joined_note">В порядке списка.</string>
     <string name="batch_joined_name">Имя общего файла</string>
-    <string name="batch_fixed_note">Не меняется, пока создаётся этот общий файл. «Выполнить всё заново» начинает новый.</string>
+    <string name="batch_fixed_note">Не меняется, пока создаётся этот общий файл. «Сбросить обработку» начинает новый.</string>
     <plurals name="batch_images">
         <item quantity="one">%1$d изображение</item>
         <item quantity="few">%1$d изображения</item>

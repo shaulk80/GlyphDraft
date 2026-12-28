@@ -63,7 +63,7 @@ internal class BatchFlow(
         edit { it.copy(entries = it.entries.movedBeside(ids, target, after)) }
 
     /** Every file waits again, as if it was just added; the next results go into new files. */
-    fun doAllAgain() = edit { it.copy(entries = it.entries.map { entry -> BatchEntry(entry.file) }, end = null) }
+    fun reset() = edit { it.copy(entries = it.entries.map { entry -> BatchEntry(entry.file) }, end = null) }
 
     private fun edit(change: (BatchState) -> BatchState) {
         mutableState.update { if (it.isIdle) change(it) else it }

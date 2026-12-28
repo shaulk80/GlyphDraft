@@ -542,12 +542,12 @@ class BatchFlowTest {
         }
 
     @Test
-    fun doAllAgainMakesEveryFileWaitAndForgetsItsResult() =
+    fun resetMakesEveryFileWaitAndForgetsItsResult() =
         runTest {
             val flow = flowOfImages("a b")
             startAndWait(flow)
 
-            flow.doAllAgain()
+            flow.reset()
 
             assertEquals("a:Waiting b:Waiting", flow.states())
             assertNull(flow.entry("a").saved)
@@ -570,7 +570,7 @@ class BatchFlowTest {
             flow.remove(setOf("a2"))
             flow.sortByName()
             flow.moveByOne(setOf("a10"), up = true)
-            flow.doAllAgain()
+            flow.reset()
             assertEquals("b:Running a2:Waiting a10:Waiting", flow.states())
 
             engine.gates.getValue("b").complete(Unit)

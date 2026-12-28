@@ -163,7 +163,7 @@ class BatchControllerTest {
             assertEquals("a:Done b:Done", app.states())
             assertEquals("D:/Texts", results.places.last().folder)
 
-            app.many.doAllAgain()
+            app.many.reset()
             start(app)
             assertEquals("a:Done b:Done", app.states())
             assertEquals(2, files.folderAsked)

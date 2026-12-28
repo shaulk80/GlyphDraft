@@ -140,6 +140,10 @@ internal class BatchScreenTest : StudioTest() {
 
             click("Open the folder")
             assertEquals(listOf("D:/Texts"), files.opened)
+
+            click("Reset batch")
+            onNodeWithText("Start (3 files)").assertIsEnabled()
+            onNodeWithText("Done 2").assertDoesNotExist()
         }
 
     @Test
