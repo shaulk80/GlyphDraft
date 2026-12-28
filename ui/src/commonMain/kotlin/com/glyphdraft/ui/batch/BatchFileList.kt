@@ -104,7 +104,7 @@ private fun EmptyList(modifier: Modifier) {
     }
 }
 
-/** While files are selected, the buttons for them take the place of those for the whole list. */
+/** While files are selected, the buttons for them take the place of "Empty the list". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun FilesHead(shown: ShownBatch, batch: BatchController) {
@@ -129,8 +129,7 @@ private fun FilesHead(shown: ShownBatch, batch: BatchController) {
             if (shown.view.selection.size > 0) {
                 SelectionButtons(shown, batch)
             } else if (shown.list.entries.isNotEmpty()) {
-                val several = shown.list.entries.size > 1
-                TextAction(stringResource(Res.string.batch_sort), batch.edits::sortByName, enabled = shown.canChange && several)
+                SortButton(shown, batch.edits)
                 TextAction(stringResource(Res.string.batch_empty_list), batch.edits::emptyList, shown.canChange, AppIcons.Clear)
             }
             OutlinedAction(stringResource(Res.string.batch_add), batch::chooseFiles, enabled = shown.canChange, icon = AppIcons.Open)
@@ -169,6 +168,7 @@ private fun SelectionButtons(shown: ShownBatch, batch: BatchController) {
     MoveTip(shown, stringResource(Res.string.batch_move_down)) {
         TextAction(stringResource(Res.string.batch_down), { edits.moveSelected(up = false) }, shown.canMove, AppIcons.Down)
     }
+    SortButton(shown, edits)
     TextAction(
         stringResource(Res.string.batch_remove),
         edits::removeSelected,
@@ -176,6 +176,13 @@ private fun SelectionButtons(shown: ShownBatch, batch: BatchController) {
         AppIcons.Stop,
         stringResource(Res.string.batch_take_off),
     )
+}
+
+/** Sorts the whole list, also while some of its files are selected. */
+@Composable
+private fun SortButton(shown: ShownBatch, edits: BatchEdits) {
+    val several = shown.list.entries.size > 1
+    TextAction(stringResource(Res.string.batch_sort), edits::sortByName, enabled = shown.canChange && several)
 }
 
 /** Says what the button does, or why files cannot be moved now. */

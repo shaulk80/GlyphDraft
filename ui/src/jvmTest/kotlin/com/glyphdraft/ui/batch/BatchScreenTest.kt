@@ -184,6 +184,11 @@ internal class BatchScreenTest : StudioTest() {
             click("Down")
             assertEquals(listOf("a.png", "b.png", "c.png", "d.png"), order("a.png", "b.png", "c.png", "d.png"))
 
+            pressWithAlt(Key.DirectionUp)
+            click("Sort by name")
+            assertEquals(listOf("a.png", "b.png", "c.png", "d.png"), order("a.png", "b.png", "c.png", "d.png"))
+            onNodeWithText("2 selected").assertExists()
+
             box("a.png").performClick()
             waitForText("3 selected")
             press(Key.Delete)
