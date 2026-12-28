@@ -4,13 +4,15 @@ Updated: 2026-12-28. Keep under 3 KB; history belongs in git, pull requests and 
 
 ## Now
 
-M0 to M12 are done and closed in `docs/plan.md`; the latest release is `v0.11.0` (the app in English, Russian and Hebrew), the first that is not a pre-release. Hand tests: `docs/manual/m3.md` to `m13.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
+M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one run, on the computer). Hand tests: `docs/manual/m3.md` to `m13.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**API keys on Windows are encrypted with DPAPI (#190, decision 0069),** not released yet. Keys stored in the clear by 0.11.0 are encrypted at the next start. The notes of the next release must say: after going back to an older version the keys have to be entered again. The owner checked the changed note on the page of the API keys (Russian and Hebrew) 2026-12-25.
+**M13 (batch, `docs/plan.md`):** decisions 0070 to 0075, released in 0.12.0. The batch works file by file: 50 mixed files took 4 minutes and at most 4.6 GB (0075). `RealBatchTest` runs a small batch with real models on CI. The owner's hand test passed 2026-12-28 (`docs/manual/m13.md`); its two small findings are fixed.
+
+**Also in 0.12.0:** API keys on Windows are encrypted with DPAPI (#190, decision 0069); a fixed mark for a picture without text (#154, decision 0073); closing the window during work no longer crashes the app (0075).
 
 ## Next
 
-M13 (batch: many files in one run, PC only) is planned in `docs/plan.md`, agreed 2026-12-26. Tasks 1 to 6 are merged (decisions 0070 to 0074): mock-up, steps apart from the screen, queue, files and folder, the mark for "no text" (#154, paid check passed), the batch screen in three languages (wording checked by the owner 2026-12-27). Task 7: 50 mixed files took 4 minutes and at most 4.6 GB; loading models is 21 % of it, so the batch stays file by file (decision 0075). `RealBatchTest` runs a small batch with real models on CI. Closing the window during work crashed the app, in 0.11.0 too: fixed. The owner's hand test passed 2026-12-28 (`docs/manual/m13.md`); its two small findings are fixed ("Sort by name" stays while files are selected, "Do all again" is now "Reset batch"). Next: `/release 0.12.0`.
+Close M13 in `docs/plan.md`; what comes after it is not chosen (see "Later" there).
 
 ## Known limits and accepted findings
 
