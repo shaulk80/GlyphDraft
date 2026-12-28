@@ -54,7 +54,7 @@ internal data class BatchView(
     /** With a filter on, the neighbours of a file are hidden, so nothing is moved then. */
     fun canMove(batch: BatchState): Boolean = canChange(batch) && filterOf(batch) == null
 
-    /** True while a joined file is being made: its kind and its language stay until "Do all again". */
+    /** True while a joined file is being made: its kind and its language stay until "Reset batch". */
     fun isFixed(batch: BatchState): Boolean = joined && batch.joinedEntry != null
 
     /** The language of the translations: the one chosen in the [app], unless a joined file that was begun has one. */

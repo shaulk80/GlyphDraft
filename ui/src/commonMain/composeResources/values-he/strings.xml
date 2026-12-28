@@ -225,7 +225,8 @@
     <string name="batch_retry_file">ניסיון חוזר: %1$s</string>
     <string name="batch_progress">קובץ %1$d מתוך %2$d: %3$s</string>
     <string name="batch_stopping">עצירה…</string>
-    <string name="batch_all_again">ביצוע הכול מחדש</string>
+    <string name="batch_reset">איפוס העיבוד</string>
+    <string name="batch_reset_note">כל הקבצים ימתינו שוב לעיבוד. הטקסטים שנשמרו יישארו בתיקייה.</string>
     <string name="batch_menu_start">התחלה או המשך</string>
     <string name="batch_menu_retry">ניסיון חוזר לקבצים שנכשלו</string>
     <string name="batch_options_title">לכל הקבצים</string>
@@ -243,7 +244,7 @@
     <string name="batch_joined">קובץ מאוחד אחד</string>
     <string name="batch_joined_note">לפי סדר הרשימה.</string>
     <string name="batch_joined_name">שם הקובץ המאוחד</string>
-    <string name="batch_fixed_note">קבוע כל עוד הקובץ המאוחד הזה נוצר. "ביצוע הכול מחדש" מתחיל קובץ חדש.</string>
+    <string name="batch_fixed_note">קבוע כל עוד הקובץ המאוחד הזה נוצר. "איפוס העיבוד" מתחיל קובץ חדש.</string>
     <plurals name="batch_images">
         <item quantity="one">תמונה %1$d</item>
         <item quantity="two">%1$d תמונות</item>

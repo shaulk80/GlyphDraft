@@ -26,15 +26,17 @@ import com.glyphdraft.ui.HintLine
 import com.glyphdraft.ui.MainButton
 import com.glyphdraft.ui.OutlinedAction
 import com.glyphdraft.ui.TextAction
+import com.glyphdraft.ui.Tip
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.back
 import com.glyphdraft.ui.resources.batch_all
-import com.glyphdraft.ui.resources.batch_all_again
 import com.glyphdraft.ui.resources.batch_continue
 import com.glyphdraft.ui.resources.batch_download
 import com.glyphdraft.ui.resources.batch_models_missing
 import com.glyphdraft.ui.resources.batch_open_folder
 import com.glyphdraft.ui.resources.batch_paused
+import com.glyphdraft.ui.resources.batch_reset
+import com.glyphdraft.ui.resources.batch_reset_note
 import com.glyphdraft.ui.resources.batch_retry_all
 import com.glyphdraft.ui.resources.batch_start
 import com.glyphdraft.ui.resources.batch_start_none
@@ -145,7 +147,9 @@ private fun BatchNotes(shown: ShownBatch, batch: BatchController) {
     if (list.isIdle && list.isBegun) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f)) { Text(summaryOf(list, shown.view)) }
-            TextAction(stringResource(Res.string.batch_all_again), batch::doAllAgain, enabled = shown.canChange)
+            Tip(stringResource(Res.string.batch_reset_note)) {
+                TextAction(stringResource(Res.string.batch_reset), batch::reset, enabled = shown.canChange)
+            }
             OutlinedAction(stringResource(Res.string.batch_open_folder), batch::openFolder, icon = AppIcons.Folder)
         }
         ModelOffer(shown, batch)

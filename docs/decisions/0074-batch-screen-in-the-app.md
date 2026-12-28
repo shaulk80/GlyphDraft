@@ -20,6 +20,11 @@ Date: 2026-12-27. Status: proposed (M13 task 6; accepted by merging its pull req
 - Removing is "Убрать" in Russian, not "Удалить", because the files stay on the disk.
 - The length of an audio file is not shown before its turn: that would open every file.
 
+## After the hand test (2026-12-28)
+
+- "Do all again" (decision 0070) is called "Reset batch": it starts nothing, it only makes all files wait again. A tooltip says so, and that the saved texts stay.
+- "Sort by name" also shows while files are selected; it sorts the whole list and keeps the selection.
+
 ## Checked
 
 - 2026-12-27, a temporary test with the whole screen in a window outside the desktop, real models and real files, German as the target: three images (German, English, Russian), a speech clip, a picture without text, a damaged MP3 and a file of another kind. Separate and joined results, a name that was taken, "Do all again", a result opened in the studio.

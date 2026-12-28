@@ -140,6 +140,10 @@ internal class BatchScreenTest : StudioTest() {
 
             click("Open the folder")
             assertEquals(listOf("D:/Texts"), files.opened)
+
+            click("Reset batch")
+            onNodeWithText("Start (3 files)").assertIsEnabled()
+            onNodeWithText("Done 2").assertDoesNotExist()
         }
 
     @Test
@@ -183,6 +187,11 @@ internal class BatchScreenTest : StudioTest() {
             onNodeWithContentDescription(english(Res.string.batch_move_down_file, "c.png")).assertIsNotEnabled()
             click("Down")
             assertEquals(listOf("a.png", "b.png", "c.png", "d.png"), order("a.png", "b.png", "c.png", "d.png"))
+
+            pressWithAlt(Key.DirectionUp)
+            click("Sort by name")
+            assertEquals(listOf("a.png", "b.png", "c.png", "d.png"), order("a.png", "b.png", "c.png", "d.png"))
+            onNodeWithText("2 selected").assertExists()
 
             box("a.png").performClick()
             waitForText("3 selected")

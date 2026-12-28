@@ -237,10 +237,11 @@
     <string name="batch_retry_file">Try %1$s again</string>
     <string name="batch_progress">File %1$d of %2$d: %3$s</string>
     <string name="batch_stopping">Stopping…</string>
-    <string name="batch_all_again">Do all again</string>
+    <string name="batch_reset">Reset batch</string>
+    <string name="batch_reset_note">All files wait again. The saved texts stay in the folder.</string>
     <string name="batch_menu_start">Start or continue</string>
     <string name="batch_menu_retry">Try the failed files again</string>
-    <!-- The options for all files. "Open" is batch_open and "Do all again" is batch_all_again. -->
+    <!-- The options for all files. "Open" is batch_open and "Reset batch" is batch_reset. -->
     <string name="batch_options_title">For all files</string>
     <string name="batch_languages_title">Languages</string>
     <string name="batch_ways_title">Done with</string>
@@ -256,7 +257,7 @@
     <string name="batch_joined">One joined file</string>
     <string name="batch_joined_note">In the order of the list.</string>
     <string name="batch_joined_name">Name of the joined file</string>
-    <string name="batch_fixed_note">Fixed while this joined file is being made. "Do all again" starts a new one.</string>
+    <string name="batch_fixed_note">Fixed while this joined file is being made. "Reset batch" starts a new one.</string>
     <!-- How many files go through a step. They stand in batch_goes_to and in the sentences before a run. -->
     <plurals name="batch_images">
         <item quantity="one">%1$d image</item>

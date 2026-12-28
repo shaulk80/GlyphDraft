@@ -62,7 +62,7 @@ class RealBatchTest {
             assertContains(textOf("talk.txt"), "ice cream")
             val separate = namesIn(results).associateWith(::textOf)
 
-            click("Do all again")
+            click("Reset batch")
             click("One joined file")
             click("Start (5 files)")
             waitForText("Finished.", RUN_TIME)

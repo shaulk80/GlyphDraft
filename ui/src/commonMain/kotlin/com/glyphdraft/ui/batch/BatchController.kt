@@ -150,9 +150,9 @@ internal class BatchController(
     fun cancel() = flow.cancel()
 
     /** Every file waits again, and its next result goes into a new file. */
-    fun doAllAgain() {
+    fun reset() {
         if (view.value.canChange(state.value)) {
-            flow.doAllAgain()
+            flow.reset()
             edits.startOver()
         }
     }

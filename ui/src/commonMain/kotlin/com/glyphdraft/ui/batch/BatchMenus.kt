@@ -3,7 +3,6 @@ package com.glyphdraft.ui.batch
 import androidx.compose.ui.input.key.Key
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.batch_add
-import com.glyphdraft.ui.resources.batch_all_again
 import com.glyphdraft.ui.resources.batch_back_to_main
 import com.glyphdraft.ui.resources.batch_menu_empty_list
 import com.glyphdraft.ui.resources.batch_menu_folder
@@ -13,6 +12,7 @@ import com.glyphdraft.ui.resources.batch_menu_start
 import com.glyphdraft.ui.resources.batch_move_down
 import com.glyphdraft.ui.resources.batch_move_up
 import com.glyphdraft.ui.resources.batch_select_all
+import com.glyphdraft.ui.resources.batch_reset
 import com.glyphdraft.ui.resources.batch_sort
 import com.glyphdraft.ui.resources.batch_take_off
 import com.glyphdraft.ui.resources.cancel
@@ -93,7 +93,7 @@ private fun actionMenu(shown: ShownBatch, batch: BatchController): Menu =
             ),
             listOf(
                 MenuItem(Res.string.batch_menu_retry, shown.canChange && shown.retried.isNotEmpty(), onClick = batch::retryAll),
-                MenuItem(Res.string.batch_all_again, shown.canChange && shown.list.isBegun, onClick = batch::doAllAgain),
+                MenuItem(Res.string.batch_reset, shown.canChange && shown.list.isBegun, onClick = batch::reset),
             ),
         ),
     )
