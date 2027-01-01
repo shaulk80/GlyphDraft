@@ -612,6 +612,16 @@
     <string name="problem_sound_no_output">אין במחשב הזה יציאת צליל שיכולה לנגן את הקובץ הזה.</string>
     <string name="problem_sound_not_playable">לא ניתן לנגן את "%1$s" במכשיר הזה.</string>
 
+    <!-- הקלטה מהמיקרופון. -->
+    <string name="problem_recording_no_microphone">לא נמצא מיקרופון. חברו מיקרופון ולחצו שוב על "הקלטה".</string>
+    <string name="problem_recording_blocked">Windows אינה מאפשרת ל-GlyphDraft להשתמש במיקרופון. פתחו את ההגדרות של Windows, "פרטיות", "מיקרופון", והפעילו את הגישה למיקרופון עבור יישומי שולחן העבודה.</string>
+    <string name="problem_recording_taken">המיקרופון תפוס. סגרו את היישום שמשתמש בו ונסו שוב.</string>
+    <string name="problem_recording_no_room">אין בדיסק די מקום להקלטה. פנו מקום ונסו שוב.</string>
+    <string name="problem_recording_no_sound">לא מגיע צליל מהמיקרופון. אולי הוא מושתק, או שמיקרופון אחר הוא ברירת המחדל של המערכת?</string>
+    <string name="problem_recording_lost">המיקרופון הפסיק להגיב, ולכן ההקלטה נעצרה. מה שהוקלט עד אז נשמר.</string>
+    <string name="problem_recording_disk_full">הדיסק מלא, ולכן ההקלטה נעצרה. מה שהוקלט עד אז נשמר.</string>
+    <string name="problem_recording_not_written">לא ניתן היה לכתוב את ההקלטה לדיסק: %1$s</string>
+
     <!-- The models on the device. -->
     <string name="problem_model_not_installed">המודלים לשפה %1$s אינם מותקנים.</string>
     <string name="problem_model_none">לא מותקנים מודלי שפה. התקינו אחד כדי לקרוא טקסט.</string>

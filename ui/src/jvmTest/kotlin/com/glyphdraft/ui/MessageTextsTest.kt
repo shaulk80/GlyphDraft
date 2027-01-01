@@ -13,6 +13,7 @@ import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.core.Problem
+import com.glyphdraft.core.RecordingProblem
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.ui.state.Message
 import kotlin.test.Test
@@ -72,6 +73,9 @@ class MessageTextsTest {
                 "The audio cannot be read: it says it has 99 channels at 5 Hz.",
             AudioProblem.NoSpeech("talk.wav") to "No speech was heard in talk.wav.",
             PlaybackProblem.NotPlayable("a.ogg") to "\"a.ogg\" cannot be played on this device.",
+            RecordingProblem.NoMicrophone to "No microphone was found. Connect one and press Record again.",
+            RecordingProblem.DiskFull to "The disk is full, so the recording has stopped. What was recorded until then is kept.",
+            RecordingProblem.NotWritten("device error") to "The recording could not be written to the disk: device error",
             ModelProblem.NotInstalled(Language.German) to "The models for German are not installed.",
             ModelProblem.DirectionNotInstalled(Language.English, Language.French) to
                 "The model for English to French is not installed.",

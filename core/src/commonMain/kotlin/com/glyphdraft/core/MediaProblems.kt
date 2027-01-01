@@ -60,3 +60,28 @@ sealed interface PlaybackProblem : Problem {
 
     data class NotPlayable(val name: String) : PlaybackProblem
 }
+
+/** Nothing can be recorded, or a recording has stopped by itself. What was recorded before it stopped is kept. */
+sealed interface RecordingProblem : Problem {
+    data object NoMicrophone : RecordingProblem
+
+    /** The privacy settings of Windows keep the microphone from apps. */
+    data object MicrophoneBlocked : RecordingProblem
+
+    data object MicrophoneTaken : RecordingProblem
+
+    /** The disk has too little room to start a recording. */
+    data object NoRoom : RecordingProblem
+
+    /** No sound comes from the microphone. The recording goes on. */
+    data object NoSound : RecordingProblem
+
+    /** The microphone stopped answering while it recorded, for example because it was unplugged. */
+    data object MicrophoneLost : RecordingProblem
+
+    /** The disk became full while recording. */
+    data object DiskFull : RecordingProblem
+
+    /** The file of the recording could not be written any further. */
+    data class NotWritten(val detail: String) : RecordingProblem
+}

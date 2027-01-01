@@ -642,6 +642,17 @@
     <string name="problem_sound_no_output">This computer has no sound output that can play this file.</string>
     <string name="problem_sound_not_playable">"%1$s" cannot be played on this device.</string>
 
+    <!-- Recording from the microphone. "Kept" means that the sound until then is not lost. -->
+    <string name="problem_recording_no_microphone">No microphone was found. Connect one and press Record again.</string>
+    <string name="problem_recording_blocked">Windows does not let GlyphDraft use the microphone. Open Windows Settings, Privacy, Microphone, and turn on "Allow desktop apps to access your microphone".</string>
+    <string name="problem_recording_taken">The microphone is not free. Close the app that uses it and try again.</string>
+    <string name="problem_recording_no_room">There is too little room on the disk for a recording. Free some space and try again.</string>
+    <string name="problem_recording_no_sound">No sound comes from the microphone. Is it muted, or is another one the default of the system?</string>
+    <string name="problem_recording_lost">The microphone no longer answers, so the recording has stopped. What was recorded until then is kept.</string>
+    <string name="problem_recording_disk_full">The disk is full, so the recording has stopped. What was recorded until then is kept.</string>
+    <!-- Ends with a technical detail in English. -->
+    <string name="problem_recording_not_written">The recording could not be written to the disk: %1$s</string>
+
     <!-- The models on the device. The texts that end without a full stop end with a technical detail in English. -->
     <string name="problem_model_not_installed">The models for %1$s are not installed.</string>
     <string name="problem_model_none">No language models are installed. Install one to read text.</string>

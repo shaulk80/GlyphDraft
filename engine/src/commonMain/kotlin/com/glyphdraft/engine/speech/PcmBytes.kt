@@ -3,7 +3,7 @@ package com.glyphdraft.engine.speech
 private const val BYTE_MASK = 0xFF
 private const val BYTE_BITS = 8
 private const val FULL_SCALE_16 = 32768f
-private const val WAV_HEADER_SIZE = 44
+internal const val WAV_HEADER_SIZE = 44
 
 /** The name and the length in front of every part of a RIFF file. */
 private const val CHUNK_HEADER_SIZE = 8
@@ -33,17 +33,23 @@ fun floatsToPcm16(samples: FloatArray): ByteArray {
 
 /** A mono 16 bit WAV file of [samples] at [sampleRate]; what lies beyond -1 and 1 is cut off there. */
 fun wavOf(samples: FloatArray, sampleRate: Int): ByteArray {
-    val dataSize = samples.size * Short.SIZE_BYTES
-    val wav = ByteArray(WAV_HEADER_SIZE + dataSize)
+    val sound = floatsToPcm16(samples)
+
+    return wavHeader(sound.size, sampleRate) + sound
+}
+
+/** The first [WAV_HEADER_SIZE] bytes of a mono 16 bit WAV file with [dataSize] bytes of sound at [sampleRate]. */
+internal fun wavHeader(dataSize: Int, sampleRate: Int): ByteArray {
+    val header = ByteArray(WAV_HEADER_SIZE)
     var at = 0
 
     fun ascii(text: String) {
-        text.forEach { wav[at++] = it.code.toByte() }
+        text.forEach { header[at++] = it.code.toByte() }
     }
 
     fun number(value: Int, bytes: Int) {
         for (byte in 0 until bytes) {
-            wav[at++] = (value shr (byte * BYTE_BITS)).toByte()
+            header[at++] = (value shr (byte * BYTE_BITS)).toByte()
         }
     }
 
@@ -60,9 +66,8 @@ fun wavOf(samples: FloatArray, sampleRate: Int): ByteArray {
     number(Short.SIZE_BITS, Short.SIZE_BYTES)
     ascii("data")
     number(dataSize, Int.SIZE_BYTES)
-    floatsToPcm16(samples).copyInto(wav, at)
 
-    return wav
+    return header
 }
 
 /** Little-endian 32 bit float samples, the first [length] bytes of [bytes]. */

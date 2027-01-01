@@ -49,6 +49,8 @@ kotlin {
         inputs.property("longSpeech", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH").orElse(""))
         inputs.property("failingSpeech", providers.environmentVariable("GLYPHDRAFT_FAILING_SPEECH").orElse(""))
         inputs.property("longSpeechModel", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH_MODEL").orElse(""))
+        // RealMicrophoneTest (by hand): opens the microphone of this computer.
+        inputs.property("microphoneSeconds", providers.environmentVariable("GLYPHDRAFT_MICROPHONE_SECONDS").orElse(""))
     }
     // What a test asked a real server for again (NetworkRetry) shows in the log of a green run, too.
     tasks.withType<Test>().configureEach {

@@ -9,6 +9,7 @@ import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.OnlineStep
 import com.glyphdraft.core.PlaybackProblem
+import com.glyphdraft.core.RecordingProblem
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.notice_no_speech
 import com.glyphdraft.ui.resources.problem_audio_damaged
@@ -86,6 +87,14 @@ import com.glyphdraft.ui.resources.problem_online_text_recited
 import com.glyphdraft.ui.resources.problem_online_text_too_long
 import com.glyphdraft.ui.resources.problem_online_text_unfinished
 import com.glyphdraft.ui.resources.problem_online_text_unfinished_reason
+import com.glyphdraft.ui.resources.problem_recording_blocked
+import com.glyphdraft.ui.resources.problem_recording_disk_full
+import com.glyphdraft.ui.resources.problem_recording_lost
+import com.glyphdraft.ui.resources.problem_recording_no_microphone
+import com.glyphdraft.ui.resources.problem_recording_no_room
+import com.glyphdraft.ui.resources.problem_recording_no_sound
+import com.glyphdraft.ui.resources.problem_recording_not_written
+import com.glyphdraft.ui.resources.problem_recording_taken
 import com.glyphdraft.ui.resources.problem_sound_no_output
 import com.glyphdraft.ui.resources.problem_sound_not_playable
 import com.glyphdraft.ui.resources.problem_sound_output_taken
@@ -131,6 +140,18 @@ internal fun wordingOf(problem: PlaybackProblem): Wording =
         PlaybackProblem.OutputTaken -> Wording(Res.string.problem_sound_output_taken)
         PlaybackProblem.NoOutput -> Wording(Res.string.problem_sound_no_output)
         is PlaybackProblem.NotPlayable -> Wording(Res.string.problem_sound_not_playable, problem.name)
+    }
+
+internal fun wordingOf(problem: RecordingProblem): Wording =
+    when (problem) {
+        RecordingProblem.NoMicrophone -> Wording(Res.string.problem_recording_no_microphone)
+        RecordingProblem.MicrophoneBlocked -> Wording(Res.string.problem_recording_blocked)
+        RecordingProblem.MicrophoneTaken -> Wording(Res.string.problem_recording_taken)
+        RecordingProblem.NoRoom -> Wording(Res.string.problem_recording_no_room)
+        RecordingProblem.NoSound -> Wording(Res.string.problem_recording_no_sound)
+        RecordingProblem.MicrophoneLost -> Wording(Res.string.problem_recording_lost)
+        RecordingProblem.DiskFull -> Wording(Res.string.problem_recording_disk_full)
+        is RecordingProblem.NotWritten -> Wording(Res.string.problem_recording_not_written, problem.detail)
     }
 
 internal fun wordingOf(problem: ModelProblem): Wording =
