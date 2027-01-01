@@ -37,10 +37,10 @@ Agreed with the owner 2026-12-29:
 
 Part 1, PC, one pull request each:
 1. **Plan** (this).
-2. **Spike and gate:** clips fed at speaking speed; delay, word error (against 0041), load and memory of base and small with several cutting rules, and what is left for a translation model; a voice detector (candidate Silero VAD, license to check) on the noises of #93. **Go** when text comes within about 5 s after a phrase, the model keeps up for 30 minutes and the draft can be followed. **Else** record, then transcribe: no task 5, the others without live text. A draft as good as the second reading makes that one unnecessary.
-3. **Mock-up** of the studio while recording; the owner approves it.
+2. **Spike and gate:** done 2027-01-01, **go** (decision 0076, `docs/spikes/m14-live-text.md`): Whisper small keeps up for 30 minutes, the text comes about 3 s after a phrase; a computer half as fast needs base.
+3. **Mock-up** of the studio while recording (settled words in the normal colour, the rest in grey; choosing the language before and during recording); the owner approves it.
 4. **Recording:** default microphone (`javax.sound`), WAV file, clean-up; messages for no microphone, blocked access, silence, full disk.
-5. **Live recognizer,** with the voice detector if the spike supports it; clips and long files measured again.
+5. **Live recognizer** by the rule of 0076, with the voice detector Silero VAD, and base where small is too slow; clips and long files measured again.
 6. **Studio screen** in the three languages; closing the app while recording.
 7. **End to end:** 30 minutes, smoke tests, README (privacy), hand test; `/release 0.13.0`.
 

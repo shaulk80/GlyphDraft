@@ -1,18 +1,20 @@
 # GlyphDraft: status
 
-Updated: 2026-12-29. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2027-01-01. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
 M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one run, on the computer). Hand tests: `docs/manual/m3.md` to `m13.md`. CI builds, tests, packages and smoke-tests on Windows, Linux and Android; `main` and release tags are protected.
 
-**M13 (batch, `docs/history/plan-M13.md`):** decisions 0070 to 0075, released in 0.12.0. The batch works file by file: 50 mixed files took 4 minutes and at most 4.6 GB (0075). `RealBatchTest` runs a small batch with real models on CI. The owner's hand test passed 2026-12-28 (`docs/manual/m13.md`); its two small findings are fixed.
-
-**Also in 0.12.0:** API keys on Windows are encrypted with DPAPI (#190, decision 0069); a fixed mark for a picture without text (#154, decision 0073); closing the window during work no longer crashes the app (0075).
+**In 0.12.0:** batch (decisions 0070 to 0075, `docs/history/plan-M13.md`), API keys on Windows encrypted with DPAPI (0069), a fixed mark for a picture without text (0073). The owner's hand test passed 2026-12-28.
 
 ## Next
 
-M14, live text from the microphone (`docs/plan.md`, agreed 2026-12-29): PC first, then the phone. Next is task 2, the spike with the owner's go or no-go. After M14: the Hebrew speech spike (#101), then translation while speaking (M15, proposed).
+**M14 (live text from the microphone, `docs/plan.md`), task 3: the mock-up** of the studio while recording; the owner approves it before tasks 4 to 7.
+
+Task 2, the spike, is done: **go** (owner, 2027-01-01; decision 0076, `docs/spikes/m14-live-text.md`). Whisper small keeps up for 30 minutes on the owner's computer, also with a translation beside it; the text comes about 3 s after a phrase. A computer half as fast needs base. The second reading after Stop stays.
+
+After M14: the Hebrew speech spike (#101), then translation while speaking (M15, proposed).
 
 ## Known limits and accepted findings
 
