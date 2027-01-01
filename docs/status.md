@@ -10,7 +10,9 @@ M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one ru
 
 ## Next
 
-**M14 (live text from the microphone, `docs/plan.md`), task 4: recording** (default microphone, WAV file, clean-up, messages).
+**M14 (live text from the microphone, `docs/plan.md`), task 5: the live recognizer** (the rule of decision 0076, Silero VAD, base where small is too slow).
+
+Task 4, recording, is in code (decision 0078): the default microphone into a temporary WAV file, clean-up at the start, messages in the three languages. Nothing in the app starts it before the screen of task 6. Tried with the owner's microphone for 20 s; not tried: a microphone unplugged or blocked, Linux.
 
 Task 3, the mock-up of the studio while recording, is approved (2027-01-01; decision 0077, `docs/mockups/m14/`): everything is asked before recording; after Stop the text is written down again and translated.
 
