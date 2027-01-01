@@ -12,6 +12,7 @@ import com.glyphdraft.core.ModelProblem
 import com.glyphdraft.core.OnlineProblem
 import com.glyphdraft.core.PlaybackProblem
 import com.glyphdraft.core.Problem
+import com.glyphdraft.core.RecordingProblem
 import com.glyphdraft.core.TranslationProblem
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.notice_already_in
@@ -128,6 +129,7 @@ internal fun wordingOf(problem: Problem): Wording =
         is ImageProblem -> wordingOf(problem)
         is AudioProblem -> wordingOf(problem)
         is PlaybackProblem -> wordingOf(problem)
+        is RecordingProblem -> wordingOf(problem)
         is ModelProblem -> wordingOf(problem)
         is DownloadProblem -> wordingOf(problem)
         is ApiKeyProblem -> wordingOf(problem)

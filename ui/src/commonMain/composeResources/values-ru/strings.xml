@@ -625,6 +625,16 @@
     <string name="problem_sound_no_output">На этом компьютере нет звукового выхода, который может воспроизвести этот файл.</string>
     <string name="problem_sound_not_playable">Файл «%1$s» нельзя воспроизвести на этом устройстве.</string>
 
+    <!-- Запись с микрофона. -->
+    <string name="problem_recording_no_microphone">Микрофон не найден. Подключите его и снова нажмите «Записать».</string>
+    <string name="problem_recording_blocked">Windows не разрешает GlyphDraft использовать микрофон. Откройте «Параметры» Windows, раздел «Конфиденциальность», «Микрофон», и разрешите доступ к микрофону классическим приложениям.</string>
+    <string name="problem_recording_taken">Микрофон занят. Закройте приложение, которое его использует, и повторите попытку.</string>
+    <string name="problem_recording_no_room">На диске слишком мало места для записи. Освободите место и повторите попытку.</string>
+    <string name="problem_recording_no_sound">Микрофон не передаёт звук. Возможно, он выключен или в системе по умолчанию выбран другой.</string>
+    <string name="problem_recording_lost">Микрофон перестал отвечать, поэтому запись остановлена. Всё, что записано до этого, сохранено.</string>
+    <string name="problem_recording_disk_full">Диск заполнен, поэтому запись остановлена. Всё, что записано до этого, сохранено.</string>
+    <string name="problem_recording_not_written">Не удалось записать звук на диск: %1$s</string>
+
     <!-- The models on the device. -->
     <string name="problem_model_not_installed">Не установлены модели для языка: %1$s.</string>
     <string name="problem_model_none">Языковые модели не установлены. Установите хотя бы одну, чтобы читать текст.</string>
