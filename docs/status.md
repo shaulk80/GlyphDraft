@@ -10,7 +10,9 @@ M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one ru
 
 ## Next
 
-**M14 (live text from the microphone, `docs/plan.md`), task 3: the mock-up** of the studio while recording; the owner approves it before tasks 4 to 7.
+**M14 (live text from the microphone, `docs/plan.md`), task 4: recording** (default microphone, WAV file, clean-up, messages).
+
+Task 3, the mock-up of the studio while recording, is approved (2027-01-01; decision 0077, `docs/mockups/m14/`): everything is asked before recording; after Stop the text is written down again and translated.
 
 Task 2, the spike, is done: **go** (owner, 2027-01-01; decision 0076, `docs/spikes/m14-live-text.md`). Whisper small keeps up for 30 minutes on the owner's computer, also with a translation beside it; the text comes about 3 s after a phrase. A computer half as fast needs base. The second reading after Stop stays.
 

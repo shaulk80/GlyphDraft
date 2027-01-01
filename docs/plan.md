@@ -30,15 +30,15 @@ DoD: a 30 minute recording with live text runs on Windows; what was tried on Lin
 
 Agreed with the owner 2026-12-29:
 - **Recording never waits for the model:** the sound goes to a WAV file and, apart from it, to the live recognizer. If that falls behind or fails, the recording is still whole.
-- **Live text is a draft, made on the device only,** read-only while recording. After Stop the recording is read again like an audio file, by the recognizer of the settings (online only after its consent); after Cancel the draft stays.
-- **The recording is temporary,** in `<data>/recordings/`, with "Save recording". The app asks before an unsaved one is lost (new recording, closing); leftovers of a crash are deleted at the next start.
+- **Live text is a draft, made on the device only,** read-only while recording. After Stop the recording is read again like an audio file, by the recognizer of the settings, and translated if a target is chosen; after Cancel the draft stays. Consents and downloads are asked for before recording (0077).
+- **The recording is temporary,** in `<data>/recordings/`, with "Save recording". The app asks before an unsaved one is lost (new recording, another audio file, closing); leftovers of a crash are deleted at the next start.
 - The user's own words are not replaced without asking.
 - **In `core`:** a microphone seam, and a live recognizer beside `SpeechRecognizer` that gives segments with start, end and whether they are finished (for subtitles and M15).
 
 Part 1, PC, one pull request each:
 1. **Plan** (this).
 2. **Spike and gate:** done 2027-01-01, **go** (decision 0076, `docs/spikes/m14-live-text.md`): Whisper small keeps up for 30 minutes, the text comes about 3 s after a phrase; a computer half as fast needs base.
-3. **Mock-up** of the studio while recording (settled words in the normal colour, the rest in grey; choosing the language before and during recording); the owner approves it.
+3. **Mock-up** of the studio while recording: approved 2027-01-01 (decision 0077, `docs/mockups/m14/`).
 4. **Recording:** default microphone (`javax.sound`), WAV file, clean-up; messages for no microphone, blocked access, silence, full disk.
 5. **Live recognizer** by the rule of 0076, with the voice detector Silero VAD, and base where small is too slow; clips and long files measured again.
 6. **Studio screen** in the three languages; closing the app while recording.
