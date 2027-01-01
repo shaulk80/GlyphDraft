@@ -25,6 +25,7 @@ import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.playback.JvmAudioPlayer
+import com.glyphdraft.engine.recording.RecordingFolder
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
@@ -70,6 +71,7 @@ fun main() {
         }
     val player = JvmAudioPlayer { message, cause -> logOutcome(log, message, cause) }
     removeRetiredModels(engine, log)
+    removeLeftRecordings(RecordingFolder(dataDirectory.resolve("recordings")), log)
     sealStoredKeys(online.keys)
     val icon = loadWindowIcon(log)
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
@@ -150,6 +152,20 @@ private fun removeRetiredModels(engine: OnDeviceEngine, log: FileLog) {
                 }
             }
             is Outcome.Failure -> logOutcome(log, outcome.message, outcome.cause)
+        }
+    }
+}
+
+/** Deletes the recordings that a crash has left behind. Another window of the app keeps its own. */
+private fun removeLeftRecordings(recordings: RecordingFolder, log: FileLog) {
+    CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        when (val outcome = recordings.removeLeftovers()) {
+            is Outcome.Success -> {
+                if (outcome.value > 0) {
+                    log.info("removed recordings of an earlier run: ${outcome.value}")
+                }
+            }
+            is Outcome.Failure -> logOutcome(log, "cannot remove old recordings: ${outcome.message}", outcome.cause)
         }
     }
 }
