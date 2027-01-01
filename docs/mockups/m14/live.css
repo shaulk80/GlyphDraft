@@ -1,0 +1,112 @@
+/* What recording adds to the styles of the M11 mock-up. */
+
+#app {
+  --rec: #c62828;
+}
+
+#app[data-theme='dark'] {
+  --rec: #ff8a80;
+}
+
+@media (prefers-color-scheme: dark) {
+  #app[data-theme='system'] {
+    --rec: #ff8a80;
+  }
+}
+
+.recorder {
+  display: grid;
+  align-content: safe center;
+  justify-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  overflow-y: auto;
+  text-align: center;
+}
+
+.clock {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 30px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.rec {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--rec);
+}
+
+.meter {
+  width: min(320px, 100%);
+  height: 8px;
+  border-radius: 4px;
+  background: var(--tone);
+  overflow: hidden;
+}
+
+.meter i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--main);
+  transition: width 0.1s linear;
+}
+
+#app .recorder button.round,
+#app #stop {
+  color: var(--rec);
+}
+
+.preview.empty:has(button.round) {
+  align-content: safe center;
+  gap: 4px;
+  padding-block: 6px;
+  overflow-y: auto;
+}
+
+.livebox {
+  position: relative;
+  flex: 1;
+  display: flex;
+  min-height: 60px;
+}
+
+.area.live {
+  background: var(--ground);
+  border-color: transparent;
+}
+
+.live .open {
+  color: var(--soft);
+}
+
+#app #newest {
+  position: absolute;
+  right: 22px;
+  bottom: 10px;
+}
+
+#app #newest[hidden] {
+  display: none;
+}
+
+.hint select {
+  min-height: 38px;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  background: var(--hint);
+  color: inherit;
+}
+
+#app .caption button.close {
+  min-height: 29px;
+  width: 46px;
+  padding: 0;
+  border-radius: 0;
+  color: var(--soft);
+}
