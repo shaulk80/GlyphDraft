@@ -37,7 +37,9 @@ import com.glyphdraft.ui.resources.paste
 import com.glyphdraft.ui.resources.play_or_pause
 import com.glyphdraft.ui.resources.recognize
 import com.glyphdraft.ui.resources.recognize_and_translate
+import com.glyphdraft.ui.resources.record_or_stop
 import com.glyphdraft.ui.resources.redo
+import com.glyphdraft.ui.resources.save_recording
 import com.glyphdraft.ui.resources.save_text_as
 import com.glyphdraft.ui.resources.save_translation_as
 import com.glyphdraft.ui.resources.select_all
@@ -52,9 +54,13 @@ import com.glyphdraft.ui.resources.zoom_out
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
+import com.glyphdraft.ui.state.RecordingController
 import com.glyphdraft.ui.state.Screen
 import com.glyphdraft.ui.state.SettingsPage
 import com.glyphdraft.ui.state.Source
+import com.glyphdraft.ui.state.canRecord
+import com.glyphdraft.ui.state.canSaveRecording
+import com.glyphdraft.ui.state.shownWords
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
@@ -74,6 +80,7 @@ private val CopyTranslationKeys = Shortcut(Key.C, "C", ctrl = true, shift = true
 internal val RecognizeKeys = Shortcut(Key.F5, "F5")
 internal val TranslateKeys = Shortcut(Key.F6, "F6")
 internal val RecognizeAndTranslateKeys = Shortcut(Key.Enter, "Enter", ctrl = true, otherKeys = setOf(Key.NumPadEnter))
+internal val RecordKeys = Shortcut(Key.R, "R", ctrl = true)
 internal val CancelKeys = Shortcut(Key.Escape, "Esc", owner = KeyOwner.WindowFirst)
 
 /** The plus is typed with Shift on many keyboards; without it the same key counts too, as in a browser. */
@@ -109,7 +116,7 @@ private fun fileMenu(state: AppState, controller: AppController, onStudio: Boole
                 MenuItem(Res.string.open_audio, mayOpen, OpenAudioKeys) { controller.openFile(InputKind.Audio) }.takeIf { state.offersAudio },
             ),
             listOfNotNull(controller.batch?.let { MenuItem(Res.string.batch_menu_item, onStudio, BatchKeys, onClick = it::open) }),
-            listOf(
+            listOfNotNull(
                 MenuItem(Res.string.save_text_as, onStudio && state.canSaveText, SaveTextKeys, onClick = controller::saveText),
                 MenuItem(
                     Res.string.save_translation_as,
@@ -117,6 +124,7 @@ private fun fileMenu(state: AppState, controller: AppController, onStudio: Boole
                     SaveTranslationKeys,
                     onClick = controller::saveTranslation,
                 ),
+                controller.recording?.let { MenuItem(Res.string.save_recording, onStudio && state.canSaveRecording, onClick = it::save) },
             ),
             listOf(settingsItem(!state.busy, controller)),
             listOf(exitItem(onExit)),
@@ -157,7 +165,7 @@ private fun editMenu(
                 },
             ),
             listOf(
-                MenuItem(Res.string.copy_whole_text, onStudio && state.session.working.isNotEmpty()) { copy(state.session.working) },
+                MenuItem(Res.string.copy_whole_text, onStudio && state.shownWords.isNotEmpty()) { copy(state.shownWords) },
                 MenuItem(Res.string.copy_the_translation, onStudio && state.session.translation != null, CopyTranslationKeys) {
                     copy(state.session.translation?.text.orEmpty())
                 },
@@ -177,6 +185,7 @@ private fun actionMenu(state: AppState, controller: AppController, view: StudioV
     Menu(
         Res.string.menu_action,
         listOf(
+            listOfNotNull(controller.recording?.let { recordItem(state, it, onStudio) }),
             listOf(
                 MenuItem(Res.string.recognize, onStudio && state.canRecognize, RecognizeKeys, onClick = controller::recognize),
                 MenuItem(Res.string.translate, onStudio && state.canTranslate, TranslateKeys, onClick = controller::translate),
@@ -192,6 +201,11 @@ private fun actionMenu(state: AppState, controller: AppController, view: StudioV
             listOfNotNull(playItem(state, view.sound, onStudio).takeIf { state.offersAudio }),
         ).filter { it.isNotEmpty() },
     )
+
+private fun recordItem(state: AppState, recorder: RecordingController, onStudio: Boolean): MenuItem {
+    val usable = onStudio && (state.canRecord || state.recording != null)
+    return MenuItem(Res.string.record_or_stop, usable, RecordKeys, onClick = recorder::recordOrStop)
+}
 
 private fun playItem(state: AppState, sound: SoundState, onStudio: Boolean): MenuItem {
     val audio = (state.session.source as? Source.Audio)?.input

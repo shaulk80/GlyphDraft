@@ -42,6 +42,10 @@ import com.glyphdraft.ui.resources.clear_all
 import com.glyphdraft.ui.resources.copy
 import com.glyphdraft.ui.resources.copy_the_translation
 import com.glyphdraft.ui.resources.copy_whole_text
+import com.glyphdraft.ui.resources.draft
+import com.glyphdraft.ui.resources.draft_again
+import com.glyphdraft.ui.resources.draft_note
+import com.glyphdraft.ui.resources.draft_waits
 import com.glyphdraft.ui.resources.language_chosen
 import com.glyphdraft.ui.resources.language_detected
 import com.glyphdraft.ui.resources.page_lines_hide
@@ -57,8 +61,10 @@ import com.glyphdraft.ui.resources.text_of_other_file
 import com.glyphdraft.ui.resources.text_own
 import com.glyphdraft.ui.resources.text_title
 import com.glyphdraft.ui.resources.translate_again
+import com.glyphdraft.ui.resources.translation_after_stop
 import com.glyphdraft.ui.resources.translation_awaited
 import com.glyphdraft.ui.resources.translation_experimental_hint
+import com.glyphdraft.ui.resources.translation_later
 import com.glyphdraft.ui.resources.translation_no_target
 import com.glyphdraft.ui.resources.translation_not_made_hint
 import com.glyphdraft.ui.resources.translation_outdated
@@ -71,6 +77,7 @@ import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.ReadText
 import com.glyphdraft.ui.state.routeInfo
+import com.glyphdraft.ui.state.shownWords
 import com.glyphdraft.ui.translationStepLine
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -100,6 +107,9 @@ internal fun TextPane(state: AppState, controller: AppController, lines: PageLin
             stringResource(Res.string.text_title),
             tags = {
                 read?.let { Tag(languageTag(it)) }
+                if (read?.isDraft == true) {
+                    Tag(stringResource(Res.string.draft), if (state.busy) TagTone.Good else TagTone.Warning)
+                }
                 if (read?.isEdited == true && !state.isOnPhone) {
                     Tag(stringResource(Res.string.text_edited))
                 }
@@ -120,9 +130,9 @@ internal fun TextPane(state: AppState, controller: AppController, lines: PageLin
 }
 
 @Composable
-private fun TextActions(state: AppState, controller: AppController) {
+internal fun TextActions(state: AppState, controller: AppController) {
     val copy = rememberCopier(controller)
-    val text = state.session.working
+    val text = state.shownWords
     val shown = !state.hidesText
     HeadAction(Res.string.copy, Res.string.copy_whole_text, shown && text.isNotEmpty(), headIcon(AppIcons.Copy, state)) { copy(text) }
     HeadAction(
@@ -201,6 +211,9 @@ private fun TextFoot(state: AppState, controller: AppController, lines: PageLine
             val label = if (showsLines) Res.string.page_lines_hide else Res.string.page_lines_show
             TextAction(stringResource(label), { lines.switch(read) })
         }
+        if (read.isDraft && state.session.textIsOfSource && !state.busy) {
+            TextAction(stringResource(Res.string.draft_again), controller::recognize, enabled = state.canRecognize)
+        }
         if (read.isEdited) {
             TextAction(stringResource(Res.string.undo_all_edits), controller.edits::undoAll, enabled = state.canUndoAll)
         }
@@ -209,6 +222,10 @@ private fun TextFoot(state: AppState, controller: AppController, lines: PageLine
 
 @Composable
 private fun footLine(state: AppState, read: ReadText): String {
+    if (read.isDraft) {
+        return stringResource(if (state.activity == Activity.Recognizing) Res.string.draft_waits else Res.string.draft_note)
+    }
+
     val accuracy = if (read.isSpoken && read.heardBy == null) speechAccuracyNote(state, read.result.language) else null
     return listOfNotNull(readStepLine(read), accuracy).joinToString(" ")
 }
@@ -300,11 +317,13 @@ private fun EmptyTranslation(state: AppState, height: Dp) {
     }
 
     val target = state.target
+    val plan = state.recording?.plan
     val text =
-        if (target == null) {
-            stringResource(Res.string.translation_no_target)
-        } else {
-            stringResource(Res.string.translation_awaited, nameOf(target))
+        when {
+            target == null -> stringResource(Res.string.translation_no_target)
+            plan == null -> stringResource(Res.string.translation_awaited, nameOf(target))
+            plan.translate -> stringResource(Res.string.translation_after_stop, nameOf(target))
+            else -> stringResource(Res.string.translation_later)
         }
     Box(Modifier.fillMaxWidth().heightIn(min = height), contentAlignment = Alignment.Center) {
         Text(text, textAlign = TextAlign.Center)
@@ -317,7 +336,7 @@ private fun EmptyTranslation(state: AppState, height: Dp) {
  */
 @Composable
 private fun TranslationHints(translation: Translation, state: AppState, controller: AppController) {
-    if (state.activity != Activity.Translating) {
+    if (state.activity != Activity.Translating && state.activity != Activity.Recording) {
         changeHint(state, translation)?.let { hint ->
             if (state.isOnPhone) {
                 HintCard(hint)

@@ -1,18 +1,12 @@
 package com.glyphdraft.ui
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,8 +34,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration
 
-private val PlayButtonSize = 56.dp
-private val PlayIconSize = 26.dp
 private val SliderMaxWidth = 420.dp
 
 /** Plays [audio], to check the text against it. A file that cannot be played says why in its place. */
@@ -67,22 +59,10 @@ internal fun PlayerPane(audio: AudioInput, sound: SoundState, modifier: Modifier
 
 @Composable
 private fun PlayButtons(sound: SoundState) {
-    val colors = MaterialTheme.colorScheme
     val label = stringResource(if (sound.isPlaying) Res.string.pause else Res.string.play)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         MoveButton(Res.string.player_back_short, Res.string.player_back) { sound.moveBy(-SoundStep) }
-        Tip(label) {
-            OutlinedIconButton(
-                onClick = sound::playOrPause,
-                modifier = Modifier.size(PlayButtonSize),
-                shape = CircleShape,
-                colors = IconButtonDefaults.outlinedIconButtonColors(colors.secondaryContainer, colors.onSecondaryContainer),
-                border = BorderStroke(1.dp, colors.outline),
-            ) {
-                val icon = if (sound.isPlaying) AppIcons.Pause else AppIcons.Play
-                Icon(icon, contentDescription = label, modifier = Modifier.size(PlayIconSize))
-            }
-        }
+        RoundAction(label, if (sound.isPlaying) AppIcons.Pause else AppIcons.Play, sound::playOrPause)
         MoveButton(Res.string.player_forward_short, Res.string.player_forward) { sound.moveBy(SoundStep) }
     }
 }

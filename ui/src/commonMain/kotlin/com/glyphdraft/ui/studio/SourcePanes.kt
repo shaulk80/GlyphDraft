@@ -61,6 +61,9 @@ import com.glyphdraft.ui.resources.open_audio_hint
 import com.glyphdraft.ui.resources.open_image
 import com.glyphdraft.ui.resources.open_image_hint
 import com.glyphdraft.ui.resources.read_with
+import com.glyphdraft.ui.resources.record_hint
+import com.glyphdraft.ui.resources.record_language_hint
+import com.glyphdraft.ui.resources.recording_leaves_note
 import com.glyphdraft.ui.resources.text_goes_to
 import com.glyphdraft.ui.resources.translate_into
 import com.glyphdraft.ui.resources.translate_with
@@ -70,11 +73,13 @@ import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.InputKind
+import com.glyphdraft.ui.state.RecordingController
 import com.glyphdraft.ui.state.Source
+import com.glyphdraft.ui.state.chosenRecording
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
-private val PreviewShape = RoundedCornerShape(8.dp)
+internal val PreviewShape = RoundedCornerShape(8.dp)
 private val PreviewIconSize = 40.dp
 private val TwoColumnsMinWidth = 400.dp
 private val OptionSpacing = 12.dp
@@ -86,6 +91,7 @@ private const val DISABLED_ALPHA = 0.6f
 @Composable
 internal fun SourcePane(state: AppState, controller: AppController, view: StudioView, modifier: Modifier) {
     val kind = state.session.inputKind
+    val recorder = controller.recording.takeIf { state.takesAudio }
     Pane(modifier) {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -95,19 +101,43 @@ internal fun SourcePane(state: AppState, controller: AppController, view: Studio
         ) {
             InputChoice(state, controller)
             val label = if (kind == InputKind.Audio) Res.string.open_audio else Res.string.open_image
-            OutlinedAction(stringResource(label), { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedAction(stringResource(label), { controller.openFile(kind) }, enabled = !state.busy, icon = AppIcons.Open)
+                recorder?.let { RecordButton(state, it) }
+            }
         }
-        val hint = stringResource(if (state.takesAudio) Res.string.open_audio_hint else Res.string.open_image_hint)
-        ChosenFile(state, view.preview, view.sound, hint, Modifier.weight(1f), view.fileIsOver) {
+        val running = state.recording
+        if (recorder != null && running != null) {
+            RecorderPane(running, recorder, Modifier.weight(1f))
+            return@Pane
+        }
+
+        ChosenFile(state, view.preview, view.sound, emptyHint(state), Modifier.weight(1f), view.fileIsOver, recorder) {
             controller.batch?.let { TextAction(stringResource(Res.string.batch_link), it::open, enabled = !state.busy) }
         }
-        FileLine(state, controller, view.preview)
+        val kept = state.chosenRecording.takeIf { state.takesAudio }
+        if (recorder != null && kept != null) {
+            RecordingLine(kept, state, recorder)
+        } else {
+            FileLine(state, controller, view.preview)
+        }
     }
 }
 
+@Composable
+private fun emptyHint(state: AppState): String =
+    stringResource(
+        when {
+            !state.takesAudio -> Res.string.open_image_hint
+            state.offersRecording -> Res.string.record_hint
+            else -> Res.string.open_audio_hint
+        },
+    )
+
 /**
- * What was opened; [emptyHint] stands in its place before that, with the [otherWay] to work on files. While a file that can be dropped [fileIsOver] the window,
- * the pane says so. The mouse wheel and the keys work in it on a computer only.
+ * What was opened; [emptyHint] stands in its place before that, with the [otherWay] to work on files and, with a
+ * [recorder], the way to record. While a file that can be dropped [fileIsOver] the window, the pane says so. The mouse
+ * wheel and the keys work in it on a computer only.
  */
 @Composable
 internal fun ChosenFile(
@@ -117,6 +147,7 @@ internal fun ChosenFile(
     emptyHint: String,
     modifier: Modifier,
     fileIsOver: Boolean = false,
+    recorder: RecordingController? = null,
     otherWay: @Composable () -> Unit = {},
 ) {
     val source = state.session.source
@@ -144,15 +175,18 @@ internal fun ChosenFile(
         }
 
         Column(
-            modifier = Modifier.fillMaxSize().padding(16.dp),
+            modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterVertically),
         ) {
             if (fileIsOver) {
                 Text(stringResource(Res.string.drop_hint), textAlign = TextAlign.Center)
             } else if (source == null) {
+                recorder?.let { RoundRecordButton(state, it) }
                 Text(emptyHint, textAlign = TextAlign.Center)
-                SmallText(stringResource(Res.string.type_instead_hint), textAlign = TextAlign.Center)
+                // A wrong language spoils the whole text, and there is no second chance to speak.
+                val note = if (recorder != null && state.language == null) Res.string.record_language_hint else Res.string.type_instead_hint
+                SmallText(stringResource(note), textAlign = TextAlign.Center)
                 otherWay()
             } else {
                 val icon = if (state.takesAudio) AppIcons.Audio else AppIcons.Image
@@ -205,7 +239,7 @@ internal class OptionField(val label: StringResource, val choice: @Composable ()
 
 private fun languageField(state: AppState, controller: AppController) =
     OptionField(if (state.takesAudio) Res.string.language_spoken else Res.string.language_of_text) {
-        LanguageDropdown(state.language, state, enabled = !state.busy, controller::selectLanguage, input = state.session.inputKind)
+        LanguageDropdown(state.language, state, enabled = !state.busy || state.recording != null, controller::selectLanguage, input = state.session.inputKind)
     }
 
 private fun targetField(state: AppState, controller: AppController): OptionField? {
@@ -317,7 +351,8 @@ internal fun CorrectionOption(state: AppState, controller: AppController, enable
 @Composable
 internal fun leavingData(state: AppState): String? {
     val taking = if (state.takesAudio) OnlineStep.Speech else OnlineStep.Reading
-    val steps = listOfNotNull(taking, OnlineStep.Translation.takeIf { state.target != null })
+    val translates = state.recording?.plan?.translate ?: (state.target != null)
+    val steps = listOfNotNull(taking, OnlineStep.Translation.takeIf { translates })
     val sent =
         steps.mapNotNull { step ->
             val service = state.onlineServices.firstOrNull { it.id == state.chosenServiceId(step) }
@@ -339,6 +374,7 @@ private fun PlaceNote(state: AppState) {
     if (leaving == null) {
         SmallText(stringResource(Res.string.all_stays_note))
     } else {
-        HintCard(stringResource(Res.string.leaves_device_note, leaving))
+        val note = if (state.recording == null) Res.string.leaves_device_note else Res.string.recording_leaves_note
+        HintCard(stringResource(note, leaving))
     }
 }

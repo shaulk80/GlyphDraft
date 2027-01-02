@@ -40,6 +40,8 @@ internal object AppIcons {
     val Again = icon("again", "M4.5 12a7.5 7.5 0 1 0 7.5 -7.5c-2.5 0 -4.5 1 -6 3M5.5 3.5v4h4")
     val Play = icon("play", "M8 5l11 7l-11 7z")
     val Pause = icon("pause", "M8.5 5v14M15.5 5v14")
+    val Microphone = icon("microphone", "M12 3.5a3 3 0 0 1 3 3v5a3 3 0 0 1 -6 0v-5a3 3 0 0 1 3 -3zM5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3M8.5 21h7")
+    val EndRecording = icon("end", "M7 7h10v10h-10z", isFilled = true)
     val Turn = icon("turn", "M19.5 12a7.5 7.5 0 1 1 -2.5 -5.6M19.5 3.5v4h-4")
     val Back = icon("back", "M19 12H5M11 6l-6 6l6 6", pointsBack = true)
     val Down = icon("down", "M6 9l6 6l6 -6")
@@ -51,11 +53,12 @@ internal object AppIcons {
     }
 
     /** An icon that [pointsBack] points to the right in a right-to-left language. */
-    private fun icon(name: String, path: String, pointsBack: Boolean = false): ImageVector =
+    private fun icon(name: String, path: String, pointsBack: Boolean = false, isFilled: Boolean = false): ImageVector =
         ImageVector.Builder(name, GRID.dp, GRID.dp, GRID, GRID, autoMirror = pointsBack)
             .addPath(
                 pathData = addPathNodes(path),
                 // Only a mask: the place where the icon is drawn gives the colour.
+                fill = if (isFilled) SolidColor(Color.Black) else null,
                 stroke = SolidColor(Color.Black),
                 strokeLineWidth = STROKE,
                 strokeLineCap = StrokeCap.Round,

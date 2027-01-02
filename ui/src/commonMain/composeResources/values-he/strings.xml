@@ -162,6 +162,68 @@
     <string name="translated_online">תורגם באופן מקוון באמצעות %1$s: הטקסט נשלח לשם.</string>
     <string name="translated_online_with_model">תורגם באופן מקוון באמצעות %1$s, מודל %2$s: הטקסט נשלח לשם.</string>
 
+    <!-- Recording from the microphone, on a computer. "Stop" is the button: stop. -->
+    <string name="record">הקלטה</string>
+    <string name="record_speech">הקלטת דיבור</string>
+    <string name="stop_recording">עצירת ההקלטה</string>
+    <string name="stop">עצירה</string>
+    <string name="record_or_stop">התחלה או עצירה של הקלטה</string>
+    <string name="save_recording">שמירת ההקלטה…</string>
+    <string name="record_hint">אפשר להקליט, לגרור לכאן קובץ שמע או לפתוח קובץ.</string>
+    <string name="record_language_hint">בחרו קודם את שפת הדיבור: הזיהוי עלול להיכשל, ובעיקר בעברית.</string>
+    <!-- %1$s is a time. -->
+    <string name="recording_time">מקליט: %1$s</string>
+    <string name="recording_loudness">עוצמת הקול</string>
+    <!-- %1$s is the name that the system has for it. -->
+    <string name="recording_microphone">מיקרופון: %1$s</string>
+    <string name="recording_saved">נשמרה</string>
+    <string name="recording_not_saved">לא נשמרה</string>
+    <!-- %1$s is one or two of audio_goes_to and text_goes_to. -->
+    <string name="recording_leaves_note">הטקסט בזמן ההקלטה נוצר במכשיר הזה. אחרי העצירה יוצא ממנו: %1$s.</string>
+    <!-- The live text: a draft that is written while the user speaks. After Stop the recording is written down once more. -->
+    <string name="draft">טיוטה</string>
+    <string name="live_detecting">השפה מזוהה…</string>
+    <string name="live_waiting">דברו. הטקסט מופיע כאן כמה שניות אחרי שנאמר.</string>
+    <string name="live_off">ההקלטה תתומלל אחרי העצירה.</string>
+    <string name="live_only_recording">נוצרת רק הקלטה. אפשר לתמלל אותה מאוחר יותר.</string>
+    <string name="live_note">מילים אפורות עוד עשויות להשתנות. אחרי העצירה ההקלטה מתומללת שוב, במדויק יותר.</string>
+    <string name="recorded_here">מוקלט במכשיר הזה.</string>
+    <string name="live_newest">למילים האחרונות</string>
+    <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
+    <string name="spoken_question">האם אתם מדברים %1$s?</string>
+    <string name="yes">כן</string>
+    <string name="spoken_other">לא, זו…</string>
+    <string name="live_failed">הטקסט בזמן ההקלטה נעצר בגלל שגיאה. ההקלטה נמשכת ותתומלל אחרי העצירה.</string>
+    <string name="live_smaller_model">המחשב הזה איטי לטקסט בזמן ההקלטה, ולכן ממשיכים עם מודל הדיבור הקטן יותר. צפויות יותר טעויות בטיוטה.</string>
+    <!-- %1$d is a number of seconds. -->
+    <string name="live_behind">המחשב הזה איטי לטקסט בזמן ההקלטה: הפיגור הוא כ-%1$d שניות. ההקלטה עצמה שלמה.</string>
+    <!-- Follows live_behind. -->
+    <string name="live_behind_tip">מודל הדיבור הקטן יותר בהגדרות מהיר יותר.</string>
+    <string name="draft_waits">הטיוטה נשארת עד שהטקסט החדש מוכן. לחצו על "ביטול" כדי להשאיר את הטיוטה ולערוך אותה.</string>
+    <string name="draft_note">טיוטה שנכתבה במכשיר הזה בזמן הדיבור. בתמלול נוסף יש פחות טעויות.</string>
+    <string name="draft_again">תמלול נוסף</string>
+    <!-- %1$s is a language. -->
+    <string name="translation_after_stop">התרגום לשפה %1$s ייעשה אחרי העצירה.</string>
+    <string name="translation_later">אפשר יהיה לתרגם את הטקסט מאוחר יותר.</string>
+    <!-- The questions before a recording, and before one is lost. %1$s is the name of the recording, %2$s its length. -->
+    <string name="save_first_title">לשמור קודם את ההקלטה?</string>
+    <string name="save_first_note">ההקלטה %1$s (%2$s) לא נשמרה ותימחק.</string>
+    <string name="save_first_no">בלי לשמור</string>
+    <string name="record_replace_note">מה שתאמרו ייכתב במקום הטקסט שלכם. השינויים שלכם יאבדו.</string>
+    <string name="record_replace">החלפה והקלטה</string>
+    <!-- In the next two %1$s are the names of models and %2$s is their size. -->
+    <string name="record_models_title">להוריד מודלים?</string>
+    <string name="record_models_speech">כדי להציג את הטקסט בזמן הדיבור דרוש: %1$s (%2$s).</string>
+    <string name="record_models_translation">כדי לתרגם אותו אחרי העצירה דרוש: %1$s (%2$s).</string>
+    <string name="record_models_note">המודלים יורדים פעם אחת ואחר כך עובדים ללא אינטרנט. אפשר גם להקליט עכשיו ולעשות את השאר מאוחר יותר.</string>
+    <string name="record_without_live">הקלטה בלי טקסט בזמן הדיבור</string>
+    <string name="record_without_translating">הקלטה בלי תרגום</string>
+    <string name="record_without_models">הקלטה בלעדיהם</string>
+    <string name="close_recording_title">לעצור את ההקלטה ולסגור?</string>
+    <string name="close_recording_note">GlyphDraft עדיין מקליט. אפשר לשמור את ההקלטה ולתמלל אותה בפעם אחרת. בלי שמירה היא תאבד יחד עם הטקסט שלה.</string>
+    <string name="close_recording_no">המשך ההקלטה</string>
+    <string name="close_recording_lose">סגירה בלי שמירה</string>
+
     <!-- The window of a computer: its menus, keys and the lines between its panes. -->
     <string name="menu_file">קובץ</string>
     <string name="menu_edit">עריכה</string>
@@ -194,8 +256,10 @@
     <string name="dialog_open_image">בחירת תמונה</string>
     <string name="dialog_open_audio">בחירת קובץ שמע</string>
     <string name="dialog_save_text">שמירת הטקסט</string>
+    <string name="dialog_save_recording">שמירת ההקלטה</string>
     <string name="dialog_open_batch_files">בחירת תמונות וקובצי שמע</string>
     <string name="dialog_choose_result_folder">בחירת התיקייה לתוצאות</string>
+    <string name="recording_file_name">הקלטה %1$s</string>
 
     <string name="batch_gap_not_recognized">[%1$s: לא זוהה]</string>
     <string name="batch_gap_not_translated">[%1$s: לא תורגם]</string>
