@@ -1,12 +1,12 @@
 # GlyphDraft
 
-AI-powered media translator: give it an image or an audio file (on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
+AI-powered media translator: give it an image or an audio file (on a computer also what you say into the microphone, on Android also a photo you take in the app), get the text in it, in another language if you want. Runs on your device; reading images online, translating text online and writing down speech online are options you have to turn on. For Windows, Linux and Android.
 
 **Status: version 0.12.0.** Text from an image (printed or handwritten), from a photo taken in the Android app or from an audio file, and its translation into another language, work; the language is detected if you do not give it, and there are an optional online reader for difficult pages, an optional online translation (each with a choice of the Claude model, or OpenAI or Gemini) and optional online speech recognition (OpenAI or Gemini). The text can be corrected and translated again, next to its picture or audio (on a phone below it). On a computer many files can be worked through in one run. See [docs/status.md](docs/status.md) and [docs/plan.md](docs/plan.md).
 
 ## What it does today
 
-Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Correct it, copy it or save it as a text file; "Show page lines" shows the line breaks of the page. The app shows the picture, on a computer next to the text and on the phone also above it: zoom and drag it, and press "Turn" (on a computer beside the picture, on the phone under the "Source" tab) if it lies on its side, which also turns it for the reading. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio and "Online speech recognition"), and on Android you can photograph the text instead of picking a picture (see Camera).
+Pick an image (PNG, JPEG and other common formats), optionally say which language it is in, and get the text. Correct it, copy it or save it as a text file; "Show page lines" shows the line breaks of the page. The app shows the picture, on a computer next to the text and on the phone also above it: zoom and drag it, and press "Turn" (on a computer beside the picture, on the phone under the "Source" tab) if it lies on its side, which also turns it for the reading. Languages: English, German, French, Spanish (Latin scripts), Russian, Chinese, Japanese and Hebrew. If you do not choose a language, the app works it out from the image. An audio file can be turned into text too (see Audio and "Online speech recognition"), on a computer you can speak and watch the text appear (see "Recording speech"), and on Android you can photograph the text instead of picking a picture (see Camera).
 
 **On a computer** everything is on one screen: on the left the picture or the audio player with the options below it, on the right the text and below it the translation. On the phone the same is under three tabs, see "The screen on a phone". Where this page speaks of the Home screen or the Result screen, it means the place where you choose the options, or where the text and the translation show: on a computer parts of the one screen, on the phone the line with the languages and the tabs "Text" and "Translation". See "The window on a computer" for its menus and keys.
 
@@ -39,6 +39,7 @@ Pick an image (PNG, JPEG and other common formats), optionally say which languag
 | Ctrl+Shift+C | copy the translation |
 | Ctrl with plus, minus or 0 | zoom in, zoom out, show the whole picture (the mouse wheel zooms too) |
 | Ctrl+P | play or pause the audio |
+| Ctrl+R | record, and stop recording |
 | Space, Left, Right | in the audio player, after a click on it: play or pause, back 10 seconds, forward 10 seconds |
 | Ctrl+B | open the batch, and go back |
 | Ctrl+comma | Settings |
@@ -179,7 +180,7 @@ The prices are the list prices of December 2026, counted from the tokens used, n
 
 ## Audio
 
-Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone. The chosen file can be played: play and pause, 10 seconds back or forward, or any place with the slider. You can check the text while you listen. It pauses when you open Settings or leave the app, or choose an image instead.
+Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps. On a computer you can also record what you say, see "Recording speech". The chosen file can be played: play and pause, 10 seconds back or forward, or any place with the slider. You can check the text while you listen. It pauses when you open Settings or leave the app, or choose an image instead.
 
 **Formats** (the same on your device and online, because the app decodes the file itself).
 
@@ -225,6 +226,19 @@ The rest of this section is about writing down speech on your device.
 - **Sentences can be missing.** The model sometimes stops early within a stretch of up to 30 seconds and leaves the rest out, without any sign in the text. The app reads a stretch again when very little text came of it, which brought back most of what was lost on joined test clips, but not all; a small loss is not noticed. It happens mainly with the smaller model; use the more accurate one where every sentence matters.
 - **On Android, keep the app open and the screen on while audio is read.** The emulator went on working in the background and with the screen off, but on a real phone (Redmi Note 11, Android 13) the work paused with the screen off, even with the battery setting "No restrictions", and the system sometimes closed the app. Turn off the screen timeout, or stay in the app, for a long file. A phone with little free memory may close the app, above all with the more accurate model.
 - **Damaged files.** A cut-off WAV or MP3 file gives the text of the part that is there, without a warning. An MP3 file with a long damaged stretch is refused as a whole on a computer, while Android reads what it can.
+
+## Recording speech
+
+On a computer only. Choose "Audio" and the language you will speak, press "Record" (Ctrl+R) and speak: the text appears while you speak. Press "Stop" and the recording is written down again and translated if you chose a language to translate into. The result is a text like any other: correct it, copy it, save it.
+
+- **The live text is a draft.** A phrase is there about 4 seconds after you said it. Gray words may still change. The second reading helps most where the draft left something out, as it did with whole sentences in Chinese, and after the smaller model; in the other languages the draft of the more accurate model was about as good in our tests. So for a long recording you need not wait: "Cancel" keeps the draft, which can then be edited and translated, and "Write it down again" does the second reading later.
+- **Choose the language first.** Without a choice the app detects it from the first seconds and asks whether it is right; it is often wrong for Hebrew. You can change the language while you record.
+- **Quality** is that of the speech models (see Audio): good for English and Russian with the more accurate model, poor for Hebrew.
+- **The recording is temporary.** "Save recording…" keeps it as a WAV file where you want it (1.9 MB a minute). Otherwise it is deleted when you record again, open another audio file or close the app; the app asks before an unsaved one is lost.
+- **It needs** a speech model and the voice detector (2.2 MB); the app offers what is missing before the recording starts. You can also record without them and write it down later.
+- **The recording does not wait for the text.** On a slow computer the live text falls behind or goes on with the smaller model, if you have it, and says so; the recording is complete all the same. It ends by itself when the microphone no longer answers or the disk is full, and what there is until then is kept.
+- **Time and memory.** 30 minutes of Russian on a computer with a 6-core processor of 2020, with the more accurate model: at most 3.9 GB of memory. After "Stop" the second reading took 7 minutes and the translation into English not quite 2, while other programs kept the computer busy.
+- The app takes the default microphone of the system; there is no pause. During a batch it cannot record. It was tried with a microphone on Windows only, not on Linux.
 
 ## Online speech recognition
 
@@ -291,6 +305,8 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 11. ~~The same on the phone: source, text and translation as tabs, and the text kept when Android closes the app (see "The screen on a phone").~~ (version 0.10)
 12. ~~The app itself in English, Russian and Hebrew (see "The language of the app" above).~~ (version 0.11)
 13. ~~Many files in one run, on a computer (see "Many files in one run").~~ (version 0.12)
+14. ~~Speaking into the microphone of a computer and seeing the text appear (see "Recording speech").~~ (version 0.13)
+15. The same on the phone.
 
 ## Privacy
 
@@ -341,25 +357,28 @@ On Android, choose "Take photo" on the Home screen. The phone asks for the camer
 | Hebrew (with the English data, for Latin words inside the Hebrew) | about 5 MB | Tesseract `tessdata_fast`, from `raw.githubusercontent.com` |
 | Speech (more accurate), all eight languages; offered on Windows and Linux | about 239 MB | Whisper small by OpenAI in the ONNX conversion of Xenova, from `huggingface.co` |
 | Speech (smaller), all eight languages; offered on Android | about 74 MB | Whisper base, from the same source |
+| Voice detector, for live text while recording (Windows and Linux) | about 2 MB | Silero VAD by the Silero team, from `raw.githubusercontent.com` |
 | Translation, one direction (for example English to German) | 113 to 149 MB each; Hebrew to English 370 MB | OPUS-MT models by Helsinki-NLP in the ONNX conversions of Xenova (Hebrew: R4kSo1997), from `huggingface.co` |
 
   Each file is pinned to a fixed revision and checked against its SHA-256 before it is used; a file that does not match is deleted, not installed. Those servers see your IP address and the file requested, as any download does. After an update from 0.2 the app asks to download the new reading models and removes the ones they replace; after an update from 0.5 or earlier it asks again for Hebrew, which gained a file.
 - **What the app writes on your computer** goes into one data folder: the downloaded models, the unpacked native libraries, a log file (`logs/glyphdraft.log`), a small settings file (the language of the app, theme, default languages, where images are read, where speech is written down, which online services you agreed to send data to, which Claude models you chose, and whether the reader corrects mistakes), on a computer also the last folder you opened a file from and the place of the window, and, if you enter one, the file with your API keys. Windows: `%APPDATA%\GlyphDraft`. Linux: `~/.local/share/glyphdraft` (or `$XDG_DATA_HOME/glyphdraft`). Android: the app's private storage. Delete the folder, or uninstall the app, to remove all of it. Two things on the desktop still go elsewhere: an empty `onnxruntime-java*` folder in the system temp folder (ONNX Runtime removes it on a normal exit); and the graphics library of the window toolkit (Skiko), which on Windows unpacks about 24 MB into `.skiko` in your home folder on first start (delete that folder too if you remove the app; the Linux package did not create it when checked).
 - **The results of a batch** go into the folder you chose, and stay there when you remove the app.
-- **The log file** records start-up (with the language of the app), errors, and one line per recognition: the name of the image or audio file, the language, the number of characters, the time and, when something was read or written down online, which service got the image or the audio. A translation gets no line of its own. It never contains the recognized text, the translated text, the image or audio itself or your API keys. It stays on your device; if you report a problem, check it for file names you do not want to share.
-- **The app keeps no copy of your audio.** It reads the chosen file where it is; the pieces for an online service are made in memory.
+- **The log file** records start-up (with the language of the app), errors, and one line per recognition: the name of the image or audio file (for a recording its date and time), the language, the number of characters, the time and, when something was read or written down online, which service got the image or the audio. A translation gets no line of its own. It never contains the recognized text, the translated text, the image or audio itself or your API keys. It stays on your device; if you report a problem, check it for file names you do not want to share.
+- **The app keeps no copy of your audio files.** It reads the chosen file where it is; the pieces for an online service are made in memory.
+- **The microphone** (Windows and Linux) is open only between "Record" and "Stop". The live text is always made on your device. The recording itself is sent to a service only if you turned online speech recognition on, and then after "Stop", to be written down; the screen says so before you record.
+- **A recording is a temporary file** in the data folder (`recordings`), not encrypted. It is deleted when another recording or audio file takes its place and when the app closes; if the app or the computer crashed, at the next start of the app. "Save recording…" makes a copy where you choose, and that one stays.
 - **Nor of your photos.** The Android camera permission is used only while the camera screen is open. The photo is kept in memory; the camera library (CameraX) passes it through a temporary file in the app's private cache and deletes it right away. It leaves the device only if you read it with the online reader, as any image does.
 
 ## Credits
 
-Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) by OpenAI (MIT license), converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova).
+Translation runs on [OPUS-MT](https://github.com/Helsinki-NLP/Opus-MT) models by the Helsinki-NLP group (University of Helsinki), licensed CC-BY 4.0 (some model cards say Apache 2.0; both are treated as CC-BY 4.0 here). They are converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova) and, for the two Hebrew models, by the community uploader R4kSo1997 (the uploader gives no license text; the base models' licenses apply, this is the reading of a non-lawyer). Nothing else was changed in the models. The app shows the same credit in Settings. Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0). Speech recognition uses [Whisper](https://github.com/openai/whisper) by OpenAI (MIT license), converted to ONNX and quantized to int8 by [Xenova](https://huggingface.co/Xenova). Voice detection uses [Silero VAD](https://github.com/snakers4/silero-vad) by the Silero team (MIT license).
 
 ## Install
 
 Download the package for your system from the [Releases page](https://github.com/shaulk80/GlyphDraft/releases) and check it against `SHA256SUMS.txt`.
 
 - **Windows (x64):** unzip, run `GlyphDraft.exe`.
-- **Linux (x64):** `tar -xzf` the archive, run `bin/GlyphDraft`. Playing audio needs the ALSA library (`libasound2`), which desktop systems usually have.
+- **Linux (x64):** `tar -xzf` the archive, run `bin/GlyphDraft`. Playing and recording audio need the ALSA library (`libasound2`), which desktop systems usually have.
 - **Android:** open the `.apk` on the device and allow installs from your browser or file manager. It is signed with the project's own key, the same for every release, so an update installs over the previous version.
 
 Windows and Linux packages are not signed. Windows SmartScreen will warn ("More info", then "Run anyway").
@@ -387,4 +406,4 @@ Packages are written to `dist/`. Without the release key (only the owner has it)
 
 ## License
 
-[Apache-2.0](LICENSE). Third-party models downloaded by the app have their own licenses (the reading models above are Apache-2.0, the translation models CC-BY 4.0, the speech models MIT, see Credits); libraries bundled in the app are checked against `config/allowed-licenses.json` at build time.
+[Apache-2.0](LICENSE). Third-party models downloaded by the app have their own licenses (the reading models above are Apache-2.0, the translation models CC-BY 4.0, the speech models and the voice detector MIT, see Credits); libraries bundled in the app are checked against `config/allowed-licenses.json` at build time.
