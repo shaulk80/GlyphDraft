@@ -186,7 +186,7 @@
     <string name="live_waiting">Говорите. Текст появляется здесь через несколько секунд после сказанного.</string>
     <string name="live_off">Запись будет расшифрована после остановки.</string>
     <string name="live_only_recording">Делается только запись. Расшифровать её можно позже.</string>
-    <string name="live_note">Серые слова ещё могут измениться. После остановки запись расшифровывается заново, точнее.</string>
+    <string name="live_note">Серые слова ещё могут измениться. После остановки вся запись расшифровывается заново.</string>
     <string name="recorded_here">Записывается на этом устройстве.</string>
     <string name="live_newest">К последним словам</string>
     <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
@@ -200,7 +200,7 @@
     <!-- Follows live_behind. -->
     <string name="live_behind_tip">Меньшая модель речи в настройках быстрее.</string>
     <string name="draft_waits">Черновик остаётся, пока не готов новый текст. Нажмите «Отмена», чтобы оставить черновик и править его.</string>
-    <string name="draft_note">Черновик, созданный на этом устройстве во время речи. При повторной расшифровке ошибок меньше.</string>
+    <string name="draft_note">Черновик, созданный на этом устройстве во время речи. При повторной расшифровке ошибок может стать меньше.</string>
     <string name="draft_again">Расшифровать заново</string>
     <!-- %1$s is a language. -->
     <string name="translation_after_stop">Перевод будет сделан после остановки. Его язык: %1$s.</string>
