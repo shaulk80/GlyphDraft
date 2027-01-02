@@ -1,6 +1,6 @@
 # GlyphDraft: status
 
-Updated: 2027-01-01. Keep under 3 KB; history belongs in git, pull requests and Releases.
+Updated: 2027-01-02. Keep under 3 KB; history belongs in git, pull requests and Releases.
 
 ## Now
 
@@ -10,13 +10,9 @@ M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one ru
 
 ## Next
 
-**M14 (live text from the microphone, `docs/plan.md`), task 5: the live recognizer** (the rule of decision 0076, Silero VAD, base where small is too slow).
+**M14 (live text from the microphone, `docs/plan.md`), task 6, the studio screen while recording,** by the mock-up (0077): it joins the recorder (0078) and the live recognizer (0079), asks for the voice detector with the speech model, and brings "Save recording" and closing while recording. A real microphone with live text is tried there for the first time.
 
-Task 4, recording, is in code (decision 0078): the default microphone into a temporary WAV file, clean-up at the start, messages in the three languages. Nothing in the app starts it before the screen of task 6. Tried with the owner's microphone for 20 s; not tried: a microphone unplugged or blocked, Linux.
-
-Task 3, the mock-up of the studio while recording, is approved (2027-01-01; decision 0077, `docs/mockups/m14/`): everything is asked before recording; after Stop the text is written down again and translated.
-
-Task 2, the spike, is done: **go** (owner, 2027-01-01; decision 0076, `docs/spikes/m14-live-text.md`). Whisper small keeps up for 30 minutes on the owner's computer, also with a translation beside it; the text comes about 3 s after a phrase. A computer half as fast needs base. The second reading after Stop stays.
+Done: task 2, the spike (0076); task 3, the mock-up (0077); task 4, recording (0078; a microphone unplugged or blocked, and Linux, not tried); task 5, the live recognizer (0079: Whisper small keeps up for 30 minutes, text about 4 s after it is spoken; base takes over on a slower computer). Nothing in the app starts a recording before the screen of task 6.
 
 After M14: the Hebrew speech spike (#101), then translation while speaking (M15, proposed).
 
