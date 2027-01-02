@@ -49,6 +49,10 @@ kotlin {
         inputs.property("longSpeech", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH").orElse(""))
         inputs.property("failingSpeech", providers.environmentVariable("GLYPHDRAFT_FAILING_SPEECH").orElse(""))
         inputs.property("longSpeechModel", providers.environmentVariable("GLYPHDRAFT_LONG_SPEECH_MODEL").orElse(""))
+        // LiveSpeechBaselineTest (its long files, by hand).
+        for (name in listOf("", "_MODEL", "_SLOWER", "_STAYS")) {
+            inputs.property("liveSpeech$name", providers.environmentVariable("GLYPHDRAFT_LIVE_SPEECH$name").orElse(""))
+        }
         // RealMicrophoneTest (by hand): opens the microphone of this computer.
         inputs.property("microphoneSeconds", providers.environmentVariable("GLYPHDRAFT_MICROPHONE_SECONDS").orElse(""))
     }
