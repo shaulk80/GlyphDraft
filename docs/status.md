@@ -12,7 +12,7 @@ M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one ru
 
 **M14 (live text from the microphone, `docs/plan.md`), task 6, the studio screen while recording,** by the mock-up (0077): it joins the recorder (0078) and the live recognizer (0079), asks for the voice detector with the speech model, and brings "Save recording" and closing while recording. A real microphone with live text is tried there for the first time.
 
-Done: task 2, the spike (0076); task 3, the mock-up (0077); task 4, recording (0078; a microphone unplugged or blocked, and Linux, not tried); task 5, the live recognizer (0079: Whisper small keeps up for 30 minutes, text about 4 s after it is spoken; base takes over on a slower computer). Nothing in the app starts a recording before the screen of task 6.
+Done: task 2, the spike (0076); task 3, the mock-up (0077); task 4, recording (0078; a microphone unplugged or blocked, and Linux, not tried); task 5, the live recognizer (0079: Whisper small keeps up for 30 minutes, text about 4 s after it is spoken; base takes over on a slower computer). Of task 6 the work behind the screen is there (`RecordingController`: questions, draft, second reading, unsaved recording); nothing in the app starts a recording before its screen, the second part.
 
 After M14: the Hebrew speech spike (#101), then translation while speaking (M15, proposed).
 
