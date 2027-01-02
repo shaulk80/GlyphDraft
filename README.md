@@ -155,6 +155,28 @@ Both readers take "Correct the writer's mistakes", as Claude does.
 
 The prices are the list prices of 2026-12-13, counted from the tokens used, not from a bill. Nothing was measured on a phone.
 
+## What reading and translating a page costs online
+
+Estimates in US cents for both steps together, for one **full handwritten page of about 200 words**. The reader and the translator are chosen separately, so they may be of different services; each needs its own key. Steps done on the device cost nothing.
+
+| Reading | Translating | Reading | Translating | Together | 100 pages |
+|---|---|---|---|---|---|
+| Claude Haiku 5.5 | Claude Haiku 5.5 | 0.1 | 0.04 | about 0.15 | about 0.15 dollars |
+| OpenAI | Claude Haiku 5.5 | 1.1 | 0.04 | about 1.2 | about 1.20 dollars |
+| OpenAI | OpenAI | 1.1 | 0.2 | about 1.4 | about 1.40 dollars |
+| Claude Sonnet 5.5 | Claude Haiku 5.5 | 1.5 | 0.04 | about 1.6 | about 1.60 dollars |
+| Gemini | Gemini | 1.4 | 0.5 | about 2 | about 2 dollars |
+| Claude Sonnet 5.5 | Claude Sonnet 5.5 | 1.5 | 0.8 | about 2.3 | about 2.30 dollars |
+| Claude Opus 5.5 (default) | Claude Haiku 5.5 (default) | 3.1 | 0.04 | about 3.1 | about 3.10 dollars |
+| Claude Opus 5.5 | Claude Opus 5.5 | 3.1 | 1.5 | about 4.6 | about 4.60 dollars |
+
+- **These readings cost more than "per page" in the tables above,** because most pages of that test hold only about 25 words. For such a short note count the figure of those tables; translating it adds next to nothing.
+- Reading is what was counted on one page of the test set (181 words of Hebrew). Translating is worked out from longer texts, mostly into Hebrew, one of the dearest targets. The two steps were not run together on one page.
+- Correcting the writer's mistakes makes the reading dearer: by about a third with OpenAI and Gemini on that page, by about half with Opus on the whole test.
+- The cheapest row is poor at handwritten Hebrew (see "Which Claude model").
+
+The prices are the list prices of December 2026, counted from the tokens used, not from a bill.
+
 ## Audio
 
 Choose "Audio" on the Home screen, pick a file and get what is said as text; translation works as for an image. By default the speech is written down on your device and **neither your audio nor its text leaves it**. Two things change that, and both are off until you turn them on: online speech recognition (below) sends the audio to the service you choose, and online translation sends the text. Languages: the same eight as for images, detected if you do not choose one. The text has no timestamps, and there is no recording from a microphone. The chosen file can be played: play and pause, 10 seconds back or forward, or any place with the slider. You can check the text while you listen. It pauses when you open Settings or leave the app, or choose an image instead.
