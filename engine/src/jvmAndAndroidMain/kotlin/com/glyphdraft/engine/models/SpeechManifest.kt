@@ -35,6 +35,9 @@ object SpeechManifest {
     const val BASE = "speech-base"
     const val SMALL = "speech-small"
 
+    /** Not one of the [packs]: it writes nothing down. */
+    const val VOICE_DETECTOR = "voice-detector"
+
     private const val MB = 1024L * 1024L
 
     /** Peak memory while a model works, as the spike measured it (docs/spikes/m5-speech.md): 1.2 and 2.6 GB. */
@@ -80,6 +83,29 @@ object SpeechManifest {
         listOf(
             packOf(BASE, PackName.SmallerSpeech, BASE_MEMORY_BYTES, experimental = true, baseAccuracy),
             packOf(SMALL, PackName.MoreAccurateSpeech, SMALL_MEMORY_BYTES, experimental = false, smallAccuracy),
+        )
+
+    /**
+     * Silero VAD (MIT), which live text needs beside a speech model (decisions 0076 and 0079). A pack of its own, so that
+     * the speech models that are installed already stay complete without it.
+     */
+    val voiceDetectorFile =
+        pinnedFile(
+            "speech/voice-detector/silero_vad.onnx",
+            "https://raw.githubusercontent.com/snakers4/silero-vad/446da2ad95fc90d67a3b12e12ea3f5410b9b3ec4/src/silero_vad/data/silero_vad.onnx",
+            Digest("f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31", 2_204_103),
+        )
+
+    val voiceDetector =
+        PackManifest(
+            ModelPack(
+                id = VOICE_DETECTOR,
+                name = PackName.VoiceDetector,
+                languages = emptySet(),
+                sizeBytes = voiceDetectorFile.sizeBytes,
+                kind = PackKind.VoiceDetection,
+            ),
+            listOf(voiceDetectorFile),
         )
 
     /** [packs], with [preferredId] marked as the one to offer when no speech model is installed. */

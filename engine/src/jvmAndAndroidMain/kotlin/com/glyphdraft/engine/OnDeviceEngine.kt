@@ -1,6 +1,7 @@
 package com.glyphdraft.engine
 
 import com.glyphdraft.core.LanguageDetector
+import com.glyphdraft.core.LiveSpeechRecognizer
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.OcrEngine
@@ -21,6 +22,7 @@ import com.glyphdraft.engine.ocr.PaddleReader
 import com.glyphdraft.engine.ocr.TesseractHebrewReader
 import com.glyphdraft.engine.speech.AudioDecoder
 import com.glyphdraft.engine.speech.OnDeviceSpeechRecognizer
+import com.glyphdraft.engine.speech.live.OnDeviceLiveRecognizer
 import com.glyphdraft.engine.translation.OnDeviceTranslator
 import com.glyphdraft.engine.translation.OnnxDirectionSource
 import java.nio.file.Path
@@ -29,7 +31,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The real engine of the apps, put together once so the two composition roots do not repeat the wiring: the model
- * catalog over `<data>/models` (reading packs, then speech packs, then one pack per translation direction), the
+ * catalog over `<data>/models` (reading packs, speech packs, the voice detector, one pack per translation direction), the
  * installer that downloads into it, the [OcrEngine] that reads with what is installed, the [SpeechRecognizer] (over the
  * platform's [AudioDecoder]; it loads its model for one audio at a time, so [close] has nothing of it to release) and
  * the [Translator]. The models are opened on first use, so building this is cheap.
@@ -48,7 +50,7 @@ class OnDeviceEngine(
 ) : AutoCloseable {
     private val fileCatalog =
         FileModelCatalog(
-            ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + TranslationManifest.packs,
+            ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + SpeechManifest.voiceDetector + TranslationManifest.packs,
             modelsDirectory,
         )
 
@@ -70,6 +72,9 @@ class OnDeviceEngine(
     val engine: OcrEngine = ocrEngine
     val speech: SpeechRecognizer = OnDeviceSpeechRecognizer(fileCatalog, audioDecoder)
     val translator: Translator = onDeviceTranslator
+
+    /** Writes speech down while it is recorded. What it starts holds its models until it is stopped; [close] does not. */
+    fun liveSpeech(log: (String, Throwable?) -> Unit): LiveSpeechRecognizer = OnDeviceLiveRecognizer(fileCatalog, log)
 
     /**
      * Deletes the models that earlier versions downloaded and this one replaced; the apps call it at start. A file that

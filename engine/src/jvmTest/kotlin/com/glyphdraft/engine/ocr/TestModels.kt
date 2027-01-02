@@ -22,7 +22,8 @@ internal object TestModels {
     private const val NETWORK_VARIABLE = "GLYPHDRAFT_NETWORK_TESTS"
     private const val FOLDER_VARIABLE = "GLYPHDRAFT_MODELS_DIR"
 
-    private val allPacks: List<PackManifest> = ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs
+    private val allPacks: List<PackManifest> =
+        ModelManifest.packs + SpeechManifest.packs + SpeechManifest.voiceDetector + TranslationManifest.packs
 
     val fixtures = File("src/test/resources/fixtures")
 

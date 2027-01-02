@@ -34,7 +34,7 @@ class OnDeviceEngineTest {
             for (preferred in listOf(SpeechManifest.BASE, SpeechManifest.SMALL)) {
                 OnDeviceEngine(folder, AwtImageDecoder(), JvmAudioDecoder(), preferred).use { engine ->
                     val speech = SpeechManifest.packsPreferring(preferred)
-                    val expected = ModelManifest.packs + speech + TranslationManifest.packs
+                    val expected = ModelManifest.packs + speech + SpeechManifest.voiceDetector + TranslationManifest.packs
                     assertEquals(expected.map { it.pack }, engine.catalog.packs, preferred)
                     assertTrue(engine.catalog.installedPackIds.value.isEmpty(), preferred)
                 }

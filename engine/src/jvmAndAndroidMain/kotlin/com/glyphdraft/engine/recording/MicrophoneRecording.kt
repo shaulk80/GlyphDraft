@@ -5,6 +5,7 @@ import com.glyphdraft.core.Recording
 import com.glyphdraft.core.RecordingProblem
 import com.glyphdraft.core.RecordingState
 import com.glyphdraft.core.RunningRecording
+import com.glyphdraft.core.SoundListener
 import com.glyphdraft.core.map
 import com.glyphdraft.engine.speech.AudioSamples
 import com.glyphdraft.engine.speech.fileAudioInput
@@ -37,6 +38,7 @@ internal class MicrophoneRecording(
     private val writer: WavFileWriter,
     private val file: RecordingFile,
     private val folder: RecordingFolder,
+    private val listener: SoundListener?,
     private val dispatcher: CoroutineDispatcher,
     private val log: (String, Throwable?) -> Unit,
 ) : RunningRecording {
@@ -85,7 +87,9 @@ internal class MicrophoneRecording(
 
         when (val written = writer.write(buffer, length)) {
             is Outcome.Success -> {
-                show(peakOf(pcm16ToFloats(buffer, length)))
+                val samples = pcm16ToFloats(buffer, length)
+                show(peakOf(samples))
+                listener?.hear(samples)
                 checkRoomNowAndThen()
             }
             is Outcome.Failure -> end(problemOf(written), written.cause)
