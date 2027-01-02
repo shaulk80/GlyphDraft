@@ -10,9 +10,9 @@ M0 to M13 are done; the latest release is `v0.12.0` (batch: many files in one ru
 
 ## Next
 
-**M14 (live text from the microphone, `docs/plan.md`), task 7, end to end:** 30 minutes in the packaged app, smoke tests, README (privacy, recordings), the owner's hand test (`docs/manual/m14.md`), then `/release 0.13.0`.
+**M14 (live text from the microphone, `docs/plan.md`), task 7, end to end:** 30 minutes in the packaged app went well (0080, at its end), the smoke test checks that a recording left behind is deleted, the README has recording and its privacy. Now the owner's hand test (`docs/manual/m14.md`), then `/release 0.13.0`.
 
-Done: task 2, the spike (0076); task 3, the mock-up (0077); task 4, recording (0078); task 5, the live recognizer (0079); task 6, the studio screen (0080): Record in the source "Audio", live text as a draft, the second reading and the translation after Stop, "Save recording", the question on closing. Tried with the real models and a clip in place of the microphone; the owner tried the real one 2027-01-02, it works (`docs/manual/m14.md`). **Not tried yet:** a microphone that is unplugged or blocked, Linux with a microphone; the Russian and Hebrew texts are to be read by the owner.
+Done: task 2, the spike (0076); task 3, the mock-up (0077); task 4, recording (0078); task 5, the live recognizer (0079); task 6, the studio screen (0080): Record in the source "Audio", live text as a draft, the second reading and the translation after Stop, "Save recording", the question on closing. Tried with the real models and a clip in place of the microphone; the owner tried the real one 2027-01-02, it works (`docs/manual/m14.md`). **Not tried yet:** a microphone that is unplugged or blocked, Linux with a microphone; the Russian and Hebrew texts are to be read by the owner. To decide: the second reading took 7 minutes for 30 and was no more exact than the draft.
 
 After M14: the Hebrew speech spike (#101), then translation while speaking (M15, proposed).
 

@@ -33,4 +33,12 @@ Date: 2027-01-02. Status: proposed (M14 task 6; accepted by merging its pull req
 - The screens drawn into files and looked at: English (1440 x 900), Hebrew (1200 x 800), Russian in dark at 940 x 600. This showed that "Newest words" stood there although all the text was visible; it has a test now.
 - The built app on Windows: it starts, deletes a recording left behind, and ends when its window is closed.
 - The owner with the real microphone on Windows, 2027-01-02: it works (`docs/manual/m14.md`).
-- Not run: a microphone that is unplugged, blocked or taken, 30 minutes through this screen, the system's save dialog, Linux.
+- Not run: a microphone that is unplugged, blocked or taken, the system's save dialog, Linux. 30 minutes: below.
+
+## Measured in the package (task 7, 2027-01-02)
+
+The Windows package, its jars unchanged, on a desktop of its own; a sound card made for the test (`javax.sound` takes one from a jar beside the app) gave it a clip at speaking speed, and its buttons were pressed from inside the process. Another program used about half of the processor meanwhile.
+
+- **30 minutes of Russian (`ru-own30`), translated into English:** no sound lost, small kept to the end, the screen answered within 7 ms. Memory level, 3.9 GB committed at most. The second reading took 7 min 12 s, the translation 1 min 40 s. After closing nothing was left in `recordings`.
+- **The second reading was no more exact than the draft:** 8.5 % and 8.4 % of the words wrong, counted plainly (digits for numbers are wrong, so this is not the figure of 0079). This is what the spike found for most languages; the gain is in what a draft leaves out, as in Chinese. The README says so; whether the texts on the screen change is asked in `docs/manual/m14.md`.
+- **5 minutes of English while the full build ran:** base took over after about a minute and a half and the screen said so; the recorded file was bit for bit the clip. "Go on recording" and "Close without saving" did what they say, and nothing was left behind.
