@@ -44,8 +44,7 @@ data class RecordingState(
 class Recording(
     val audio: AudioInput,
     val duration: Duration,
-    private val remover: () -> Outcome<Unit>,
+    private val remover: suspend () -> Outcome<Unit>,
 ) {
-    /** Blocks, so it belongs off the main thread. */
-    fun delete(): Outcome<Unit> = remover()
+    suspend fun delete(): Outcome<Unit> = remover()
 }
