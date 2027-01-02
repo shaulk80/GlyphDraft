@@ -15,12 +15,14 @@ import kotlin.math.min
 internal object OrtSessions {
     private const val MAX_THREADS = 4
 
-    fun open(model: Path): Outcome<OrtSession> =
+    private val usualThreads: Int get() = max(1, min(MAX_THREADS, Runtime.getRuntime().availableProcessors()))
+
+    fun open(model: Path, threads: Int = usualThreads): Outcome<OrtSession> =
         try {
             val options = OrtSession.SessionOptions()
             // The PP-OCR models carry unused initializers; ONNX Runtime warns about each one at load.
             options.setSessionLogLevel(OrtLoggingLevel.ORT_LOGGING_LEVEL_ERROR)
-            options.setIntraOpNumThreads(max(1, min(MAX_THREADS, Runtime.getRuntime().availableProcessors())))
+            options.setIntraOpNumThreads(threads)
             Outcome.Success(OrtEnvironment.getEnvironment().createSession(model.toString(), options))
         } catch (e: OrtException) {
             Outcome.Failure(ModelProblem.Unusable("${model.fileName}: ${e.detail}"), e)

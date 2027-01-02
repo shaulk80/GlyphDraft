@@ -1,6 +1,7 @@
 package com.glyphdraft.engine
 
 import com.glyphdraft.core.LanguageDetector
+import com.glyphdraft.core.LiveSpeechRecognizer
 import com.glyphdraft.core.ModelCatalog
 import com.glyphdraft.core.ModelInstaller
 import com.glyphdraft.core.OcrEngine
@@ -21,6 +22,7 @@ import com.glyphdraft.engine.ocr.PaddleReader
 import com.glyphdraft.engine.ocr.TesseractHebrewReader
 import com.glyphdraft.engine.speech.AudioDecoder
 import com.glyphdraft.engine.speech.OnDeviceSpeechRecognizer
+import com.glyphdraft.engine.speech.live.OnDeviceLiveRecognizer
 import com.glyphdraft.engine.translation.OnDeviceTranslator
 import com.glyphdraft.engine.translation.OnnxDirectionSource
 import java.nio.file.Path
@@ -70,6 +72,9 @@ class OnDeviceEngine(
     val engine: OcrEngine = ocrEngine
     val speech: SpeechRecognizer = OnDeviceSpeechRecognizer(fileCatalog, audioDecoder)
     val translator: Translator = onDeviceTranslator
+
+    /** Writes speech down while it is recorded. What it starts holds its models until it is stopped; [close] does not. */
+    fun liveSpeech(log: (String, Throwable?) -> Unit): LiveSpeechRecognizer = OnDeviceLiveRecognizer(fileCatalog, log)
 
     /**
      * Deletes the models that earlier versions downloaded and this one replaced; the apps call it at start. A file that
