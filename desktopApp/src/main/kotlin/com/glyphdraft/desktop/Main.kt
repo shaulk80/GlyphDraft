@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.application
 import com.glyphdraft.core.ApiKeyStore
+import com.glyphdraft.core.AudioSaver
 import com.glyphdraft.core.LoggingOcrEngine
 import com.glyphdraft.core.LoggingSpeechRecognizer
 import com.glyphdraft.core.Outcome
@@ -25,21 +26,33 @@ import com.glyphdraft.engine.onlineReading
 import com.glyphdraft.engine.onlineRecognition
 import com.glyphdraft.engine.onlineTranslation
 import com.glyphdraft.engine.playback.JvmAudioPlayer
+import com.glyphdraft.engine.recording.JavaSoundInput
+import com.glyphdraft.engine.recording.MicrophoneRecorder
+import com.glyphdraft.engine.recording.MicrophoneSettings
 import com.glyphdraft.engine.recording.RecordingFolder
 import com.glyphdraft.engine.settings.FileSettingsStore
 import com.glyphdraft.engine.speech.JvmAudioDecoder
 import com.glyphdraft.ui.App
 import com.glyphdraft.ui.batch.BatchHost
+import com.glyphdraft.ui.resources.Res
+import com.glyphdraft.ui.resources.recording_file_name
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
+import com.glyphdraft.ui.state.RecordingHost
 import com.glyphdraft.ui.state.SpeechInput
+import java.time.LocalDateTime
+import java.time.format.DateTimeFormatter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import java.nio.file.Path
+import org.jetbrains.compose.resources.getString
 
 private const val DEV_VERSION = "dev"
+
+/** For the name of a file, which can have no colon on Windows. */
+private val recordingTime = DateTimeFormatter.ofPattern("yyyy-MM-dd HH-mm")
 
 fun main() {
     val version = System.getProperty("jpackage.app-version") ?: DEV_VERSION
@@ -71,7 +84,8 @@ fun main() {
         }
     val player = JvmAudioPlayer { message, cause -> logOutcome(log, message, cause) }
     removeRetiredModels(engine, log)
-    removeLeftRecordings(RecordingFolder(dataDirectory.resolve("recordings")), log)
+    val recordings = RecordingFolder(dataDirectory.resolve("recordings"))
+    removeLeftRecordings(recordings, log)
     sealStoredKeys(online.keys)
     val icon = loadWindowIcon(log)
     val windowPlace = WindowPlaceStore(dataDirectory.resolve("window.properties"), log)
@@ -80,9 +94,13 @@ fun main() {
         val exitScope = rememberCoroutineScope()
         val appExit = remember { AppExit(exitScope, engine, log) }
         val exit = {
-            placed.save()
-            player.close()
-            appExit.leave(::exitApplication)
+            appExit.leave(
+                prepare = {
+                    placed.save()
+                    player.close()
+                },
+                end = ::exitApplication,
+            )
         }
         Window(
             onCloseRequest = exit,
@@ -119,7 +137,11 @@ fun main() {
                         languageDetector = engine.languageDetector,
                         layout = AppLayout.Pc,
                         batchHost = BatchHost(batchFiles, DesktopBatchResults(log)),
-                    ).also { appExit.stopWork = it::stopWork }
+                        recordingHost = recordingHost(engine, recordings, DesktopAudioSaver(chooser, log), log),
+                    ).also {
+                        appExit.mayLeave = it::mayClose
+                        appExit.stopWork = it::stopWork
+                    }
                 }
             App(
                 controller,
@@ -131,6 +153,17 @@ fun main() {
             )
         }
     }
+}
+
+/** Records from the default microphone into [recordings] and writes the speech down meanwhile. Nothing is opened before. */
+private fun recordingHost(engine: OnDeviceEngine, recordings: RecordingFolder, saver: AudioSaver, log: FileLog): RecordingHost {
+    val logged = { message: String, cause: Throwable? -> logOutcome(log, message, cause) }
+    return RecordingHost(
+        MicrophoneRecorder(JavaSoundInput(MicrophoneSettings.ofThisSystem(logged)), recordings, log = logged),
+        engine.liveSpeech(logged),
+        saver,
+        nameNow = { getString(Res.string.recording_file_name, LocalDateTime.now().format(recordingTime)) + ".wav" },
+    )
 }
 
 /** [message] as a line of the log, with the exception when there is one. */
