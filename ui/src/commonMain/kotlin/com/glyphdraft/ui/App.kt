@@ -23,6 +23,7 @@ import com.glyphdraft.ui.phone.PhoneWorkspace
 import com.glyphdraft.ui.resources.Res
 import com.glyphdraft.ui.resources.back_arrow
 import com.glyphdraft.ui.resources.take_photo
+import com.glyphdraft.ui.state.Activity
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
 import com.glyphdraft.ui.state.AppState
@@ -59,7 +60,8 @@ fun App(
 
     val preview = remember(previews) { PreviewState(previews) }
     val sound = remember(player) { SoundState(player) }
-    val audible = state.session.source.takeIf { state.screen == Screen.Home } as? Source.Audio
+    // The microphone would hear what is played.
+    val audible = state.session.source.takeIf { state.screen == Screen.Home && state.activity != Activity.Recording } as? Source.Audio
     LaunchedEffect(sound) { sound.follow() }
     LaunchedEffect(sound, audible?.input) { sound.show(audible?.input) }
     GlyphDraftTheme(dark) {

@@ -1,9 +1,11 @@
 package com.glyphdraft.desktop
 
 import com.glyphdraft.core.AudioInput
+import com.glyphdraft.core.FileProblem
 import com.glyphdraft.core.ImageInput
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.engine.log.FileLog
+import com.glyphdraft.engine.speech.fileAudioInput
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
@@ -57,6 +59,9 @@ class FilePlatformTest {
     private val audioPicker = DesktopAudioPicker(chooser, FileLog(logFile), Dispatchers.Unconfined)
     private val batchFiles = DesktopBatchFiles(chooser, DesktopSources(picker, audioPicker), FileLog(logFile), Dispatchers.Unconfined)
     private val saver = DesktopTextSaver(chooser, FileLog(logFile), Dispatchers.Unconfined)
+    private val audioSaver = DesktopAudioSaver(chooser, FileLog(logFile), Dispatchers.Unconfined)
+
+    private fun audioOf(sound: ByteArray): AudioInput = fileAudioInput(dir.resolve("talk.wav").also { Files.write(it, sound) }.toFile())
 
     @Test
     fun pickerReadsTheChosenFile() =
@@ -77,9 +82,9 @@ class FilePlatformTest {
         val before = Locale.getDefault()
         val cases =
             mapOf(
-                "en" to listOf("Choose an image", "Choose an audio file", "Save text", "Choose images and audio files", "Choose the folder for the results"),
-                "ru" to listOf("Выбор изображения", "Выбор аудиофайла", "Сохранение текста", "Выбор изображений и аудиофайлов", "Выбор папки для результатов"),
-                "he" to listOf("בחירת תמונה", "בחירת קובץ שמע", "שמירת הטקסט", "בחירת תמונות וקובצי שמע", "בחירת התיקייה לתוצאות"),
+                "en" to listOf("Choose an image", "Choose an audio file", "Save text", "Save the recording", "Choose images and audio files", "Choose the folder for the results"),
+                "ru" to listOf("Выбор изображения", "Выбор аудиофайла", "Сохранение текста", "Сохранение записи", "Выбор изображений и аудиофайлов", "Выбор папки для результатов"),
+                "he" to listOf("בחירת תמונה", "בחירת קובץ שמע", "שמירת הטקסט", "שמירת ההקלטה", "בחירת תמונות וקובצי שמע", "בחירת התיקייה לתוצאות"),
             )
         try {
             for ((language, titles) in cases) {
@@ -90,6 +95,7 @@ class FilePlatformTest {
                     picker.pick()
                     audioPicker.pick()
                     saver.save("scan.txt", "text")
+                    audioSaver.save("talk.wav", audioOf(byteArrayOf(1)))
                     batchFiles.chooseFiles()
                     batchFiles.chooseFolder(current = null)
                 }
@@ -189,5 +195,37 @@ class FilePlatformTest {
 
                 check(saver.save("scan.txt", "text"))
             }
+        }
+
+    @Test
+    fun aRecordingIsCopiedToTheChosenPlace() =
+        runBlocking {
+            val sound = ByteArray(200_000) { (it % 251).toByte() }
+            val folder = Files.createDirectory(dir.resolve("kept"))
+            chooser.toSave = folder.resolve("my talk.wav")
+            Files.write(folder.resolve("my talk.wav"), byteArrayOf(9))
+
+            assertEquals(Outcome.Success(true), audioSaver.save("talk.wav", audioOf(sound)))
+
+            assertEquals("talk.wav", chooser.suggestedName)
+            assertContentEquals(sound, Files.readAllBytes(folder.resolve("my talk.wav")))
+            assertEquals(listOf("my talk.wav"), Files.list(folder).use { files -> files.map { it.fileName.toString() }.toList() })
+        }
+
+    @Test
+    fun aRecordingThatIsNotSavedLeavesNothingBehind() =
+        runBlocking {
+            assertEquals(Outcome.Success(false), audioSaver.save("talk.wav", audioOf(byteArrayOf(1))))
+
+            chooser.toSave = dir.resolve("no such folder").resolve("talk.wav")
+            assertIs<FileProblem.NotSaved>(assertIs<Outcome.Failure>(audioSaver.save("talk.wav", audioOf(byteArrayOf(1)))).problem)
+
+            val folder = Files.createDirectory(dir.resolve("earlier"))
+            val earlier = folder.resolve("talk.wav")
+            Files.write(earlier, byteArrayOf(9))
+            chooser.toSave = earlier
+            val gone = AudioInput("gone.wav", null) { Outcome.Failure(FileProblem.NotOpened("gone.wav")) }
+            assertIs<Outcome.Failure>(audioSaver.save("gone.wav", gone))
+            assertContentEquals(byteArrayOf(9), Files.readAllBytes(earlier))
         }
 }

@@ -162,6 +162,68 @@
     <string name="translated_online">Переведено онлайн через %1$s: текст был отправлен туда.</string>
     <string name="translated_online_with_model">Переведено онлайн через %1$s, модель %2$s: текст был отправлен туда.</string>
 
+    <!-- Recording from the microphone, on a computer. "Stop" is the button: stop. -->
+    <string name="record">Записать</string>
+    <string name="record_speech">Записать речь</string>
+    <string name="stop_recording">Остановить запись</string>
+    <string name="stop">Остановить</string>
+    <string name="record_or_stop">Начать или остановить запись</string>
+    <string name="save_recording">Сохранить запись…</string>
+    <string name="record_hint">Запишите речь, перетащите аудиофайл сюда или откройте его.</string>
+    <string name="record_language_hint">Сначала выберите язык речи: определить его удаётся не всегда, особенно иврит.</string>
+    <!-- %1$s is a time. -->
+    <string name="recording_time">Идёт запись: %1$s</string>
+    <string name="recording_loudness">Громкость</string>
+    <!-- %1$s is the name that the system has for it. -->
+    <string name="recording_microphone">Микрофон: %1$s</string>
+    <string name="recording_saved">Сохранена</string>
+    <string name="recording_not_saved">Не сохранена</string>
+    <!-- %1$s is one or two of audio_goes_to and text_goes_to. -->
+    <string name="recording_leaves_note">Текст во время записи создаётся на этом устройстве. После остановки с него отправляется: %1$s.</string>
+    <!-- The live text: a draft that is written while the user speaks. After Stop the recording is written down once more. -->
+    <string name="draft">Черновик</string>
+    <string name="live_detecting">Определяется язык…</string>
+    <string name="live_waiting">Говорите. Текст появляется здесь через несколько секунд после сказанного.</string>
+    <string name="live_off">Запись будет расшифрована после остановки.</string>
+    <string name="live_only_recording">Делается только запись. Расшифровать её можно позже.</string>
+    <string name="live_note">Серые слова ещё могут измениться. После остановки запись расшифровывается заново, точнее.</string>
+    <string name="recorded_here">Записывается на этом устройстве.</string>
+    <string name="live_newest">К последним словам</string>
+    <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
+    <string name="spoken_question">Язык речи — %1$s?</string>
+    <string name="yes">Да</string>
+    <string name="spoken_other">Нет, это…</string>
+    <string name="live_failed">Текст во время записи больше не создаётся из-за ошибки. Запись продолжается и будет расшифрована после остановки.</string>
+    <string name="live_smaller_model">Этот компьютер медленный для текста во время записи, поэтому дальше работает меньшая модель речи. В черновике будет больше ошибок.</string>
+    <!-- %1$d is a number of seconds. -->
+    <string name="live_behind">Этот компьютер медленный для текста во время записи: отставание около %1$d с. Сама запись полная.</string>
+    <!-- Follows live_behind. -->
+    <string name="live_behind_tip">Меньшая модель речи в настройках быстрее.</string>
+    <string name="draft_waits">Черновик остаётся, пока не готов новый текст. Нажмите «Отмена», чтобы оставить черновик и править его.</string>
+    <string name="draft_note">Черновик, созданный на этом устройстве во время речи. При повторной расшифровке ошибок меньше.</string>
+    <string name="draft_again">Расшифровать заново</string>
+    <!-- %1$s is a language. -->
+    <string name="translation_after_stop">Перевод будет сделан после остановки. Его язык: %1$s.</string>
+    <string name="translation_later">Текст можно будет перевести позже.</string>
+    <!-- The questions before a recording, and before one is lost. %1$s is the name of the recording, %2$s its length. -->
+    <string name="save_first_title">Сначала сохранить запись?</string>
+    <string name="save_first_note">Запись %1$s (%2$s) не сохранена и будет удалена.</string>
+    <string name="save_first_no">Не сохранять</string>
+    <string name="record_replace_note">То, что вы скажете, заменит ваш текст. Ваши изменения будут потеряны.</string>
+    <string name="record_replace">Заменить и записать</string>
+    <!-- In the next two %1$s are the names of models and %2$s is their size. -->
+    <string name="record_models_title">Скачать модели?</string>
+    <string name="record_models_speech">Чтобы показывать текст, пока вы говорите, нужно: %1$s (%2$s).</string>
+    <string name="record_models_translation">Чтобы перевести его после остановки, нужно: %1$s (%2$s).</string>
+    <string name="record_models_note">Модели скачиваются один раз и потом работают без интернета. Можно записать сейчас, а остальное сделать позже.</string>
+    <string name="record_without_live">Записать без текста во время речи</string>
+    <string name="record_without_translating">Записать без перевода</string>
+    <string name="record_without_models">Записать без них</string>
+    <string name="close_recording_title">Остановить запись и закрыть?</string>
+    <string name="close_recording_note">GlyphDraft ещё записывает. Запись можно сохранить и расшифровать в другой раз. Без сохранения она будет потеряна вместе с текстом.</string>
+    <string name="close_recording_no">Продолжить запись</string>
+    <string name="close_recording_lose">Закрыть без сохранения</string>
+
     <!-- The window of a computer: its menus, keys and the lines between its panes. -->
     <string name="menu_file">Файл</string>
     <string name="menu_edit">Правка</string>
@@ -194,8 +256,10 @@
     <string name="dialog_open_image">Выбор изображения</string>
     <string name="dialog_open_audio">Выбор аудиофайла</string>
     <string name="dialog_save_text">Сохранение текста</string>
+    <string name="dialog_save_recording">Сохранение записи</string>
     <string name="dialog_open_batch_files">Выбор изображений и аудиофайлов</string>
     <string name="dialog_choose_result_folder">Выбор папки для результатов</string>
+    <string name="recording_file_name">Запись %1$s</string>
 
     <string name="batch_gap_not_recognized">[%1$s: не распознано]</string>
     <string name="batch_gap_not_translated">[%1$s: не переведено]</string>

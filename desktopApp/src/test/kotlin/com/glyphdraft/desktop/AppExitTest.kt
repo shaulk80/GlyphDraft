@@ -1,6 +1,7 @@
 package com.glyphdraft.desktop
 
 import com.glyphdraft.engine.log.FileLog
+import kotlin.test.assertFalse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.runBlocking
@@ -47,5 +48,27 @@ class AppExitTest {
         runBlocking { exit(patience = 50.milliseconds).leave { events += "end" } }
 
         assertEquals(listOf("stopping", "end"), events)
+    }
+
+    @Test
+    fun theAppStaysOpenUntilTheUserAgrees() {
+        runBlocking {
+            val exit = exit(patience = 50.milliseconds)
+            val answers = ArrayDeque(listOf(CompletableDeferred<Boolean>(), CompletableDeferred()))
+            exit.mayLeave = { answers.first().await().also { answers.removeFirst() } }
+
+            exit.leave(prepare = { events += "prepared" }) { events += "end" }
+            // A second click while the question is open asks nothing more.
+            exit.leave { events += "a second end" }
+            answers.first().complete(false)
+            yield()
+            yield()
+            assertFalse(exit.isLeaving)
+            assertEquals(emptyList(), events)
+
+            exit.leave(prepare = { events += "prepared" }) { events += "end" }
+            answers.first().complete(true)
+        }
+        assertEquals(listOf("prepared", "stopping", "end"), events)
     }
 }

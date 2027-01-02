@@ -126,6 +126,7 @@ internal fun StudioWindow(
         if (batch != null && shown != null) {
             BatchDialog(shown.view.question, state, batch::answer)
         }
+        controller.recording?.let { RecordingDialog(state.recordingQuestion, state, it::answer) }
         if (view.showsShortcuts) {
             ShortcutsDialog(menus, onClose = { view.showsShortcuts = false })
         }
@@ -213,6 +214,11 @@ private fun ActionBar(state: AppState, controller: AppController, more: @Composa
                 )
                 SmallText(workLabel(state))
             }
+            val recording = state.recording
+            val recorder = controller.recording
+            if (recording != null && recorder != null) {
+                StopRecording(recording, recorder, Modifier.padding(start = 12.dp))
+            }
             more()
         }
         TextAction(stringResource(Res.string.settings_title), { controller.openSettings() }, enabled = !state.busy, icon = AppIcons.Gear)
@@ -248,7 +254,14 @@ private fun Panes(state: AppState, controller: AppController, view: StudioView) 
                 view.textShare,
                 stringResource(Res.string.divider_text_translation),
                 column,
-                first = { TextPane(state, controller, view.lines, it) },
+                first = { pane ->
+                    val recording = state.recording
+                    if (recording == null) {
+                        TextPane(state, controller, view.lines, pane)
+                    } else {
+                        LiveTextPane(recording, state, controller, pane)
+                    }
+                },
                 second = { TranslationPane(state, controller, it) },
             )
         },

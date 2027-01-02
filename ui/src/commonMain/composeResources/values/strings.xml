@@ -174,6 +174,68 @@
     <string name="translated_online">Translated online by %1$s: the text was sent there.</string>
     <string name="translated_online_with_model">Translated online by %1$s, model %2$s: the text was sent there.</string>
 
+    <!-- Recording from the microphone, on a computer. "Stop" is the button: stop. -->
+    <string name="record">Record</string>
+    <string name="record_speech">Record speech</string>
+    <string name="stop_recording">Stop recording</string>
+    <string name="stop">Stop</string>
+    <string name="record_or_stop">Record or stop recording</string>
+    <string name="save_recording">Save recording…</string>
+    <string name="record_hint">Record, drop an audio file here, or open one.</string>
+    <string name="record_language_hint">Choose the language spoken first: detecting it can fail, above all for Hebrew.</string>
+    <!-- %1$s is a time. -->
+    <string name="recording_time">Recording: %1$s</string>
+    <string name="recording_loudness">Loudness</string>
+    <!-- %1$s is the name that the system has for it. -->
+    <string name="recording_microphone">Microphone: %1$s</string>
+    <string name="recording_saved">Saved</string>
+    <string name="recording_not_saved">Not saved</string>
+    <!-- %1$s is one or two of audio_goes_to and text_goes_to. -->
+    <string name="recording_leaves_note">Live text is made on this device. After Stop this leaves it: %1$s.</string>
+    <!-- The live text: a draft that is written while the user speaks. After Stop the recording is written down once more. -->
+    <string name="draft">Draft</string>
+    <string name="live_detecting">Detecting the language…</string>
+    <string name="live_waiting">Speak. The text appears here a few seconds after you said it.</string>
+    <string name="live_off">The recording is written down after Stop.</string>
+    <string name="live_only_recording">Only the recording is made. You can write it down later.</string>
+    <string name="live_note">Gray words may still change. After Stop the recording is written down again, more exactly.</string>
+    <string name="recorded_here">Recorded on this device.</string>
+    <string name="live_newest">Newest words</string>
+    <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
+    <string name="spoken_question">Are you speaking %1$s?</string>
+    <string name="yes">Yes</string>
+    <string name="spoken_other">No, it is…</string>
+    <string name="live_failed">Live text has stopped because of an error. The recording goes on and is written down after Stop.</string>
+    <string name="live_smaller_model">This computer is slow for live text, so it goes on with the smaller speech model. Expect more mistakes in the draft.</string>
+    <!-- %1$d is a number of seconds. -->
+    <string name="live_behind">This computer is slow for live text: it is about %1$d seconds behind. The recording itself is complete.</string>
+    <!-- Follows live_behind. -->
+    <string name="live_behind_tip">The smaller speech model in Settings is faster.</string>
+    <string name="draft_waits">The draft stays until the new text is there. Press Cancel to keep the draft and edit it.</string>
+    <string name="draft_note">Draft, written on this device while you spoke. Written down again, it has fewer mistakes.</string>
+    <string name="draft_again">Write it down again</string>
+    <!-- %1$s is a language. -->
+    <string name="translation_after_stop">The translation into %1$s is made after Stop.</string>
+    <string name="translation_later">You can translate the text later.</string>
+    <!-- The questions before a recording, and before one is lost. %1$s is the name of the recording, %2$s its length. -->
+    <string name="save_first_title">Save the recording first?</string>
+    <string name="save_first_note">%1$s (%2$s) is not saved and would be deleted.</string>
+    <string name="save_first_no">Don't save</string>
+    <string name="record_replace_note">What you say is written in place of your text. Your changes are lost.</string>
+    <string name="record_replace">Replace and record</string>
+    <!-- In the next two %1$s are the names of models and %2$s is their size. -->
+    <string name="record_models_title">Download models?</string>
+    <string name="record_models_speech">To show the text while you speak, this is needed: %1$s (%2$s).</string>
+    <string name="record_models_translation">To translate it after Stop, this is needed: %1$s (%2$s).</string>
+    <string name="record_models_note">Models are downloaded once; afterwards they work offline. You can also record now and do the rest later.</string>
+    <string name="record_without_live">Record without live text</string>
+    <string name="record_without_translating">Record without translating</string>
+    <string name="record_without_models">Record without them</string>
+    <string name="close_recording_title">Stop recording and close?</string>
+    <string name="close_recording_note">GlyphDraft is still recording. You can save the recording and write it down another time. Without saving, it is lost with its text.</string>
+    <string name="close_recording_no">Go on recording</string>
+    <string name="close_recording_lose">Close without saving</string>
+
     <!-- The window of a computer: its menus, keys and the lines between its panes. -->
     <string name="menu_file">File</string>
     <string name="menu_edit">Edit</string>
@@ -206,8 +268,11 @@
     <string name="dialog_open_image">Choose an image</string>
     <string name="dialog_open_audio">Choose an audio file</string>
     <string name="dialog_save_text">Save text</string>
+    <string name="dialog_save_recording">Save the recording</string>
     <string name="dialog_open_batch_files">Choose images and audio files</string>
     <string name="dialog_choose_result_folder">Choose the folder for the results</string>
+    <!-- The name of the file of a recording. %1$s is its date and time. -->
+    <string name="recording_file_name">Recording %1$s</string>
 
     <!-- In a file that joins the texts of the batch, in the place of the text of the file %1$s. -->
     <string name="batch_gap_not_recognized">[%1$s: not recognized]</string>
@@ -564,7 +629,7 @@
     <string name="notice_edits_undone">Your changes are undone.</string>
     <string name="notice_cleared">Text and translation are cleared.</string>
     <string name="notice_no_speech">No speech was heard in %1$s.</string>
-    <!-- %1$s is a language. "Stop" is the button. -->
+    <!-- %1$s is a language. "Stop" is the button: stop. -->
     <string name="notice_spoken_language">The last words are written down again in %1$s; those before them after Stop.</string>
     <string name="notice_files_left_out">Left out, because they are neither images nor audio files: %1$s</string>
     <string name="notice_files_listed">These files are in the list already.</string>

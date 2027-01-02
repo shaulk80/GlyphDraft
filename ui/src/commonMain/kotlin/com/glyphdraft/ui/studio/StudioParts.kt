@@ -37,7 +37,7 @@ import com.glyphdraft.ui.translatingLine
 import org.jetbrains.compose.resources.stringResource
 
 internal val PaneShape = RoundedCornerShape(12.dp)
-private val AreaShape = RoundedCornerShape(8.dp)
+internal val AreaShape = RoundedCornerShape(8.dp)
 private val TagShape = RoundedCornerShape(6.dp)
 private val AreaPadding = 12.dp
 

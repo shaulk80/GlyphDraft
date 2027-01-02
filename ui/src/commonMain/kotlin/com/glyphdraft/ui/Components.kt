@@ -233,7 +233,7 @@ internal fun HintCard(text: String, action: @Composable () -> Unit = {}) {
 
 /** A hint of one line with its [action] at the end, for where there is little height. */
 @Composable
-internal fun HintLine(text: String, action: @Composable () -> Unit) {
+internal fun HintLine(text: String, action: @Composable () -> Unit = {}) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer), modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),

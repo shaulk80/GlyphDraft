@@ -56,6 +56,7 @@ import com.glyphdraft.ui.plainText
 import com.glyphdraft.ui.plainTextClipEntry
 import com.glyphdraft.ui.state.AppController
 import com.glyphdraft.ui.state.AppLayout
+import com.glyphdraft.ui.state.RecordingHost
 import com.glyphdraft.ui.state.SpeechInput
 import com.glyphdraft.ui.waitForText
 import kotlinx.coroutines.CompletableDeferred
@@ -136,6 +137,9 @@ internal abstract class StudioTest {
     private val catalog = StubModelCatalog(packs, packs.map { it.id }.toSet())
     /** What the app is given for the batch; null for an app without one. */
     protected open val batchHost: BatchHost? = null
+
+    /** What the app is given to record with; null for an app that does not. */
+    protected open val recordingHost: RecordingHost? = null
     protected var exits = 0
         private set
 
@@ -154,19 +158,21 @@ internal abstract class StudioTest {
             languageDetector = StubLanguageDetector(),
             layout = AppLayout.Pc,
             batchHost = batchHost,
+            recordingHost = recordingHost,
         )
 
     protected fun ComposeUiTest.showStudio(
         engine: OcrEngine = StubOcrEngine(latencyMillis = 0),
         previews: PreviewDecoder? = null,
         player: AudioPlayer? = null,
-    ) {
+    ): AppController {
         val controller = controller(engine)
         setContent {
             CompositionLocalProvider(LocalClipboard provides clipboard) {
                 App(controller, "1.2.3", previews = previews, player = player, onExit = { exits++ })
             }
         }
+        return controller
     }
 
     protected fun ComposeUiTest.menu(name: String, item: String) {

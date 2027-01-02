@@ -3,12 +3,8 @@ package com.glyphdraft.desktop
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.v2.runComposeUiTest
-import com.glyphdraft.core.Outcome
-import com.glyphdraft.engine.models.FileModelCatalog
-import com.glyphdraft.engine.models.HttpModelInstaller
 import com.glyphdraft.engine.models.ModelManifest
 import com.glyphdraft.engine.models.SpeechManifest
-import com.glyphdraft.engine.models.TranslationManifest
 import java.awt.Color
 import java.awt.image.BufferedImage
 import java.nio.file.Files
@@ -20,7 +16,6 @@ import kotlin.io.path.readText
 import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
-import kotlin.test.assertIs
 import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
@@ -29,7 +24,6 @@ import kotlin.time.measureTime
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 
 /**
  * The whole batch with the real models of the engine's tests (`engine/build/test-models`, or `GLYPHDRAFT_MODELS_DIR`).
@@ -153,32 +147,19 @@ class RealBatchTest {
         calls.fold(Duration.ZERO) { sum, call -> sum + call.took }.toString(DurationUnit.SECONDS, 1).removeSuffix("s")
 
     private fun runBatch(files: List<Path>, results: Path, testTime: Duration, block: ComposeUiTest.(RealBatchApp) -> Unit) =
-        RealBatchApp(models, work, files, results).use { app ->
+        RealBatchApp(RealModels.folder, work, files, results).use { app ->
             runComposeUiTest(testTimeout = testTime) {
                 app.show(this)
                 block(app)
             }
         }
 
-    private fun modelsAreThere(test: String): Boolean {
-        val catalog = FileModelCatalog(ModelManifest.packs + SpeechManifest.packs + TranslationManifest.packs, models)
-        val missing = catalog.packs.filter { it.id in NEEDED && it.id !in catalog.installedPackIds.value }
-        if (missing.isNotEmpty() && System.getenv(NETWORK).isNullOrBlank()) {
-            println("$test skipped: models are not installed (set $NETWORK=1 to download them).")
-            return false
-        }
-
-        val installer = HttpModelInstaller(catalog)
-        missing.forEach { pack -> assertIs<Outcome.Success<*>>(runBlocking { installer.install(pack) {} }, "Installing ${pack.id}") }
-        return true
-    }
+    private fun modelsAreThere(test: String): Boolean = RealModels.areThere(test, NEEDED)
 
     private companion object {
         const val FOLDER = "GLYPHDRAFT_BATCH_FOLDER"
-        const val NETWORK = "GLYPHDRAFT_NETWORK_TESTS"
         val LONG_RUN = 3.hours
-        val fixtures: Path = Path.of("..", "engine", "src", "test", "resources", "fixtures")
-        val models: Path = System.getenv("GLYPHDRAFT_MODELS_DIR")?.takeIf { it.isNotBlank() }?.let(Path::of) ?: Path.of("..", "engine", "build", "test-models")
+        val fixtures: Path = RealModels.fixtures
         val NEEDED = ModelManifest.packs.map { it.pack.id } + SpeechManifest.BASE + "mt-en-de"
     }
 }
