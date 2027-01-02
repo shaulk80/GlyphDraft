@@ -186,7 +186,7 @@
     <string name="live_waiting">דברו. הטקסט מופיע כאן כמה שניות אחרי שנאמר.</string>
     <string name="live_off">ההקלטה תתומלל אחרי העצירה.</string>
     <string name="live_only_recording">נוצרת רק הקלטה. אפשר לתמלל אותה מאוחר יותר.</string>
-    <string name="live_note">מילים אפורות עוד עשויות להשתנות. אחרי העצירה ההקלטה מתומללת שוב, במדויק יותר.</string>
+    <string name="live_note">מילים אפורות עוד עשויות להשתנות. אחרי העצירה כל ההקלטה מתומללת שוב.</string>
     <string name="recorded_here">מוקלט במכשיר הזה.</string>
     <string name="live_newest">למילים האחרונות</string>
     <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
@@ -200,7 +200,7 @@
     <!-- Follows live_behind. -->
     <string name="live_behind_tip">מודל הדיבור הקטן יותר בהגדרות מהיר יותר.</string>
     <string name="draft_waits">הטיוטה נשארת עד שהטקסט החדש מוכן. לחצו על "ביטול" כדי להשאיר את הטיוטה ולערוך אותה.</string>
-    <string name="draft_note">טיוטה שנכתבה במכשיר הזה בזמן הדיבור. בתמלול נוסף יש פחות טעויות.</string>
+    <string name="draft_note">טיוטה שנכתבה במכשיר הזה בזמן הדיבור. בתמלול נוסף ייתכן שיהיו פחות טעויות.</string>
     <string name="draft_again">תמלול נוסף</string>
     <!-- %1$s is a language. -->
     <string name="translation_after_stop">התרגום לשפה %1$s ייעשה אחרי העצירה.</string>

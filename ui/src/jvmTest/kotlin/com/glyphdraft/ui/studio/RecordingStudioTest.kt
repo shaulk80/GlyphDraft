@@ -93,7 +93,7 @@ internal class RecordingStudioTest : StudioTest() {
             waitForText("The draft stays until the new text is there. Press Cancel to keep the draft and edit it.")
             onNodeWithText("Recording 1.wav (0.0 MB)").assertExists()
             click("Cancel")
-            waitForText("Draft, written on this device while you spoke. Written down again, it has fewer mistakes.")
+            waitForText("Draft, written on this device while you spoke. Written down again, it may have fewer mistakes.")
             editor().performTextInput("Oh, ")
             onNodeWithText("Oh, good mourning to you").assertExists()
             onNodeWithText("Write it down again").assertIsEnabled()

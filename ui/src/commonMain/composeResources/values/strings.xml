@@ -198,7 +198,7 @@
     <string name="live_waiting">Speak. The text appears here a few seconds after you said it.</string>
     <string name="live_off">The recording is written down after Stop.</string>
     <string name="live_only_recording">Only the recording is made. You can write it down later.</string>
-    <string name="live_note">Gray words may still change. After Stop the recording is written down again, more exactly.</string>
+    <string name="live_note">Gray words may still change. After Stop the whole recording is written down again.</string>
     <string name="recorded_here">Recorded on this device.</string>
     <string name="live_newest">Newest words</string>
     <!-- The question about a detected language, its "Yes", and the list of the other languages. -->
@@ -212,7 +212,7 @@
     <!-- Follows live_behind. -->
     <string name="live_behind_tip">The smaller speech model in Settings is faster.</string>
     <string name="draft_waits">The draft stays until the new text is there. Press Cancel to keep the draft and edit it.</string>
-    <string name="draft_note">Draft, written on this device while you spoke. Written down again, it has fewer mistakes.</string>
+    <string name="draft_note">Draft, written on this device while you spoke. Written down again, it may have fewer mistakes.</string>
     <string name="draft_again">Write it down again</string>
     <!-- %1$s is a language. -->
     <string name="translation_after_stop">The translation into %1$s is made after Stop.</string>
