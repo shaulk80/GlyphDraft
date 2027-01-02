@@ -564,6 +564,8 @@
     <string name="notice_edits_undone">Your changes are undone.</string>
     <string name="notice_cleared">Text and translation are cleared.</string>
     <string name="notice_no_speech">No speech was heard in %1$s.</string>
+    <!-- %1$s is a language. "Stop" is the button. -->
+    <string name="notice_spoken_language">The last words are written down again in %1$s; those before them after Stop.</string>
     <string name="notice_files_left_out">Left out, because they are neither images nor audio files: %1$s</string>
     <string name="notice_files_listed">These files are in the list already.</string>
     <!-- "Translate into" is translate_into. -->
@@ -575,6 +577,7 @@
     <string name="notice_key_removed">API key removed.</string>
     <string name="notice_key_needed">Reading online needs your own key for %1$s. Enter it below, then go back and read again.</string>
     <string name="notice_key_needed_for_batch">This run needs your own key for %1$s. Enter it below, then go back and start again.</string>
+    <string name="notice_key_needed_to_record">This needs your own key for %1$s. Enter it below, then go back and record again.</string>
     <string name="notice_key_enter_again">The stored key of %1$s cannot be read. Enter it again, then go back and read again.</string>
     <string name="notice_choose_file_again">The system closed the app in the background. Choose %1$s again to work on with it.</string>
 

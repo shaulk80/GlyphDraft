@@ -26,7 +26,7 @@ enum class Screen { Home, Settings, Camera, Batch }
  * time between "Cancel" and the engine returning from the native step it cannot interrupt. The screen is already free
  * then (not [AppState.busy]); the [AppController] makes whatever starts next wait for the engine.
  */
-enum class Activity { Idle, Picking, Installing, Removing, Recognizing, Translating, Cancelling, Saving }
+enum class Activity { Idle, Picking, Installing, Removing, Recording, Recognizing, Translating, Cancelling, Saving }
 
 /** What a download continues with once the models are installed. */
 enum class AfterInstall { Nothing, Recognize, Translate }
@@ -82,6 +82,8 @@ data class AppState(
     val offersAudio: Boolean = false,
     /** False when the app has no camera to offer (a desktop, a phone without one): Home then has no "Take photo". */
     val offersCamera: Boolean = false,
+    /** False when the app was given nothing to record with. */
+    val offersRecording: Boolean = false,
     /** The chosen files, the text taken from one of them and its translation. */
     val session: WorkSession = WorkSession(),
     /** The photo on the camera screen that is neither used nor retaken yet; null while the preview shows. */
@@ -100,6 +102,13 @@ data class AppState(
     /** Set while the user is asked whether the text of the chosen file may take the place of their own words. */
     val replacePrompt: TextTaking? = null,
     val activity: Activity = Activity.Idle,
+    /** The recording that runs now. Null also in the moments in which [Activity.Recording] begins and ends. */
+    val recording: StudioRecording? = null,
+    /** The last recording, as long as no other audio file has taken its place. */
+    val keptRecording: KeptRecording? = null,
+    /** True while it is settled what a recording needs; nothing else starts then. */
+    val preparesRecording: Boolean = false,
+    val recordingQuestion: RecordingQuestion? = null,
     /** True while the batch works through its files: the studio then only shows, and starts no step. */
     val batchRuns: Boolean = false,
     val notice: Notice? = null,
@@ -261,7 +270,8 @@ data class AppState(
 
     /** True while a dialog waits for the user's answer; nothing else starts then. */
     val asking: Boolean
-        get() = installPrompt != null || consentPrompt != null || removePrompt != null || replacePrompt != null
+        get() =
+            listOf(installPrompt, consentPrompt, removePrompt, replacePrompt, recordingQuestion).any { it != null } || preparesRecording
 
     /** True when a file can be opened on the screen of a computer. */
     val canOpenFile: Boolean get() = screen == Screen.Home && !busy && !asking

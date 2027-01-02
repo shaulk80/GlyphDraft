@@ -153,8 +153,8 @@ internal class MicrophoneRecording(
         return finished.map { Recording(fileAudioInput(file.path.toFile()), durationOf(writer.dataSize), ::delete) }
     }
 
-    private fun delete(): Outcome<Unit> {
-        val deleted = file.delete()
+    private suspend fun delete(): Outcome<Unit> {
+        val deleted = withContext(dispatcher) { file.delete() }
         if (deleted is Outcome.Failure) {
             log("cannot delete the recording: ${deleted.message}", deleted.cause)
         }

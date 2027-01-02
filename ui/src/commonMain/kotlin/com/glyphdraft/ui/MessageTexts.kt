@@ -25,12 +25,14 @@ import com.glyphdraft.ui.resources.notice_files_listed
 import com.glyphdraft.ui.resources.notice_key_enter_again
 import com.glyphdraft.ui.resources.notice_key_needed
 import com.glyphdraft.ui.resources.notice_key_needed_for_batch
+import com.glyphdraft.ui.resources.notice_key_needed_to_record
 import com.glyphdraft.ui.resources.notice_key_removed
 import com.glyphdraft.ui.resources.notice_key_saved
 import com.glyphdraft.ui.resources.notice_model_removed
 import com.glyphdraft.ui.resources.notice_no_speech
 import com.glyphdraft.ui.resources.notice_not_sent
 import com.glyphdraft.ui.resources.notice_saved
+import com.glyphdraft.ui.resources.notice_spoken_language
 import com.glyphdraft.ui.resources.notice_target_needed
 import com.glyphdraft.ui.resources.problem_as_told
 import com.glyphdraft.ui.resources.problem_camera_no_photo
@@ -103,6 +105,8 @@ internal fun wordingOf(message: Message): Wording =
         Message.KeyRemoved -> Wording(Res.string.notice_key_removed)
         is Message.KeyNeeded -> Wording(Res.string.notice_key_needed, message.service)
         is Message.KeyNeededForBatch -> Wording(Res.string.notice_key_needed_for_batch, message.service)
+        is Message.KeyNeededToRecord -> Wording(Res.string.notice_key_needed_to_record, message.service)
+        is Message.SpokenLanguageChanged -> Wording(Res.string.notice_spoken_language, wordingOf(message.language))
         is Message.KeyToEnterAgain -> Wording(Res.string.notice_key_enter_again, message.service)
         is Message.PackRemoved -> Wording(Res.string.notice_model_removed, wordingOf(message.pack.name))
         Message.TargetNeeded -> Wording(Res.string.notice_target_needed)

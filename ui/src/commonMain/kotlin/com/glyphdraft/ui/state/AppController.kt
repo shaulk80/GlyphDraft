@@ -44,7 +44,7 @@ import kotlinx.coroutines.sync.withLock
  * the user agreed to it, once for every step (decision 0060). The user can also change the text or write one
  * ([edits]); [languageDetector] tells the language of a text that was typed. [layout] is the one of the host's device.
  * [keptWork] is what [AppState.workToKeep] gave before the system closed the app; null on a start by the user. With
- * [batchHost] the app works through many files in one run, too ([batch]).
+ * [batchHost] the app works through many files in one run, too ([batch]), and with [recordingHost] it records ([recording]).
  */
 class AppController(
     private val scope: CoroutineScope,
@@ -63,6 +63,7 @@ class AppController(
     layout: AppLayout = AppLayout.Phone,
     private val keptWork: Map<String, String>? = null,
     batchHost: BatchHost? = null,
+    recordingHost: RecordingHost? = null,
 ) {
     private val mutableState =
         MutableStateFlow(
@@ -74,6 +75,7 @@ class AppController(
                 offersAudio = speech != null,
                 onlineRecognizers = speech?.online?.recognizers.orEmpty(),
                 offersCamera = offersCamera,
+                offersRecording = recordingHost != null,
                 layout = layout,
             ).withKeptWork(keptWork.orEmpty()),
         )
@@ -90,6 +92,7 @@ class AppController(
             keyFlow,
             languageDetector,
         )
+    private val preparation = Preparation(mutableState, catalog, keyFlow, HelpForWork())
     private val saveLock = Mutex()
     private var workJob: Job? = null
 
@@ -108,7 +111,15 @@ class AppController(
     /** Many files in one run; null when the app does not offer that. */
     internal val batch: BatchController? =
         batchHost?.let {
-            BatchController(scope, state, catalog, it, steps, BatchStudio(mutableState, catalog, keyFlow, HelpForBatch()))
+            BatchController(scope, state, catalog, it, steps, BatchStudio(mutableState, preparation))
+        }
+
+    /** Recording from the microphone; null when the app does not offer that. */
+    internal val recording: RecordingController? =
+        recordingHost?.let {
+            val questions = RecordingQuestions(mutableState)
+            val start = RecordingStart(state, catalog, questions, preparation)
+            RecordingController(scope, mutableState, it, start, questions, HelpForRecording(languageDetector))
         }
 
     init {
@@ -191,10 +202,15 @@ class AppController(
     fun pickAudio() {
         val flow = speechFlow ?: return
         launchExclusive(Activity.Picking) {
+            if (!preparation.mayLoseRecording()) {
+                return@launchExclusive
+            }
+
             val outcome = flow.pick()
             if (outcome is Outcome.Failure) {
                 showProblem(outcome.problem)
             }
+            preparation.dropReplacedRecording()
         }
     }
 
@@ -206,10 +222,19 @@ class AppController(
 
         launchExclusive(Activity.Picking) {
             when (val outcome = open()) {
-                is Outcome.Success -> mutableState.update { it.copy(session = it.session.withSource(outcome.value)) }
+                is Outcome.Success -> takeSource(outcome.value)
                 is Outcome.Failure -> showProblem(outcome.problem)
             }
         }
+    }
+
+    private suspend fun takeSource(source: Source) {
+        if (source is Source.Audio && !preparation.mayLoseRecording()) {
+            return
+        }
+
+        mutableState.update { it.copy(session = it.session.withSource(source)) }
+        preparation.dropReplacedRecording()
     }
 
     /** Turns the chosen image by 90 degrees clockwise, as it shows and as it is read next. */
@@ -217,8 +242,10 @@ class AppController(
         mutableState.update { if (it.canTurnImage) it.copy(session = it.session.withImageTurned()) else it }
     }
 
+    /** While recording it counts for what is spoken from now on. */
     fun selectLanguage(language: Language?) {
         mutableState.update { it.copy(language = language) }
+        language?.let { recording?.speakIn(it) }
     }
 
     /** The language to translate into; null means "do not translate". A translation into another one stays until [translate]. */
@@ -504,14 +531,20 @@ class AppController(
 
     /**
      * Cancels what runs, here and in the batch, and returns when no engine is at work any more: only then may the models be
-     * released. A text that is being saved is saved to its end. A dialog of the system is not waited for.
+     * released. A text that is being saved is saved to its end. A dialog of the system is not waited for. A recording ends
+     * and is deleted: [mayClose] has asked about it.
      */
     suspend fun stopWork() {
         cancelRecognition()
         batch?.cancel()
+        recording?.breakOff()
         state.first { !it.busy || it.activity == Activity.Picking }
         stopping?.join()
+        recording?.close()
     }
+
+    /** Whether the app may be closed now: the user is asked about a recording that would be lost. */
+    suspend fun mayClose(): Boolean = recording?.mayClose() ?: true
 
     /** A job that ends when [earlier] and [cancelled] have both ended. */
     private fun stoppedAfter(earlier: Job?, cancelled: Job?): Job =
@@ -815,19 +848,34 @@ class AppController(
         return inputName.substringBeforeLast('.') + suffix + ".txt"
     }
 
-    private inner class HelpForBatch : BatchHelp {
+    private inner class HelpForWork : StudioHelp {
         override suspend fun awaitEngine() {
             stopping?.join()
         }
 
         override fun agreeTo(serviceId: String) = this@AppController.agreeTo(serviceId)
 
-        override fun askForKey(service: OnlineService) =
-            askForKey(service.name, state.value.keys[service.id], Message.KeyNeededForBatch(service.name))
+        override fun askForKey(service: OnlineService, needed: Message) = askForKey(service.name, state.value.keys[service.id], needed)
 
         override fun startDownload(packs: List<ModelPack>) {
             installFlow.offer(packs, AfterInstall.Nothing)
             confirmInstall()
         }
+
+        override suspend fun mayLoseRecording(): Boolean = recording?.mayLoseRecording() ?: true
+
+        override suspend fun dropReplacedRecording() {
+            recording?.dropReplaced()
+        }
+    }
+
+    private inner class HelpForRecording(private val detector: LanguageDetector?) : RecordingHelp {
+        override fun run(activity: Activity, work: suspend () -> Unit) {
+            launchExclusive(activity, work)?.let { workJob = it }
+        }
+
+        override suspend fun recognize() = workFlow.recognize()
+
+        override suspend fun detectLanguage(text: String): Language? = detector?.detect(text, state.value.languages.toSet())?.language
     }
 }

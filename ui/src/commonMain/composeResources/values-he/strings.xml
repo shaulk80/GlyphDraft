@@ -539,6 +539,7 @@
     <string name="notice_edits_undone">השינויים שלכם בוטלו.</string>
     <string name="notice_cleared">הטקסט והתרגום נוקו.</string>
     <string name="notice_no_speech">לא נשמע דיבור בקובץ %1$s.</string>
+    <string name="notice_spoken_language">המילים האחרונות מתומללות שוב, בשפה %1$s; הקודמות אחרי העצירה.</string>
     <string name="notice_files_left_out">לא נוספו, כי אינם תמונות או קובצי שמע: %1$s</string>
     <string name="notice_files_listed">הקבצים האלה כבר ברשימה.</string>
     <string name="notice_target_needed">בחרו שפה תחת "תרגום לשפה", ואז תרגמו שוב.</string>
@@ -549,6 +550,7 @@
     <string name="notice_key_removed">מפתח ה-API הוסר.</string>
     <string name="notice_key_needed">לקריאה מקוונת נדרש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו וקראו שוב.</string>
     <string name="notice_key_needed_for_batch">לעיבוד הזה דרוש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו והתחילו שוב.</string>
+    <string name="notice_key_needed_to_record">לשם כך דרוש מפתח משלכם עבור %1$s. הזינו אותו למטה, ואז חזרו והקליטו שוב.</string>
     <string name="notice_key_enter_again">לא ניתן לקרוא את המפתח השמור עבור %1$s. הזינו אותו שוב, ואז חזרו וקראו שוב.</string>
     <string name="notice_choose_file_again">המערכת סגרה את היישום ברקע. בחרו שוב את הקובץ %1$s כדי להמשיך לעבוד איתו.</string>
 
