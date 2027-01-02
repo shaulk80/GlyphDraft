@@ -1,6 +1,5 @@
 package com.glyphdraft.engine.speech
 
-import kotlin.math.log10
 import kotlin.math.max
 import kotlin.math.min
 
@@ -14,17 +13,13 @@ import kotlin.math.min
  * - Audio that never rises above the quiet limit gives no chunk at all, so the model is not asked about plain silence.
  */
 internal class SpeechSegmenter {
-    private val buffer = FloatArray(MelSpectrogram.WINDOW_SAMPLES)
-    private val levels = FloatArray(MAX_FRAMES)
-    private val quiet = BooleanArray(MAX_FRAMES)
+    private val buffer = FrameBuffer()
     private val partial = FloatArray(FRAME)
     private var partialSize = 0
-    private var size = 0
-    private var frames = 0
     private var hasSound = false
     private var quietRun = 0
     private var afterPause = false
-    private var loudest = SILENT_DB
+    private var loudest = FrameBuffer.SILENT_DB
 
     /** How many samples of the audio have been looked at. */
     var position = 0L
@@ -55,14 +50,14 @@ internal class SpeechSegmenter {
         }
 
         if (hasSound) {
-            chunks.add(emit(frames))
+            chunks.add(emit(buffer.frames))
         }
 
         return chunks
     }
 
     private fun takeFrame(): SpeechChunk? {
-        val level = levelOf(partial, partialSize)
+        val level = FrameBuffer.levelOf(partial, partialSize)
         loudest = max(loudest, level)
         val isQuiet = level < (loudest - RANGE_DB).coerceIn(FLOOR_DB, CEILING_DB)
         if (!isQuiet && !hasSound) {
@@ -74,17 +69,17 @@ internal class SpeechSegmenter {
 
         if (!hasSound) {
             // Only a little of the quiet before the sound is kept.
-            drop(max(0, frames - LEAD_IN_FRAMES))
+            drop(max(0, buffer.frames - LEAD_IN_FRAMES))
             return null
         }
 
         if (quietRun >= PAUSE_FRAMES) {
-            val chunk = emit(frames - quietRun + LEAD_IN_FRAMES)
-            drop(frames)
+            val chunk = emit(buffer.frames - quietRun + LEAD_IN_FRAMES)
+            drop(buffer.frames)
             return chunk
         }
 
-        if (frames == MAX_FRAMES) {
+        if (buffer.isFull) {
             return cut()
         }
 
@@ -92,79 +87,38 @@ internal class SpeechSegmenter {
     }
 
     private fun append(level: Float, isQuiet: Boolean) {
-        partial.copyInto(buffer, size, 0, partialSize)
-        size += partialSize
+        buffer.append(partial, partialSize, level, isQuiet)
         position += partialSize
         partialSize = 0
-        levels[frames] = level
-        quiet[frames] = isQuiet
-        frames++
     }
 
     /** The first [count] frames as a chunk. The buffer is not changed. */
     private fun emit(count: Int): SpeechChunk {
-        val length = min(size, count * FRAME)
+        val samples = buffer.samplesOf(count)
 
-        return SpeechChunk(
-            buffer.copyOfRange(0, length),
-            afterPause,
-            position - (size - length),
-            quiet.copyOfRange(0, min(count, frames)),
-        )
+        return SpeechChunk(samples, afterPause, position - (buffer.size - samples.size), buffer.quietOf(count))
     }
 
     private fun drop(count: Int) {
-        val length = min(size, count * FRAME)
-        buffer.copyInto(buffer, 0, length, size)
-        levels.copyInto(levels, 0, count, frames)
-        quiet.copyInto(quiet, 0, count, frames)
-        size -= length
-        frames -= count
-        if (frames == 0) {
+        buffer.drop(count)
+        if (buffer.frames == 0) {
             hasSound = false
         }
     }
 
     private fun cut(): SpeechChunk {
-        val at = SpeechChunk.middleOfLongestPause(quiet, MIN_CUT_FRAMES, MAX_FRAMES) ?: quietestFrame()
+        val at = buffer.cutPlace()
         val chunk = emit(at)
         drop(at)
-        hasSound = (0 until frames).any { !quiet[it] }
+        hasSound = buffer.hasSound
         // The speech goes on: no pause stands between the two chunks.
         afterPause = false
 
         return chunk
     }
 
-    /** The frame in the second half whose surroundings of 0.3 s are the quietest; of equals, the last. */
-    private fun quietestFrame(): Int {
-        var best = MIN_CUT_FRAMES
-        var lowest = Float.MAX_VALUE
-        for (centre in MIN_CUT_FRAMES until MAX_FRAMES - 1) {
-            val around = levels[centre - 1] + levels[centre] + levels[centre + 1]
-            if (around <= lowest) {
-                lowest = around
-                best = centre
-            }
-        }
-
-        return best
-    }
-
-    /** The loudness of the frame in decibels below full scale (root mean square). */
-    private fun levelOf(samples: FloatArray, count: Int): Float {
-        var sum = 0.0
-        for (i in 0 until count) {
-            sum += samples[i] * samples[i]
-        }
-
-        return max(SILENT_DB.toDouble(), 10 * log10(sum / count)).toFloat()
-    }
-
     companion object {
         private const val FRAME = SpeechChunk.FRAME
-        private const val MAX_FRAMES = MelSpectrogram.WINDOW_SAMPLES / FRAME
-        private const val MIN_CUT_FRAMES = MAX_FRAMES / 2
         private const val LEAD_IN_FRAMES = 2
 
         /** 2 s: a pause that ends a paragraph. */
@@ -173,6 +127,5 @@ internal class SpeechSegmenter {
         private const val RANGE_DB = 20f
         private const val FLOOR_DB = -55f
         private const val CEILING_DB = -40f
-        private const val SILENT_DB = -100f
     }
 }
