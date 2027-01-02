@@ -558,7 +558,7 @@
     <string name="about_license">Licensed under Apache-2.0. Source: %1$s</string>
     <string name="credits_title">Credits</string>
     <string name="credits_translation">Translation uses OPUS-MT models by Helsinki-NLP (University of Helsinki), licensed CC-BY 4.0, converted to ONNX by Xenova and, for the Hebrew models, by R4kSo1997. Changes: int8 quantization and conversion only.</string>
-    <string name="credits_speech">Speech recognition uses Whisper models by OpenAI (MIT license), converted to ONNX and quantized to int8 by Xenova.</string>
+    <string name="credits_speech">Speech recognition uses Whisper models by OpenAI (MIT license), converted to ONNX and quantized to int8 by Xenova. Voice detection uses Silero VAD by the Silero team (MIT license).</string>
     <string name="credits_reading">Text recognition uses PP-OCRv6 and PP-OCRv5 by PaddlePaddle and Tesseract (both Apache-2.0).</string>
 
     <!-- The camera screen of the phone. -->

@@ -545,7 +545,7 @@
     <string name="about_license">Лицензия: Apache-2.0. Исходный код: %1$s</string>
     <string name="credits_title">Благодарности</string>
     <string name="credits_translation">Для перевода используются модели OPUS-MT от Helsinki-NLP (Хельсинкский университет), лицензия CC-BY 4.0, преобразованные в формат ONNX пользователем Xenova, а модели для иврита — пользователем R4kSo1997. Изменения: только квантование int8 и преобразование формата.</string>
-    <string name="credits_speech">Для распознавания речи используются модели Whisper от OpenAI (лицензия MIT), преобразованные в формат ONNX и квантованные до int8 пользователем Xenova.</string>
+    <string name="credits_speech">Для распознавания речи используются модели Whisper от OpenAI (лицензия MIT), преобразованные в формат ONNX и квантованные до int8 пользователем Xenova. Для обнаружения речи используется Silero VAD от команды Silero (лицензия MIT).</string>
     <string name="credits_reading">Для распознавания текста используются PP-OCRv6 и PP-OCRv5 от PaddlePaddle и Tesseract (все по лицензии Apache-2.0).</string>
 
     <!-- The camera screen of the phone. -->
