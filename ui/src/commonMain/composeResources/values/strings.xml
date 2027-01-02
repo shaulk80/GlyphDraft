@@ -523,6 +523,7 @@
     <string name="pack_latin_chinese_japanese">Latin scripts, Chinese and Japanese</string>
     <string name="pack_speech_smaller">Speech (smaller)</string>
     <string name="pack_speech_more_accurate">Speech (more accurate)</string>
+    <string name="pack_voice_detector">Voice detector</string>
     <!-- A model that translates from the language %1$s to the language %2$s. -->
     <string name="pack_translation">%1$s to %2$s</string>
     <!-- What an online service does with what it gets. The figures and terms are those of the decisions 0024, 0045, 0050 and 0052. -->

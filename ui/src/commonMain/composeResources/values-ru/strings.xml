@@ -510,6 +510,7 @@
     <string name="pack_latin_chinese_japanese">латиница, китайский и японский</string>
     <string name="pack_speech_smaller">речь (меньше размером)</string>
     <string name="pack_speech_more_accurate">речь (точнее)</string>
+    <string name="pack_voice_detector">детектор речи</string>
     <string name="pack_translation">%1$s → %2$s</string>
 
     <!-- What an online service does with what it gets. -->

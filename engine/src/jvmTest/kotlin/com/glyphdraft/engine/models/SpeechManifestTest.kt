@@ -100,6 +100,17 @@ class SpeechManifestTest {
         }
     }
 
+    /** Beside the speech packs, not in them: who has one of these must not have to download it again. */
+    @Test
+    fun theVoiceDetectorIsAPackOfItsOwnAtAFixedCommit() {
+        val file = SpeechManifest.voiceDetector.files.single()
+
+        assertTrue(Regex("https://raw\\.githubusercontent\\.com/snakers4/silero-vad/[0-9a-f]{40}/.*").matches(file.url), file.url)
+        assertTrue(file !in files)
+        assertEquals(PackKind.VoiceDetection, SpeechManifest.voiceDetector.pack.kind)
+        assertEquals(file.sizeBytes, SpeechManifest.voiceDetector.pack.sizeBytes)
+    }
+
     @Test
     fun speechPacksAddNoLanguageThatCanBeReadFromAnImage() {
         val folder = Files.createTempDirectory("glyphdraft-speech")

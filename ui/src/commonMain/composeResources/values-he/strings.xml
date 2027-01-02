@@ -497,6 +497,7 @@
     <string name="pack_latin_chinese_japanese">כתב לטיני, סינית ויפנית</string>
     <string name="pack_speech_smaller">דיבור (קטן יותר)</string>
     <string name="pack_speech_more_accurate">דיבור (מדויק יותר)</string>
+    <string name="pack_voice_detector">גלאי דיבור</string>
     <string name="pack_translation">מ%1$s ל%2$s</string>
 
     <!-- What an online service does with what it gets. -->

@@ -33,6 +33,7 @@ class ListTextsTest {
                 PackName.Translation(TranslationDirection(Language.Hebrew, Language.English)) to "Hebrew to English",
                 PackName.SmallerSpeech to "Speech (smaller)",
                 PackName.MoreAccurateSpeech to "Speech (more accurate)",
+                PackName.VoiceDetector to "Voice detector",
             )
 
         assertEquals(cases.map { it.second }, cases.map { (name) -> english(wordingOf(name)) })

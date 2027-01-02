@@ -29,7 +29,7 @@ import kotlinx.coroutines.withContext
 
 /**
  * The real engine of the apps, put together once so the two composition roots do not repeat the wiring: the model
- * catalog over `<data>/models` (reading packs, then speech packs, then one pack per translation direction), the
+ * catalog over `<data>/models` (reading packs, speech packs, the voice detector, one pack per translation direction), the
  * installer that downloads into it, the [OcrEngine] that reads with what is installed, the [SpeechRecognizer] (over the
  * platform's [AudioDecoder]; it loads its model for one audio at a time, so [close] has nothing of it to release) and
  * the [Translator]. The models are opened on first use, so building this is cheap.
@@ -48,7 +48,7 @@ class OnDeviceEngine(
 ) : AutoCloseable {
     private val fileCatalog =
         FileModelCatalog(
-            ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + TranslationManifest.packs,
+            ModelManifest.packs + SpeechManifest.packsPreferring(preferredSpeechPack) + SpeechManifest.voiceDetector + TranslationManifest.packs,
             modelsDirectory,
         )
 
