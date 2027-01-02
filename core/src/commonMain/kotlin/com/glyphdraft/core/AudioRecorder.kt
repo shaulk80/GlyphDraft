@@ -11,8 +11,11 @@ interface AudioRecorder {
      */
     suspend fun check(): Outcome<Unit>
 
-    /** Starts to record into a file called [name] (with its extension). One recording at a time. */
-    suspend fun start(name: String): Outcome<RunningRecording>
+    /**
+     * Starts to record into a file called [name] (with its extension). One recording at a time. The [listener] gets what
+     * is in the file, piece by piece, right after it was written.
+     */
+    suspend fun start(name: String, listener: SoundListener? = null): Outcome<RunningRecording>
 }
 
 /** A recording that goes on until it is stopped, or until its [RecordingState.end]. */

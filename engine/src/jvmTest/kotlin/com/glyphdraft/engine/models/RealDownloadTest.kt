@@ -57,7 +57,7 @@ class RealDownloadTest {
             return
         }
 
-        val files = (TranslationManifest.packs + SpeechManifest.packs).flatMap { it.files }
+        val files = (TranslationManifest.packs + SpeechManifest.packs + SpeechManifest.voiceDetector).flatMap { it.files }
         val wrong =
             NetworkRetry.outcomesOf(files, ask = ::sizeOnServer)
                 .filter { (file, size) -> size != Outcome.Success(file.sizeBytes) }

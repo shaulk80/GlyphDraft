@@ -19,15 +19,26 @@ internal class Transcript {
             return
         }
 
-        if (collected.isNotEmpty()) {
-            collected.append(separatorBefore(piece))
-        }
+        collected.append(separatorBefore(piece, paragraphDue))
         collected.append(piece)
         paragraphDue = false
     }
 
-    private fun separatorBefore(piece: String): String {
-        if (paragraphDue) {
+    /** What [text] would be with the [piece] added. */
+    fun textWith(piece: String, afterPause: Boolean): String {
+        if (piece.isEmpty()) {
+            return text
+        }
+
+        return text + separatorBefore(piece, paragraphDue || afterPause) + piece
+    }
+
+    private fun separatorBefore(piece: String, startsParagraph: Boolean): String {
+        if (collected.isEmpty()) {
+            return ""
+        }
+
+        if (startsParagraph) {
             return "\n\n"
         }
 

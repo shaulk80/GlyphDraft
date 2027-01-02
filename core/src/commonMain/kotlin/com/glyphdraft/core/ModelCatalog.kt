@@ -2,8 +2,8 @@ package com.glyphdraft.core
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** What the models of a pack do: read images, translate text, or turn speech into text. */
-enum class PackKind { Reading, Translation, Speech }
+/** What the models of a pack do: read images, translate text, turn speech into text, or only tell speech from other sound. */
+enum class PackKind { Reading, Translation, Speech, VoiceDetection }
 
 /** How well a speech model does in a language, by the bar of the plan: what the screen warns about (decision 0032). */
 enum class Accuracy { Good, Experimental, Poor }

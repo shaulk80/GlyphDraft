@@ -40,7 +40,7 @@ Part 1, PC, one pull request each:
 2. **Spike and gate:** done 2027-01-01, **go** (decision 0076, `docs/spikes/m14-live-text.md`): Whisper small keeps up for 30 minutes, the text comes about 3 s after a phrase; a computer half as fast needs base.
 3. **Mock-up** of the studio while recording: approved 2027-01-01 (decision 0077, `docs/mockups/m14/`).
 4. **Recording:** default microphone (`javax.sound`), WAV file, clean-up; messages for no microphone, blocked access, silence, full disk (decision 0078).
-5. **Live recognizer** by the rule of 0076, with the voice detector Silero VAD, and base where small is too slow; clips and long files measured again.
+5. **Live recognizer** by the rule of 0076, with the voice detector Silero VAD, and base where small is too slow (decision 0079).
 6. **Studio screen** in the three languages; closing the app while recording.
 7. **End to end:** 30 minutes, smoke tests, README (privacy), hand test; `/release 0.13.0`.
 

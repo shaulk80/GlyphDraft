@@ -15,4 +15,7 @@ sealed interface PackName {
 
     /** The more accurate of the two speech models. */
     data object MoreAccurateSpeech : PackName
+
+    /** The model that tells speech from other sound, for live text. */
+    data object VoiceDetector : PackName
 }

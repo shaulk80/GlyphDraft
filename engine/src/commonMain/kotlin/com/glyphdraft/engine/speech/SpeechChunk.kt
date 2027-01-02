@@ -12,7 +12,8 @@ internal class SpeechChunk(
     private val quiet: BooleanArray,
 ) {
     /** How long the chunk is without its quiet frames. */
-    val soundingSeconds: Double get() = quiet.count { !it }.toDouble() * FRAME / AudioSamples.SAMPLE_RATE
+    val soundingSeconds: Double get() = soundingFrames.toDouble() * FRAME / AudioSamples.SAMPLE_RATE
+    val soundingFrames: Int get() = quiet.count { !it }
 
     /** The chunk cut in two in the longest pause of its middle half; empty when there is no pause. */
     fun halves(): List<FloatArray> {

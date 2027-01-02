@@ -17,6 +17,7 @@ import com.glyphdraft.ui.resources.pack_latin_chinese_japanese
 import com.glyphdraft.ui.resources.pack_speech_more_accurate
 import com.glyphdraft.ui.resources.pack_speech_smaller
 import com.glyphdraft.ui.resources.pack_translation
+import com.glyphdraft.ui.resources.pack_voice_detector
 import com.glyphdraft.ui.resources.problem_as_told
 
 /** The name of [language] in the language of the app. */
@@ -56,4 +57,5 @@ internal fun wordingOf(name: PackName): Wording =
 
         PackName.SmallerSpeech -> Wording(Res.string.pack_speech_smaller)
         PackName.MoreAccurateSpeech -> Wording(Res.string.pack_speech_more_accurate)
+        PackName.VoiceDetector -> Wording(Res.string.pack_voice_detector)
     }
