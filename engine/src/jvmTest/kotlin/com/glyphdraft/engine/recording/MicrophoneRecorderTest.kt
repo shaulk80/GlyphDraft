@@ -5,6 +5,7 @@ import com.glyphdraft.core.Recording
 import com.glyphdraft.core.RecordingProblem
 import com.glyphdraft.core.RecordingState
 import com.glyphdraft.core.RunningRecording
+import com.glyphdraft.engine.speech.Signals
 import com.glyphdraft.engine.speech.floatsToPcm16
 import com.glyphdraft.engine.speech.wavOf
 import java.nio.file.Files
@@ -128,6 +129,17 @@ class MicrophoneRecorderTest {
             assertEquals(Outcome.Success(Unit), recording.delete())
             assertEquals(0, foldersLeft())
             assertEquals(emptyList(), logged)
+        }
+
+    @Test
+    fun theListenerHearsWhatIsInTheFile() =
+        runTest {
+            val heard = mutableListOf<FloatArray>()
+            val running = assertIs<Outcome.Success<RunningRecording>>(recorder().start(NAME) { heard += it }).value
+            pass(1230.milliseconds)
+            running.stopped()
+
+            assertContentEquals(wavOf(Signals.join(heard), RATE), onlyFile().readBytes())
         }
 
     @Test

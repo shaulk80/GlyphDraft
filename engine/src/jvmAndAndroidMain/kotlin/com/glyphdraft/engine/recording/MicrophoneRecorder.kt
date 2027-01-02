@@ -3,6 +3,7 @@ package com.glyphdraft.engine.recording
 import com.glyphdraft.core.AudioRecorder
 import com.glyphdraft.core.Outcome
 import com.glyphdraft.core.RunningRecording
+import com.glyphdraft.core.SoundListener
 import com.glyphdraft.core.flatMap
 import com.glyphdraft.core.map
 import com.glyphdraft.engine.speech.AudioSamples
@@ -22,14 +23,14 @@ class MicrophoneRecorder(
             logged(ready())
         }
 
-    override suspend fun start(name: String): Outcome<RunningRecording> =
+    override suspend fun start(name: String, listener: SoundListener?): Outcome<RunningRecording> =
         withContext(dispatcher) {
-            logged(ready().flatMap { folder.create(name) }.flatMap(::startIn))
+            logged(ready().flatMap { folder.create(name) }.flatMap { startIn(it, listener) })
         }
 
     private fun ready(): Outcome<Unit> = input.check().flatMap { folder.checkRoom() }
 
-    private fun startIn(file: RecordingFile): Outcome<RunningRecording> {
+    private fun startIn(file: RecordingFile, listener: SoundListener?): Outcome<RunningRecording> {
         // The microphone comes last: from then on the user may speak.
         val started =
             WavFileWriter.open(file.path, AudioSamples.SAMPLE_RATE).flatMap { writer ->
@@ -38,7 +39,7 @@ class MicrophoneRecorder(
                     writer.close()
                 }
 
-                microphone.map { MicrophoneRecording(it, writer, file, folder, dispatcher, log) }
+                microphone.map { MicrophoneRecording(it, writer, file, folder, listener, dispatcher, log) }
             }
         if (started is Outcome.Failure) {
             logged(file.delete())
