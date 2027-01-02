@@ -532,7 +532,7 @@
     <string name="about_license">ברישיון Apache-2.0. קוד המקור: %1$s</string>
     <string name="credits_title">תודות</string>
     <string name="credits_translation">התרגום משתמש במודלי OPUS-MT של Helsinki-NLP (אוניברסיטת הלסינקי), ברישיון CC-BY 4.0, שהומרו ל-ONNX על ידי Xenova, ומודלי העברית על ידי R4kSo1997. שינויים: קוונטיזציית int8 והמרה בלבד.</string>
-    <string name="credits_speech">זיהוי הדיבור משתמש במודלי Whisper של OpenAI (רישיון MIT), שהומרו ל-ONNX ועברו קוונטיזציה ל-int8 על ידי Xenova.</string>
+    <string name="credits_speech">זיהוי הדיבור משתמש במודלי Whisper של OpenAI (רישיון MIT), שהומרו ל-ONNX ועברו קוונטיזציה ל-int8 על ידי Xenova. גילוי הדיבור משתמש ב-Silero VAD של צוות Silero (רישיון MIT).</string>
     <string name="credits_reading">זיהוי הטקסט משתמש ב-PP-OCRv6 וב-PP-OCRv5 של PaddlePaddle וב-Tesseract (כולם ברישיון Apache-2.0).</string>
 
     <!-- The camera screen of the phone. -->

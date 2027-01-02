@@ -1,6 +1,6 @@
 # Smoke test of a desktop package: extract it into an empty folder, start it, and check that it
-# stays alive, writes a log file into the data folder and (Windows) encrypts a stored API key, in each language
-# of the app. Dot-source after Common.ps1.
+# stays alive, writes a log file into the data folder, deletes a recording that a crash left behind and (Windows)
+# encrypts a stored API key, in each language of the app. Dot-source after Common.ps1.
 
 $script:SmokeKey = 'smoke-test-key-in-the-clear'
 
@@ -195,12 +195,39 @@ function Test-StoredKey {
     return $false
 }
 
+function Set-LeftRecording {
+    # What a crash in the middle of a recording leaves behind (decision 0078).
+    param([string]$DataDirectory)
+    $folder = Join-Path $DataDirectory 'recordings/left-by-a-crash'
+    New-EmptyDirectory $folder
+    Set-Content -LiteralPath (Join-Path $folder 'Recording.wav') -Value 'not a real recording' -Encoding Ascii
+    Set-Content -LiteralPath (Join-Path $folder 'in-use.lock') -Value '' -Encoding Ascii
+}
+
+function Test-LeftRecording {
+    # A recording is temporary: nothing of it may stay on the disk once nobody can save it any more.
+    param([string]$DataDirectory, [int]$TimeoutSeconds = 30)
+    $folder = Join-Path $DataDirectory 'recordings/left-by-a-crash'
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    while ((Get-Date) -lt $deadline) {
+        if (-not (Test-Path -LiteralPath $folder)) {
+            return $true
+        }
+        Start-Sleep -Seconds 1
+    }
+    Write-Warning "The recording left behind is still there after $TimeoutSeconds s; the log:"
+    Get-Content -LiteralPath (Join-Path $DataDirectory 'logs/glyphdraft.log') -Tail 40 | Out-Host
+    return $false
+}
+
 function Test-AppStart {
-    # Starts the app with a data folder that holds only the choice of the language and a key file of an earlier version.
+    # Starts the app with a data folder that holds only the choice of the language, a key file of an earlier version and
+    # a recording that was left behind.
     param([string]$Launcher, [string]$DataDirectory, [string]$Language)
     New-EmptyDirectory $DataDirectory
     Set-Content -LiteralPath (Join-Path $DataDirectory 'settings.properties') -Value "appLanguage=$Language" -Encoding Ascii
     Set-EarlierKeyFile $DataDirectory
+    Set-LeftRecording $DataDirectory
     $env:GLYPHDRAFT_DATA_DIR = $DataDirectory
     $errorFile = "$DataDirectory-errors.txt"
     $app = $null
@@ -213,6 +240,9 @@ function Test-AppStart {
             return $false
         }
         if (-not (Test-StoredKey $DataDirectory)) {
+            return $false
+        }
+        if (-not (Test-LeftRecording $DataDirectory)) {
             return $false
         }
         if (-not (Test-LanguageSetting $DataDirectory $Language)) {

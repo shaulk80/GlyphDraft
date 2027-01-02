@@ -42,7 +42,7 @@ Part 1, PC, one pull request each:
 4. **Recording:** default microphone (`javax.sound`), WAV file, clean-up; messages for no microphone, blocked access, silence, full disk (decision 0078).
 5. **Live recognizer** by the rule of 0076, with the voice detector Silero VAD, and base where small is too slow (decision 0079).
 6. **Studio screen** in the three languages; closing the app while recording (decision 0080).
-7. **End to end:** 30 minutes, smoke tests, README (privacy), hand test; `/release 0.13.0`.
+7. **End to end:** 30 minutes, smoke tests, README (privacy): done 2027-01-02 (0080). Left: the hand test (`docs/manual/m14.md`) and `/release 0.13.0`.
 
 Part 2, phone, detailed after part 1: microphone permission, a foreground service for the screen off, the phone screen; live text only if the phone keeps up, else record, then transcribe.
 
