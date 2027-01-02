@@ -552,6 +552,7 @@
     <string name="notice_edits_undone">Ваши изменения отменены.</string>
     <string name="notice_cleared">Текст и перевод очищены.</string>
     <string name="notice_no_speech">В файле %1$s речь не обнаружена.</string>
+    <string name="notice_spoken_language">Последние слова расшифровываются заново, язык: %1$s. Предыдущие — после остановки.</string>
     <string name="notice_files_left_out">Пропущено, так как это не изображения и не аудиофайлы: %1$s</string>
     <string name="notice_files_listed">Эти файлы уже есть в списке.</string>
     <string name="notice_target_needed">Выберите язык в поле «Переводить на», затем переведите снова.</string>
@@ -562,6 +563,7 @@
     <string name="notice_key_removed">API-ключ удалён.</string>
     <string name="notice_key_needed">Для чтения онлайн нужен ваш собственный ключ для %1$s. Введите его ниже, затем вернитесь и прочитайте снова.</string>
     <string name="notice_key_needed_for_batch">Для этой обработки нужен ваш собственный ключ %1$s. Введите его ниже, затем вернитесь и начните снова.</string>
+    <string name="notice_key_needed_to_record">Для этого нужен ваш собственный ключ %1$s. Введите его ниже, затем вернитесь и запишите снова.</string>
     <string name="notice_key_enter_again">Сохранённый ключ для %1$s не удаётся прочитать. Введите его снова, затем вернитесь и прочитайте ещё раз.</string>
     <string name="notice_choose_file_again">Система закрыла приложение в фоновом режиме. Чтобы продолжить работу с файлом %1$s, выберите его снова.</string>
 

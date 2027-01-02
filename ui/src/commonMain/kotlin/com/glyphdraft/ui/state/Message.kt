@@ -22,6 +22,12 @@ sealed interface Message {
     /** A run of the batch would send something to [service], and there is no key for it. */
     data class KeyNeededForBatch(val service: String) : Message
 
+    /** A recording would send something to [service], and there is no key for it. */
+    data class KeyNeededToRecord(val service: String) : Message
+
+    /** The language spoken was changed while recording: [language] counts from the last words on. */
+    data class SpokenLanguageChanged(val language: Language) : Message
+
     /** As [KeyNeeded], but there is a key that cannot be read. */
     data class KeyToEnterAgain(val service: String) : Message
 

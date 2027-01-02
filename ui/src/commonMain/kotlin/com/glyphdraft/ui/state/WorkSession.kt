@@ -56,7 +56,8 @@ data class TypedText(
 /**
  * A text that was read or heard, where it came from and what the user changed in it. [readBy] is the reader that read it
  * online and [heardBy] the service that wrote it down online; both are null when that was done on the device. [edits]
- * holds what the user made of the running text of a variant; a variant that was not changed has no entry.
+ * holds what the user made of the running text of a variant; a variant that was not changed has no entry. [isDraft] is true
+ * for the live text of a recording, which is less exact than what is written down of the whole.
  */
 data class ReadText(
     val source: Source,
@@ -65,6 +66,7 @@ data class ReadText(
     val heardBy: OnlineRecognizer? = null,
     val variant: TextVariant = if (result.corrected?.valueOrNull() == null) TextVariant.AsWritten else TextVariant.Corrected,
     val edits: Map<TextVariant, String> = emptyMap(),
+    val isDraft: Boolean = false,
 ) : SessionText {
     override val name: String get() = source.name
 

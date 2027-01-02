@@ -160,6 +160,10 @@ class MessageTextsTest {
                 Message.KeyNeeded("Beta") to "Reading online needs your own key for Beta. Enter it below, then go back and read again.",
                 Message.KeyNeededForBatch("Beta") to
                     "This run needs your own key for Beta. Enter it below, then go back and start again.",
+                Message.KeyNeededToRecord("Beta") to
+                    "This needs your own key for Beta. Enter it below, then go back and record again.",
+                Message.SpokenLanguageChanged(Language.Hebrew) to
+                    "The last words are written down again in Hebrew; those before them after Stop.",
                 Message.FilesLeftOut(listOf("a.xls", "b.doc", "c", "d", "e", "f")) to
                     "Left out, because they are neither images nor audio files: a.xls, b.doc, c, d, e, ...",
                 Message.KeyToEnterAgain("Beta") to "The stored key of Beta cannot be read. Enter it again, then go back and read again.",

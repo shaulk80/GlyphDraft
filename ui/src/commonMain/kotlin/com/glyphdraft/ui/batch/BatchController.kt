@@ -7,6 +7,7 @@ import com.glyphdraft.ui.state.AppState
 import com.glyphdraft.ui.state.BatchStudio
 import com.glyphdraft.ui.state.Message
 import com.glyphdraft.ui.state.ReadText
+import com.glyphdraft.ui.state.Source
 import com.glyphdraft.ui.state.StepChoices
 import com.glyphdraft.ui.state.WorkSteps
 import kotlinx.coroutines.CoroutineScope
@@ -219,7 +220,9 @@ internal class BatchController(
             when (val source = entry.file.open()) {
                 is Outcome.Failure -> studio.tell(Message.Failed(source.problem))
                 is Outcome.Success ->
-                    studio.show(ReadText(source.value, text.result, text.readBy, text.heardBy), entry.translation)
+                    if (source.value is Source.Image || studio.mayLoseRecording()) {
+                        studio.show(ReadText(source.value, text.result, text.readBy, text.heardBy), entry.translation)
+                    }
             }
         }
     }
